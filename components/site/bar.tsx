@@ -29,7 +29,7 @@ export function pageIndex(pathname: string): number {
 }
 
 /** The same bar as the front page, pointing at the pages instead of the sections. */
-export function SiteBar() {
+export function SiteBar({ whatsapp }: { whatsapp: string | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const here = pageIndex(pathname);
@@ -84,6 +84,23 @@ export function SiteBar() {
           <a className={`${pewe.menuItem} ${pewe.menuCall}`} href={SOCIETY.phoneHref}>
             Call the office · {SOCIETY.phone}
           </a>
+        </nav>
+      )}
+
+      {here >= 0 && (
+        <nav className={p.dock} aria-label="Quick actions">
+          <a className={p.dockGive} href={pathname === "/give" ? "#how" : "/give"}>
+            {pathname === "/give" ? "Bank details & UPI" : "Zakat & Donation"}
+          </a>
+          {whatsapp ? (
+            <a className={p.dockCall} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
+              WhatsApp the office
+            </a>
+          ) : (
+            <a className={p.dockCall} href={SOCIETY.phoneHref}>
+              Call the office
+            </a>
+          )}
         </nav>
       )}
 

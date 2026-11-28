@@ -2411,3 +2411,379 @@
 .aboutPhoto {
   margin-bottom: 22px;
 }
+
+/* ------------------------------------------------------ phone first */
+/* Everyone reads this on a phone. Below 760px the page is set for one
+   hand: tighter sections, smaller measure, lists as lists, two-column
+   footer. Everything above is unchanged. */
+
+@media (max-width: 760px) {
+  .section {
+    padding: 44px 16px 46px;
+  }
+
+  .eyebrow {
+    font-size: 11.5px;
+  }
+
+  .sectionTitle {
+    margin-top: 10px;
+    font-size: 30px;
+    line-height: 1.08;
+  }
+
+  .text {
+    margin-top: 14px;
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+
+  .primary,
+  .secondary,
+  .primaryOnInk {
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+
+  .primaryOnInk {
+    margin-top: 22px;
+  }
+
+  .inlineLink,
+  .more {
+    font-size: 12px;
+  }
+
+  .more {
+    margin-top: 18px;
+  }
+
+  .facts {
+    margin-top: 18px;
+  }
+
+  .facts div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 9px 0;
+  }
+
+  .facts dt {
+    font-size: 11px;
+  }
+
+  .facts dd {
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .threeHeads {
+    margin-top: 24px;
+  }
+
+  .threeHead {
+    padding: 16px 16px 18px;
+  }
+
+  .threeHeadHinglish {
+    font-size: 15px;
+  }
+
+  .threeHeadTitle {
+    font-size: 23px;
+  }
+
+  .threeHeadLine {
+    margin-top: 8px;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .threeHeadFigure {
+    margin-top: 14px;
+    padding-top: 10px;
+    font-size: 29px;
+  }
+
+  .threeHeadLabel {
+    font-size: 13.5px;
+  }
+
+  .heads {
+    margin: 18px 0 20px;
+  }
+
+  .heads li {
+    padding: 10px 0;
+  }
+
+  .headTitle {
+    font-size: 20px;
+  }
+
+  .headTitle span {
+    font-size: 16px;
+  }
+
+  .headLine {
+    font-size: 15.5px;
+  }
+
+  .electionStats {
+    margin-top: 22px;
+  }
+
+  .electionStats div {
+    padding: 12px 12px 2px 0;
+  }
+
+  .electionStats dd {
+    font-size: 30px;
+  }
+
+  .electionStats dt {
+    font-size: 11px;
+  }
+
+  .subTitle {
+    margin-top: 44px;
+    padding-top: 18px;
+    font-size: 25px;
+  }
+
+  .officers {
+    margin-top: 14px;
+  }
+
+  .officers li {
+    padding: 11px 14px 12px;
+  }
+
+  .officerPost {
+    font-size: 11px;
+  }
+
+  .officerName {
+    margin-top: 4px;
+    font-size: 19px;
+  }
+
+  .committees {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .committees li {
+    padding: 14px 16px 15px;
+  }
+
+  .committeeName {
+    font-size: 20px;
+  }
+
+  .committeeLead {
+    font-size: 14.5px;
+  }
+
+  .committeeDoes {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  .members {
+    margin-top: 18px;
+  }
+
+  .membersNames {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .committeeNote {
+    margin-top: 18px;
+    font-size: 14.5px;
+  }
+
+  /* the works read as a list, not a grid of cards */
+  .works {
+    margin-top: 22px;
+    border-left: 0;
+  }
+
+  .work {
+    padding: 14px 0 16px;
+    background: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .workPeriod {
+    font-size: 11.5px;
+  }
+
+  .workTitle {
+    margin-top: 5px;
+    font-size: 22px;
+  }
+
+  .workHinglish {
+    font-size: 15.5px;
+  }
+
+  .workLine {
+    margin-top: 6px;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .spend {
+    margin-top: 22px;
+  }
+
+  .spendRow {
+    padding: 12px 0;
+  }
+
+  .spendName,
+  .spendValue {
+    font-size: 18px;
+  }
+
+  .spendTrack {
+    height: 10px;
+  }
+
+  .stats div {
+    padding: 13px 0 12px;
+  }
+
+  .stats dd {
+    font-size: 27px;
+  }
+
+  .stats p {
+    font-size: 14.5px;
+  }
+
+  .provisional {
+    margin-top: 22px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+  }
+
+  .chartValue {
+    font-size: 34px;
+  }
+
+  .chartNote {
+    font-size: 14.5px;
+  }
+
+  .chartCaption {
+    margin-top: 34px;
+  }
+
+  .statement {
+    margin-top: 22px;
+  }
+
+  .statementLabel {
+    font-size: 15.5px;
+  }
+
+  .statementAmount {
+    font-size: 18px;
+  }
+
+  .ways li {
+    padding: 12px 0;
+  }
+
+  .wayHead {
+    font-size: 20px;
+  }
+
+  .wayHead span {
+    font-size: 15.5px;
+  }
+
+  .wayLine {
+    font-size: 15.5px;
+  }
+
+  .fcra {
+    margin-top: 18px;
+    padding: 13px 14px;
+    font-size: 15px;
+  }
+
+  .notices {
+    margin-top: 22px;
+  }
+
+  .notice {
+    padding: 16px 0 18px;
+  }
+
+  .bigPhone {
+    margin-top: 14px;
+    font-size: 30px;
+  }
+
+  .figure figcaption {
+    font-size: 11.5px;
+  }
+
+  .registerName {
+    font-size: 20px;
+  }
+
+  .registerAlt {
+    font-size: 15.5px;
+  }
+
+  .footer {
+    padding: 34px 16px 28px;
+  }
+
+  .footerInner {
+    gap: 24px;
+  }
+
+  .footerCols {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 16px;
+  }
+
+  .footerCols div {
+    gap: 7px;
+  }
+
+  .footerCols a {
+    font-size: 15px;
+  }
+
+  .footerHead {
+    font-size: 11px;
+  }
+
+  .footerName {
+    font-size: 19px;
+  }
+
+  .footerAlt {
+    font-size: 14px;
+  }
+
+  .footerSmall {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+
+  .footerCredits {
+    margin-top: 28px;
+    font-size: 10.5px;
+  }
+}

@@ -1073,6 +1073,12 @@
   color: var(--ink-3);
 }
 
+/* --------------------------------------------------------------- dock */
+
+.dock {
+  display: none;
+}
+
 /* ------------------------------------------------------------ the turn */
 
 .turnWrap {
@@ -1144,7 +1150,7 @@
 @media (max-width: 760px) {
   .running {
     justify-content: flex-end;
-    padding: 8px 12px 7px;
+    padding: 7px 12px 6px;
     font-size: 10.5px;
   }
 
@@ -1153,12 +1159,35 @@
   }
 
   .head {
-    padding-top: 40px;
-    padding-bottom: 48px;
+    padding-top: 28px;
+    padding-bottom: 36px;
+  }
+
+  .headGrid {
+    gap: 26px;
   }
 
   .title {
-    font-size: clamp(38px, 10.5vw, 46px);
+    margin-top: 10px;
+    font-size: clamp(34px, 9.6vw, 42px);
+  }
+
+  .headActions {
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .headActions > * {
+    flex: 1 1 100%;
+  }
+
+  .more {
+    margin-top: 18px;
+    font-size: 12px;
+  }
+
+  .sectionTitleSm {
+    font-size: 24px;
   }
 
   .rules,
@@ -1167,6 +1196,28 @@
   .twoPlates,
   .turn {
     grid-template-columns: 1fr;
+  }
+
+  .rules {
+    margin-top: 22px;
+  }
+
+  .rules li {
+    padding: 14px 0 15px;
+  }
+
+  .ruleHead {
+    font-size: 20px;
+  }
+
+  .ruleText {
+    margin-top: 5px;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .ledgerSide {
+    padding: 16px 16px 14px;
   }
 
   .ledgerSide + .ledgerSide {
@@ -1178,76 +1229,340 @@
     grid-template-columns: 1fr;
   }
 
+  .ledgerFoot div {
+    padding: 12px 16px 14px;
+  }
+
   .ledgerFoot div + div {
     border-left: 0;
     border-top: 1px solid var(--rule);
   }
 
-  .tlAxis,
-  .tlRow {
-    grid-template-columns: 1fr;
-    gap: 8px;
+  /* the timeline: name and cost on one line, the bar beneath */
+  .timeline {
+    margin-top: 22px;
   }
 
-  .tlAxisCost,
-  .tlCost span {
+  .tlAxis,
+  .tlRow {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+
+  .tlAxis {
+    padding: 8px 0 6px;
+  }
+
+  .tlAxisLabel {
     display: none;
   }
 
-  .tlCost {
-    text-align: left;
-    font-size: 17px;
-    color: var(--ink-2);
+  .tlYears {
+    grid-column: 1 / -1;
+  }
+
+  .tlYears li {
+    font-size: 10.5px;
+    padding-left: 3px;
   }
 
   .tlYears li:nth-child(even) {
     font-size: 0;
   }
 
-  .nameplate {
-    padding: 20px 18px 6px;
+  .tlAxisCost {
+    display: none;
   }
 
-  .nameEn {
-    font-size: 25px;
+  .tlRow {
+    padding: 10px 0;
   }
 
-  .nameMr {
-    font-size: 25px;
+  .tlName {
+    font-size: 17px;
   }
 
-  .nameUr {
+  .tlName span {
+    display: inline;
+    margin-left: 8px;
+    font-size: 11px;
+  }
+
+  .tlTrack {
+    grid-column: 1 / -1;
+    height: 22px;
+  }
+
+  .tlBar {
+    top: 4px;
+    bottom: 4px;
+  }
+
+  .tlCost {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  .tlCost span {
+    display: none;
+  }
+
+  .workCost {
+    margin-top: 10px;
+    padding-top: 8px;
+    font-size: 20px;
+  }
+
+  .live {
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .liveWork {
+    padding: 16px 16px 18px;
+  }
+
+  .liveName {
+    font-size: 21px;
+  }
+
+  .liveFigures dd {
     font-size: 22px;
   }
 
+  .nameplate {
+    padding: 18px 16px 4px;
+  }
+
+  .nameplateSeal {
+    gap: 14px;
+  }
+
+  .nameEn {
+    font-size: 23px;
+  }
+
+  .nameMr {
+    margin-top: 8px;
+    font-size: 23px;
+  }
+
+  .nameUr {
+    font-size: 20px;
+  }
+
+  .fundTab {
+    min-height: 42px;
+    font-size: 14.5px;
+  }
+
   .receipt {
-    padding: 18px 16px 16px 28px;
+    padding: 16px 14px 14px 26px;
   }
 
   .receipt::before {
-    left: 12px;
+    left: 11px;
+  }
+
+  .receiptOrg {
+    font-size: 17px;
+  }
+
+  .receiptNo {
+    font-size: 11px;
   }
 
   .receiptLines > div {
-    grid-template-columns: 78px 1fr;
+    grid-template-columns: 70px 1fr;
+    padding: 7px 0 6px;
+  }
+
+  .receiptLines dd {
+    font-size: 16.5px;
+  }
+
+  .receiptFunds {
+    font-size: 14px;
+    gap: 2px 12px;
+  }
+
+  .receiptSays {
+    font-size: 15px;
   }
 
   .bankPlate {
-    padding: 18px 16px 16px;
+    padding: 16px 14px 14px;
   }
 
   .bankRows > div {
     grid-template-columns: 1fr auto;
+    padding: 8px 0;
   }
 
   .bankRows dt {
     grid-column: 1 / -1;
-    padding-bottom: 0;
+  }
+
+  .bankRows dd {
+    font-size: 16px;
+  }
+
+  .bankNo {
+    font-size: 17px;
+  }
+
+  .bankRule {
+    font-size: 14.5px;
+  }
+
+  .steps {
+    margin-top: 20px;
+  }
+
+  .steps li {
+    grid-template-columns: 34px 1fr;
+    gap: 10px;
+    padding: 12px 0;
+    font-size: 16px;
+  }
+
+  .steps li::before {
+    font-size: 26px;
+  }
+
+  .table {
+    font-size: 14.5px;
+  }
+
+  .table td:first-child {
+    font-size: 13px;
+    padding-right: 12px;
+  }
+
+  .plateBody {
+    padding: 16px 14px 14px;
+  }
+
+  .plateText {
+    font-size: 15px;
+  }
+
+  .books {
+    padding: 16px 16px 4px;
+  }
+
+  .passbookHead {
+    padding: 12px 14px 10px;
+  }
+
+  .passbookTable th,
+  .passbookTable td {
+    padding: 9px 14px;
+  }
+
+  .passbookTable td {
+    font-size: 14px;
+  }
+
+  .passbookTable td:last-child {
+    font-size: 16.5px;
+  }
+
+  .passbookFoot {
+    padding: 10px 14px 12px;
+  }
+
+  .stamp {
+    top: 52px;
+    right: 12px;
+  }
+
+  .can {
+    margin-top: 22px;
+  }
+
+  .can li {
+    padding: 16px 16px 18px;
+  }
+
+  .canHead {
+    font-size: 20px;
+  }
+
+  .canText {
+    margin-top: 6px;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .twoPlates {
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .twoPlates > div {
+    padding: 16px 16px 18px;
+  }
+
+  .small {
+    margin-top: 18px;
+    font-size: 14px;
+  }
+
+  .turn a {
+    padding: 18px 16px 20px;
   }
 
   .turn a + a {
     border-left: 0;
     border-top: 1px solid var(--rule);
+  }
+
+  .turnTitle {
+    font-size: 22px;
+  }
+
+  /* the dock: the two things a thumb reaches for */
+  .dock {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 28;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--paper);
+    border-top: 1px solid var(--ink);
+  }
+
+  .dock a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 54px;
+    padding: 0 12px;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .dockGive {
+    color: var(--paper);
+    background: var(--laterite);
+  }
+
+  .dockCall {
+    color: var(--paper);
+    background: var(--ink);
+    border-left: 1px solid var(--paper);
+  }
+
+  .docked {
+    padding-bottom: calc(54px + env(safe-area-inset-bottom));
   }
 }
 
