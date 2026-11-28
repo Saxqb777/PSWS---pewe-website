@@ -42,8 +42,7 @@ import {
   fyOf,
   todayIST,
   toPaise,
-  type Purpose,
-} from "@/lib/erp/labels";
+  type Purpose, FAMILY_PURPOSES } from "@/lib/erp/labels";
 import { toId, type FormState } from "@/lib/erp/form-state";
 import { readDetail, readGivers } from "@/lib/erp/details";
 import { portalOn } from "@/lib/erp/flags";
@@ -123,6 +122,9 @@ export async function saveMoneyIn(id: number | null, _: FormState, data: FormDat
     const was = await getMoneyIn(id);
     if (!was || was.cancelled_at) return { error: "This receipt was deleted, so it cannot be changed." };
     if (fyOf(f.on_date) !== was.fy) return { errors: { on_date: SAME_YEAR } };
+    // a closed month is locked for changes as it is for new entries
+    const lock = (await closedMessage(was.on_date)) ?? (await closedMessage(f.on_date));
+    if (lock) return { error: lock };
     const change_lines = moneyInChanges(was, f);
     if (!change_lines) return { error: "Nothing is different from the saved receipt." };
     const r = await askApproval(u, {
@@ -208,6 +210,9 @@ async function readMoneyOut(data: FormData): Promise<{
   const head = data.get("head");
   if (!isKey(HEADS, head)) errors.head = "Which money did it come out of? (Kis paise se?)";
   const head_other = readOther(data, "head", head, errors, "Type which money it came out of.");
+  // Zakat is given only as help to a family: never the office's own costs, bank charges or works
+  if (head === "zakat" && isKey(PURPOSES, purpose) && !FAMILY_PURPOSES.includes(purpose as Purpose))
+    errors.head = "Zakat can only be given as help to a family: medical, education, livelihood, emergency or a monthly stipend. Pick another fund.";
   const method = data.get("method");
   if (!isKey(METHODS, method)) errors.method = "How was it paid? (Kaise diya?)";
   const { method_other, bank_name } = readDetail(data, isKey(METHODS, method) ? method : null, errors, { abroad: false });
@@ -231,7 +236,8 @@ async function readMoneyOut(data: FormData): Promise<{
     request_id = toId(data.get("request_id"));
     if (request_id) {
       const req = await getRequest(request_id);
-      if (!req || req.family_id !== family_id) request_id = null;
+      // only a request the committee has approved can be paid against
+      if (!req || req.family_id !== family_id || req.status !== "approved") request_id = null;
     }
   }
 
@@ -281,6 +287,9 @@ export async function saveMoneyOut(id: number | null, _: FormState, data: FormDa
     const was = await getMoneyOut(id);
     if (!was || was.cancelled_at) return { error: "This payment was deleted, so it cannot be changed." };
     if (fyOf(f.on_date) !== was.fy) return { errors: { on_date: SAME_YEAR } };
+    // a closed month is locked for changes as it is for new entries
+    const lock = (await closedMessage(was.on_date)) ?? (await closedMessage(f.on_date));
+    if (lock) return { error: lock };
     const change_lines = await moneyOutChanges(was, f, newFamily);
     if (!change_lines) return { error: "Nothing is different from the saved payment." };
     const r = await askApproval(u, {
@@ -321,17 +330,21 @@ export async function askDelete(dir: "in" | "out" | "transfer", id: number, _: F
   const reason = readReason(data, errors, "Say why it should be deleted. The approvers read this. (Kyun?)");
   if (Object.keys(errors).length) return { errors };
   let summary: string | null = null;
+  let when = "";
   if (dir === "in") {
     const m = await getMoneyIn(id);
-    if (m && !m.cancelled_at) summary = inSummaryLine(m);
+    if (m && !m.cancelled_at) [summary, when] = [inSummaryLine(m), m.on_date];
   } else if (dir === "out") {
     const m = await getMoneyOut(id);
-    if (m && !m.cancelled_at) summary = outSummaryLine(m);
+    if (m && !m.cancelled_at) [summary, when] = [outSummaryLine(m), m.on_date];
   } else {
     const t = await getTransfer(id);
-    if (t && !t.cancelled_at) summary = transferSummaryLine(t);
+    if (t && !t.cancelled_at) [summary, when] = [transferSummaryLine(t), t.on_date];
   }
   if (!summary) return { error: "This has already been deleted." };
+  // a closed month is locked for deletions as it is for new entries
+  const lock = await closedMessage(when);
+  if (lock) return { error: lock };
   const entity = dir === "in" ? "money_in" : dir === "out" ? "money_out" : "transfer";
   const r = await askApproval(u, { entity, entity_id: id, entity_key: `${entity}:${id}`, action: "delete", summary, reason });
   if ("error" in r) return { error: r.error };

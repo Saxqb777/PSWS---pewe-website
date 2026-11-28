@@ -46,7 +46,11 @@ export function AutoRefresh({ every = 5000 }: { every?: number }) {
   const router = useRouter();
   useEffect(() => {
     const tick = () => {
-      if (document.visibilityState === "visible") router.refresh();
+      if (document.visibilityState !== "visible") return;
+      // not while someone is typing into a form on this page
+      const el = document.activeElement;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+      router.refresh();
     };
     const t = window.setInterval(tick, every);
     document.addEventListener("visibilitychange", tick);

@@ -15,8 +15,7 @@ import {
   requireUser,
   setupCodeOk,
   tryLogin,
-  redeemInvite,
-} from "@/lib/erp/auth";
+  redeemInvite, NEXT_OK } from "@/lib/erp/auth";
 import { clean, normalMemberNo, normalPhone } from "@/lib/erp/labels";
 import { portalOn } from "@/lib/erp/flags";
 import type { FormState } from "@/lib/erp/form-state";
@@ -38,7 +37,10 @@ export async function signIn(_: FormState, data: FormData): Promise<FormState> {
   if (!password) errors.password = "Type your password.";
   if (Object.keys(errors).length) return { errors };
   const r = await tryLogin(memberNo ? { member_no: memberNo } : { phone: phone! }, password);
-  if (r === "ok") redirect(homePath());
+  if (r === "ok") {
+    const next = String(data.get("next") ?? "");
+    redirect(NEXT_OK.test(next) ? next : homePath());
+  }
   if (r === "locked")
     return { error: "Too many wrong tries. Wait 15 minutes and try again. (15 minute ruk kar phir koshish kijiye.)" };
   if (r === "no-password")

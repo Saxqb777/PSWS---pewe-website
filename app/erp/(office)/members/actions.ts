@@ -85,6 +85,7 @@ async function askRemove(entity: "family" | "member" | "work", id: number, summa
 }
 
 export async function askRemoveMember(id: number, _: FormState, data: FormData): Promise<FormState> {
+  await requireUser("editor");
   const m = await getMember(id);
   if (!m || !m.active) return { error: "This member is already removed." };
   return askRemove("member", id, `member ${m.name}${m.lives_in ? ", " + m.lives_in : ""}`, data);

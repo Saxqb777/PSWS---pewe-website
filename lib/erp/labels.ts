@@ -405,8 +405,12 @@ export function showWhen(t: string | Date | null | undefined): string {
   return `${showDate(d.toISOString())}, ${h % 12 || 12}:${mm} ${h < 12 ? "am" : "pm"}`;
 }
 
-export const isDate = (s: unknown): s is string =>
-  typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+/** A real calendar day, written YYYY-MM-DD: 30 February is not one. */
+export const isDate = (s: unknown): s is string => {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === s;
+};
 
 /* ------------------------------------------------------------------ phones */
 

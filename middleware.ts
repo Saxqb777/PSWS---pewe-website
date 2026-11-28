@@ -17,7 +17,15 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(to);
   }
 
-  if (isOpenPath(pathname)) return NextResponse.next();
+  if (isOpenPath(pathname)) {
+    // the office and the portal sign people in themselves; they need to know where the person was going
+    if (pathname.startsWith("/erp")) {
+      const h = new Headers(req.headers);
+      h.set("x-erp-path", pathname + search);
+      return NextResponse.next({ request: { headers: h } });
+    }
+    return NextResponse.next();
+  }
 
   const cookie = req.cookies.get(GATE_COOKIE)?.value ?? "";
   if (cookie && digestsMatch(cookie, await expectedDigest())) {

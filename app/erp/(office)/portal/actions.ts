@@ -6,7 +6,7 @@ import { assignMemberNo, requireAccountant, requireUser, siteOrigin } from "@/li
 import { portalOn } from "@/lib/erp/flags";
 import { addPortalMember, closeAsk, confirmPledge, getAsk, messageDone, notePhoto, pledgeNotFound, voteAsk } from "@/lib/erp/portal";
 import { removeAskPhoto, savePicture } from "@/lib/erp/files";
-import { clean, cleanLong, normalPhone, toPaise } from "@/lib/erp/labels";
+import { clean, cleanLong, normalPhone, toPaise, isDate, todayIST } from "@/lib/erp/labels";
 import type { FormState } from "@/lib/erp/form-state";
 
 /** The office's side of the members' portal. */
@@ -40,7 +40,10 @@ export async function foundPayment(id: number, _: FormState, data: FormData): Pr
   const raw = data.get("rupees");
   const rupees = raw ? toPaise(raw) : null;
   if (raw && !rupees) return { errors: { rupees: "Type the rupees in numbers, e.g. 11250." } };
-  const r = await confirmPledge(u, id, rupees);
+  // dated the day the money reached the bank, as the statement shows it; what the member typed is the default
+  const onRaw = String(data.get("on_date") ?? "");
+  if (onRaw && (!isDate(onRaw) || onRaw > todayIST())) return { errors: { on_date: "Pick the day it reached the bank." } };
+  const r = await confirmPledge(u, id, rupees, onRaw || null);
   if ("error" in r) return { error: r.error };
   // the payment leaves the list, so the message goes on the page itself
   redirect(`/erp/portal?found=${encodeURIComponent(r.receipt_no)}`);

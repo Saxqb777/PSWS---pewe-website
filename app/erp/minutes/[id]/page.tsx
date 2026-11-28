@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { currentUser } from "@/lib/erp/auth";
+import { currentUser, loginPath } from "@/lib/erp/auth";
 import { meetingMinutes } from "@/lib/erp/minutes";
 import { toId } from "@/lib/erp/form-state";
 import { SOCIETY } from "@/lib/site";
@@ -15,9 +15,10 @@ export const metadata = { title: "Minutes", robots: { index: false, follow: fals
 /** A meeting's minutes on the Society's letterhead, for anyone signed in: members and the office. */
 export default async function MinutesPage({ params }: { params: Promise<{ id: string }> }) {
   const u = await currentUser();
-  if (!u) redirect("/erp/login");
-  const id = toId((await params).id);
-  const m = id ? await meetingMinutes(id) : null;
+  const raw = (await params).id;
+  if (!u) redirect(loginPath(`/erp/minutes/${raw}`));
+  const id = toId(raw);
+  const m = id ? await meetingMinutes(id, u.role === "member") : null;
   if (!m) notFound();
   const back = u.role === "member" ? { href: "/erp/me/notices", label: "← Notices" } : { href: "/erp/meetings", label: "← Meetings" };
 

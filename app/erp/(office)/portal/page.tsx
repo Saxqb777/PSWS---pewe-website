@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/erp/auth";
 import { portalOn } from "@/lib/erp/flags";
-import { ASK_YES_NEEDED, asksForApprover, officeAsks, openMessages, pledgeAmount, pledgesToCheck } from "@/lib/erp/portal";
-import { ASK_KINDS, HEADS, foreign, handlesMoney, howPaid, inr, labelOf, oneGiver, showDate, showWhen } from "@/lib/erp/labels";
+import { ASK_YES_NEEDED, asksForApprover, officeAsks, openMessages, pledgeAmount, pledgesToCheck, duplicateRefs } from "@/lib/erp/portal";
+import { ASK_KINDS, HEADS, foreign, handlesMoney, howPaid, inr, labelOf, oneGiver, showDate, showWhen, todayIST } from "@/lib/erp/labels";
 import { AmountInput, ErpForm, Field, Submit } from "@/components/erp/form";
 import { Empty, PageHead, Section } from "@/components/erp/ui";
+import { DateInput } from "@/components/erp/date-input";
 import styles from "@/components/erp/erp.module.css";
 import { foundPayment, messageIsDone, paymentNotFound } from "./actions";
 
@@ -24,6 +25,8 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
     officeAsks(["waiting"]),
     openMessages(),
   ]);
+  // the same payment number told twice, or already on a receipt: the Accountant is warned before making another
+  const dups = await duplicateRefs(toCheck.map((x) => x.reference));
 
   return (
     <>
@@ -95,7 +98,16 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
                   </>
                 )}
               </p>
-              {x.proof_id ? (
+              {dups.get(x.reference ?? "") && (
+                <p className={styles.err} style={{ margin: "0 0 10px" }}>
+                  Same payment number {x.reference}: {dups.get(x.reference ?? "")}. Check before making a receipt.
+                </p>
+              )}
+              {x.proof_id && !money ? (
+                <p className={styles.note} style={{ margin: "0 0 10px" }}>
+                  Screenshot attached. The Accountant sees it.
+                </p>
+              ) : x.proof_id ? (
                 <a href={`/erp/file/${x.proof_id}`} target="_blank" rel="noopener noreferrer" className={styles.proofBig}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- a private picture, served behind the sign-in */}
                   <img src={`/erp/file/${x.proof_id}`} alt={`Payment screenshot from ${x.member_name}`} loading="lazy" />
@@ -109,6 +121,9 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
               {money ? (
                 <>
                   <ErpForm action={foundPayment.bind(null, x.id)}>
+                    <Field label="Day it reached the bank" hint="As the statement shows it" name="on_date">
+                      <DateInput name="on_date" defaultValue={x.sent_on} max={todayIST()} />
+                    </Field>
                     {x.amount_paise == null && (
                       <AmountInput
                         name="rupees"

@@ -15,8 +15,7 @@ import {
   type MoneyIn,
   type MoneyInFields,
   type MoneyOut,
-  type MoneyOutFields,
-} from "./data";
+  type MoneyOutFields, settleRequest } from "./data";
 import { aboutRecipient, familyCode, payeeCode } from "./privacy";
 import {
   HEADS,
@@ -64,10 +63,18 @@ export async function isClosed(date: string): Promise<boolean> {
 }
 
 /** null when the date's month is open; otherwise what to tell the person. */
+/**
+ * null when an entry may be dated on this day. A closed month is locked, and so
+ * is every day before it: an entry slipped into an earlier open month would
+ * change the closed month's balances behind the figures it was closed on.
+ */
 export async function closedMessage(date: string): Promise<string | null> {
-  return (await isClosed(date))
-    ? `${showMonth(monthOf(date))} is closed. To add to it, ask to reopen it on the Accounts page (needs the approvers).`
-    : null;
+  const rows = await db()`SELECT max(month) AS m FROM erp_month WHERE status = 'closed'`;
+  const latest = rows[0]?.m ? String(rows[0].m) : null;
+  if (!latest || monthOf(date) > latest) return null;
+  if (await isClosed(date))
+    return `${showMonth(monthOf(date))} is closed. To add to it, ask to reopen it on the Accounts page (needs the approvers).`;
+  return `${showMonth(latest)} is closed, so nothing can be dated before it. To add to ${showMonth(monthOf(date))}, ask to reopen ${showMonth(latest)} on the Accounts page (needs the approvers).`;
 }
 
 export interface MonthRow {
@@ -541,7 +548,9 @@ export interface AskInput {
 export async function askApproval(u: User, a: AskInput): Promise<{ id: number } | { error: string }> {
   await expireOld();
   const approvers = await approverIds();
-  if (!approvers.length) return { error: "No approvers are set yet. Ask the website owner to set them." };
+  // two at least, so that no one can ask for a change and approve it alone
+  if (approvers.length < 2)
+    return { error: "At least two approvers must be set before a change or deletion can be asked for. Ask PSWS admin to set them." };
   const rows = await db()`
     INSERT INTO erp_approval (entity, entity_id, entity_key, action, summary, change_lines, changes, reason, approvers, asked_by,
                               expires_at)
@@ -589,6 +598,11 @@ export async function withdraw(u: User, id: number): Promise<string | null> {
   return null;
 }
 
+/** Approved, but the books no longer allow it: said in the history, and the entry is left as it is. */
+async function notDone(by: User, a: Approval, why: string) {
+  await logChange(by.id, "decided", "approval", a.id, `Approved by all ${a.needed}, but not done: ${why}`);
+}
+
 /** Does what every approver agreed to. */
 async function carryOut(by: User, a: Approval & { changes: unknown }) {
   const all = `with the approval of all ${a.needed}`;
@@ -597,6 +611,8 @@ async function carryOut(by: User, a: Approval & { changes: unknown }) {
     case "money_in:delete": {
       const m = await getMoneyIn(id);
       if (!m || m.cancelled_at) break;
+      const lock = await closedMessage(m.on_date);
+      if (lock) return notDone(by, a, lock);
       await cancelMoneyIn(by, id, `Deleted ${all}. Reason: ${a.reason}`);
       await addCorrection({ dir: "in", entity_id: id, no: m.receipt_no, what: "Deleted", before_paise: m.amount_paise, after_paise: 0, approval_id: a.id });
       break;
@@ -604,13 +620,19 @@ async function carryOut(by: User, a: Approval & { changes: unknown }) {
     case "money_out:delete": {
       const m = await getMoneyOut(id);
       if (!m || m.cancelled_at) break;
+      const lock = await closedMessage(m.on_date);
+      if (lock) return notDone(by, a, lock);
       await cancelMoneyOut(by, id, `Deleted ${all}. Reason: ${a.reason}`);
       await addCorrection({ dir: "out", entity_id: id, no: m.voucher_no, what: "Deleted", before_paise: m.amount_paise, after_paise: 0, approval_id: a.id });
+      // the request it paid is open again for the balance
+      if (m.request_id) await settleRequest(by.id, m.request_id);
       break;
     }
     case "transfer:delete": {
       const t = await getTransfer(id);
       if (!t || t.cancelled_at) break;
+      const lock = await closedMessage(t.on_date);
+      if (lock) return notDone(by, a, lock);
       await db()`UPDATE erp_transfer SET cancelled_at = now(), cancelled_by = ${by.id}, cancel_reason = ${`Deleted ${all}. Reason: ${a.reason}`}
                  WHERE id = ${id} AND cancelled_at IS NULL`;
       await addCorrection({ dir: "transfer", entity_id: id, no: t.transfer_no, what: "Deleted", before_paise: t.amount_paise, after_paise: 0, approval_id: a.id });
@@ -619,7 +641,11 @@ async function carryOut(by: User, a: Approval & { changes: unknown }) {
     case "money_in:change": {
       const m = await getMoneyIn(id);
       if (!m || m.cancelled_at) break;
+      const lockWas = await closedMessage(m.on_date);
+      if (lockWas) return notDone(by, a, lockWas);
       const f = a.changes as MoneyInFields;
+      const lockNow = await closedMessage(f.on_date);
+      if (lockNow) return notDone(by, a, lockNow);
       await updateMoneyIn(by, id, f);
       await addCorrection({ dir: "in", entity_id: id, no: m.receipt_no, what: a.change_lines ?? "Changed", before_paise: m.amount_paise, after_paise: f.amount_paise, approval_id: a.id });
       break;
@@ -627,7 +653,11 @@ async function carryOut(by: User, a: Approval & { changes: unknown }) {
     case "money_out:change": {
       const m = await getMoneyOut(id);
       if (!m || m.cancelled_at) break;
+      const lockWas = await closedMessage(m.on_date);
+      if (lockWas) return notDone(by, a, lockWas);
       const c = a.changes as { f: MoneyOutFields; newFamily: { name: string; place: string | null } | null };
+      const lockNow = await closedMessage(c.f.on_date);
+      if (lockNow) return notDone(by, a, lockNow);
       if (c.newFamily)
         c.f.family_id = await addFamily(by, {
           name: c.newFamily.name,

@@ -25,8 +25,10 @@ const pairs = (v: unknown): [string, string][] =>
   Array.isArray(v) ? v.filter((x) => Array.isArray(x) && x.length === 2).map((x) => [String(x[0]), String(x[1])]) : [];
 
 /** The minutes of one meeting, or null when it has none. */
-export async function meetingMinutes(meetingId: number): Promise<Minutes | null> {
-  const rows = await db()`SELECT minutes FROM erp_meeting WHERE id = ${meetingId} AND kind = 'meeting' AND minutes IS NOT NULL`;
+export async function meetingMinutes(meetingId: number, membersOnly = false): Promise<Minutes | null> {
+  // a member reads only the minutes the office marked for members; the office reads them all
+  const rows = await db()`SELECT minutes FROM erp_meeting WHERE id = ${meetingId} AND kind = 'meeting' AND minutes IS NOT NULL
+                          AND (${!membersOnly}::boolean OR for_website)`;
   const raw = rows[0]?.minutes as Record<string, unknown> | undefined;
   if (!raw || typeof raw !== "object") return null;
   const s = (k: string) => String(raw[k] ?? "");

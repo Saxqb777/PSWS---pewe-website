@@ -3,6 +3,7 @@ import { db, logChange, num } from "./db";
 import type { User } from "./auth";
 import { OFFICE_BEARERS } from "../committee";
 import {
+  showWhen,
   HEADS,
   KINDS,
   METHODS,
@@ -238,6 +239,20 @@ export async function payeeInWords(f: { paid_to: string; family_id: number | nul
   return payeeCode({ ...f, req_kind: (q?.kind as string) ?? null, req_hospital: (q?.hospital as string) ?? null });
 }
 
+/**
+ * A request is settled once what was paid against it reaches what was approved.
+ * A part payment leaves it approved, with the balance still to pay, and a
+ * cancelled payment opens it again.
+ */
+export async function settleRequest(userId: number, requestId: number) {
+  await db()`
+    UPDATE erp_request r SET
+      status = CASE WHEN paid.total >= coalesce(r.approved_paise, 0) THEN 'done' ELSE 'approved' END,
+      updated_at = now(), updated_by = ${userId}
+    FROM (SELECT coalesce(sum(amount_paise), 0) AS total FROM erp_money_out WHERE request_id = ${requestId} AND cancelled_at IS NULL) AS paid
+    WHERE r.id = ${requestId} AND r.status IN ('approved', 'done')`;
+}
+
 export async function addMoneyOut(u: User, f: MoneyOutFields): Promise<{ id: number; voucher_no: string }> {
   const fy = fyOf(f.on_date);
   const rows = await db()`
@@ -256,10 +271,7 @@ export async function addMoneyOut(u: User, f: MoneyOutFields): Promise<{ id: num
     FROM n
     RETURNING id, voucher_no`;
   const r = { id: num(rows[0].id), voucher_no: String(rows[0].voucher_no) };
-  if (f.request_id) {
-    await db()`UPDATE erp_request SET status = 'done', updated_at = now(), updated_by = ${u.id}
-               WHERE id = ${f.request_id} AND status IN ('waiting', 'approved')`;
-  }
+  if (f.request_id) await settleRequest(u.id, f.request_id);
   await logChange(u.id, "added", "money_out", r.id, outSummary(r.voucher_no, await payeeInWords(f), f));
   return r;
 }
@@ -379,7 +391,7 @@ export async function receiptsBetween(
   const rows = await db()`
     SELECT id, receipt_no, to_char(on_date, 'YYYY-MM-DD') AS on_date, from_name, amount_paise
     FROM erp_money_in WHERE cancelled_at IS NULL AND on_date BETWEEN ${from} AND ${to}
-    ORDER BY on_date DESC, receipt_no DESC LIMIT 500`;
+    ORDER BY on_date DESC, receipt_no DESC`;
   return rows.map((r) => ({
     id: num(r.id),
     receipt_no: String(r.receipt_no),
@@ -387,6 +399,27 @@ export async function receiptsBetween(
     from_name: String(r.from_name),
     amount_paise: num(r.amount_paise),
   }));
+}
+
+/** Received and paid for the same filter as the list, added up in the database: every row, not only the 500 shown. */
+export async function moneyTotals(f: MoneyFilter): Promise<{ in: number; out: number }> {
+  const like = f.q ? `%${f.q}%` : null;
+  const code = codeInSearch(f.q);
+  const rows = await db()`
+    SELECT
+      (SELECT coalesce(sum(amount_paise), 0) FROM erp_money_in
+        WHERE cancelled_at IS NULL AND fy = ${f.fy} AND ${f.dir} IN ('all', 'in')
+          AND (${f.month}::text IS NULL OR to_char(on_date, 'YYYY-MM') = ${f.month})
+          AND (${like}::text IS NULL OR from_name ILIKE ${like} OR receipt_no ILIKE ${like} OR coalesce(reference, '') ILIKE ${like}
+               OR coalesce(note, '') ILIKE ${like})) AS i,
+      (SELECT coalesce(sum(amount_paise), 0) FROM erp_money_out o
+        WHERE cancelled_at IS NULL AND fy = ${f.fy} AND ${f.dir} IN ('all', 'out')
+          AND (${f.month}::text IS NULL OR to_char(on_date, 'YYYY-MM') = ${f.month})
+          AND (${like}::text IS NULL OR voucher_no ILIKE ${like} OR coalesce(reference, '') ILIKE ${like}
+               OR ((${f.sees}::boolean OR (o.family_id IS NULL AND o.head <> 'zakat'))
+                   AND (paid_to ILIKE ${like} OR coalesce(note, '') ILIKE ${like}))
+               OR (${code}::bigint IS NOT NULL AND o.family_id = ${code}))) AS o`;
+  return { in: num(rows[0].i), out: num(rows[0].o) };
 }
 
 export async function listMoney(f: MoneyFilter): Promise<MoneyRow[]> {
@@ -630,7 +663,7 @@ export async function decideRequest(
   const rows = await db()`
     UPDATE erp_request SET status = ${d.approve ? "approved" : "declined"}, approved_paise = ${d.approve ? d.approved_paise : null},
       decided_on = ${d.decided_on}, decision_note = ${d.note}, updated_at = now(), updated_by = ${u.id}
-    WHERE id = ${id} AND status IN ('waiting', 'approved')
+    WHERE id = ${id} AND status = 'waiting'
     RETURNING kind, family_id`;
   if (!rows[0]) return;
   // a monthly stipend, once approved, is paid from then on by the stipend run
@@ -678,41 +711,43 @@ export async function payStipends(
   common: { on_date: string; head: Head; head_other: string | null; method: Method; reference: string | null },
 ): Promise<number> {
   if (!lines.length) return 0;
-  // leave out anyone already paid for this month
-  const paid = await db()`SELECT family_id FROM erp_money_out WHERE stipend_month = ${month} AND cancelled_at IS NULL`;
-  const already = new Set(paid.map((r) => num(r.family_id)));
-  const todo = lines.filter((l) => !already.has(l.family_id));
-  if (!todo.length) return 0;
-  const names = await db()`SELECT id, name FROM erp_family WHERE id = ANY(${todo.map((l) => l.family_id)}::bigint[])`;
-  const nameOf = new Map(names.map((r) => [num(r.id), String(r.name)]));
-
   const fy = fyOf(common.on_date);
-  const reserved = await db()`
-    INSERT INTO erp_counter (kind, fy, last_no) VALUES ('P', ${fy}, ${todo.length})
-    ON CONFLICT (kind, fy) DO UPDATE SET last_no = erp_counter.last_no + ${todo.length}
-    RETURNING last_no`;
-  const last = num(reserved[0].last_no);
-  const first = last - todo.length + 1;
-  const vouchers = todo.map((_, i) => `P/${fy}/${pad(first + i)}`);
   const note = `Monthly stipend for ${showMonth(month)}`;
-
+  const ids = lines.map((l) => l.family_id);
+  const amounts = lines.map((l) => l.amount_paise);
+  // one statement: only families on the stipend and not yet paid this month are taken, the payment numbers are
+  // drawn for exactly those rows, and no number is reserved that is not written
   const rows = await db()`
+    WITH want AS (
+      SELECT t.f, t.a, fam.name, row_number() OVER (ORDER BY t.f) AS i
+      FROM unnest(${ids}::bigint[], ${amounts}::bigint[]) AS t(f, a)
+      JOIN erp_family fam ON fam.id = t.f AND fam.active AND fam.stipend_active
+      WHERE t.a > 0
+        AND NOT EXISTS (SELECT 1 FROM erp_money_out m WHERE m.family_id = t.f AND m.stipend_month = ${month} AND m.cancelled_at IS NULL)
+    ),
+    n AS (
+      INSERT INTO erp_counter (kind, fy, last_no) VALUES ('P', ${fy}, (SELECT count(*) FROM want))
+      ON CONFLICT (kind, fy) DO UPDATE SET last_no = erp_counter.last_no + (SELECT count(*) FROM want)
+      RETURNING last_no
+    )
     INSERT INTO erp_money_out
       (voucher_no, fy, on_date, paid_to, amount_paise, head, head_other, purpose, method, reference, family_id, stipend_month,
        note, created_by)
-    SELECT v, ${fy}, ${common.on_date}, n, a, ${common.head}, ${common.head_other}, 'stipend', ${common.method}, ${common.reference},
-           f, ${month},
-           ${note}, ${u.id}
-    FROM unnest(${vouchers}::text[], ${todo.map((l) => nameOf.get(l.family_id) ?? "")}::text[],
-                ${todo.map((l) => l.amount_paise)}::bigint[], ${todo.map((l) => l.family_id)}::bigint[]) AS t(v, n, a, f)
+    SELECT 'P/' || ${fy} || '/' || lpad((n.last_no - (SELECT count(*) FROM want) + w.i)::text, 4, '0'),
+           ${fy}, ${common.on_date}, w.name, w.a, ${common.head}, ${common.head_other}, 'stipend', ${common.method}, ${common.reference},
+           w.f, ${month}, ${note}, ${u.id}
+    FROM want w, n
     ON CONFLICT (family_id, stipend_month) WHERE stipend_month IS NOT NULL AND cancelled_at IS NULL DO NOTHING
-    RETURNING amount_paise`;
+    RETURNING voucher_no, amount_paise, family_id`;
+  if (!rows.length) return 0;
   const total = rows.reduce((s, r) => s + num(r.amount_paise), 0);
+  const paidIds = rows.map((r) => num(r.family_id));
   // an approved request for a stipend is settled by its first payment
   await db()`UPDATE erp_request SET status = 'done', updated_at = now(), updated_by = ${u.id}
-             WHERE kind = 'stipend' AND status = 'approved' AND family_id = ANY(${todo.map((l) => l.family_id)}::bigint[])`;
+             WHERE kind = 'stipend' AND status = 'approved' AND family_id = ANY(${paidIds}::bigint[])`;
+  const vouchers = rows.map((r) => String(r.voucher_no)).sort();
   await logChange(u.id, "paid", "stipend", null,
-    `Monthly stipend for ${showMonth(month)}: ${rows.length} families, ${inr(total)} (${vouchers[0]} to ${vouchers[vouchers.length - 1]})`);
+    `Monthly stipend for ${showMonth(month)}: ${rows.length} families, ${inr(total)} (${vouchers[0]}${vouchers.length > 1 ? ` to ${vouchers[vouchers.length - 1]}` : ""})`);
   return rows.length;
 }
 
@@ -1120,13 +1155,13 @@ export async function sheet(kind: string, fy: string, month: string | null, sees
         WHERE fy = ${fy} AND (${m}::text IS NULL OR to_char(on_date, 'YYYY-MM') = ${m}) ORDER BY on_date, receipt_no`;
       return {
         columns: ["Receipt no", "Date", "From", "Place", "Mobile", "Amount (Rs)", "For", "How", "Number", "Sent from", "Collected from",
-          "Note", "Entered by", "Cancelled", "Why cancelled"],
-        rows: rows.map((r) => [r.receipt_no, r.d, r.from_name, r.from_place, csvPhone(r.from_phone), rupees(r.amount_paise),
+          "Note", "Entered by", "Cancelled", "Why cancelled", "Cancelled amount (Rs)"],
+        rows: rows.map((r) => [r.receipt_no, r.d, r.from_name, r.from_place, csvPhone(r.from_phone), rupees(r.cancelled ? 0 : r.amount_paise),
           labelOf(HEADS, r.head as string, r.head_other as string | null),
           howPaid(r.method as Method, r.method_other as string | null, r.bank_name as string | null), r.reference,
           fromAbroad(r.country as string | null, r.currency as string | null, r.sent_amount as string | null) || null,
           ((r.givers as string[] | null) ?? []).join(", ") || null, r.note, r.entered_by,
-          r.cancelled ? "Yes" : "", r.cancel_reason]),
+          r.cancelled ? "Yes" : "", r.cancel_reason, r.cancelled ? rupees(r.amount_paise) : null]),
       };
     }
     case "money-out": {
@@ -1140,7 +1175,7 @@ export async function sheet(kind: string, fy: string, month: string | null, sees
           LEFT JOIN erp_work w ON w.id = o.work_id LEFT JOIN erp_request q ON q.id = o.request_id
         WHERE fy = ${fy} AND (${m}::text IS NULL OR to_char(on_date, 'YYYY-MM') = ${m}) ORDER BY on_date, voucher_no`;
       return {
-        columns: ["Payment no", "Date", "Paid to", "Amount (Rs)", "For", "Out of", "How", "Number", "Family", "Work", "Monthly stipend for", "Note", "Entered by", "Cancelled", "Why cancelled"],
+        columns: ["Payment no", "Date", "Paid to", "Amount (Rs)", "For", "Out of", "How", "Number", "Family", "Work", "Monthly stipend for", "Note", "Entered by", "Cancelled", "Why cancelled", "Cancelled amount (Rs)"],
         rows: rows.map((r) => {
           // for anyone else, the people helped show by their code, and notes about them stay out
           const p = {
@@ -1151,12 +1186,13 @@ export async function sheet(kind: string, fy: string, month: string | null, sees
             req_hospital: (r.req_hospital as string) ?? null,
           };
           const hide = !sees && aboutRecipient(p);
-          return [r.voucher_no, r.d, sees ? r.paid_to : payeeCode(p), rupees(r.amount_paise),
+          return [r.voucher_no, r.d, sees ? r.paid_to : payeeCode(p), rupees(r.cancelled ? 0 : r.amount_paise),
             labelOf(PURPOSES, r.purpose as string, r.purpose_other as string | null),
             labelOf(HEADS, r.head as string, r.head_other as string | null),
             howPaid(r.method as Method, r.method_other as string | null, r.bank_name as string | null), r.reference,
             p.family_id == null ? null : sees ? r.family : familyCode(p.family_id), r.work,
-            r.stipend_month, hide ? null : r.note, r.entered_by, r.cancelled ? "Yes" : "", r.cancel_reason];
+            r.stipend_month, hide ? null : r.note, r.entered_by, r.cancelled ? "Yes" : "", r.cancel_reason,
+            r.cancelled ? rupees(r.amount_paise) : null];
         }),
       };
     }
@@ -1173,7 +1209,7 @@ export async function sheet(kind: string, fy: string, month: string | null, sees
       return {
         columns: ["Family", "Need", "Asked on", "Asked (Rs)", "Decision", "Decided on", "Approved (Rs)", "Paid (Rs)", "Details", "Note"],
         rows: rows.map((r) => [r.family_name, labelOf(KINDS, r.kind, r.kind_other), r.asked_on, rupees(r.asked_paise), r.status, r.decided_on,
-          rupees(r.approved_paise), rupees(r.paid_paise), r.details, r.decision_note]),
+          rupees(r.approved_paise), rupees(r.paid_paise), sees ? r.details : null, sees ? r.decision_note : null]),
       };
     }
     case "works": {
@@ -1201,7 +1237,7 @@ export async function sheet(kind: string, fy: string, month: string | null, sees
       const rows = await history(10000, null);
       return {
         columns: ["When", "Who", "Did", "What"],
-        rows: rows.map((r) => [new Date(r.at).toISOString(), r.who, r.action, r.summary]),
+        rows: rows.map((r) => [showWhen(r.at), r.who, r.action, r.summary]),
       };
     }
   }

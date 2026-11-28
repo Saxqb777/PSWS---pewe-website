@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMember } from "@/lib/erp/auth";
-import { ASK_YES_NEEDED, askCollectors, getAsk, isPublicKind, memberMaySee, myPledges, pledgeAmount } from "@/lib/erp/portal";
-import { ASK_KINDS, canDo, inr, oneGiver, showDate } from "@/lib/erp/labels";
+import { ASK_YES_NEEDED, askCollectors, getAsk, isPublicKind, memberMaySee, myPledges, pledgeAmount, askVotes } from "@/lib/erp/portal";
+import { ASK_KINDS, canDo, inr, oneGiver, showDate, todayIST } from "@/lib/erp/labels";
 import { toId } from "@/lib/erp/form-state";
 import { AskStatus, H2, PledgeStatus, Raised } from "@/components/erp/portal-ui";
 import { AutoRefresh, ShareAsk } from "@/components/erp/portal-client";
@@ -28,8 +28,9 @@ export default async function AskPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ sent?: string; gave?: string }>;
 }) {
-  const u = await requireMember();
-  const id = toId((await params).id);
+  const raw = (await params).id;
+  const u = await requireMember(`/erp/me/asks/${raw}`);
+  const id = toId(raw);
   const a = id ? await getAsk(id) : null;
   const office = u.role !== "member" && canDo(u.role, "editor");
   if (!a || !memberMaySee(a, u.id, office)) notFound();
@@ -39,7 +40,10 @@ export default async function AskPage({
   const canAddPhoto = asker && (a.status === "waiting" || a.status === "live" || a.status === "closed");
   const mine = pledges.filter((x) => x.ask_id === a.id);
   const open = a.status === "live" && isPublicKind(a.kind);
-  const ended = open && a.closes_on && a.closes_on < new Date().toISOString().slice(0, 10);
+  const ended = open && a.closes_on && a.closes_on < todayIST();
+  // when the approvers said no, the one who asked reads why
+  const noNotes =
+    asker && a.status === "declined" ? (await askVotes(a.id)).filter((v) => v.vote === "no" && v.note).map((v) => v.note!) : [];
   // a drive's money: in the bank, being checked, promised; and this member's own promises
   const shown = (a.status === "live" || a.status === "closed") && isPublicKind(a.kind);
   const [status, promises] = shown
@@ -143,7 +147,18 @@ export default async function AskPage({
       {a.status === "live" && a.kind === "help" && (
         <p className={styles.formDone}>Accepted by the approvers. The office will be in touch about the help.</p>
       )}
-      {a.status === "declined" && <p className={`${styles.banner} ${styles.bannerWarn}`}>The approvers did not approve this.</p>}
+      {a.status === "declined" && (
+        <div className={`${styles.banner} ${styles.bannerWarn}`}>
+          <p style={{ margin: 0 }}>The approvers did not approve this.</p>
+          {noNotes.length > 0 && (
+            <ul style={{ margin: "8px 0 0", paddingLeft: 18 }}>
+              {noNotes.map((n, i) => (
+                <li key={i}>{n}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {a.status === "closed" && a.closing_note && (
         <p className={p.done}>
           <b>How the money was spent:</b> {a.closing_note}

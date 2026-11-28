@@ -5,7 +5,7 @@ import { useState } from "react";
 import { HEADS, METHODS, inr, showMonth, todayIST } from "@/lib/erp/labels";
 import type { FormState } from "@/lib/erp/form-state";
 import type { StipendLine } from "@/lib/erp/data";
-import { ChoiceWithOther, Chips, ErpForm, Field, Submit } from "./form";
+import { ChoiceWithOther, Chips, ErpForm, Field, Submit, useFieldError } from "./form";
 import styles from "./erp.module.css";
 import { DateInput } from "./date-input";
 
@@ -92,6 +92,7 @@ export function StipendRun({
                     onChange={(e) => setAmounts((a) => ({ ...a, [l.family_id]: e.target.value }))}
                     style={{ minHeight: 44, fontSize: 17, border: 0, width: "100%", background: "transparent", fontFamily: "var(--mono)" }}
                   />
+                  <AmountProblem name={`amount_${l.family_id}`} />
                 </span>
               </div>
             </li>
@@ -160,4 +161,10 @@ function FundNote({ funds, head, total }: { funds: { head: string; left: number 
       )}
     </>
   );
+}
+
+/** The server's complaint about one family's amount, under that amount. */
+function AmountProblem({ name }: { name: string }) {
+  const problem = useFieldError(name);
+  return problem ? <span className={styles.err}>{problem}</span> : null;
 }

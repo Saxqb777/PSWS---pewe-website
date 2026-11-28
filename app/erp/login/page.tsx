@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { currentUser, hasAnyone, homePath, isDemo } from "@/lib/erp/auth";
+import { currentUser, hasAnyone, homePath, isDemo, NEXT_OK } from "@/lib/erp/auth";
 import { portalOn } from "@/lib/erp/flags";
 import { listPortalMembers } from "@/lib/erp/portal";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
@@ -13,13 +13,16 @@ import { getAccountant } from "@/lib/erp/control";
 
 export const metadata = { title: "Sign in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ first?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ first?: string; next?: string }> }) {
   // made fresh for every visit, never once at build time
   await connection();
   const demo = await isDemo();
   // in the demo, anyone can come back here to be someone else
   if (!demo && (await currentUser())) redirect(homePath());
-  const first = (await searchParams).first === "1";
+  const sp = await searchParams;
+  const first = sp.first === "1";
+  // where the person was going, when a link from WhatsApp brought them here
+  const next = sp.next && NEXT_OK.test(sp.next) ? sp.next : "";
   const empty = !(await hasAnyone());
   const portal = portalOn();
   const samples = demo ? (await listPortalMembers()).filter((m) => m.active) : [];
@@ -135,6 +138,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </ErpForm>
             ) : (
               <ErpForm action={signIn}>
+                {next && <input type="hidden" name="next" value={next} />}
                 <Field
                   label={portal ? "PSWS number or mobile number" : "Mobile number"}
                   hint={portal ? "E.g. PSWS-48213" : "From abroad, start with +"}

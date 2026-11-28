@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
-import { knownYears, listMoney } from "@/lib/erp/data";
+import { knownYears, listMoney, moneyTotals } from "@/lib/erp/data";
 import { getOpening, listCorrections, listMonths, placeBalances } from "@/lib/erp/books";
 import { clean, fyMonths, fyOf, inr, showMonth, todayIST, handlesMoney } from "@/lib/erp/labels";
 import { Empty, MoneyList, PageHead } from "@/components/erp/ui";
@@ -22,19 +22,20 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const dir = sp.dir === "in" || sp.dir === "out" ? sp.dir : "all";
   const q = clean(sp.q, 80);
   const sees = seesNames(u);
-  const [found, corrections, opening, places, monthRows] = await Promise.all([
+  const [found, corrections, opening, places, monthRows, sums] = await Promise.all([
     listMoney({ fy, month, dir, q, sees }),
     q ? Promise.resolve([]) : listCorrections(fy, month),
     getOpening(),
     placeBalances(),
     listMonths(),
+    moneyTotals({ fy, month, dir, q, sees }),
   ]);
   // help given to a family shows the family's code to anyone who may not see names
   const rows = found.map((r) => maskMoneyRow(r, sees));
   const closedRow = month ? monthRows.get(month) : undefined;
-  const live = rows.filter((r) => !r.cancelled);
-  const totalIn = live.filter((r) => r.dir === "in").reduce((s, r) => s + r.amount_paise, 0);
-  const totalOut = live.filter((r) => r.dir === "out").reduce((s, r) => s + r.amount_paise, 0);
+  // added up in the database over every entry that matches, not only the ones shown
+  const totalIn = sums.in;
+  const totalOut = sums.out;
   const qs = (d: string) => {
     const p = new URLSearchParams({ fy, dir: d });
     if (month) p.set("month", month);

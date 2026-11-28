@@ -132,7 +132,7 @@ export async function decideFamilyRequest(requestId: number, _: FormState, data:
   return {
     done: approve
       ? req.kind === "stipend"
-        ? `Approved. ${req.family_name} now gets a monthly stipend of ${inr(approved_paise)}.`
+        ? `Approved. ${seesNames(u) ? req.family_name : familyCode(req.family_id)} now gets a monthly stipend of ${inr(approved_paise)}.`
         : req.kind === "medical" && req.hospital
           ? `Approved. The Accountant pays ${req.hospital} directly, as per the bill.`
           : "Approved. Record the payment when the money is given."
@@ -201,6 +201,7 @@ async function askRemove(entity: "family" | "member" | "work", id: number, summa
 }
 
 export async function askRemoveFamily(id: number, _: FormState, data: FormData): Promise<FormState> {
+  await requireUser("editor");
   const f = await getFamily(id);
   if (!f || !f.active) return { error: "This family is already removed." };
   return askRemove("family", id, familyCode(f.id), data);

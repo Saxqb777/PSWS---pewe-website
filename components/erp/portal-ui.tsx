@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ASK_KINDS, ASK_STATUSES, PLEDGE_STATUSES, ago, inr, showDate, showMonth } from "@/lib/erp/labels";
+import { ASK_KINDS, ASK_STATUSES, PLEDGE_STATUSES, ago, inr, showDate, showMonth, todayIST } from "@/lib/erp/labels";
 import type { Ask, FeedLine, PassLine } from "@/lib/erp/portal";
 import p from "./portal.module.css";
 
@@ -70,7 +70,7 @@ export function Raised({ a }: { a: Ask }) {
 
 /** An ask in a list: what it is for, and how far it has got. */
 export function AskCard({ a, href }: { a: Ask; href: string }) {
-  const ended = a.status === "live" && a.closes_on && a.closes_on < new Date().toISOString().slice(0, 10);
+  const ended = a.status === "live" && a.closes_on && a.closes_on < todayIST();
   return (
     <Link href={href} className={p.ask}>
       <p className={`${p.askKind} ${a.kind === "zakat" ? p.zakat : ""}`}>

@@ -356,9 +356,10 @@ export async function withdrawAsk(u: User, id: number): Promise<string | null> {
 export async function closeAsk(u: User, id: number, note: string): Promise<string | null> {
   const a = await getAsk(id);
   if (!a || a.status !== "live") return "Only an open ask can be closed.";
-  await db()`
+  const done = await db()`
     UPDATE erp_ask SET status = 'closed', closed_at = now(), closed_by = ${u.id}, closing_note = ${note}
-    WHERE id = ${id} AND status = 'live'`;
+    WHERE id = ${id} AND status = 'live' RETURNING id`;
+  if (!done[0]) return "Only an open ask can be closed.";
   await logChange(u.id, "decided", "ask", id, `Closed the ask: ${a.title}, ${inr(a.raised_paise)} raised. ${note}`);
   if (isPublicKind(a.kind)) await addFeed("closed", id, `Closed: ${a.title}. ${inr(a.raised_paise)} raised. ${note}`);
   return null;
@@ -435,6 +436,23 @@ export const pledgeAmount = (p: Pledge) => (p.amount_paise != null ? inr(p.amoun
 export async function myPledges(memberId: number): Promise<Pledge[]> {
   const rows = await db().query(`${SELECT_PLEDGE} WHERE p.member_id = $1 ORDER BY p.created_at DESC LIMIT 100`, [memberId]);
   return rows.map(asPledge);
+}
+
+/** Of these payment numbers, the ones already on a receipt, or told to us twice: the same money, recorded again. */
+export async function duplicateRefs(refs: (string | null)[]): Promise<Map<string, string>> {
+  const want = [...new Set(refs.filter((r): r is string => !!r && /^\d{12}$/.test(r)))];
+  const out = new Map<string, string>();
+  if (!want.length) return out;
+  const rows = await db()`
+    SELECT r.ref,
+           (SELECT string_agg(receipt_no, ', ') FROM erp_money_in WHERE cancelled_at IS NULL AND reference = r.ref) AS receipts,
+           (SELECT count(*) FROM erp_pledge WHERE status IN ('waiting', 'confirmed') AND reference = r.ref) AS records
+    FROM unnest(${want}::text[]) AS r(ref)`;
+  for (const r of rows) {
+    if (r.receipts) out.set(String(r.ref), `already on receipt ${r.receipts}`);
+    else if (num(r.records) > 1) out.set(String(r.ref), "recorded twice");
+  }
+  return out;
 }
 
 export async function pledgesToCheck(): Promise<Pledge[]> {
@@ -533,23 +551,33 @@ export async function notePhoto(u: User, a: Ask) {
 
 /** For the cash book: "Collected by Ayaan from 10 people". */
 export const collectedFrom = (collector: string, people: number | null) =>
-  `Collected by ${collector}${people ? ` from ${people} ${people === 1 ? "person" : "people"}` : ""}`;
+  `${collector}, collected from ${people ? `${people} ${people === 1 ? "person" : "people"}` : "others"}`;
 
 /**
  * The PSWS Accountant found it in the bank: it becomes a numbered receipt, and
  * counts. A gift in another currency needs the rupees that arrived.
  */
+/** When a committee member holds the Accountant's account, that member: "nobody confirms their own gift" reaches them too. */
+async function holderOf(u: User): Promise<number | null> {
+  if (u.role !== "accountant") return null;
+  const rows = await db()`SELECT held_by FROM erp_user WHERE id = ${u.id}`;
+  return rows[0]?.held_by == null ? null : num(rows[0].held_by);
+}
+
 export async function confirmPledge(
   u: User,
   id: number,
   rupees: number | null = null,
+  onDate: string | null = null,
 ): Promise<{ receipt_no: string } | { error: string }> {
   const p = await getPledge(id);
   if (!p || p.status !== "waiting") return { error: "This has already been checked." };
-  if (p.member_id === u.id) return { error: "Nobody confirms their own gift." };
+  if (p.member_id === u.id || p.member_id === (await holderOf(u))) return { error: "Nobody confirms their own gift." };
   const amount = p.amount_paise ?? rupees;
   if (!amount) return { error: `Type the rupees that arrived in the bank for ${foreign(p.sent_amount, p.currency)}.` };
-  const closed = await closedMessage(p.sent_on);
+  // the receipt is dated the day the money reached the bank; what the member typed is the default
+  const on_date = onDate ?? p.sent_on;
+  const closed = await closedMessage(on_date);
   if (closed) return { error: closed };
   // claim it first, so it is turned into a receipt once only
   const claimed = await db()`
@@ -563,7 +591,7 @@ export async function confirmPledge(
   try {
     const forWhat = p.ask_title ? `For: ${p.ask_title}` : "Given through the members' portal";
     r = await addMoneyIn(u, {
-      on_date: p.sent_on,
+      on_date,
       from_name: giver ?? (p.collected ? collectedFrom(member?.name ?? p.member_name, p.people) : (member?.name ?? p.member_name)),
       from_phone: !giver && member?.phone && /^\d+$/.test(member.phone) ? member.phone : null,
       from_place: giver ? null : (member?.lives_in ?? null),
@@ -608,7 +636,7 @@ export async function confirmPledge(
 /** Not in the bank (yet): the member sees why, and can ask the Accountant. */
 export async function pledgeNotFound(u: User, id: number, note: string): Promise<string | null> {
   const p = await getPledge(id);
-  if (p?.member_id === u.id) return "Nobody checks their own gift.";
+  if (p && (p.member_id === u.id || p.member_id === (await holderOf(u)))) return "Nobody checks their own gift.";
   const rows = await db()`
     UPDATE erp_pledge SET status = 'not_found', checked_by = ${u.id}, checked_at = now(), check_note = ${note}
     WHERE id = ${id} AND status = 'waiting' RETURNING id`;

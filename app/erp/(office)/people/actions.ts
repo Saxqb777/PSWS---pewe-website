@@ -62,7 +62,8 @@ export async function updatePersonAction(id: number, _: FormState, data: FormDat
   // the office must always keep someone who can give access
   if (p.active && !active && (await adminCount()) <= 1)
     return { error: "This is the last person with access. Give someone else access first." };
-  await updatePerson(u, id, { name: name!, role: "admin", post, active });
+  // their role stays what it is: this form changes the name, the post and whether they still have access
+  await updatePerson(u, id, { name: name!, role: p.role, post, active });
   revalidatePath("/erp", "layout");
   return { done: active ? "Saved." : `${name} no longer has access, and has been signed out.` };
 }

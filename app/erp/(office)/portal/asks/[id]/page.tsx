@@ -5,6 +5,7 @@ import { portalOn } from "@/lib/erp/flags";
 import { ASK_YES_NEEDED, askReceipts, askVotes, getAsk, isPublicKind } from "@/lib/erp/portal";
 import { ASK_KINDS, ASK_STATUSES, HEADS, METHOD_SHORT, inr, showDate, showWhen } from "@/lib/erp/labels";
 import { toId } from "@/lib/erp/form-state";
+import { seesNames } from "@/lib/erp/privacy";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { Facts, PageHead, Section } from "@/components/erp/ui";
 import { PhotoForm } from "@/components/erp/portal-forms";
@@ -30,6 +31,8 @@ export default async function OfficeAsk({
   const sp = await searchParams;
   const [votes, receipts, photos] = await Promise.all([askVotes(a.id), askReceipts(a.id), askPhotos(a.id)]);
   const myVote = votes.find((v) => v.user_id === u.id);
+  // who the help is for is written in the private note: the approvers and those who see names, nobody else
+  const mayReadNote = seesNames(u) || votes.some((v) => v.user_id === u.id);
   const label = a.kind === "help" && a.status === "live" ? "Accepted" : ASK_STATUSES[a.status].en;
 
   return (
@@ -49,7 +52,7 @@ export default async function OfficeAsk({
           items={[
             ["Put out by", `${a.asked_by_name}, ${showWhen(a.asked_at)}`],
             ["Why (members read this)", a.story],
-            ["For the office only", a.private_note],
+            ["For the office only", a.private_note ? (mayReadNote ? a.private_note : "Private: the approvers and the Accountant see it.") : null],
             ["Needed", a.target_paise ? inr(a.target_paise) : null],
             ["Goes to", HEADS[a.head].en],
             ["Open until", a.closes_on ? showDate(a.closes_on) : null],

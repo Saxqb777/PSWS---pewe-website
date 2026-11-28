@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { requireMember } from "@/lib/erp/auth";
+import { notFound, redirect } from "next/navigation";
+import { currentUser, loginPath } from "@/lib/erp/auth";
+import { portalOn } from "@/lib/erp/flags";
 import { feed, publicAsks, yearAtAGlance } from "@/lib/erp/portal";
 import { ago, fyOf, inr, inrShort, todayIST } from "@/lib/erp/labels";
 import { Meter } from "@/components/erp/portal-ui";
@@ -11,7 +13,9 @@ export const metadata = { title: "Live" };
 
 /** For a TV or a projector at a meeting: the open asks, and what is coming in, as it comes in. */
 export default async function LiveScreen() {
-  await requireMember();
+  // it shows only what every member sees, so anyone signed in may put it up: the Accountant at a meeting included
+  if (!portalOn()) notFound();
+  if (!(await currentUser())) redirect(loginPath("/erp/live"));
   const [asks, lines, year] = await Promise.all([publicAsks("live"), feed(9), yearAtAGlance()]);
   const now = Date.now();
   return (

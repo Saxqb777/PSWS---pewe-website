@@ -109,6 +109,7 @@ export default async function FamilyPage({
                   </span>
                   {r.details && <span className={styles.rowMeta} style={{ whiteSpace: "pre-line" }}>{r.details}</span>}
                   {r.decision_note && <span className={styles.rowMeta}>Note: {r.decision_note}</span>}
+                  {r.detailsHidden && <span className={styles.rowMeta}>Private: what was written about this is seen by {WHO_SEES}.</span>}
                 </span>
                 {money && r.status === "approved" && r.kind !== "stipend" && (
                   <Link href={`/erp/money/out/new?request=${r.id}`} className={styles.btnQuiet}>

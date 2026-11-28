@@ -12,8 +12,7 @@ import {
   requireOwner,
   requireUser,
   siteOrigin,
-  workAsAccountant,
-} from "@/lib/erp/auth";
+  workAsAccountant, currentUser } from "@/lib/erp/auth";
 import {
   activeAdmins,
   clearPassword,
@@ -134,6 +133,9 @@ export async function switchToAccountantAction() {
 }
 
 export async function backToOwnerAction() {
+  // only from the Accountant's seat: the cookie alone opens nothing
+  const u = await currentUser();
+  if (!u || u.role !== "accountant") redirect("/erp/login");
   const who = await whoBehind();
   if (!(await backToOwner())) redirect("/erp/login");
   redirect(who?.owner ? "/erp/control" : "/erp");

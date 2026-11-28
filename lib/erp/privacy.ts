@@ -72,8 +72,13 @@ export function maskFamily<T extends { id: number; name: string; place: string |
   return sees ? f : { ...f, name: familyCode(f.id), place: null, phone: null, notes: null };
 }
 
-export function maskRequest<T extends { family_id: number; family_name: string }>(r: T, sees: boolean): T {
-  return sees ? r : { ...r, family_name: familyCode(r.family_id) };
+/** A request: the family's code for anyone else, and what was written about them kept back too. */
+export function maskRequest<T extends { family_id: number; family_name: string; details?: string | null; decision_note?: string | null }>(
+  r: T,
+  sees: boolean,
+): T & { detailsHidden: boolean } {
+  if (sees) return { ...r, detailsHidden: false };
+  return { ...r, family_name: familyCode(r.family_id), details: null, decision_note: null, detailsHidden: !!(r.details || r.decision_note) };
 }
 
 export function maskStipendLine<T extends { family_id: number; name: string; place: string | null }>(l: T, sees: boolean): T {

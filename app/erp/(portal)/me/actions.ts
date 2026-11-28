@@ -115,6 +115,7 @@ export async function sendPledge(askId: number | null, _: FormState, data: FormD
   if (askId) {
     const a = await getAsk(askId);
     if (!a || a.status !== "live" || !isPublicKind(a.kind)) return { error: "This appeal is not open any more." };
+    if (a.closes_on && a.closes_on < todayIST()) return { error: "This appeal has ended." };
     head = a.head;
   } else {
     const h = data.get("head");
@@ -155,9 +156,11 @@ export async function sendPledge(askId: number | null, _: FormState, data: FormD
   const promiseId = askId ? toId(String(data.get("promise_id") ?? "")) : null;
   if (promiseId && !(await openPromise(u.id, promiseId, askId!))) errors.promise_id = "That commitment is not open any more.";
   if (Object.keys(errors).length) return { errors };
-  const proof = await savePicture(u, data.get("proof"), "proof");
-  if (proof && "error" in proof) return { errors: { proof: proof.error } };
-  const pledgeId = await addPledge(u, {
+  let pledgeId: number;
+  try {
+    const proof = await savePicture(u, data.get("proof"), "proof");
+    if (proof && "error" in proof) return { errors: { proof: proof.error } };
+    pledgeId = await addPledge(u, {
     ask_id: askId,
     amount_paise: amount,
     head,
@@ -172,9 +175,13 @@ export async function sendPledge(askId: number | null, _: FormState, data: FormD
     people: g.people,
     givers: g.givers,
     givers_hidden: g.givers_hidden,
-    proof_id: proof?.id ?? null,
-  });
-  if (promiseId) await keepPromise(u.id, promiseId, askId!, pledgeId);
+      proof_id: proof?.id ?? null,
+    });
+    if (promiseId) await keepPromise(u.id, promiseId, askId!, pledgeId);
+  } catch {
+    // the form keeps what was typed; nothing was saved twice
+    return { error: "Could not save. Check the signal and tap “I have sent it” again." };
+  }
   const flag = collected ? "gave=1&collected=1" : "gave=1";
   redirect(askId ? `/erp/me/asks/${askId}?${flag}` : `/erp/me/passbook?${flag}`);
 }
@@ -246,6 +253,7 @@ export async function promiseGift(askId: number, _: FormState, data: FormData): 
   const u = await actingMember();
   const a = await getAsk(askId);
   if (!a || a.status !== "live" || !isPublicKind(a.kind)) return { error: "This appeal is not open any more." };
+  if (a.closes_on && a.closes_on < todayIST()) return { error: "This appeal has ended." };
   const errors: Record<string, string> = {};
   const someone = data.get("promise_who") === "someone";
   const giver_name = someone ? clean(data.get("promise_name"), 80) : null;

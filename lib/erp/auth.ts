@@ -58,6 +58,8 @@ export const passwordProblem = (pw: string) =>
 async function startSession(userId: number) {
   const token = randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
+  // sessions that ran out are swept away as new ones start
+  await db()`DELETE FROM erp_session WHERE expires_at < now() - interval '1 day'`;
   await db()`INSERT INTO erp_session (token_hash, user_id, expires_at) VALUES (${sha(token)}, ${userId}, ${expires})`;
   await db()`UPDATE erp_user SET last_login_at = now(), failed_logins = 0, locked_until = NULL WHERE id = ${userId}`;
   (await cookies()).set(SESSION_COOKIE, token, {
@@ -91,9 +93,26 @@ export async function currentUser(): Promise<User | null> {
 }
 
 /** For every office page and action: signed in, and allowed to do this. A member with only a portal goes to it. */
-export async function requireUser(need: Role = "viewer"): Promise<User> {
+/** A page under /erp that a sign-in may return to: nothing else, so the sign-in cannot be sent elsewhere. */
+export const NEXT_OK = /^\/erp\/[a-z0-9/?=&_-]*$/i;
+
+/** The sign-in page, remembering where the person was going, so a link from WhatsApp opens once they are in. */
+export const loginPath = (next: string | null) =>
+  next && NEXT_OK.test(next) && !next.startsWith("/erp/login") ? `/erp/login?next=${encodeURIComponent(next)}` : "/erp/login";
+
+/** Where the person was going: as given, or as the middleware wrote it on the request. */
+async function wherever(next: string | null): Promise<string | null> {
+  if (next) return next;
+  try {
+    return (await headers()).get("x-erp-path");
+  } catch {
+    return null;
+  }
+}
+
+export async function requireUser(need: Role = "viewer", next: string | null = null): Promise<User> {
   const u = await currentUser();
-  if (!u) redirect("/erp/login");
+  if (!u) redirect(loginPath(await wherever(next)));
   if (u.role === "member") redirect("/erp/me");
   if (!canDo(u.role, need)) redirect("/erp?denied=1");
   return u;
@@ -104,11 +123,11 @@ export async function requireUser(need: Role = "viewer"): Promise<User> {
  * The website's owner has no portal of their own, but can look at anyone's
  * from the control room, to help them: they then see that person's pages.
  */
-export async function requireMember(): Promise<User & { member_no: string }> {
+export async function requireMember(next: string | null = null): Promise<User & { member_no: string }> {
   // who it is first: reading the cookie keeps these pages from being built once, ahead of time
   const u = await currentUser();
   if (!portalOn()) notFound();
-  if (!u) redirect("/erp/login");
+  if (!u) redirect(loginPath(await wherever(next)));
   // the Accountant's account is for the books: it has no portal and gives nothing
   if (u.role === "accountant") redirect("/erp");
   if (u.phone === OWNER_PHONE) {
@@ -266,11 +285,25 @@ export async function assignMemberNo(userId: number): Promise<string> {
   throw new Error("Could not find a free member number");
 }
 
+/** Signing out ends this session, any session kept aside behind it, and forgets who was being looked at. */
 export async function endSession() {
   const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
-  if (token) await db()`DELETE FROM erp_session WHERE token_hash = ${sha(token)}`;
-  jar.delete({ name: SESSION_COOKIE, path: "/erp" });
+  for (const name of [SESSION_COOKIE, OWNER_BACK_COOKIE]) {
+    const token = jar.get(name)?.value;
+    if (token) await db()`DELETE FROM erp_session WHERE token_hash = ${sha(token)}`;
+    jar.delete({ name, path: "/erp" });
+  }
+  jar.delete({ name: LOOK_COOKIE, path: "/erp" });
+}
+
+/** One wrong try, counted in the database itself, so twenty tries at once cannot all read zero. Locks on the fifth. */
+async function wrongTry(userId: number): Promise<"locked" | "bad"> {
+  const rows = await db()`
+    UPDATE erp_user SET
+      locked_until = CASE WHEN failed_logins + 1 >= ${MAX_TRIES} THEN now() + make_interval(mins => ${LOCK_MINUTES}) ELSE locked_until END,
+      failed_logins = CASE WHEN failed_logins + 1 >= ${MAX_TRIES} THEN 0 ELSE failed_logins + 1 END
+    WHERE id = ${userId} RETURNING locked_until > now() AS locked`;
+  return rows[0]?.locked ? "locked" : "bad";
 }
 
 /* ------------------------------------------------------------ signing in */
@@ -299,13 +332,7 @@ export async function tryLogin(who: { phone: string } | { member_no: string }, p
     await startSession(num(u.id));
     return "ok";
   }
-  const tries = num(u.failed_logins) + 1;
-  if (tries >= MAX_TRIES) {
-    await db()`UPDATE erp_user SET failed_logins = 0, locked_until = now() + make_interval(mins => ${LOCK_MINUTES}) WHERE id = ${u.id}`;
-    return "locked";
-  }
-  await db()`UPDATE erp_user SET failed_logins = ${tries} WHERE id = ${u.id}`;
-  return "bad";
+  return wrongTry(num(u.id));
 }
 
 /* ------------------------------------------------------------ the first sign-in, with the Gmail on record */
@@ -327,19 +354,14 @@ export async function firstSignIn(phone: string, email: string, password: string
   if (u.has_password) return "done";
   if (!u.first_email) return "no-email";
   if (String(u.first_email) !== email.trim().toLowerCase()) {
-    const tries = num(u.failed_logins) + 1;
-    if (tries >= MAX_TRIES) {
-      await db()`UPDATE erp_user SET failed_logins = 0, locked_until = now() + make_interval(mins => ${LOCK_MINUTES}) WHERE id = ${u.id}`;
-      return "locked";
-    }
-    await db()`UPDATE erp_user SET failed_logins = ${tries} WHERE id = ${u.id}`;
-    return "bad";
+    return wrongTry(num(u.id));
   }
   const hash = await hashPassword(password);
   // only if still unset, so two tries at once cannot both win
   const set = await db()`UPDATE erp_user SET password_hash = ${hash} WHERE id = ${u.id} AND password_hash IS NULL RETURNING id`;
   if (!set[0]) return "done";
   if (portalOn()) await assignMemberNo(num(u.id));
+  await logChange(num(u.id), "access", "user", num(u.id), "Chose a password for the first time");
   await startSession(num(u.id));
   await db()`INSERT INTO erp_audit (user_id, action, entity, entity_id, summary)
              VALUES (${u.id}, 'access', 'person', ${u.id}, 'Signed in for the first time and chose a password')`;
@@ -462,7 +484,13 @@ function ownerKeyOk(key: string): boolean {
 }
 
 export async function ownerSignIn(key: string): Promise<"ok" | "bad" | "off"> {
-  if (!ownerKeyOk(key)) return "bad";
+  // the link gets the same five tries as a password: a wrong try counts on the owner's own row
+  const own = await db()`SELECT id, locked_until > now() AS locked FROM erp_user WHERE phone = ${OWNER_PHONE}`;
+  if (own[0]?.locked) return "bad";
+  if (!ownerKeyOk(key)) {
+    if (own[0]) await wrongTry(num(own[0].id));
+    return "bad";
+  }
   // made the first time the link is used; it has no phone and no password, so only the link opens it
   await db()`INSERT INTO erp_user (name, phone, role, post) VALUES ('Saaqib', ${OWNER_PHONE}, 'admin', 'Website owner')
              ON CONFLICT (phone) DO NOTHING`;
