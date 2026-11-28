@@ -1,6 +1,5 @@
 /**
- * Society constants — taken from the official letterhead and seal.
- * Anything here is REAL. Everything in mock-data.ts is invented.
+ * Society constants, taken from the official letterhead and seal.
  */
 
 export const SOCIETY = {
@@ -46,8 +45,5 @@ export const SOCIETY = {
   heroMode: "band" as "engraving" | "photo" | "photo-flat" | "band",
 } as const;
 
-/** Fiscal year the prototype is showing. */
+/** The financial year the public pages speak of. */
 export const FISCAL_YEAR = "2026–27";
-
-/** Every screen in the prototype is fed from mock-data.ts, not a database. */
-export const IS_PROTOTYPE = true;

@@ -1,56 +1,54 @@
 import Link from "next/link";
 import { SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
-import { GiveButton } from "@/components/give-panel";
 
 const COLUMNS = [
   {
     title: "The Society",
     hinglish: "Society",
     links: [
-      { href: "/about", label: "About & Committee" },
-      { href: "/accounts", label: "Accounts & Audit" },
-      { href: "/projects", label: "Village Projects" },
-      { href: "/login", label: "Members' Portal" },
+      { href: "/about", label: "About & the committee" },
+      { href: "/works", label: "Village Works" },
+      { href: "/accounts", label: "Accounts" },
+      { href: "/minutes", label: "Minutes of meetings" },
     ],
   },
   {
-    title: "Our Work",
-    hinglish: "Kaam",
+    title: "Give",
+    hinglish: "Zakat aur madad",
     links: [
-      { href: "/#urgent", label: "Flash Funds" },
-      { href: "/#campaigns", label: "Campaigns" },
-      { href: "/#zakat", label: "Zakat & Welfare" },
-      { href: "/#notices", label: "Notices" },
+      { href: "/give", label: "Zakat & Give" },
+      { href: "/give#how", label: "How to give" },
+      { href: "/#zakat", label: "What Zakat pays for" },
     ],
   },
   {
-    title: "Take Part",
-    hinglish: "Saath dijiye",
+    title: "Members",
+    hinglish: "Members",
     links: [
-      { href: "/#zakat", label: "Apply for Help" },
-      { href: "/#sponsors", label: "Sponsors" },
-      { href: "/#contact", label: "Contact" },
-      { href: "/#figures", label: "This Year's Figures" },
+      { href: "/members", label: "The members' portal" },
+      { href: "/erp/login", label: "Sign in" },
+      { href: "/erp", label: "The office" },
     ],
   },
 ];
 
-export function SiteFooter({ unlocked = true }: { unlocked?: boolean }) {
+export function SiteFooter() {
   return (
     <footer className="border-t-2 border-ink bg-paper-2">
       <div className="jali-band" />
 
       <div className="mx-auto max-w-[1320px] px-4 py-14 sm:px-8 lg:px-12">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          {/* Identity, in all three scripts as on the seal */}
           <div>
             <div className="flex items-start gap-4">
               <Seal size={58} />
               <div>
                 <div className="display text-[20px] leading-tight">{SOCIETY.name}</div>
                 <div className="marathi mt-1 text-[14.5px] text-ink-2">{SOCIETY.nameMarathi}</div>
-                <div dir="rtl" lang="ur" className="mt-1 text-[15.5px] text-ink-2">{SOCIETY.nameUrdu}</div>
+                <div dir="rtl" lang="ur" className="mt-1 text-[15.5px] text-ink-2">
+                  {SOCIETY.nameUrdu}
+                </div>
               </div>
             </div>
 
@@ -65,7 +63,12 @@ export function SiteFooter({ unlocked = true }: { unlocked?: boolean }) {
             </address>
 
             <div className="mt-6">
-              <GiveButton size="md" label="Zakat & Donation" />
+              <Link
+                href="/give"
+                className="inline-block border border-maroon bg-maroon px-6 py-3 text-[13px] font-semibold uppercase tracking-[0.1em] text-paper transition-colors hover:bg-maroon-dark"
+              >
+                Zakat &amp; Give
+              </Link>
             </div>
 
             <dl className="mt-7 space-y-1.5 border-t border-rule pt-4">
@@ -84,7 +87,7 @@ export function SiteFooter({ unlocked = true }: { unlocked?: boolean }) {
             </dl>
           </div>
 
-          {unlocked && COLUMNS.map((col) => (
+          {COLUMNS.map((col) => (
             <div key={col.title}>
               <h3 className="label label-brass border-b border-rule pb-2">{col.title}</h3>
               <p className="mt-2 text-[13.5px] italic text-ink-3">{col.hinglish}</p>
@@ -103,18 +106,11 @@ export function SiteFooter({ unlocked = true }: { unlocked?: boolean }) {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-rule pt-6 text-[13.5px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {SOCIETY.foundedYear}–2026 {SOCIETY.name}. Registered under the
-            Maharashtra Public Trusts Act, 1950 and the Societies Registration Act.
+            © {SOCIETY.foundedYear}–2026 {SOCIETY.name}. Registered under the Maharashtra Public Trusts Act, 1950 and the Societies
+            Registration Act.
           </p>
           <p className="num">{SOCIETY.website}</p>
         </div>
-
-        <p className="mt-4 border border-rule-strong bg-paper px-4 py-3 text-[13.5px] leading-relaxed text-ink-2">
-          <strong className="font-semibold">This is a working prototype.</strong>{" "}
-          Every member, amount, receipt and request shown here is invented sample
-          data used to demonstrate the layout. No live records, payments or
-          personal information are held on this site.
-        </p>
       </div>
     </footer>
   );

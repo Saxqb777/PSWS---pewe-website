@@ -1,48 +1,11 @@
 import { isDemo } from "@/lib/erp/auth";
 import { readerOn } from "@/lib/erp/screenshot";
-import { BankBox, type BankDetails } from "./bank-box";
+import { BankBox } from "./bank-box";
+import { bankDetails, shareText, upiId } from "@/lib/erp/bank";
 import p from "./portal.module.css";
 
-/**
- * Where a member sends money: PSWS's own account, never a person's. The bank
- * details and the UPI ID are set in the Vercel project settings
- * (PSWS_BANK_ACCOUNT_NAME, PSWS_BANK_NAME, PSWS_BANK_ACCOUNT_NO,
- * PSWS_BANK_IFSC, PSWS_UPI_ID), so no account details are ever written into
- * this public repository. Only signed-in members reach these pages, and the
- * demo shows none at all, so nobody pays real money to a sample.
- */
-function bankDetails(): BankDetails | null {
-  const accountName = process.env.PSWS_BANK_ACCOUNT_NAME?.trim();
-  const bank = process.env.PSWS_BANK_NAME?.trim();
-  const accountNo = process.env.PSWS_BANK_ACCOUNT_NO?.trim();
-  const ifsc = process.env.PSWS_BANK_IFSC?.trim();
-  return accountName && bank && accountNo && ifsc ? { accountName, bank, accountNo, ifsc } : null;
-}
-
-/** The details as the committee sends them on WhatsApp. */
-function shareText(b: BankDetails): string {
-  return [
-    "Please deposit/send your contribution to:",
-    "",
-    "🏦 Account Name :",
-    b.accountName,
-    "",
-    "🏛 Bank :",
-    b.bank,
-    "",
-    "💼 Current A/C # :",
-    b.accountNo,
-    "",
-    "🔖 IFSC Code :",
-    b.ifsc,
-    "",
-    "🤝 Kindly share payment screenshot/details",
-    "after transfer for confirmation.",
-  ].join("\n");
-}
-
 export async function PayTo() {
-  const upi = process.env.PSWS_UPI_ID?.trim();
+  const upi = upiId();
   const bank = bankDetails();
   const demo = await isDemo();
   return (
