@@ -1,191 +1,269 @@
-import { PageHead, Container, Section, Panel, Stat, SectionHead, DefRow, Provisional, Onward, Ledger, Th, Td } from "@/components/ui/primitives";
 import { SOCIETY } from "@/lib/site";
-import { ELEVEN_YEARS, STATEMENT, YEARLY_COLLECTION } from "@/lib/record";
-import { rupees, rupeesShort } from "@/lib/format";
+import { ELEVEN_YEARS, STATEMENT } from "@/lib/record";
+import { rupees } from "@/lib/format";
+import { lakh } from "@/components/pewe/places";
 import { HEADS, PURPOSES, inr, labelOf, showDate } from "@/lib/erp/labels";
 import { publicAccountsOn, publicFigures } from "@/lib/erp/public-figures";
+import { Statement } from "@/components/pewe/statement";
+import { YearsChart } from "@/components/pewe/years-chart";
+import pewe from "@/components/pewe/pewe.module.css";
+import p from "@/components/site/pages.module.css";
 
 export const metadata = { title: "Accounts" };
 export const dynamic = "force-dynamic";
 
 export default async function AccountsPage() {
   const live = publicAccountsOn() ? await publicFigures() : null;
-  const maxYear = Math.max(...YEARLY_COLLECTION.map((y) => y.amount));
 
   return (
     <>
-      <PageHead
-        overline="Accounts"
-        title="Where the money goes."
-        hinglish="Paisa kahan gaya, poora hisaab"
-        lede="Totals only, never a name. What is verified is shown as fact; what the office has given from memory is marked approximate until the audited statements settle it."
-      />
-
-      {/* ---------------- THIS YEAR, FROM THE OFFICE ---------------- */}
-      <Section>
-        {live ? (
-          <>
-            <SectionHead
-              overline={`Financial year ${live.fy}`}
-              title="This year, live from the office."
-              hinglish="Is saal ka hisaab"
-              lede={`Every receipt and payment since ${showDate(live.from)}, added up by fund and by purpose, as the Society's office system holds them today.`}
-            />
-            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              <Stat label="Received" value={inr(live.receivedTotal)} sub={`${live.gifts} receipts since ${showDate(live.from)}`} tone="pine" />
-              <Stat label="Paid out" value={inr(live.paidTotal)} sub="Help, fees, hospital bills and works" tone="maroon" />
-              <Stat label="Households on monthly help" value={String(live.stipendFamilies)} sub="Paid to their own bank account" />
-              <Stat label="Families helped this year" value={String(live.familiesHelped)} sub="Medical, education, livelihood, emergency, monthly" tone="brass" />
-            </div>
-            <div className="mt-10 grid gap-10 lg:grid-cols-2">
-              <div>
-                <div className="label label-brass">Received, by fund</div>
-                <Ledger className="mt-3">
-                  <thead>
-                    <tr>
-                      <Th>Fund</Th>
-                      <Th align="right">Amount</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {live.received.map((r) => (
-                      <tr key={r.head}>
-                        <Td>{labelOf(HEADS, r.head, null)}</Td>
-                        <Td align="right" mono>
-                          {inr(r.paise)}
-                        </Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Ledger>
-              </div>
-              <div>
-                <div className="label label-brass">Paid out, by purpose</div>
-                <Ledger className="mt-3">
-                  <thead>
-                    <tr>
-                      <Th>What for</Th>
-                      <Th align="right">Amount</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {live.paid.map((r) => (
-                      <tr key={r.purpose}>
-                        <Td>{labelOf(PURPOSES, r.purpose, null)}</Td>
-                        <Td align="right" mono>
-                          {inr(r.paise)}
-                        </Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Ledger>
-              </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <SectionHead
-              overline="Financial year 2026–27"
-              title="This year's accounts are being verified."
-              hinglish="Is saal ka hisaab jaanch mein hai"
-              lede="The Society moved its books into its own office system in November 2026. Every bank entry since 1 April 2026 is being checked line by line by the PSWS Accountant and the Treasurer against the bank statements. When that is done, this page shows the year's totals live from the office: received by fund, paid by purpose, families helped."
-            />
-            <div className="mt-8">
-              <Onward href="/members" label="Members see the accounts in their portal" />
-            </div>
-          </>
-        )}
-      </Section>
-
-      {/* ---------------- LATEST STATEMENT, REAL ---------------- */}
-      <section className="border-y-2 border-ink bg-paper-2">
-        <Container className="py-14 sm:py-16">
-          <SectionHead
-            overline="From the bank statement"
-            title={`What went out, ${STATEMENT.from} to ${STATEMENT.to}.`}
-            hinglish="Bank statement se"
-            lede="The Society's current-account statement for two months, added up by head. Real figures, from the bank. No names or account numbers are kept here."
-          />
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
-            <div>
-              <Stat label="Paid out in the two months" value={rupees(STATEMENT.paidOut)} sub={`${STATEMENT.returnedCheques} cheques that came back are not counted`} tone="maroon" />
-              <dl className="mt-8">
-                {STATEMENT.heads.map((h) => (
-                  <DefRow key={h.key} term={h.label}>
-                    <span className="num">{rupees(h.amount)}</span>
-                    <span className="block text-[13.5px] text-ink-3">{h.note}</span>
-                  </DefRow>
-                ))}
-              </dl>
-            </div>
-            <div>
-              <Panel>
-                <div className="p-6">
-                  <div className="label label-brass">Monthly help</div>
-                  <div className="num mt-2 text-[27px] leading-none text-ink">{STATEMENT.stipendHouseholds} households</div>
-                  <p className="mt-3 text-[15px] leading-[1.65] text-ink-2">
-                    Between {rupees(STATEMENT.stipendRange[0])} and {rupees(STATEMENT.stipendRange[1])} a month each, paid by bank
-                    transfer to the household&apos;s own account on about the same day every month. About{" "}
-                    {rupeesShort(STATEMENT.heads[0].amount / 2 + STATEMENT.heads[2].amount / 2)} a month in all.
-                  </p>
-                </div>
-              </Panel>
+      <section className={`${pewe.section} ${p.head}`}>
+        <div className={p.headGrid}>
+          <div>
+            <p className={pewe.eyebrow}>Accounts · Paisa kahan gaya, poora hisaab</p>
+            <h1 className={p.title}>
+              Where the money went, <em>to the rupee.</em>
+            </h1>
+            <p className={pewe.text}>
+              Totals only, never a name. What is verified is shown as fact. What the office has given from memory is
+              marked approximate until the audited statements settle it.
+            </p>
+            <div className={p.headActions}>
+              <a className={pewe.primary} href="#statement">
+                From the bank statement ↓
+              </a>
+              <a className={pewe.secondary} href="/give">
+                Zakat &amp; Donation
+              </a>
             </div>
           </div>
-        </Container>
-      </section>
-
-      {/* ---------------- ELEVEN YEARS, PROVISIONAL ---------------- */}
-      <Section>
-        <SectionHead
-          overline="Since 2015"
-          title="Eleven years, year by year."
-          hinglish="Gyarah saal ka hisaab"
-          lede="What the village put in each year since the Society was registered, as the office remembers it. Approximate until the audited statements are in."
-        />
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
-          <figure>
-            <figcaption className="label label-brass">Collected each year · rupees</figcaption>
-            <div className="mt-6 flex h-64 items-end gap-1.5 border-b-2 border-ink">
-              {YEARLY_COLLECTION.map((y) => (
-                <div key={y.year} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                  <span className="num text-[11px] text-ink-2">{rupeesShort(y.amount)}</span>
-                  <div className="w-full" style={{ height: `${(y.amount / maxYear) * 86}%`, backgroundColor: "var(--color-mark-1)" }} title={`${y.year}: ${rupees(y.amount)}`} />
-                </div>
-              ))}
-            </div>
-            <div className="flex gap-1.5">
-              {YEARLY_COLLECTION.map((y) => (
-                <div key={y.year} className="num flex-1 pt-2 text-center text-[10.5px] leading-tight text-ink-3">
-                  {y.year.slice(0, 4)}
-                </div>
-              ))}
-            </div>
-            <Provisional>Approximate, from the office · pending audit</Provisional>
-          </figure>
-          <div>
-            <Stat label="Collected, eleven years" value={rupees(ELEVEN_YEARS.collected)} sub="Sum of the years shown" tone="maroon" provisional />
-            <div className="mt-6">
-              <Stat label="Direct family support" value={rupees(ELEVEN_YEARS.familySupportTenYears)} sub="Housing, livelihood, medical and education over ten years" tone="brass" provisional />
-            </div>
-            <p className="mt-7 border-l-2 border-brass bg-paper-2 px-4 py-3.5 text-[14.5px] leading-[1.65] text-ink-2">
-              The office has separately put the eleven-year total nearer {rupeesShort(ELEVEN_YEARS.officeStatedTotal)}. That does not yet
-              reconcile with the year-by-year figures shown here. Both stay on record until the old statements settle it; this page
-              never shows a total it cannot source.
-            </p>
+          <div className={`${pewe.plate} ${p.books}`}>
+            <p className={p.plateTitle}>State of the books</p>
+            <dl className={pewe.facts}>
+              <div>
+                <dt>This year, 2026–27</dt>
+                <dd>{live ? "Live from the office" : "Being verified"}</dd>
+              </div>
+              <div>
+                <dt>Bank statement</dt>
+                <dd>Aug–Sep 2026 added up</dd>
+              </div>
+              <div>
+                <dt>Eleven years</dt>
+                <dd>Approximate, pending audit</dd>
+              </div>
+              <div>
+                <dt>Audited statements</dt>
+                <dd>To be put up</dd>
+              </div>
+              <div>
+                <dt>Names of families helped</dt>
+                <dd>Never published</dd>
+              </div>
+            </dl>
           </div>
         </div>
-      </Section>
+      </section>
 
-      {/* ---------------- AUDIT ---------------- */}
-      <section className="border-t-2 border-ink bg-paper-2">
-        <Container className="py-14 sm:py-16">
-          <SectionHead
-            overline="Audit"
-            title="Audited statements."
-            lede={`The Society is registered as a public trust (${SOCIETY.registrationNo}) and as a society (${SOCIETY.societyRegNo}). Its audited statements will be put up here as they are filed, for anyone to download. Until then, members may ask the office for a copy.`}
-          />
-        </Container>
+      {/* ------------------------------------------------ this year */}
+      <section className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div>
+          {live ? (
+            <>
+              <p className={pewe.eyebrow}>Financial year {live.fy} · Is saal ka hisaab</p>
+              <h2 className={pewe.sectionTitle}>This year, live from the office.</h2>
+              <p className={pewe.text}>
+                Every receipt and payment since {showDate(live.from)}, added up by fund and by purpose, as the
+                Society&rsquo;s office system holds them today.
+              </p>
+              <div className={p.ledger}>
+                <div className={p.ledgerSide}>
+                  <p className={p.ledgerHead}>
+                    <span>Receipts</span>
+                    <span>by fund</span>
+                  </p>
+                  <ul className={p.ledgerRows}>
+                    {live.received.map((r) => (
+                      <li key={r.head}>
+                        <span>{labelOf(HEADS, r.head, null)}</span>
+                        <span>{inr(r.paise)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className={p.ledgerTotal}>
+                    <span>Received</span>
+                    <span>{inr(live.receivedTotal)}</span>
+                  </p>
+                </div>
+                <div className={p.ledgerSide}>
+                  <p className={p.ledgerHead}>
+                    <span>Payments</span>
+                    <span>by purpose</span>
+                  </p>
+                  <ul className={p.ledgerRows}>
+                    {live.paid.map((r) => (
+                      <li key={r.purpose}>
+                        <span>{labelOf(PURPOSES, r.purpose, null)}</span>
+                        <span>{inr(r.paise)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className={p.ledgerTotal}>
+                    <span>Paid out</span>
+                    <span>{inr(live.paidTotal)}</span>
+                  </p>
+                </div>
+                <dl className={p.ledgerFoot}>
+                  <div>
+                    <dt>Receipts issued</dt>
+                    <dd>{live.gifts}</dd>
+                  </div>
+                  <div>
+                    <dt>Households on monthly help</dt>
+                    <dd>{live.stipendFamilies}</dd>
+                  </div>
+                  <div>
+                    <dt>Families helped this year</dt>
+                    <dd>{live.familiesHelped}</dd>
+                  </div>
+                </dl>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className={pewe.eyebrow}>Financial year 2026–27 · Is saal ka hisaab jaanch mein hai</p>
+              <h2 className={pewe.sectionTitle}>This year&rsquo;s accounts are being verified.</h2>
+              <p className={pewe.text}>
+                The Society moved its books into its own office system in November 2026. Every bank entry since 1 April
+                2026 is being checked line by line by the PSWS Accountant and the Treasurer against the bank statements.
+              </p>
+              <p className={pewe.text}>
+                When that is done, this page shows the year live from the office: received by fund, paid by purpose,
+                households on monthly help, families helped. Members already see the accounts in their portal.
+              </p>
+              <a className={p.more} href="/members">
+                The members&rsquo; portal →
+              </a>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ the bank statement */}
+      <section id="statement" className={pewe.section}>
+        <div>
+          <p className={pewe.eyebrow}>From the bank statement · Bank statement se</p>
+          <h2 className={pewe.sectionTitle}>
+            What went out, {STATEMENT.from} to {STATEMENT.to}.
+          </h2>
+          <p className={pewe.text}>
+            The Society&rsquo;s current-account statement for two months, added up by head. Real figures, from the bank.
+            Point at a part of the bar to read what it was.
+          </p>
+          <Statement />
+          <div className={pewe.accounts} style={{ alignItems: "start", marginTop: 48 }}>
+            <dl className={pewe.stats}>
+              <div>
+                <dt>Monthly help</dt>
+                <dd>{STATEMENT.stipendHouseholds} households</dd>
+                <p>
+                  Between {rupees(STATEMENT.stipendRange[0])} and {rupees(STATEMENT.stipendRange[1])} a month each, paid by
+                  bank transfer to the household&rsquo;s own account on about the same day every month.
+                </p>
+              </div>
+              <div>
+                <dt>School and college fees</dt>
+                <dd>{rupees(STATEMENT.heads[1].amount)}</dd>
+                <p>{STATEMENT.heads[1].note}.</p>
+              </div>
+            </dl>
+            <dl className={pewe.stats}>
+              <div>
+                <dt>A month of stipends</dt>
+                <dd>≈ {lakh(STATEMENT.heads[0].amount / 2 + STATEMENT.heads[2].amount / 2)}</dd>
+                <p>Stipends and the bulk transfers made with them, over the two months, halved.</p>
+              </div>
+              <div>
+                <dt>Not counted</dt>
+                <dd>{STATEMENT.returnedCheques} cheques</dd>
+                <p>Returned unpaid by the payee&rsquo;s bank and left out of the total.</p>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ eleven years */}
+      <section className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div>
+          <p className={pewe.eyebrow}>Since 2015 · Gyarah saal ka hisaab</p>
+          <h2 className={pewe.sectionTitle}>Eleven years, year by year.</h2>
+          <p className={pewe.text}>
+            What the village put in each year since the Society was registered, as the office remembers it. Everything
+            collected in a year was spent inside that year. Nothing is carried forward.
+          </p>
+          <div className={pewe.accounts}>
+            <YearsChart />
+            <dl className={pewe.stats}>
+              <div>
+                <dt>Collected, eleven years</dt>
+                <dd>{rupees(ELEVEN_YEARS.collected)}</dd>
+                <p>The sum of the years shown</p>
+              </div>
+              <div>
+                <dt>Direct family support</dt>
+                <dd>{rupees(ELEVEN_YEARS.familySupportTenYears)}</dd>
+                <p>Housing, livelihood, medical and education, over ten years</p>
+              </div>
+              <div>
+                <dt>Carried forward</dt>
+                <dd>Nil</dd>
+                <p>Each year&rsquo;s collection is spent that year</p>
+              </div>
+            </dl>
+          </div>
+          <p className={pewe.provisional}>
+            All figures are the office&rsquo;s own, approximate, and pending audit. The office has also put the eleven-year
+            total nearer ₹3 crore; that does not yet match the yearly figures, so this page shows only the years until the
+            audited statements settle it.
+          </p>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ audit */}
+      <section className={pewe.section}>
+        <div className={pewe.split}>
+          <div>
+            <p className={pewe.eyebrow}>Audit · Audit ki report</p>
+            <h2 className={pewe.sectionTitle}>Audited statements.</h2>
+            <p className={pewe.text}>
+              The Society is registered as a public trust ({SOCIETY.registrationNo}) and as a society (
+              {SOCIETY.societyRegNo}). Its audited statements will be put up here as they are filed, for anyone to
+              download. Until then, members may ask the office for a copy.
+            </p>
+          </div>
+          <div className={`${pewe.plate} ${p.plateBody}`}>
+            <p className={p.plateTitle}>Who checks the books</p>
+            <dl className={pewe.facts} style={{ marginTop: 12 }}>
+              <div>
+                <dt>Every receipt</dt>
+                <dd>The PSWS Accountant, against the bank</dd>
+              </div>
+              <div>
+                <dt>Every change</dt>
+                <dd>The committee&rsquo;s approvers, in writing</dd>
+              </div>
+              <div>
+                <dt>Every year</dt>
+                <dd>The Society&rsquo;s auditor</dd>
+              </div>
+              <div>
+                <dt>Any time</dt>
+                <dd>Every member, in the portal</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
       </section>
     </>
   );

@@ -1,0 +1,63 @@
+import { SOCIETY } from "@/lib/site";
+import { Seal } from "@/components/seal";
+import pewe from "@/components/pewe/pewe.module.css";
+
+/** The front page's footer, pointing at the pages. */
+export function SiteFooter() {
+  return (
+    <footer className={pewe.footer}>
+      <div className={pewe.footerInner}>
+        <div>
+          <div className={pewe.footerId}>
+            <Seal size={56} />
+            <div>
+              <p className={pewe.footerName}>{SOCIETY.name}</p>
+              <p className={pewe.footerAlt}>{SOCIETY.nameMarathi}</p>
+              <p className={pewe.footerAlt} dir="rtl" lang="ur">
+                {SOCIETY.nameUrdu}
+              </p>
+            </div>
+          </div>
+          <p className={pewe.footerSmall}>
+            {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
+            <br />
+            <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>
+          </p>
+          <p className={pewe.footerSmall}>
+            Public Trust Reg. {SOCIETY.registrationNo} · Society Reg. {SOCIETY.societyRegNo} · Est. {SOCIETY.foundedYear}
+          </p>
+        </div>
+        <nav className={pewe.footerCols} aria-label="More">
+          <div>
+            <p className={pewe.footerHead}>
+              The Society <span>Society</span>
+            </p>
+            <a href="/">Pewe, the front page</a>
+            <a href="/about">Who we are</a>
+            <a href="/about#committee">The committee</a>
+            <a href="/works">Our work</a>
+            <a href="/accounts">Accounts</a>
+          </div>
+          <div>
+            <p className={pewe.footerHead}>
+              Take part <span>Saath dijiye</span>
+            </p>
+            <a href="/give#zakat">Ask for help</a>
+            <a href="/give">Zakat &amp; Donation</a>
+            <a href="/give#how">Bank details and UPI</a>
+            <a href="/#notices">Notices</a>
+            <a href="/#contact">Contact</a>
+          </div>
+          <div>
+            <p className={pewe.footerHead}>
+              Members <span>Members</span>
+            </p>
+            <a href="/members">The members&rsquo; portal</a>
+            <a href="/erp/login">Sign in</a>
+            <a href="/minutes">Minutes</a>
+          </div>
+        </nav>
+      </div>
+    </footer>
+  );
+}

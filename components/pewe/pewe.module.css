@@ -1245,6 +1245,38 @@
   border-color: var(--laterite);
 }
 
+/* a page of the book, read on from a section of the front page */
+.more {
+  display: inline-block;
+  margin-top: 26px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+}
+
+.more:hover {
+  color: var(--laterite);
+  border-color: var(--laterite);
+}
+
+.moreOnInk {
+  color: var(--paper);
+  border-color: rgba(238, 241, 239, 0.6);
+}
+
+.moreOnInk:hover {
+  color: #e4a487;
+  border-color: #e4a487;
+}
+
+.moreLine {
+  margin: 0;
+}
+
 /* ------------------------------------------------------------ register */
 
 .register {

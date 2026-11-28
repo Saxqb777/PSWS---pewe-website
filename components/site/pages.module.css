@@ -1,0 +1,1259 @@
+/*
+ * The inner pages of the site: the pages of the Society's book. The front
+ * page is the cover. These borrow its tokens (pewe.module.css, .site) and add
+ * only what a page needs: a running head, a page title, one plate each, and
+ * the turn of the page at the foot.
+ */
+
+/* --------------------------------------------------------- running head */
+
+.running {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px var(--edge) 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.running span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.running b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.navOn {
+  background: var(--paper-2);
+  box-shadow: inset 0 -3px 0 var(--laterite);
+}
+
+/* ----------------------------------------------------------- page head */
+
+.head {
+  padding-top: 64px;
+  padding-bottom: 72px;
+}
+
+/* the page opens: the words first, then the plate */
+.headGrid > * {
+  animation: headIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.headGrid > * + * {
+  animation-delay: 0.15s;
+}
+
+@keyframes headIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.headGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 64px;
+  align-items: end;
+}
+
+.title {
+  margin: 16px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(42px, 5.2vw, 74px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--laterite);
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.more {
+  display: inline-block;
+  margin-top: 26px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--ink);
+}
+
+.more:hover {
+  color: var(--laterite);
+  border-color: var(--laterite);
+}
+
+.sectionTitleSm {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------ nameplate */
+
+.nameplate {
+  padding: 28px 30px 10px;
+}
+
+.nameplateSeal {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.nameEn {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.nameMr {
+  margin: 12px 0 0;
+  font-family: var(--font-tiro-marathi), var(--serif);
+  font-size: 30px;
+  line-height: 1.3;
+}
+
+.nameUr {
+  margin: 4px 0 0;
+  font-size: 26px;
+  line-height: 1.7;
+}
+
+/* ---------------------------------------------------------------- rules */
+
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 56px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+
+.rules li {
+  padding: 22px 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ruleHead {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.ruleText {
+  margin: 8px 0 0;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------- timeline */
+
+.timeline {
+  margin: 44px 0 0;
+  border-top: 1px solid var(--ink);
+}
+
+.tlAxis,
+.tlRow {
+  display: grid;
+  grid-template-columns: 250px 1fr 120px;
+  gap: 24px;
+  align-items: center;
+}
+
+.tlAxis {
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.tlAxisLabel,
+.tlAxisCost {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tlAxisCost {
+  text-align: right;
+}
+
+.tlYears {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tlYears li {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  border-left: 1px solid var(--rule);
+  padding-left: 5px;
+}
+
+.tlRow {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tlRow:hover .tlBar {
+  background: var(--laterite);
+}
+
+.tlName {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+.tlName span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.tlTrack {
+  position: relative;
+  height: 30px;
+  background-image: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px calc(100% / 12));
+}
+
+.tlBar {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: calc(var(--from) / 12 * 100%);
+  width: calc(var(--span) / 12 * 100%);
+  background: var(--ink);
+  transform-origin: left;
+  animation: tlGrow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 80ms);
+  transition: background-color 0.2s ease;
+}
+
+.tlBarOn {
+  -webkit-mask-image: linear-gradient(to right, #000 78%, transparent);
+  mask-image: linear-gradient(to right, #000 78%, transparent);
+}
+
+@keyframes tlGrow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.tlCost {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 21px;
+  text-align: right;
+  font-variant-numeric: lining-nums;
+}
+
+.tlCost span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tlNote {
+  margin: 14px 0 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.workCost {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  font-family: var(--serif);
+  font-size: 24px;
+  color: var(--laterite);
+  font-variant-numeric: lining-nums;
+  border-top: 1px solid var(--rule);
+}
+
+.workCost span {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* running works from the office */
+
+.live {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liveWork {
+  padding: 22px 24px 24px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.liveMeta {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--laterite);
+}
+
+.liveName {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.livePlace {
+  margin: 4px 0 0;
+  font-size: 15.5px;
+  color: var(--ink-3);
+}
+
+.liveFigures {
+  display: flex;
+  gap: 28px;
+  margin: 18px 0 0;
+}
+
+.liveFigures dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.liveFigures dd {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.liveTrack {
+  height: 10px;
+  margin-top: 16px;
+  background: var(--paper-2);
+}
+
+.liveFill {
+  height: 100%;
+  background: var(--laterite);
+}
+
+/* -------------------------------------------------------------- receipt */
+
+.fundTabs {
+  display: flex;
+  margin: 0 0 14px;
+  border: 1px solid var(--ink);
+}
+
+.fundTab {
+  flex: 1;
+  min-height: 46px;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  cursor: pointer;
+}
+
+.fundTab + .fundTab {
+  border-left: 1px solid var(--ink);
+}
+
+.fundTab:hover {
+  background: var(--paper-2);
+}
+
+.fundTabOn,
+.fundTabOn:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.receipt {
+  position: relative;
+  padding: 22px 26px 20px 36px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+/* the perforation to the counterfoil */
+.receipt::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  border-left: 1px dashed var(--ink-3);
+}
+
+.receiptTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.receiptOrg {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.receiptOrg small {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.receiptNo {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: right;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.receiptNo b {
+  font-weight: 500;
+  color: var(--laterite);
+}
+
+.receiptLines {
+  margin: 16px 0 0;
+}
+
+.receiptLines > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 9px 0 7px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.receiptLines dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.receiptLines dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 18.5px;
+  line-height: 1.3;
+  transition: color 0.3s ease;
+}
+
+.receiptBlank {
+  color: var(--ink-3);
+  letter-spacing: 0.1em;
+}
+
+.receiptFunds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-family: var(--sans);
+  font-size: 15px;
+}
+
+.receiptFund::before {
+  content: "☐ ";
+  color: var(--ink-3);
+}
+
+.receiptFundOn::before {
+  content: "☑ ";
+  color: var(--laterite);
+}
+
+.receiptFundOn {
+  font-weight: 500;
+}
+
+.receiptFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 18px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.receiptSign {
+  text-align: right;
+}
+
+.receiptSign b {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.receiptSays {
+  margin: 14px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------- bank plate */
+
+.bankPlate {
+  padding: 22px 24px 20px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--paper);
+}
+
+.bankTitle {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.bankRows {
+  margin: 10px 0 0;
+}
+
+.bankRows > div {
+  display: grid;
+  grid-template-columns: 112px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bankRows dt {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.bankRows dd {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.bankNo {
+  font-family: var(--mono);
+  font-size: 18px;
+  letter-spacing: 0.05em;
+}
+
+.copy {
+  min-height: 32px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.copy:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.bankRule {
+  margin: 16px 0 0;
+  padding: 11px 14px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  border-left: 3px solid var(--laterite);
+  background: var(--paper-2);
+}
+
+.bankRule b {
+  color: var(--ink);
+}
+
+.bankAsk {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.bankAsk a {
+  color: var(--ink);
+}
+
+/* numbered steps: a real sequence, pay then send then receive */
+
+.steps {
+  counter-reset: step;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 14px;
+  padding: 16px 0;
+  font-size: 17.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  font-family: var(--serif);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--laterite);
+}
+
+.steps b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.stepsOnInk {
+  border-top-color: rgba(238, 241, 239, 0.5);
+}
+
+.stepsOnInk li {
+  color: rgba(238, 241, 239, 0.8);
+  border-bottom-color: rgba(238, 241, 239, 0.18);
+}
+
+.stepsOnInk li::before {
+  color: #e4a487;
+}
+
+.stepsOnInk b {
+  color: var(--paper);
+}
+
+.inkActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  align-items: center;
+}
+
+/* ---------------------------------------------------------------- table */
+
+.table {
+  width: 100%;
+  margin: 14px 0 0;
+  border-collapse: collapse;
+  font-size: 15.5px;
+}
+
+.table th {
+  padding: 8px 0;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--ink);
+}
+
+.table td {
+  padding: 9px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.table td:first-child {
+  padding-right: 18px;
+  font-family: var(--mono);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.plateBody {
+  padding: 22px 24px 20px;
+}
+
+.plateTitle {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.plateText {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* --------------------------------------------------------------- ledger */
+
+.ledger {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 40px 0 0;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.ledgerSide {
+  padding: 20px 24px 18px;
+}
+
+.ledgerSide + .ledgerSide {
+  border-left: 1px solid var(--ink);
+}
+
+.ledgerHead {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+  border-bottom: 1px solid var(--ink);
+}
+
+.ledgerRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledgerRows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  font-size: 16.5px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledgerRows li span:last-child,
+.ledgerTotal span:last-child {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.ledgerTotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 16.5px;
+  font-weight: 500;
+  border-top: 3px double var(--ink);
+}
+
+.ledgerTotal span:last-child {
+  font-size: 25px;
+}
+
+.ledgerFoot {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--ink);
+}
+
+.ledgerFoot div {
+  padding: 16px 24px 18px;
+}
+
+.ledgerFoot div + div {
+  border-left: 1px solid var(--rule);
+}
+
+.ledgerFoot dt {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.ledgerFoot dd {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.books {
+  padding: 24px 28px 8px;
+}
+
+/* ------------------------------------------------------------- passbook */
+
+.passbook {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.passbookHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--ink);
+}
+
+.passbookHead b {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.passbookTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.passbookTable th {
+  padding: 8px 18px;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--ink-3);
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.passbookTable td {
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.passbookTable td:first-child {
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.passbookTable th:last-child,
+.passbookTable td:last-child {
+  text-align: right;
+}
+
+.passbookTable td:last-child {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.passbookHow {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.passbookFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.passbookFoot b {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.stamp {
+  position: absolute;
+  top: 58px;
+  right: 16px;
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--laterite);
+  border: 1px solid var(--laterite);
+  transform: rotate(-7deg);
+  background: rgba(238, 241, 239, 0.85);
+}
+
+/* ------------------------------------------------------------ can-do */
+
+.can {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+}
+
+.can li {
+  padding: 24px 24px 26px;
+  background: var(--paper);
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.canHead {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.canText {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.twoPlates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 36px 0 0;
+}
+
+.twoPlates > div {
+  padding: 24px 26px 26px;
+}
+
+.twoPlates .plateTitle + p {
+  margin-top: 10px;
+}
+
+.plateActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.small {
+  margin: 28px 0 0;
+  max-width: 60em;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------ the turn */
+
+.turnWrap {
+  border-top: 1px solid var(--ink);
+}
+
+.turn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.turn a {
+  display: block;
+  padding: 30px var(--edge) 32px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.turn a + a {
+  text-align: right;
+  border-left: 1px solid var(--rule);
+}
+
+.turn a:hover .turnTitle {
+  color: var(--laterite);
+}
+
+.turnLabel {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.turnTitle {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 27px;
+  line-height: 1.15;
+  transition: color 0.2s ease;
+}
+
+/* ------------------------------------------------------- middle widths */
+
+@media (max-width: 1040px) {
+  .headGrid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .tlAxis,
+  .tlRow {
+    grid-template-columns: 180px 1fr 100px;
+    gap: 16px;
+  }
+
+  .can {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --------------------------------------------------------------- phone */
+
+@media (max-width: 760px) {
+  .running {
+    justify-content: flex-end;
+    padding: 8px 12px 7px;
+    font-size: 10.5px;
+  }
+
+  .running span:first-child {
+    display: none;
+  }
+
+  .head {
+    padding-top: 40px;
+    padding-bottom: 48px;
+  }
+
+  .title {
+    font-size: clamp(38px, 10.5vw, 46px);
+  }
+
+  .rules,
+  .ledger,
+  .can,
+  .twoPlates,
+  .turn {
+    grid-template-columns: 1fr;
+  }
+
+  .ledgerSide + .ledgerSide {
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+
+  .ledgerFoot {
+    grid-template-columns: 1fr;
+  }
+
+  .ledgerFoot div + div {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .tlAxis,
+  .tlRow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .tlAxisCost,
+  .tlCost span {
+    display: none;
+  }
+
+  .tlCost {
+    text-align: left;
+    font-size: 17px;
+    color: var(--ink-2);
+  }
+
+  .tlYears li:nth-child(even) {
+    font-size: 0;
+  }
+
+  .nameplate {
+    padding: 20px 18px 6px;
+  }
+
+  .nameEn {
+    font-size: 25px;
+  }
+
+  .nameMr {
+    font-size: 25px;
+  }
+
+  .nameUr {
+    font-size: 22px;
+  }
+
+  .receipt {
+    padding: 18px 16px 16px 28px;
+  }
+
+  .receipt::before {
+    left: 12px;
+  }
+
+  .receiptLines > div {
+    grid-template-columns: 78px 1fr;
+  }
+
+  .bankPlate {
+    padding: 18px 16px 16px;
+  }
+
+  .bankRows > div {
+    grid-template-columns: 1fr auto;
+  }
+
+  .bankRows dt {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  .turn a + a {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tlBar,
+  .headGrid > * {
+    animation: none;
+  }
+}

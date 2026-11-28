@@ -1,13 +1,17 @@
-import Link from "next/link";
-import { PageHead, Container, Section, Panel, SectionHead, Onward, Ledger, Th, Td, DefRow } from "@/components/ui/primitives";
 import { SOCIETY } from "@/lib/site";
 import { STATEMENT } from "@/lib/record";
 import { ZAKAT_HEADS } from "@/components/pewe/content";
+import { crore, lakh } from "@/components/pewe/places";
+import { ELEVEN_YEARS } from "@/lib/record";
 import { SLAB_ROWS, NOT_COVERED } from "@/lib/erp/zakat";
 import { bankDetails, officeWhatsApp, upiId, whatsAppHref } from "@/lib/erp/bank";
 import { rupees } from "@/lib/format";
+import { Receipt } from "@/components/site/receipt";
+import { Copy } from "@/components/site/copy";
+import pewe from "@/components/pewe/pewe.module.css";
+import p from "@/components/site/pages.module.css";
 
-export const metadata = { title: "Zakat & Give" };
+export const metadata = { title: "Zakat & Donation" };
 export const dynamic = "force-dynamic";
 
 const FUNDS = [
@@ -16,18 +20,27 @@ const FUNDS = [
     title: "Zakat",
     hinglish: "Zakat",
     line: "Collected every year in Ramadan from Pewe's people at home and abroad, and given to families in the village who qualify: medical bills, school and college fees, monthly help, a livelihood, an emergency.",
+    figure: `${STATEMENT.stipendHouseholds} households`,
+    label: "on monthly help right now, paid to their own bank account",
+    href: "#zakat",
   },
   {
     key: "donation",
     title: "Donation",
     hinglish: "Atiya, daan",
-    line: "Help that Zakat's rules do not cover, and the Society's own running costs. Given at any time of year.",
+    line: "Help that Zakat's rules do not cover, and the Society's own running costs. Given at any time of year, by anyone, for any amount.",
+    figure: "Any time",
+    label: "of the year, from anyone in India",
+    href: "#how",
   },
   {
     key: "development",
     title: "Village Work",
     hinglish: "Gaon ke kaam",
     line: "Water tanks and pipelines, roads, street lights, wells and boundary walls. The works the village needs and nobody else will do.",
+    figure: "≈ ₹70 lakh",
+    label: "on the costed works since 2016 · approx., pending audit",
+    href: "/works",
   },
 ];
 
@@ -39,190 +52,272 @@ export default function GivePage() {
 
   return (
     <>
-      <PageHead
-        overline="Zakat & Give"
-        title="Give to Pewe. Every rupee is receipted."
-        hinglish="Zakat aur madad"
-        lede="Three funds, one door. Whatever you give goes to the Society's own bank account, is receipted with a number, and is spent by an elected committee on the need in front of it."
-      />
-
-      {/* ---------------- THREE FUNDS ---------------- */}
-      <Section>
-        <div className="grid gap-px bg-rule md:grid-cols-3">
-          {FUNDS.map((f) => (
-            <div key={f.key} className="bg-paper p-6">
-              <div className="label label-maroon">{f.title}</div>
-              <div className="mt-1 text-[15px] italic text-brass">{f.hinglish}</div>
-              <p className="mt-3 text-[15.5px] leading-[1.68] text-ink-2">{f.line}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ---------------- WHAT ZAKAT PAYS FOR ---------------- */}
-      <section className="border-y-2 border-ink bg-paper-2">
-        <Container className="py-14 sm:py-16">
-          <SectionHead
-            overline="Zakat"
-            title="What Zakat pays for, and how it is decided."
-            hinglish="Zakat kahan jaati hai"
-            lede={`Right now ${STATEMENT.stipendHouseholds} households in the village receive monthly help of ${rupees(STATEMENT.stipendRange[0])} to ${rupees(STATEMENT.stipendRange[1])}, paid by bank transfer to their own account. Fees go to the school or college. Hospital bills go to the hospital.`}
-          />
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
-            <div>
-              <div className="label label-brass">Five heads</div>
-              <ul className="mt-3 border-t border-rule">
-                {ZAKAT_HEADS.map((h) => (
-                  <li key={h.title} className="border-b border-rule py-3.5">
-                    <div className="flex items-baseline gap-3">
-                      <span className="text-[16px] font-semibold text-ink">{h.title}</span>
-                      <span className="text-[14px] italic text-brass">{h.hinglish}</span>
-                    </div>
-                    <p className="mt-1 text-[15px] leading-[1.6] text-ink-2">{h.line}</p>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8">
-                <div className="label label-brass">How a request is decided</div>
-                <ol className="mt-3 space-y-2.5 text-[15.5px] leading-[1.65] text-ink-2">
-                  <li>
-                    <b className="text-ink">1.</b> The family speaks to any committee member or the office. For a hospital bill, the patient must be
-                    admitted and the bill in hand.
-                  </li>
-                  <li>
-                    <b className="text-ink">2.</b> The Zakat Committee decides on the need and the bill. The family&apos;s name stays private: the committee
-                    sees a code, and only the Accountant and the Head of the Zakat Committee know who it is.
-                  </li>
-                  <li>
-                    <b className="text-ink">3.</b> The money is paid to the hospital, the school, or the household&apos;s own bank account, and the payment
-                    is shown in the accounts.
-                  </li>
-                </ol>
-              </div>
-            </div>
-            <div>
-              <div className="label label-brass">Hospital bills: the Zakat share</div>
-              <p className="mt-2 text-[15px] leading-[1.6] text-ink-2">
-                For a patient admitted to hospital, Zakat pays a share of the bill by a fixed slab, so every family is treated the same.
-                It does not cover {NOT_COVERED}.
-              </p>
-              <div className="mt-4">
-                <Ledger>
-                  <thead>
-                    <tr>
-                      <Th>Hospital bill</Th>
-                      <Th>Zakat pays</Th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {SLAB_ROWS.map(([bill, pays]) => (
-                      <tr key={bill}>
-                        <Td mono>{bill}</Td>
-                        <Td>{pays}</Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Ledger>
-              </div>
+      <section className={`${pewe.section} ${p.head}`}>
+        <div className={p.headGrid}>
+          <div>
+            <p className={pewe.eyebrow}>Zakat &amp; Donation · Zakat aur madad</p>
+            <h1 className={p.title}>
+              Give to Pewe. <em>Every rupee is receipted.</em>
+            </h1>
+            <p className={pewe.text}>
+              Three funds, one door. Whatever you give goes into the Society&rsquo;s own bank account, gets a numbered
+              receipt in your name, and is spent by an elected committee on the need in front of it.
+            </p>
+            <p className={pewe.text}>
+              Read the accounts first. We would rather you gave having seen where the money went.{" "}
+              <a className={pewe.inlineLink} href="/accounts">
+                Where the money went →
+              </a>
+            </p>
+            <div className={p.headActions}>
+              <a className={pewe.primary} href="#how">
+                Bank details &amp; UPI ↓
+              </a>
+              <a className={pewe.secondary} href="/erp/login">
+                A member? Sign in
+              </a>
             </div>
           </div>
-        </Container>
+          <Receipt />
+        </div>
       </section>
 
-      {/* ---------------- HOW TO GIVE ---------------- */}
-      <div id="how" />
-      <Section>
-        <SectionHead
-          overline="How to give"
-          title="Pay PSWS, then send the screenshot."
-          hinglish="Kaise dein"
-          lede="PSWS takes money only from an Indian bank account or UPI, into its own current account. Nobody collects for PSWS into a personal account."
-        />
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+      {/* ------------------------------------------------ three funds */}
+      <section className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div>
+          <p className={pewe.eyebrow}>Three funds · Teen khaate</p>
+          <h2 className={pewe.sectionTitle}>Say what it is for, and it goes only there.</h2>
+          <ul className={pewe.threeHeads}>
+            {FUNDS.map((f) => (
+              <li key={f.key}>
+                <a className={pewe.threeHead} href={f.href}>
+                  <p className={pewe.threeHeadHinglish}>{f.hinglish}</p>
+                  <h3 className={pewe.threeHeadTitle}>{f.title}</h3>
+                  <p className={pewe.threeHeadLine}>{f.line}</p>
+                  <p className={pewe.threeHeadFigure}>{f.figure}</p>
+                  <p className={pewe.threeHeadLabel}>{f.label}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ zakat */}
+      <section id="zakat" className={pewe.section}>
+        <div className={pewe.split} style={{ alignItems: "start" }}>
           <div>
-            <Panel tone="sunk">
-              <div className="p-6">
-                <div className="label label-brass">PSWS&apos;s account</div>
-                {bank ? (
-                  <dl className="mt-3">
-                    <DefRow term="Account name">{bank.accountName}</DefRow>
-                    <DefRow term="Bank">{bank.bank}</DefRow>
-                    <DefRow term="Account number">
-                      <span className="num">{bank.accountNo}</span>
-                    </DefRow>
-                    <DefRow term="IFSC">
-                      <span className="num">{bank.ifsc}</span>
-                    </DefRow>
-                    {upi && (
-                      <DefRow term="UPI">
-                        <span className="num">{upi}</span>
-                      </DefRow>
-                    )}
-                  </dl>
-                ) : (
-                  <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-2">
-                    Ask the office for the account details on WhatsApp or by phone at{" "}
-                    <a href={SOCIETY.phoneHref} className="num hover:text-maroon">
-                      {SOCIETY.phone}
-                    </a>
-                    .
-                  </p>
-                )}
-                <p className="mt-4 border-l-2 border-maroon bg-maroon-tint px-4 py-3 text-[14.5px] leading-[1.6] text-ink-2">
-                  <b className="text-ink">From an Indian bank account or UPI only.</b> PSWS cannot take money from a foreign bank account.
-                </p>
-              </div>
-            </Panel>
-            <ol className="mt-6 space-y-3 text-[15.5px] leading-[1.65] text-ink-2">
+            <p className={pewe.eyebrow}>Zakat · Zakat kahan jaati hai</p>
+            <h2 className={pewe.sectionTitle}>Help for any household that needs it.</h2>
+            <p className={pewe.text}>
+              Zakat is given out under five heads. In ten years about {crore(ELEVEN_YEARS.familySupportTenYears)} has gone
+              straight to families. Right now {STATEMENT.stipendHouseholds} households receive monthly help of{" "}
+              {rupees(STATEMENT.stipendRange[0])} to {rupees(STATEMENT.stipendRange[1])}, paid by bank transfer to their
+              own account. Fees go to the school or college. Hospital bills go to the hospital.
+            </p>
+            <p className={pewe.text}>The totals are public. The names of the families helped, and their circumstances, never are.</p>
+            <h3 className={p.sectionTitleSm} style={{ marginTop: 40 }}>
+              How a request is decided
+            </h3>
+            <ol className={p.steps}>
               <li>
-                <b className="text-ink">1.</b> Pay PSWS by GPay, PhonePe, bank transfer, cheque or cash at the office.
+                <span>
+                  <b>The family speaks to any committee member or the office.</b> For a hospital bill, the patient must be
+                  admitted and the bill in hand.
+                </span>
               </li>
               <li>
-                <b className="text-ink">2.</b> Send the payment screenshot to the office on WhatsApp, with your name and what it is for.
+                <span>
+                  <b>The Zakat Committee decides</b> on the need and the bill. The committee sees a code, not a name: only
+                  the Accountant and the Head of the Zakat Committee know who the family is.
+                </span>
               </li>
               <li>
-                <b className="text-ink">3.</b> The PSWS Accountant finds it in the bank and sends you the numbered receipt on WhatsApp.
+                <span>
+                  <b>The money is paid</b> to the hospital, the school, or the household&rsquo;s own bank account, and the
+                  payment is shown in the accounts.
+                </span>
               </li>
             </ol>
-            <div className="mt-6 flex flex-wrap gap-4">
-              {wa && <Onward href={whatsAppHref(wa, waText)} label="Send the screenshot on WhatsApp" tone="maroon" />}
-              <Onward href="/erp/login" label="A member? Record it in your portal" note="the form fills itself from the screenshot" />
+            <a className={pewe.primary} href={SOCIETY.phoneHref} style={{ marginTop: 28 }}>
+              Ask the office for help · {SOCIETY.phone}
+            </a>
+          </div>
+          <div>
+            <ul className={pewe.heads} style={{ marginTop: 0 }}>
+              {ZAKAT_HEADS.map((z) => (
+                <li key={z.title}>
+                  <h3 className={pewe.headTitle}>
+                    {z.title} <span>{z.hinglish}</span>
+                  </h3>
+                  <p className={pewe.headLine}>{z.line}</p>
+                </li>
+              ))}
+            </ul>
+            <div className={`${pewe.plate} ${p.plateBody}`}>
+              <p className={p.plateTitle}>Hospital bills · the Zakat share</p>
+              <p className={p.plateText}>
+                For a patient admitted to hospital, Zakat pays a share of the bill by a fixed slab, so every family is
+                treated the same. It does not cover {NOT_COVERED}.
+              </p>
+              <table className={p.table}>
+                <thead>
+                  <tr>
+                    <th>Hospital bill</th>
+                    <th>Zakat pays</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SLAB_ROWS.map(([bill, pays]) => (
+                    <tr key={bill}>
+                      <td>{bill}</td>
+                      <td>{pays}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
-          <div className="space-y-6">
-            <Panel>
-              <div className="p-6">
-                <div className="label label-brass">Living abroad?</div>
-                <p className="mt-2 text-[15.5px] leading-[1.65] text-ink-2">
-                  Give it to a PSWS member in India, family or a friend. They pay it in from their Indian account and record it in
-                  your name, and the receipt is made out to you. The Society does not receive money from abroad.
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ how to give */}
+      <section id="how" className={`${pewe.section} ${pewe.sectionInk}`}>
+        <div className={pewe.split} style={{ alignItems: "start" }}>
+          <div>
+            <p className={pewe.eyebrow}>How to give · Kaise dein</p>
+            <h2 className={pewe.sectionTitle}>Pay PSWS, then send the screenshot.</h2>
+            <p className={pewe.text}>
+              PSWS takes money only from an Indian bank account or UPI, into its own current account. Nobody collects for
+              PSWS into a personal account.
+            </p>
+            <ol className={`${p.steps} ${p.stepsOnInk}`}>
+              <li>
+                <span>
+                  <b>Pay PSWS</b> by GPay, PhonePe, bank transfer, cheque, or cash at the office.
+                </span>
+              </li>
+              <li>
+                <span>
+                  <b>Send the payment screenshot</b> to the office on WhatsApp, with your name and what it is for.
+                </span>
+              </li>
+              <li>
+                <span>
+                  <b>The PSWS Accountant finds it in the bank</b> and sends you the numbered receipt on WhatsApp.
+                </span>
+              </li>
+            </ol>
+            <div className={p.inkActions}>
+              {wa && (
+                <a className={pewe.primaryOnInk} href={whatsAppHref(wa, waText)} target="_blank" rel="noopener noreferrer">
+                  Send the screenshot on WhatsApp
+                </a>
+              )}
+              <a className={pewe.inkLink} href="/erp/login" style={{ marginTop: wa ? 28 : 0 }}>
+                A member? Record it in your portal: the form fills itself from the screenshot →
+              </a>
+            </div>
+          </div>
+          <div>
+            <div className={p.bankPlate}>
+              <p className={p.bankTitle}>PSWS&rsquo;s own account</p>
+              {bank ? (
+                <dl className={p.bankRows}>
+                  <div>
+                    <dt>Account name</dt>
+                    <dd>{bank.accountName}</dd>
+                    <span />
+                  </div>
+                  <div>
+                    <dt>Bank</dt>
+                    <dd>{bank.bank}</dd>
+                    <span />
+                  </div>
+                  <div>
+                    <dt>Current A/C</dt>
+                    <dd>
+                      <span className={p.bankNo}>{bank.accountNo}</span>
+                    </dd>
+                    <Copy text={bank.accountNo} what="account number" />
+                  </div>
+                  <div>
+                    <dt>IFSC</dt>
+                    <dd>
+                      <span className={p.bankNo}>{bank.ifsc}</span>
+                    </dd>
+                    <Copy text={bank.ifsc} what="IFSC" />
+                  </div>
+                  {upi && (
+                    <div>
+                      <dt>UPI</dt>
+                      <dd>
+                        <span className={p.bankNo}>{upi}</span>
+                      </dd>
+                      <Copy text={upi} what="UPI ID" />
+                    </div>
+                  )}
+                </dl>
+              ) : (
+                <p className={p.bankAsk}>
+                  Ask the office for the account details on WhatsApp or by phone at{" "}
+                  <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>.
                 </p>
-              </div>
-            </Panel>
-            <Panel>
-              <div className="p-6">
-                <div className="label label-brass">Receipts</div>
-                <p className="mt-2 text-[15.5px] leading-[1.65] text-ink-2">
-                  Every gift gets a numbered receipt on the Society&apos;s letterhead, sent on WhatsApp. Members also see every
-                  receipt and a running passbook in their portal, and can ask for a statement for any period.
-                </p>
-              </div>
-            </Panel>
-            <Panel>
-              <div className="p-6">
-                <div className="label label-brass">Zakat in Ramadan</div>
-                <p className="mt-2 text-[15.5px] leading-[1.65] text-ink-2">
-                  The Zakat collection runs through Ramadan each year, and the members&apos; portal shows the collection as it
-                  comes in: what is in the bank, what has been promised, and from where.
-                </p>
-                <Link href="/members" className="mt-3 inline-block text-[14px] font-semibold uppercase tracking-[0.1em] text-ink-2 hover:text-maroon">
-                  The members&apos; portal →
-                </Link>
-              </div>
-            </Panel>
+              )}
+              <p className={p.bankRule}>
+                <b>From an Indian bank account or UPI only.</b> PSWS cannot take money from a foreign bank account.
+              </p>
+            </div>
+            <div className={pewe.fcra}>
+              <p className={pewe.fcraHead}>Living abroad?</p>
+              <p>
+                Give it to a PSWS member in India, family or a friend. They pay it in from their Indian account and record
+                it in your name, and the receipt is made out to you.
+              </p>
+            </div>
           </div>
         </div>
-      </Section>
+      </section>
+
+      {/* ------------------------------------------------ receipts, ramadan */}
+      <section className={pewe.section}>
+        <div>
+          <p className={pewe.eyebrow}>After you give · Dene ke baad</p>
+          <h2 className={pewe.sectionTitle}>The receipt, the passbook, the collection.</h2>
+          <ul className={pewe.heads} style={{ maxWidth: "46em" }}>
+            <li>
+              <h3 className={pewe.headTitle}>
+                Receipts <span>Raseed</span>
+              </h3>
+              <p className={pewe.headLine}>
+                Every gift gets a numbered receipt on the Society&rsquo;s letterhead, sent on WhatsApp. Members also see every
+                receipt and a running passbook in their portal, and can ask for a statement for any period.
+              </p>
+            </li>
+            <li>
+              <h3 className={pewe.headTitle}>
+                Zakat in Ramadan <span>Ramzan ki Zakat</span>
+              </h3>
+              <p className={pewe.headLine}>
+                The Zakat collection runs through Ramadan each year, and the members&rsquo; portal shows it as it comes in:
+                what is in the bank, what has been promised, and from where.
+              </p>
+            </li>
+            <li>
+              <h3 className={pewe.headTitle}>
+                Your name <span>Aapka naam</span>
+              </h3>
+              <p className={pewe.headLine}>
+                A member&rsquo;s gift shows to other members with their name or without it: they tick the box. Nothing a
+                person gives is ever shown on this public website.
+              </p>
+            </li>
+          </ul>
+          <a className={p.more} href="/members">
+            The members&rsquo; portal →
+          </a>
+        </div>
+      </section>
     </>
   );
 }

@@ -1,192 +1,246 @@
-import Link from "next/link";
-import { PageHead, Container, Section, Panel, Stat, DefRow, JaliRule, SectionHead, Onward } from "@/components/ui/primitives";
 import { Seal } from "@/components/seal";
 import { SOCIETY } from "@/lib/site";
-import { COMMITTEES, COMMITTEE_WORK, ELECTION, MEETING_DATE, MEMBERS_WITHOUT_OFFICE, OFFICE_BEARERS, ROLL } from "@/lib/committee";
+import { COMMITTEE, THREE_HEADS } from "@/components/pewe/content";
 import { STATEMENT } from "@/lib/record";
+import pewe from "@/components/pewe/pewe.module.css";
+import p from "@/components/site/pages.module.css";
 
-export const metadata = { title: "The Society" };
+export const metadata = { title: "Who we are" };
 
-const HOW_IT_RUNS = [
+/** Where each head of work is read about in full. */
+const HEAD_PAGE: Record<string, string> = { development: "/works", zakat: "/give#zakat", welfare: "/accounts" };
+
+const RULES = [
   {
-    head: "Every rupee has a receipt",
-    text: "Money reaches PSWS by UPI, bank transfer, cheque or cash, and the PSWS Accountant records each gift with a numbered receipt against the fund it is for: Zakat, Donation or Village Work. The receipt goes to the giver on WhatsApp.",
+    head: "Every rupee has a receipt.",
+    text: "Money reaches PSWS by UPI, bank transfer, cheque or cash, and the PSWS Accountant enters each gift with a numbered receipt against the fund it is for: Zakat, Donation or Village Work. The receipt goes to the giver on WhatsApp.",
   },
   {
-    head: "Nothing is changed quietly",
-    text: "A receipt or a payment, once made, is never edited or deleted by one person. A change needs the written approval of every approver on the committee, and the record of what changed stays.",
+    head: "Nothing is changed quietly.",
+    text: "A receipt or a payment, once made, is never edited or deleted by one person. A change needs the written approval of the committee's approvers, and the record of what changed stays.",
   },
   {
-    head: "Help is decided by the committee",
-    text: "A family's request for medical, school or monthly help is decided by the Zakat Committee on what is needed and the bill in front of it. The family's name stays private: the committee sees a code, and only the Accountant and the Head of the Zakat Committee see who it is.",
+    head: "Help is decided by the committee.",
+    text: "A family's request for medical, school or monthly help is decided by the Zakat Committee on the need and the bill in front of it. The family's name stays private: the committee sees a code, and only the Accountant and the Head of the Zakat Committee see who it is.",
   },
   {
-    head: "Money goes where the need is",
+    head: "Money goes where the need is.",
     text: "Hospital bills are paid to the hospital. School and college fees are paid to the school or college. Monthly help goes by bank transfer to the household's own account.",
   },
   {
-    head: "The books are open to members",
+    head: "The books are open to members.",
     text: "Every member has a portal with their own receipts and passbook, the appeals that are open, the notices, and the accounts as they stand.",
+  },
+  {
+    head: "Contributions are domestic only.",
+    text: "The Society takes money only from Indian bank accounts and UPI, into its own current account. Pewe's people abroad give through family at home, and the receipt is made in their name.",
   },
 ];
 
 export default function AboutPage() {
   return (
     <>
-      <PageHead
-        overline="The Society"
-        title="A village society, run with its books open."
-        hinglish="Society ke baare mein"
-        lede={`Pewe Social Welfare Society is the registered public trust of Pewe, Taluka Guhagar, District Ratnagiri. Since ${SOCIETY.foundedYear} it has collected Zakat and donations from Pewe's people at home and abroad, helped families in need, and carried the village's own works: water, roads, lights and wells.`}
-      />
-
-      <Section>
-        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
-          <div className="max-w-2xl space-y-5 text-[17px] leading-[1.78] text-ink-2">
-            <p>
-              Pewe sits inland of Guhagar, on the Konkan coast. Like most villages here, a good share of its working people are
-              not in it: they are in Mumbai, in the Gulf, or further, and they have been sending money home for a generation.
-            </p>
-            <p>
-              The Society gives that money one door and one book. What comes in is receipted. What goes out is decided by an
-              elected committee and paid, wherever possible, straight to the hospital, the school or the household. The record
-              is kept in the Society&apos;s own office system, and every member can see it.
-            </p>
-            <p>
-              On {ELECTION.date} the village elected a committee of {ROLL.total}, with a turnout of {ELECTION.turnout}. On{" "}
-              {MEETING_DATE} that committee appointed its office bearers for two years.
-            </p>
-          </div>
-
+      <section className={`${pewe.section} ${p.head}`}>
+        <div className={p.headGrid}>
           <div>
-            <Panel tone="sunk">
-              <div className="p-6">
-                <div className="flex items-start gap-4">
-                  <Seal size={64} />
-                  <div>
-                    <div className="display text-[18px] leading-tight">{SOCIETY.name}</div>
-                    <div className="marathi mt-1 text-[14.5px] text-ink-2">{SOCIETY.nameMarathi}</div>
-                    <div dir="rtl" lang="ur" className="mt-1 text-[15.5px] text-ink-2">
-                      {SOCIETY.nameUrdu}
-                    </div>
-                  </div>
-                </div>
-                <dl className="mt-6">
-                  <DefRow term="Public Trust Reg.">{SOCIETY.registrationNo}</DefRow>
-                  <DefRow term="Society Reg.">{SOCIETY.societyRegNo}</DefRow>
-                  <DefRow term="Established">{SOCIETY.foundedYear}</DefRow>
-                  <DefRow term="Registered office">
-                    {SOCIETY.address.line1}, {SOCIETY.address.line2},
-                    <br />
-                    {SOCIETY.address.line3}, {SOCIETY.address.state} {SOCIETY.address.pin}
-                  </DefRow>
-                  <DefRow term="Office">
-                    <a href={SOCIETY.phoneHref} className="num hover:text-maroon">
-                      {SOCIETY.phone}
-                    </a>
-                  </DefRow>
-                </dl>
-              </div>
-            </Panel>
-
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
-              <Stat label="Registered members" value={ELECTION.registered} sub={`${ELECTION.voted} voted in the election of ${ELECTION.date}`} />
-              <Stat label="Households on monthly help" value={String(STATEMENT.stipendHouseholds)} sub="Paid by bank transfer to their own account, every month" tone="maroon" />
+            <p className={pewe.eyebrow}>Who we are · Society ke baare mein</p>
+            <h1 className={p.title}>
+              Pewe gaon ki apni welfare society, <em>run with its books open.</em>
+            </h1>
+            <p className={pewe.text}>
+              A public trust of Village Pewe, Taluka Guhagar, District Ratnagiri, registered under the Maharashtra Public
+              Trusts Act, 1950. Since {SOCIETY.foundedYear} it has collected Zakat and donations from Pewe&rsquo;s people at
+              home and abroad, stood behind families in need, and carried the village&rsquo;s own works: water, roads,
+              lights and wells.
+            </p>
+            <p className={pewe.text}>
+              Pewe&rsquo;s people work in Mumbai, Dubai, Riyadh, Kigali and beyond, and they still give at home. The Society
+              gives that money one door and one book.
+            </p>
+            <div className={p.headActions}>
+              <a className={pewe.primary} href="#committee">
+                The committee
+              </a>
+              <a className={pewe.secondary} href="/accounts">
+                Where the money went
+              </a>
             </div>
+          </div>
+          <div className={`${pewe.plate} ${p.nameplate}`}>
+            <div className={p.nameplateSeal}>
+              <Seal size={72} />
+              <div>
+                <p className={p.nameEn}>{SOCIETY.name}</p>
+                <p className={p.nameMr}>{SOCIETY.nameMarathi}</p>
+                <p className={p.nameUr} dir="rtl" lang="ur">
+                  {SOCIETY.nameUrdu}
+                </p>
+              </div>
+            </div>
+            <dl className={pewe.facts}>
+              <div>
+                <dt>Public Trust Reg.</dt>
+                <dd>{SOCIETY.registrationNo}</dd>
+              </div>
+              <div>
+                <dt>Society Reg.</dt>
+                <dd>{SOCIETY.societyRegNo}</dd>
+              </div>
+              <div>
+                <dt>Established</dt>
+                <dd>{SOCIETY.foundedYear}</dd>
+              </div>
+              <div>
+                <dt>Registered office</dt>
+                <dd>
+                  {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}
+                </dd>
+              </div>
+              <div>
+                <dt>Office</dt>
+                <dd>
+                  <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Contributions</dt>
+                <dd>Domestic only</dd>
+              </div>
+            </dl>
           </div>
         </div>
-      </Section>
-
-      {/* ---------------- COMMITTEE ---------------- */}
-      <section className="border-y-2 border-ink bg-paper-2">
-        <Container className="py-14 sm:py-16">
-          <SectionHead
-            overline="The committee"
-            title="Who carries which responsibility."
-            hinglish="Kaun kya sambhalta hai"
-            lede={`Elected by the village on ${ELECTION.date}. The office bearers were appointed unanimously on ${MEETING_DATE}, for two years, with a review of the work after the first.`}
-          />
-
-          <div className="mt-10 grid gap-px bg-rule sm:grid-cols-2 lg:grid-cols-3">
-            {OFFICE_BEARERS.map((o) => (
-              <div key={o.post} className="bg-paper p-6">
-                <div className="label label-maroon">{o.post}</div>
-                <div className="display mt-3 text-[18px] leading-tight">{o.name}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1fr]">
-            <div>
-              <div className="label label-brass">The three committees</div>
-              <ul className="mt-3 border-t border-rule">
-                {COMMITTEES.map((c) => (
-                  <li key={c.head} className="border-b border-rule py-3.5">
-                    <div className="text-[16px] font-semibold text-ink">{c.head}</div>
-                    <div className="text-[14.5px] text-ink-3">Led by {c.lead}</div>
-                    <p className="mt-1 text-[15px] leading-[1.6] text-ink-2">
-                      {c.head === "Zakat Committee"
-                        ? COMMITTEE_WORK.zakat
-                        : c.head === "Development Committee"
-                          ? COMMITTEE_WORK.development
-                          : "Advises the committee on the matters it brings to it."}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <div className="label label-brass">Members of the committee</div>
-              <ul className="mt-3 grid grid-cols-1 gap-x-6 border-t border-rule sm:grid-cols-2">
-                {MEMBERS_WITHOUT_OFFICE.map((n) => (
-                  <li key={n} className="border-b border-rule py-2.5 text-[15.5px] text-ink">
-                    {n}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-[14.5px] leading-[1.6] text-ink-3">
-                Every elected member takes part in the work of whichever committee needs them.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-10">
-            <Onward href="/minutes" label="Read the minutes" note={`Management Committee, ${MEETING_DATE}`} />
-          </div>
-        </Container>
       </section>
 
-      {/* ---------------- HOW IT RUNS ---------------- */}
-      <Section>
-        <SectionHead
-          overline="How the Society runs"
-          title="Five rules the office keeps."
-          hinglish="Daftar ke paanch usool"
-          lede="The Society's own office system keeps the record. These are the rules it is built on."
-        />
-        <ol className="mt-10 max-w-3xl">
-          {HOW_IT_RUNS.map((r, i) => (
-            <li key={r.head} className="grid grid-cols-[auto_1fr] gap-6 border-t border-rule py-5 sm:gap-10">
-              <div className="num text-[20px] leading-none text-maroon">{String(i + 1).padStart(2, "0")}</div>
-              <div>
-                <div className="text-[16.5px] font-semibold text-ink">{r.head}</div>
-                <p className="mt-1.5 text-[16px] leading-[1.7] text-ink-2">{r.text}</p>
+      {/* ------------------------------------------------ what it is for */}
+      <section className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div>
+          <p className={pewe.eyebrow}>What the Society does · Hum kya karte hain</p>
+          <h2 className={pewe.sectionTitle}>Three heads of work, one account book.</h2>
+          <p className={pewe.text}>
+            The trust was set up for three things: to develop the village, to collect and distribute Zakat, and to carry
+            out welfare projects. Everything the Society does falls under one of them.
+          </p>
+          <ul className={pewe.threeHeads}>
+            {THREE_HEADS.map((h) => (
+              <li key={h.key}>
+                <a className={pewe.threeHead} href={HEAD_PAGE[h.key] ?? "/"}>
+                  <p className={pewe.threeHeadHinglish}>{h.hinglish}</p>
+                  <h3 className={pewe.threeHeadTitle}>{h.title}</h3>
+                  <p className={pewe.threeHeadLine}>{h.line}</p>
+                  <p className={pewe.threeHeadFigure}>{h.figure}</p>
+                  <p className={pewe.threeHeadLabel}>{h.figureLabel}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ how it runs */}
+      <section className={pewe.section}>
+        <div>
+          <p className={pewe.eyebrow}>How the Society runs · Daftar ke usool</p>
+          <h2 className={pewe.sectionTitle}>Six rules the office keeps.</h2>
+          <p className={pewe.text}>
+            The Society keeps its record in its own office system, built on these rules. Right now{" "}
+            {STATEMENT.stipendHouseholds} households receive monthly help through it, paid straight to their own bank
+            account.
+          </p>
+          <ul className={p.rules}>
+            {RULES.map((r) => (
+              <li key={r.head}>
+                <h3 className={p.ruleHead}>{r.head}</h3>
+                <p className={p.ruleText}>{r.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ the committee */}
+      <section id="committee" className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div>
+          <p className={pewe.eyebrow}>The committee · Society kaun chalata hai</p>
+          <h2 className={pewe.sectionTitle}>Elected by the village.</h2>
+          <p className={pewe.text}>
+            The general election for Pewe was held on {COMMITTEE.electionDate}. {COMMITTEE.voted} of the{" "}
+            {COMMITTEE.registered} registered members voted, and {COMMITTEE.elected} were returned. On{" "}
+            {COMMITTEE.meetingDate} they appointed six office bearers, for two years.
+          </p>
+          <dl className={pewe.electionStats}>
+            {COMMITTEE.stats.map((s) => (
+              <div key={s.l}>
+                <dd>{s.v}</dd>
+                <dt>{s.l}</dt>
               </div>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-2 rule-strong" />
-        <div className="mt-8 flex flex-wrap gap-4">
-          <Onward href="/give" label="Zakat & Give" tone="maroon" />
-          <Onward href="/members" label="The members' portal" />
-          <Link href="/accounts" className="inline-flex items-center text-[14px] font-semibold uppercase tracking-[0.1em] text-ink-2 hover:text-maroon">
-            The accounts →
-          </Link>
+            ))}
+          </dl>
+          <h3 className={pewe.subTitle}>Office bearers</h3>
+          <ul className={pewe.officers}>
+            {COMMITTEE.officers.map((o) => (
+              <li key={o.post}>
+                <p className={pewe.officerPost}>{o.post}</p>
+                <p className={pewe.officerName}>{o.name}</p>
+              </li>
+            ))}
+          </ul>
+          <h3 className={pewe.subTitle}>The three committees</h3>
+          <ul className={pewe.committees}>
+            {COMMITTEE.committees.map((c) => (
+              <li key={c.name}>
+                <p className={pewe.committeeName}>{c.name}</p>
+                <p className={pewe.committeeLead}>Led by {c.lead}</p>
+                {c.does && <p className={pewe.committeeDoes}>{c.does}</p>}
+              </li>
+            ))}
+          </ul>
+          <div className={pewe.members}>
+            <p className={pewe.officerPost}>Members of the committee</p>
+            <p className={pewe.membersNames}>{COMMITTEE.members.join(" · ")}</p>
+          </div>
+          <p className={pewe.committeeNote}>
+            Every committee head and member reports to the President. Office bearers serve two years, with a review of the
+            work after the first. From the minutes of the meeting of {COMMITTEE.meetingDate}.{" "}
+            <a href="/minutes">Read the minutes →</a>
+          </p>
         </div>
-        <div className="mt-10">
-          <JaliRule className="max-w-xs" />
+      </section>
+
+      {/* ------------------------------------------------ contact */}
+      <section id="contact" className={pewe.section}>
+        <div className={pewe.split}>
+          <div>
+            <p className={pewe.eyebrow}>Contact · Sampark</p>
+            <h2 className={pewe.sectionTitle}>Where to find us.</h2>
+            <a className={pewe.bigPhone} href={SOCIETY.phoneHref}>
+              {SOCIETY.phone}
+            </a>
+            <dl className={pewe.facts}>
+              <div>
+                <dt>Address</dt>
+                <dd>
+                  {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
+                </dd>
+              </div>
+              <div>
+                <dt>Members</dt>
+                <dd>
+                  <a href="/members">The members&rsquo; portal →</a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <figure className={pewe.figure}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/hero/hero.jpg"
+              alt="The Community Building across the paddy, with the forested hill behind, in the monsoon"
+              loading="lazy"
+            />
+            <figcaption>Pewe in the monsoon: the Community Building across the paddy.</figcaption>
+          </figure>
         </div>
-      </Section>
+      </section>
     </>
   );
 }

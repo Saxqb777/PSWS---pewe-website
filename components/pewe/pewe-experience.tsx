@@ -377,7 +377,7 @@ export function PeweExperience({
               {s.label}
             </a>
           ))}
-          <a className={styles.navGive} href="#give">
+          <a className={styles.navGive} href="/give">
             Zakat &amp; Donation
           </a>
           <a className={styles.navMembers} href="/erp">
@@ -401,7 +401,7 @@ export function PeweExperience({
               {s.label}
             </a>
           ))}
-          <a className={styles.menuItem} href="#give" onClick={() => setMenuOpen(false)}>
+          <a className={styles.menuItem} href="/give" onClick={() => setMenuOpen(false)}>
             Zakat &amp; Donation
           </a>
           <a className={styles.menuItem} href="/erp">
@@ -699,6 +699,7 @@ export function PeweExperience({
                   </>
                 )}
               </p>
+              <a className={styles.more} href="/about">Who we are, in full →</a>
               {draft && (
                 <ToFill
                   title="How the Society began"
@@ -865,6 +866,7 @@ export function PeweExperience({
               eleven-year total nearer ₹3 crore; that does not yet match the yearly figures, so this page shows only the
               years until the audited statements settle it.
             </p>
+            <a className={styles.more} href="/accounts">The accounts page →</a>
             {draft && (
               <ToFill
                 title="Audited statements"
@@ -926,6 +928,7 @@ export function PeweExperience({
                 </li>
               ))}
             </ul>
+            <a className={styles.more} href="/works">Every work, and the ones running now →</a>
             {draft && (
               <ToFill
                 title="Photographs we still need"
@@ -971,6 +974,7 @@ export function PeweExperience({
               <a className={styles.primary} href={SOCIETY.phoneHref}>
                 Ask the office for help
               </a>
+              <a className={styles.more} href="/give#zakat">How a request is decided, and what Zakat pays for →</a>
               {draft && (
                 <ToFill
                   title="How to ask for help"
@@ -1051,6 +1055,11 @@ export function PeweExperience({
               <a className={styles.primaryOnInk} href={SOCIETY.phoneHref}>
                 Call the office · {SOCIETY.phone}
               </a>
+              <p className={styles.moreLine}>
+                <a className={`${styles.more} ${styles.moreOnInk}`} href="/give#how">
+                  Bank details, UPI, and how to send the screenshot →
+                </a>
+              </p>
             </div>
             <div>
               <ul className={styles.ways}>
