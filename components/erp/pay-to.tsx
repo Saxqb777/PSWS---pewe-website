@@ -45,9 +45,9 @@ export async function PayTo() {
       <ol className={p.steps}>
         <li>Pay PSWS: bank transfer, GPay or PhonePe, cash or cheque.</li>
         {readerOn() ? (
-          <li>Add the payment screenshot below: the form fills itself. Then say whose money it is.</li>
+          <li>Add the payment screenshot below (it is needed): the form fills itself. Then say whose money it is.</li>
         ) : (
-          <li>Then tell us below whose money it is, with the UTR (the 12-digit number of the payment) and a screenshot if you have one.</li>
+          <li>Add the payment screenshot below (it is needed) and tell us whose money it is.</li>
         )}
         <li>The PSWS Accountant finds it in the bank and the receipt is made in the giver&apos;s name. Only then does it count.</li>
       </ol>

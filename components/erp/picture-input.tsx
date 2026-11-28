@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import styles from "./erp.module.css";
+import { useFieldError } from "./form";
 
 /**
  * A photo or a screenshot from the phone. It is made small on the phone
@@ -26,6 +27,7 @@ export function PictureInput({
   note?: React.ReactNode;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const serverProblem = useFieldError(name);
   const [preview, setPreview] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -81,7 +83,7 @@ export function PictureInput({
         />
         <span>{busy ? "Getting it ready…" : preview ? "Choose another" : add}</span>
       </label>
-      {problem && <span className={styles.err}>{problem}</span>}
+      {(problem ?? serverProblem) && <span className={styles.err}>{problem ?? serverProblem}</span>}
       {note}
     </div>
   );

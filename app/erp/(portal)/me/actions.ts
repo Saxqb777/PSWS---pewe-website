@@ -130,11 +130,12 @@ export async function sendPledge(askId: number | null, _: FormState, data: FormD
   const amount = detail.currency ? null : toPaise(data.get("amount"));
   if (!detail.currency && !amount) errors.amount = "Type the amount in numbers, e.g. 1000.";
   const reference = clean(data.get("reference"), 120);
-  // with a screenshot attached the Accountant can read the number from it, so it need not be typed
+  // the screenshot is what the Accountant checks against the bank, so it is needed for everything but cash
+  // handed over at the office. The UTR is read from it, so it need not be typed.
   const proofFile = data.get("proof");
   const hasProof = !!proofFile && typeof proofFile !== "string" && proofFile.size > 0;
-  if ((method === "upi" || method === "bank") && !reference && !hasProof)
-    errors.reference = "Type the UTR, the 12-digit number of the payment, or add the screenshot, so the Accountant can find it.";
+  if (method !== "cash" && !hasProof)
+    errors.proof = "Add the screenshot of the payment: the Accountant checks it against the bank. (Payment ka screenshot lagaiye.)";
   const sent_on = String(data.get("sent_on") ?? "");
   if (!isDate(sent_on) || sent_on > todayIST()) errors.sent_on = "Pick the day you sent it.";
   // whose money it is: the member's own; one other person's, in that person's name, the member only paid it

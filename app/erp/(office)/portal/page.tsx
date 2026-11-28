@@ -95,12 +95,16 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
                   </>
                 )}
               </p>
-              {x.proof_id && (
-                <a href={`/erp/file/${x.proof_id}`} target="_blank" rel="noopener noreferrer" className={styles.proof}>
+              {x.proof_id ? (
+                <a href={`/erp/file/${x.proof_id}`} target="_blank" rel="noopener noreferrer" className={styles.proofBig}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- a private picture, served behind the sign-in */}
                   <img src={`/erp/file/${x.proof_id}`} alt={`Payment screenshot from ${x.member_name}`} loading="lazy" />
-                  <span>Their screenshot · open it full size</span>
+                  <span>Their screenshot · tap to open it full size and zoom</span>
                 </a>
+              ) : (
+                <p className={styles.note} style={{ margin: "0 0 10px" }}>
+                  No screenshot was attached. Check the amount, the date and the reference against the bank.
+                </p>
               )}
               {money ? (
                 <>

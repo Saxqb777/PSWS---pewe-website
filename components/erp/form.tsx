@@ -99,9 +99,12 @@ function SharePanel({ share }: { share: NonNullable<NonNullable<FormState>["shar
   );
 }
 
-function useError(name: string) {
+/** The server's complaint about one box, by its name. */
+export function useFieldError(name: string) {
   return useContext(FormCtx).errors[name];
 }
+
+const useError = useFieldError;
 
 /** A labelled box. The hint is the same thing said the way the office says it. */
 export function Field({

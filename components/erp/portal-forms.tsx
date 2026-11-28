@@ -123,7 +123,11 @@ export function GiveForm({
       <PictureInput
         name="proof"
         label="Screenshot of the payment"
-        hint={reads ? "Add it first and the form fills itself. Only you and the Accountant see it" : "Optional · only you and the Accountant see it"}
+        hint={
+          reads
+            ? "Needed, except for cash at the office. Add it first and the form fills itself. Only you and the Accountant see it"
+            : "Needed, except for cash at the office. Only you and the Accountant see it"
+        }
         add="Add the screenshot"
         onPicked={picked}
         note={<ReadNote read={read} reading={reading} />}
