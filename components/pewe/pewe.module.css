@@ -361,6 +361,7 @@
 
 /* --------------------------------------------------------------- clock */
 
+/* glass, not paper: the village shows through it, blurred, so it never hides the hills behind */
 .clock {
   position: absolute;
   top: var(--edge);
@@ -371,6 +372,10 @@
   cursor: pointer;
   font: inherit;
   color: inherit;
+  background: rgba(238, 241, 239, 0.4);
+  border-color: rgba(24, 32, 29, 0.35);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
 }
 
 .clock:hover .clockHint {
@@ -2287,16 +2292,24 @@
     display: none;
   }
 
+  /* on a phone the clock is small and mostly see-through: the village is the point */
   .clock {
-    padding: 8px 11px 9px;
+    padding: 6px 10px 7px;
+    background: rgba(238, 241, 239, 0.3);
+  }
+
+  .clockLabel {
+    font-size: 10.5px;
   }
 
   .clockTime {
-    font-size: 21px;
+    margin-top: 2px;
+    font-size: 18px;
   }
 
   .clockLine {
-    font-size: 11.5px;
+    margin-top: 2px;
+    font-size: 11px;
   }
 
   .clockHint {
