@@ -689,7 +689,7 @@ export function PeweExperience({
                 the village that needs help in a hurry.
               </p>
               <p className={styles.text}>
-                Pewe&rsquo;s people work in Mumbai, Dubai, Riyadh, Kigali and beyond, and they still give at home.
+                Pewe&rsquo;s people work in Mumbai, Dubai, Riyadh and beyond, and they still give at home.
                 {!fallback && (
                   <>
                     {" "}

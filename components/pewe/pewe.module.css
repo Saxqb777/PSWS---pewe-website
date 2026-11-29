@@ -2292,24 +2292,21 @@
     display: none;
   }
 
-  /* on a phone the clock is small and mostly see-through: the village is the point */
+  /* on a phone the clock is only the time, in light glass: the village is the point */
   .clock {
-    padding: 6px 10px 7px;
-    background: rgba(238, 241, 239, 0.3);
+    padding: 5px 10px 6px;
+    background: rgba(238, 241, 239, 0.22);
+    border-color: rgba(24, 32, 29, 0.25);
   }
 
-  .clockLabel {
-    font-size: 10.5px;
+  .clockLabel,
+  .clockLine {
+    display: none;
   }
 
   .clockTime {
-    margin-top: 2px;
-    font-size: 18px;
-  }
-
-  .clockLine {
-    margin-top: 2px;
-    font-size: 11px;
+    margin-top: 0;
+    font-size: 19px;
   }
 
   .clockHint {

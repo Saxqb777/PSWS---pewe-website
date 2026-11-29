@@ -127,7 +127,7 @@ export const PLACES: Place[] = [
     coords: "17.5696° N · 73.2404° E",
     tag: "Pewe's people",
     title: "Pewe's people",
-    meta: "Mumbai · Dubai · Riyadh · Kigali",
+    meta: "Mumbai · Dubai · Riyadh",
     body: "From this creek to the world. Pewe's people live and work far from home, and still build it.",
     figure: { value: `≈ ${crore(ELEVEN_YEARS.collected)}`, label: "given by Pewe's people since 2015" },
     anchor: [-240, 1180],
@@ -176,6 +176,6 @@ export const TOUR_LINES = {
   roads: `Roads laid and mended, 2018 to 2024: about ${lakh(WORK_COST.w3)}.`,
   school: "The village school.",
   fields: `Zakat and help for families: about ${crore(ELEVEN_YEARS.familySupportTenYears)} in ten years.`,
-  world: `From Mumbai, Dubai, Riyadh and Kigali, Pewe's people gave about ${crore(ELEVEN_YEARS.collected)} in eleven years.`,
+  world: `From Mumbai, Dubai, Riyadh and beyond, Pewe's people gave about ${crore(ELEVEN_YEARS.collected)} in eleven years.`,
   end: "This is Pewe. Explore it.",
 };

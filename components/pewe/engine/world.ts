@@ -33,7 +33,7 @@ export interface WorldData {
 }
 
 export interface WorldCity {
-  id: "mumbai" | "dubai" | "riyadh" | "kigali";
+  id: "mumbai" | "dubai" | "riyadh";
   name: string;
   lat: number;
   lng: number;
@@ -51,7 +51,7 @@ export interface WorldHandle {
   radius: number;
   /** 0..1: fades coastlines, graticule, markers and arcs together. */
   setOpacity(o: number): void;
-  /** 0..1: arcs draw out from Pewe to each city, staggered (Mumbai, Dubai, Riyadh, Kigali). */
+  /** 0..1: arcs draw out from Pewe to each city, staggered (Mumbai, Dubai, Riyadh). */
   setProgress(p: number): void;
   /** Viewport size in CSS pixels (renderer.getSize). Optional: it is also read from the renderer each frame. */
   setResolution(w: number, h: number): void;
@@ -68,10 +68,9 @@ export interface WorldHandle {
 
 /** Progress window [start, end] of each arc inside setProgress(0..1); eased in-out within it. */
 export const WORLD_ARC_TIMING: Record<WorldCity["id"], readonly [number, number]> = {
-  mumbai: [0.0, 0.26],
-  dubai: [0.12, 0.54],
-  riyadh: [0.26, 0.74],
-  kigali: [0.4, 1.0],
+  mumbai: [0.0, 0.35],
+  dubai: [0.16, 0.72],
+  riyadh: [0.35, 1.0],
 };
 
 const PEWE = { lat: 17.558976159379238, lng: 73.24268669549738 };
@@ -80,7 +79,6 @@ const CITY_TABLE: ReadonlyArray<Omit<WorldCity, "position">> = [
   { id: "mumbai", name: "Mumbai", lat: 19.076, lng: 72.8777 },
   { id: "dubai", name: "Dubai", lat: 25.2048, lng: 55.2708 },
   { id: "riyadh", name: "Riyadh", lat: 24.7136, lng: 46.6753 },
-  { id: "kigali", name: "Kigali", lat: -1.9441, lng: 30.0619 },
 ];
 
 // Palette (sRGB hex). The page background while the world shows is PAPER.
@@ -130,7 +128,6 @@ const ARC_BOW: Record<WorldCity["id"], readonly [number, number]> = {
   mumbai: [0, 1],
   dubai: [-0.08, 1],
   riyadh: [0.18, 0.3],
-  kigali: [0.05, 1],
 };
 
 // Markers, CSS px.

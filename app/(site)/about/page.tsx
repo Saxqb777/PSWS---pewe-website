@@ -54,7 +54,7 @@ export default function AboutPage() {
               lights and wells.
             </p>
             <p className={pewe.text}>
-              Pewe&rsquo;s people work in Mumbai, Dubai, Riyadh, Kigali and beyond, and they still give at home. The Society
+              Pewe&rsquo;s people work in Mumbai, Dubai, Riyadh and beyond, and they still give at home. The Society
               gives that money one door and one book.
             </p>
             <div className={p.headActions}>
