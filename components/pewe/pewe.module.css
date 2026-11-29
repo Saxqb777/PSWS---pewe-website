@@ -1229,19 +1229,23 @@
   border-color: var(--laterite);
 }
 
-.navGive {
+/* the one big button: Donate, in the right corner of the bar at every width */
+.barDonate {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  padding: 0 20px;
-  font-size: 16px;
-  font-weight: 500;
+  margin-left: auto;
+  padding: 0 44px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--paper);
   text-decoration: none;
   background: var(--laterite);
   border-left: 1px solid var(--ink);
 }
 
-.navGive:hover {
+.barDonate:hover {
   background: #8a3a22;
 }
 
@@ -2113,10 +2117,6 @@
 }
 
 @media (max-width: 1040px) {
-  .navGive {
-    display: none;
-  }
-
   .accounts {
     grid-template-columns: 1fr;
     gap: 40px;
@@ -2256,6 +2256,11 @@
     cursor: pointer;
   }
 
+  .barDonate {
+    padding: 0 18px;
+    font-size: 16px;
+  }
+
   .hero {
     height: auto;
     min-height: 0;
@@ -2302,30 +2307,68 @@
     display: none;
   }
 
-  /* on a phone the clock is only the time, in light glass: the village is the point */
+  /* on a phone the clock is small and in light glass: time and weather, the village stays the point */
   .clock {
-    padding: 5px 10px 6px;
-    background: rgba(238, 241, 239, 0.22);
+    padding: 6px 11px 7px;
+    background: rgba(238, 241, 239, 0.26);
     border-color: rgba(24, 32, 29, 0.25);
   }
 
-  .clockLabel,
-  .clockLine {
-    display: none;
+  .clockLabel {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
   }
 
   .clockTime {
-    margin-top: 0;
-    font-size: 19px;
+    margin-top: 1px;
+    font-size: 20px;
+  }
+
+  .clockLine {
+    margin-top: 2px;
+    font-size: 11px;
   }
 
   .clockHint {
     display: none;
   }
 
-  .timePanel,
   .skip {
     top: calc(var(--edge) + 92px);
+  }
+
+  /* the hour picker is a sheet at the foot of the screen: inside the map its button fell below the fold */
+  .timePanel {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 31;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px 12px;
+    width: auto;
+    padding: 14px var(--edge) calc(14px + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+  }
+
+  .timeTitle {
+    margin: 0;
+  }
+
+  .liveButton {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .range,
+  .rangeScale {
+    grid-column: 1 / -1;
   }
 
   .timePanel {

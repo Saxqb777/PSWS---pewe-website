@@ -375,13 +375,13 @@ export function PeweExperience({
               {s.label}
             </a>
           ))}
-          <a className={styles.navGive} href="/give">
-            Zakat &amp; Donation
-          </a>
           <a className={styles.navMembers} href="/erp">
             Members
           </a>
         </nav>
+        <a className={styles.barDonate} href="/give">
+          Donate
+        </a>
         <button
           type="button"
           className={styles.menuButton}
@@ -469,7 +469,10 @@ export function PeweExperience({
                 <button
                   type="button"
                   className={`${styles.secondary} ${styles.liveButton}`}
-                  onClick={() => setTime(null)}
+                  onClick={() => {
+                    setTime(null);
+                    setTimeOpen(false);
+                  }}
                 >
                   Back to Pewe now
                 </button>

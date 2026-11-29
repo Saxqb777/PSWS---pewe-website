@@ -53,13 +53,13 @@ export function SiteBar({ whatsapp }: { whatsapp: string | null }) {
               {n.label}
             </a>
           ))}
-          <a className={pewe.navGive} href="/give" aria-current={pathname === "/give" ? "page" : undefined}>
-            Zakat &amp; Donation
-          </a>
           <a className={pewe.navMembers} href="/erp/login">
             Sign in
           </a>
         </nav>
+        <a className={pewe.barDonate} href="/give" aria-current={pathname === "/give" ? "page" : undefined}>
+          Donate
+        </a>
         <button type="button" className={pewe.menuButton} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? "Close" : "Menu"}
         </button>
@@ -90,7 +90,7 @@ export function SiteBar({ whatsapp }: { whatsapp: string | null }) {
       {here >= 0 && (
         <nav className={p.dock} aria-label="Quick actions">
           <a className={p.dockGive} href={pathname === "/give" ? "#how" : "/give"}>
-            {pathname === "/give" ? "Bank details & UPI" : "Zakat & Donation"}
+            {pathname === "/give" ? "Bank details & UPI" : "Donate"}
           </a>
           {whatsapp ? (
             <a className={p.dockCall} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
