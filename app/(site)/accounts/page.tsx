@@ -1,11 +1,10 @@
 import { SOCIETY } from "@/lib/site";
-import { ELEVEN_YEARS, STATEMENT } from "@/lib/record";
+import { STATEMENT } from "@/lib/record";
 import { rupees } from "@/lib/format";
 import { lakh } from "@/components/pewe/places";
 import { HEADS, PURPOSES, inr, labelOf, showDate } from "@/lib/erp/labels";
 import { publicAccountsOn, publicFigures } from "@/lib/erp/public-figures";
 import { Statement } from "@/components/pewe/statement";
-import { YearsChart } from "@/components/pewe/years-chart";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 
@@ -25,8 +24,8 @@ export default async function AccountsPage() {
               Where the money went, <em>to the rupee.</em>
             </h1>
             <p className={pewe.text}>
-              Totals only, never a name. What is verified is shown as fact. What the office has given from memory is
-              marked approximate until the audited statements settle it.
+              Totals only, never a name. What is shown here is verified against the bank. The year-by-year accounts
+              are with the office and the Society&rsquo;s auditor, and members see them on request.
             </p>
             <div className={p.headActions}>
               <a className={pewe.primary} href="#statement">
@@ -49,8 +48,8 @@ export default async function AccountsPage() {
                 <dd>Aug–Sep 2026 added up</dd>
               </div>
               <div>
-                <dt>Eleven years</dt>
-                <dd>Approximate, pending audit</dd>
+                <dt>Earlier years</dt>
+                <dd>With the office and the auditor</dd>
               </div>
               <div>
                 <dt>Audited statements</dt>
@@ -190,43 +189,6 @@ export default async function AccountsPage() {
               </div>
             </dl>
           </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ eleven years */}
-      <section className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div>
-          <p className={pewe.eyebrow}>Since 2015 · Gyarah saal ka hisaab</p>
-          <h2 className={pewe.sectionTitle}>Eleven years, year by year.</h2>
-          <p className={pewe.text}>
-            What the village put in each year since the Society was registered, as the office remembers it. Everything
-            collected in a year was spent inside that year. Nothing is carried forward.
-          </p>
-          <div className={pewe.accounts}>
-            <YearsChart />
-            <dl className={pewe.stats}>
-              <div>
-                <dt>Collected, eleven years</dt>
-                <dd>{rupees(ELEVEN_YEARS.collected)}</dd>
-                <p>The sum of the years shown</p>
-              </div>
-              <div>
-                <dt>Direct family support</dt>
-                <dd>{rupees(ELEVEN_YEARS.familySupportTenYears)}</dd>
-                <p>Housing, livelihood, medical and education, over ten years</p>
-              </div>
-              <div>
-                <dt>Carried forward</dt>
-                <dd>Nil</dd>
-                <p>Each year&rsquo;s collection is spent that year</p>
-              </div>
-            </dl>
-          </div>
-          <p className={pewe.provisional}>
-            All figures are the office&rsquo;s own, approximate, and pending audit. The office has also put the eleven-year
-            total nearer ₹3 crore; that does not yet match the yearly figures, so this page shows only the years until the
-            audited statements settle it.
-          </p>
         </div>
       </section>
 

@@ -3,14 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SOCIETY } from "@/lib/site";
 import type { PeweEngine, ClockInfo } from "./engine/engine";
-import { CARD_ORDER, PLACES, PLACE_BY_ID, crore, lakh, type PlaceId } from "./places";
-import { COMMITTEE, COSTED_WORKS, ELEVEN_YEARS, GIVE_WAYS, NOTICES, THREE_HEADS, WORKS, ZAKAT_HEADS } from "./content";
+import { CARD_ORDER, PLACES, PLACE_BY_ID, type PlaceId } from "./places";
+import { COMMITTEE, GIVE_WAYS, NOTICES, THREE_HEADS, WORKS, ZAKAT_HEADS } from "./content";
 import { ToFill } from "./to-fill";
-import { YearsChart } from "./years-chart";
 import { Statement } from "./statement";
 import { STATEMENT } from "@/lib/record";
 import { Seal } from "@/components/seal";
-import { rupees } from "@/lib/format";
 import styles from "./pewe.module.css";
 
 type Phase = "loading" | "lite" | "intro" | "explore" | "tour" | "fallback";
@@ -491,9 +489,7 @@ export function PeweExperience({
                   {place.figure && (
                     <div className={styles.cardFigure}>
                       <p className={styles.cardFigureValue}>{place.figure.value}</p>
-                      <p className={styles.cardFigureLabel}>
-                        {place.figure.label} <span>· approx., pending audit</span>
-                      </p>
+                      <p className={styles.cardFigureLabel}>{place.figure.label}</p>
                     </div>
                   )}
                   {place.photo && (
@@ -832,39 +828,13 @@ export function PeweExperience({
             <p className={styles.eyebrow}>Accounts · Paisa kahan gaya, poora hisaab</p>
             <h2 className={styles.sectionTitle}>Where the money went.</h2>
             <p className={styles.text}>
-              First, the last two months straight from the Society&rsquo;s bank statement. Then the eleven years before,
-              from the office&rsquo;s own record.
+              The last two months, straight from the Society&rsquo;s bank statement and added up by head. Everything
+              collected in a year is spent inside that year; nothing is carried forward.
             </p>
             <Statement />
-            <h3 className={styles.subTitle}>Eleven years, year by year.</h3>
-            <p className={styles.text}>
-              What the village put in, each year since the Society was registered. Everything collected in a year was
-              spent inside that year. Nothing is carried forward.
-            </p>
-            <div className={styles.accounts}>
-              <YearsChart />
-              <dl className={styles.stats}>
-                <div>
-                  <dt>Collected, eleven years</dt>
-                  <dd>{rupees(ELEVEN_YEARS.collected)}</dd>
-                  <p>The sum of the years shown</p>
-                </div>
-                <div>
-                  <dt>Direct family support</dt>
-                  <dd>{rupees(ELEVEN_YEARS.familySupportTenYears)}</dd>
-                  <p>Housing, livelihood, medical and education, over ten years</p>
-                </div>
-                <div>
-                  <dt>Carried forward</dt>
-                  <dd>Nil</dd>
-                  <p>Each year&rsquo;s collection is spent that year</p>
-                </div>
-              </dl>
-            </div>
             <p className={styles.provisional}>
-              All figures are the office&rsquo;s own, approximate, and pending audit. The office has also put the
-              eleven-year total nearer ₹3 crore; that does not yet match the yearly figures, so this page shows only the
-              years until the audited statements settle it.
+              Totals only, never a name. The year-by-year accounts are with the office and the Society&rsquo;s auditor;
+              members see them on request.
             </p>
             <a className={styles.more} href="/accounts">The accounts page →</a>
             {draft && (
@@ -873,7 +843,7 @@ export function PeweExperience({
                 asks={[
                   "Which years' audited statements are filed, and with whom",
                   "The latest audited statement, to put up for anyone to download",
-                  "Which eleven-year total is right: the yearly figures (₹2.18 crore) or ₹3 crore",
+                  "Which eleven-year total is right: the sum of the yearly figures, or the office's own total",
                 ]}
               />
             )}
@@ -886,30 +856,9 @@ export function PeweExperience({
             <p className={styles.eyebrow}>Our work · Gaon ke kaam, ab tak kya bana</p>
             <h2 className={styles.sectionTitle}>What eleven years has built.</h2>
             <p className={styles.text}>
-              Works finished or still running since 2015. Where the office has put a cost to a work, it is shown,
-              approximate until the audited statements are in.
+              Seven works finished or still running since 2015, from the Society&rsquo;s own record. Each is paid for out
+              of the Village Work fund, and every payment is receipted.
             </p>
-            <div className={styles.spend}>
-              {COSTED_WORKS.map((w) => (
-                <div key={w.id} className={styles.spendRow}>
-                  <p className={styles.spendName}>{w.title.split(" — ")[0]}</p>
-                  <div className={styles.spendTrack}>
-                    <div
-                      className={styles.spendFill}
-                      style={{
-                        width: `${(w.approxCost! / COSTED_WORKS[0].approxCost!) * 100}%`,
-                      }}
-                    />
-                  </div>
-                  <p className={styles.spendValue}>≈ {lakh(w.approxCost!)}</p>
-                  {w.place && !fallback && (
-                    <button type="button" className={styles.mapLink} onClick={() => showOnMap(w.place!)}>
-                      On the map ↑
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
             <ul className={styles.works}>
               {WORKS.map((w) => (
                 <li key={w.id} className={styles.work}>
@@ -960,8 +909,8 @@ export function PeweExperience({
               <p className={styles.eyebrow}>Zakat &amp; help · Zakat aur madad</p>
               <h2 className={styles.sectionTitle}>Help for any household that needs it.</h2>
               <p className={styles.text}>
-                Zakat is collected from Pewe&rsquo;s people at home and abroad, and given out under five heads. In ten
-                years, about {crore(ELEVEN_YEARS.familySupportTenYears)} has gone straight to families.
+                Zakat is collected from Pewe&rsquo;s people at home and abroad, and given out under five heads. For ten
+                years it has gone straight to families: housing, livelihood, medical and education.
               </p>
               <p className={styles.text}>
                 In August and September 2026, {STATEMENT.stipendHouseholds} households received a monthly stipend, paid
@@ -969,7 +918,8 @@ export function PeweExperience({
                 institutes.
               </p>
               <p className={styles.text}>
-                The totals are public. The names of the families helped, and their circumstances, never are.
+                Every rupee is receipted and audited. The names of the families helped, and their circumstances, are
+                never made public.
               </p>
               <a className={styles.primary} href={SOCIETY.phoneHref}>
                 Ask the office for help

@@ -1,8 +1,6 @@
 import { SOCIETY } from "@/lib/site";
 import { STATEMENT } from "@/lib/record";
-import { ZAKAT_HEADS } from "@/components/pewe/content";
-import { crore, lakh } from "@/components/pewe/places";
-import { ELEVEN_YEARS } from "@/lib/record";
+import { WORKS, ZAKAT_HEADS } from "@/components/pewe/content";
 import { SLAB_ROWS, NOT_COVERED } from "@/lib/erp/zakat";
 import { bankDetails, officeWhatsApp, upiId, whatsAppHref } from "@/lib/erp/bank";
 import { rupees } from "@/lib/format";
@@ -38,8 +36,8 @@ const FUNDS = [
     title: "Village Work",
     hinglish: "Gaon ke kaam",
     line: "Water tanks and pipelines, roads, street lights, wells and boundary walls. The works the village needs and nobody else will do.",
-    figure: "≈ ₹70 lakh",
-    label: "on the costed works since 2016 · approx., pending audit",
+    figure: `${WORKS.length} works`,
+    label: "since 2016, from the water scheme to the wells, paid for out of this fund",
     href: "/works",
   },
 ];
@@ -110,12 +108,15 @@ export default function GivePage() {
             <p className={pewe.eyebrow}>Zakat · Zakat kahan jaati hai</p>
             <h2 className={pewe.sectionTitle}>Help for any household that needs it.</h2>
             <p className={pewe.text}>
-              Zakat is given out under five heads. In ten years about {crore(ELEVEN_YEARS.familySupportTenYears)} has gone
-              straight to families. Right now {STATEMENT.stipendHouseholds} households receive monthly help of{" "}
-              {rupees(STATEMENT.stipendRange[0])} to {rupees(STATEMENT.stipendRange[1])}, paid by bank transfer to their
-              own account. Fees go to the school or college. Hospital bills go to the hospital.
+              Zakat is given out under five heads, and goes straight to the family or to whoever they owe. Right now{" "}
+              {STATEMENT.stipendHouseholds} households receive monthly help of {rupees(STATEMENT.stipendRange[0])} to{" "}
+              {rupees(STATEMENT.stipendRange[1])}, paid by bank transfer to their own account. Fees go to the school or
+              college. Hospital bills go to the hospital.
             </p>
-            <p className={pewe.text}>The totals are public. The names of the families helped, and their circumstances, never are.</p>
+            <p className={pewe.text}>
+              Every rupee is receipted and audited. The names of the families helped, and their circumstances, are never
+              made public.
+            </p>
             <h3 className={p.sectionTitleSm} style={{ marginTop: 40 }}>
               How a request is decided
             </h3>

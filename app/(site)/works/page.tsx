@@ -1,6 +1,5 @@
-import { COSTED_WORKS, WORKS } from "@/components/pewe/content";
-import { lakh } from "@/components/pewe/places";
-import { inr, showDate } from "@/lib/erp/labels";
+import { WORKS } from "@/components/pewe/content";
+import { showDate } from "@/lib/erp/labels";
 import { runningWorks } from "@/lib/erp/public-figures";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -21,8 +20,6 @@ function span(period: string, ongoing?: boolean) {
   return { from: from - FIRST, len: to - from + 1 };
 }
 
-const costedTotal = COSTED_WORKS.reduce((s, w) => s + (w.approxCost ?? 0), 0);
-
 export default async function WorksPage() {
   const running = await runningWorks();
   return (
@@ -36,8 +33,8 @@ export default async function WorksPage() {
             </h1>
             <p className={pewe.text}>
               The Society carries the works the village needs and nobody else will do. They are paid for out of the
-              Village Work fund, every payment is receipted, and the costed ones come to about {lakh(costedTotal)} since
-              2016, approximate until the audited statements are in.
+              Village Work fund, kept apart from Zakat, and every payment is receipted and goes through the
+              Society&rsquo;s books.
             </p>
             <div className={p.headActions}>
               <a className={pewe.primary} href="/give?for=development#how">
@@ -49,22 +46,29 @@ export default async function WorksPage() {
             </div>
           </div>
           <div className={`${pewe.plate} ${p.plateBody}`}>
-            <p className={p.plateTitle}>Where the money has gone · approx., pending audit</p>
-            <div className={pewe.spend} style={{ marginTop: 14 }}>
-              {COSTED_WORKS.map((w) => (
-                <div key={w.id} className={pewe.spendRow} style={{ gridTemplateColumns: "1fr auto", gap: "6px 16px" }}>
-                  <p className={pewe.spendName} style={{ fontSize: 19 }}>
-                    {w.title.split(" — ")[0]}
-                  </p>
-                  <p className={pewe.spendValue} style={{ fontSize: 19 }}>
-                    ≈ {lakh(w.approxCost!)}
-                  </p>
-                  <div className={pewe.spendTrack} style={{ gridColumn: "1 / -1" }}>
-                    <div className={pewe.spendFill} style={{ width: `${(w.approxCost! / COSTED_WORKS[0].approxCost!) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <p className={p.plateTitle}>How a work gets done</p>
+            <dl className={pewe.facts} style={{ marginTop: 12 }}>
+              <div>
+                <dt>Decided by</dt>
+                <dd>The elected committee, in a recorded meeting</dd>
+              </div>
+              <div>
+                <dt>Paid from</dt>
+                <dd>The Village Work fund, never from Zakat</dd>
+              </div>
+              <div>
+                <dt>Every payment</dt>
+                <dd>Receipted, and entered in the office&rsquo;s books</dd>
+              </div>
+              <div>
+                <dt>Every year</dt>
+                <dd>Checked by the Society&rsquo;s auditor</dd>
+              </div>
+              <div>
+                <dt>Running works</dt>
+                <dd>Listed below, live from the office</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
@@ -86,7 +90,7 @@ export default async function WorksPage() {
                   <li key={y}>{y}</li>
                 ))}
               </ol>
-              <p className={p.tlAxisCost}>Cost</p>
+              <p className={p.tlAxisCost}>Status</p>
             </div>
             {WORKS.map((w, i) => {
               const s = span(w.period, w.ongoing);
@@ -103,14 +107,14 @@ export default async function WorksPage() {
                     />
                   </div>
                   <p className={p.tlCost}>
-                    {w.approxCost ? `≈ ${lakh(w.approxCost)}` : "—"}
-                    <span>{w.approxCost ? "approx." : "across the years"}</span>
+                    {w.ongoing ? "Running" : "Done"}
+                    <span>{w.ongoing ? "every year" : (w.period.match(/\d{4}/g) ?? []).slice(-1)[0] ?? ""}</span>
                   </p>
                 </div>
               );
             })}
           </div>
-          <p className={p.tlNote}>From the office&rsquo;s record. Costs are approximate until the audited statements are in.</p>
+          <p className={p.tlNote}>From the office&rsquo;s record, 2015 to date.</p>
         </div>
       </section>
 
@@ -129,16 +133,6 @@ export default async function WorksPage() {
                 <h3 className={pewe.workTitle}>{w.title.split(" — ")[0]}</h3>
                 <p className={pewe.workHinglish}>{w.hinglish}</p>
                 <p className={pewe.workLine}>{w.detail}</p>
-                {w.approxCost ? (
-                  <p className={p.workCost}>
-                    ≈ {lakh(w.approxCost)}
-                    <span>approx. · pending audit</span>
-                  </p>
-                ) : (
-                  <p className={p.workCost} style={{ color: "var(--ink-3)", fontSize: 17 }}>
-                    Cost carried across several years
-                  </p>
-                )}
               </li>
             ))}
           </ul>
@@ -151,8 +145,8 @@ export default async function WorksPage() {
           <p className={pewe.eyebrow}>Running now · Abhi ke kaam</p>
           <h2 className={pewe.sectionTitle}>Works in the office&rsquo;s books.</h2>
           <p className={pewe.text}>
-            Each work the office has opened, with its budget and what has been paid on it so far, live from the
-            Society&rsquo;s office system.
+            Each work the office has opened, and where it stands, live from the Society&rsquo;s office system. Members
+            see the budget and the payments on it in their portal.
           </p>
           {running.length ? (
             <ul className={p.live}>
@@ -166,22 +160,18 @@ export default async function WorksPage() {
                     </p>
                     <h3 className={p.liveName}>{w.name}</h3>
                     {w.place && <p className={p.livePlace}>{w.place}</p>}
-                    <dl className={p.liveFigures}>
-                      <div>
-                        <dt>Paid so far</dt>
-                        <dd>{inr(w.spent_paise)}</dd>
-                      </div>
-                      {w.budget_paise ? (
-                        <div>
-                          <dt>Budget</dt>
-                          <dd>{inr(w.budget_paise)}</dd>
-                        </div>
-                      ) : null}
-                    </dl>
                     {pct !== null && (
-                      <div className={p.liveTrack} role="img" aria-label={`${pct}% of the budget paid`}>
-                        <div className={p.liveFill} style={{ width: `${pct}%` }} />
-                      </div>
+                      <>
+                        <dl className={p.liveFigures}>
+                          <div>
+                            <dt>Of the budget paid</dt>
+                            <dd>{pct}%</dd>
+                          </div>
+                        </dl>
+                        <div className={p.liveTrack} role="img" aria-label={`${pct}% of the budget paid`}>
+                          <div className={p.liveFill} style={{ width: `${pct}%` }} />
+                        </div>
+                      </>
                     )}
                   </li>
                 );

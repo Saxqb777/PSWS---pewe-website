@@ -13,8 +13,9 @@ import type { PlaceId } from "./places";
 
 /**
  * What the front page says below the 3D village, drawn from the Society's
- * own record (lib/record.ts). Figures there are the office's approximations,
- * pending audit, and the page always says so beside them.
+ * own record (lib/record.ts). The record's money figures are the office's
+ * approximations, pending audit; the public pages show counts and years,
+ * never the totals.
  */
 
 export { ELEVEN_YEARS, YEARLY_COLLECTION };
@@ -40,9 +41,6 @@ const LINE: Record<string, string> = {
 
 export const WORKS: Work[] = COMPLETED_WORKS.map((w) => ({ ...w, place: PLACE[w.id], line: LINE[w.id] ?? w.detail }));
 
-/** The works the office has put a cost to, largest first. */
-export const COSTED_WORKS = WORKS.filter((w) => w.approxCost).sort((a, b) => b.approxCost! - a.approxCost!);
-
 export const ZAKAT_HEADS: { title: string; hinglish: string; line: string }[] = [
   { title: "Medical", hinglish: "Ilaaj", line: "Treatment, surgery, medicines and travel to hospital." },
   {
@@ -65,10 +63,9 @@ export const GIVE_WAYS: { head: string; hinglish: string; line: string }[] = [
 
 /* ------------------------------------------------------------------ */
 /*  The three heads of work: what the trust was set up to do.          */
-/*  Each carries one figure that the record can stand behind.          */
+/*  Each carries one figure that the record can stand behind. Money    */
+/*  totals stay off the public pages, at the committee's wish.         */
 /* ------------------------------------------------------------------ */
-
-const costedTotal = COSTED_WORKS.reduce((s, w) => s + (w.approxCost ?? 0), 0);
 
 export const THREE_HEADS = [
   {
@@ -76,8 +73,8 @@ export const THREE_HEADS = [
     title: "Develop the village",
     hinglish: "Gaon ke kaam",
     line: "Water, roads and street lights, wells, boundary walls, and the repair of the Community Building.",
-    figure: `≈ ₹${+(costedTotal / 1e5).toFixed(1)} lakh`,
-    figureLabel: "on the water scheme, the roads and the Community Building since 2016 · approx., pending audit",
+    figure: `${WORKS.length} works`,
+    figureLabel: "since 2016: the water scheme, the Community Building, roads, lights, walls, wells and upkeep",
     href: "#work",
   },
   {
@@ -94,9 +91,8 @@ export const THREE_HEADS = [
     title: "Welfare for families",
     hinglish: "Madad ke kaam",
     line: "Standing behind any household in the village that needs help in a hurry.",
-    figure: `≈ ₹${+(ELEVEN_YEARS.familySupportTenYears / 1e7).toFixed(1)} crore`,
-    figureLabel:
-      "direct family support over ten years: housing, livelihood, medical and education · approx., pending audit",
+    figure: `${ELEVEN_YEARS.years} years`,
+    figureLabel: "of direct help to families: housing, livelihood, medical and education, since the Society began",
     href: "#accounts",
   },
 ];
