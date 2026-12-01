@@ -218,7 +218,7 @@ function paintSign(): HTMLCanvasElement {
 
 /** The timetable board on the back wall: the times the office gave on 30 Nov 2026. */
 function paintTimetable(): HTMLCanvasElement {
-  const [c, g] = makeCanvas(512, 352);
+  const [c, g] = makeCanvas(576, 352);
   let fam = "";
   try {
     fam = getComputedStyle(document.documentElement).getPropertyValue("--font-tiro-marathi").trim();
@@ -227,9 +227,9 @@ function paintTimetable(): HTMLCanvasElement {
   }
   const dev = `${fam ? fam + ", " : ""}"Tiro Devanagari Marathi", "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif`;
   g.fillStyle = "#efe6cf";
-  g.fillRect(0, 0, 512, 352);
+  g.fillRect(0, 0, 576, 352);
   g.fillStyle = "#b8322a";
-  g.fillRect(0, 0, 512, 54);
+  g.fillRect(0, 0, 576, 54);
   g.fillStyle = "#efe6cf";
   g.font = `500 30px ${dev}`;
   g.textBaseline = "middle";
@@ -237,7 +237,7 @@ function paintTimetable(): HTMLCanvasElement {
   g.fillText("एस.टी. वेळापत्रक", 18, 28);
   g.font = `500 17px "IBM Plex Mono", monospace`;
   g.textAlign = "right";
-  g.fillText("ST BUS TIMES", 494, 29);
+  g.fillText("ST BUS TIMES", 558, 29);
   const rows: [string, string][] = [
     ["पेवे → चिपळूण", "7.45 am"],
     ["चिपळूण → पेवे", "4.00 pm"],
@@ -251,16 +251,16 @@ function paintTimetable(): HTMLCanvasElement {
     g.font = `500 25px ${dev}`;
     g.textAlign = "left";
     g.fillText(a, 18, y);
-    g.font = `500 19px "IBM Plex Mono", monospace`;
+    g.font = `500 17px "IBM Plex Mono", monospace`;
     g.textAlign = "right";
-    g.fillText(b, 494, y + 2);
+    g.fillText(b, 558, y + 2);
     g.fillStyle = "rgba(29,26,23,0.18)";
-    g.fillRect(18, y + 24, 476, 1);
+    g.fillRect(18, y + 24, 540, 1);
     y += 52;
   }
   // the paper has seen a few monsoons
   g.fillStyle = "rgba(120,90,50,0.12)";
-  g.fillRect(0, 300, 512, 52);
+  g.fillRect(0, 300, 576, 52);
   return c;
 }
 

@@ -23,6 +23,8 @@ interface Ribbon {
   pos: number[];
   nor: number[];
   t: number[];
+  /** -1 at the left edge, +1 at the right: for the wheel ruts */
+  s: number[];
   idx: number[];
 }
 
@@ -53,6 +55,7 @@ function ribbon(ground: Ground, line: XY[], width: number, lift: number, out: Ri
       out.pos.push(sx, h, -sy);
       out.nor.push(0, 1, 0);
       out.t.push(run / L);
+      out.s.push(s);
     }
     if (i > 0) {
       const k = base + i * 2;
@@ -66,11 +69,12 @@ function ribbonGeometry(r: Ribbon) {
   g.setAttribute("position", new THREE.Float32BufferAttribute(r.pos, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(r.nor, 3));
   g.setAttribute("aT", new THREE.Float32BufferAttribute(r.t, 1));
+  g.setAttribute("aS", new THREE.Float32BufferAttribute(r.s, 1));
   g.setIndex(r.idx);
   return g;
 }
 
-/** Roads rise with the land and turn to ink during the survey. */
+/** Roads rise with the land and turn to ink during the survey: laterite, mottled, with two wheel ruts. */
 function roadMaterial(color: string, U: SharedUniforms) {
   const m = new THREE.MeshStandardMaterial({
     color,
@@ -84,10 +88,25 @@ function roadMaterial(color: string, U: SharedUniforms) {
     shader.uniforms.uSurvey = U.uSurvey;
     shader.uniforms.uInk = U.uInk;
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform float uRise;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y = transformed.y * uRise + 0.4 * (1.0 - uRise);");
+      .replace("#include <common>", "#include <common>\nuniform float uRise;\nattribute float aS;\nvarying float vS;\nvarying vec3 vWPos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y = transformed.y * uRise + 0.4 * (1.0 - uRise);\nvS = aS;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uSurvey;\nuniform vec3 uInk;")
+      .replace("#include <common>", "#include <common>\nuniform float uSurvey;\nuniform vec3 uInk;\nvarying float vS;\nvarying vec3 vWPos;")
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        {
+          vec2 q = vWPos.xz;
+          float h1 = fract(sin(dot(floor(q * 0.7), vec2(12.9898, 78.233))) * 43758.5453);
+          float h2 = fract(sin(dot(floor(q * 0.18), vec2(39.3468, 11.135))) * 24634.6345);
+          diffuseColor.rgb *= 0.92 + h1 * 0.1 + (h2 - 0.5) * 0.12;
+          float rut = exp(-pow((abs(vS) - 0.5) * 6.0, 2.0));
+          float near = 1.0 - smoothstep(250.0, 900.0, length(cameraPosition - vWPos));
+          diffuseColor.rgb *= 1.0 - rut * 0.13 * near;
+          diffuseColor.rgb *= 1.0 - smoothstep(0.82, 1.0, abs(vS)) * 0.1;
+        }`,
+      )
       .replace("#include <fog_fragment>", "#include <fog_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uInk, uSurvey * 0.85);");
   };
   m.customProgramCacheKey = () => "pewe-road";
@@ -149,20 +168,47 @@ function hipRoof(overhang: number, ridge: number, height: number) {
   return g;
 }
 
+/** The veranda: a tiled lean-to across the front (+z), on two posts. Unit footprint, scaled with the house. */
+function verandaGeometry(wallH: number) {
+  const yTop = wallH * 0.68, yOut = wallH * 0.5, zOut = 0.5 + 0.3;
+  const slab = [
+    -0.5, yTop, 0.5, 0.5, yTop, 0.5, 0.5, yOut, zOut,
+    -0.5, yTop, 0.5, 0.5, yOut, zOut, -0.5, yOut, zOut,
+    // the underside, so it is not see-through from below
+    0.5, yTop - 0.03, 0.5, -0.5, yTop - 0.03, 0.5, 0.5, yOut - 0.03, zOut,
+    -0.5, yTop - 0.03, 0.5, -0.5, yOut - 0.03, zOut, 0.5, yOut - 0.03, zOut,
+  ];
+  const roof = new THREE.BufferGeometry();
+  roof.setAttribute("position", new THREE.Float32BufferAttribute(slab, 3));
+  roof.computeVertexNormals();
+  const posts: THREE.BufferGeometry[] = [];
+  for (const x of [-0.36, 0.36]) {
+    const post = new THREE.BoxGeometry(0.035, yOut - 0.02, 0.035).toNonIndexed();
+    post.translate(x, (yOut - 0.02) / 2, zOut - 0.04);
+    post.deleteAttribute("uv");
+    posts.push(post);
+  }
+  return { roof, posts };
+}
+
 function houseGeometry(wallH: number) {
   const walls = new THREE.BoxGeometry(1, wallH, 1).toNonIndexed();
   walls.translate(0, wallH / 2, 0);
   walls.deleteAttribute("uv");
   const roof = hipRoof(0.09, 0.34, 2.4);
   roof.translate(0, wallH, 0);
+  const veranda = verandaGeometry(wallH);
   const tag = (g: THREE.BufferGeometry, part: number) => {
     const n = g.attributes.position.count;
     g.setAttribute("aPart", new THREE.Float32BufferAttribute(new Array(n).fill(part), 1));
     return g;
   };
-  const merged = mergeGeometries([tag(walls, 0), tag(roof, 1)]);
+  // part 0 = walls, 1 = roof (tiles), 2 = posts (dark wood)
+  const merged = mergeGeometries([tag(walls, 0), tag(roof, 1), tag(veranda.roof, 1), ...veranda.posts.map((g) => tag(g, 2))]);
   walls.dispose();
   roof.dispose();
+  veranda.roof.dispose();
+  veranda.posts.forEach((g) => g.dispose());
   return merged!;
 }
 
@@ -185,7 +231,7 @@ function houseMaterial(U: SharedUniforms, storeys: number) {
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
-        vPart = aPart; vBase = mix(aWall, aRoof, aPart); vLit = aLit; vLocal = position;`,
+        vPart = aPart; vBase = mix(aWall, aRoof, min(aPart, 1.0)); vLit = aLit; vLocal = position;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -195,6 +241,7 @@ function houseMaterial(U: SharedUniforms, storeys: number) {
         varying float vPart; varying vec3 vBase; varying float vLit; varying vec3 vLocal; varying vec3 vLocalN;
         float pwWindow() {
           if (vPart > 0.5 || abs(vLocalN.y) > 0.5) return 0.0;
+          if (vLocal.z > 0.49 && vLocal.y < ${storeys > 1 ? "3.2" : "99.0"}) return 0.0; // the veranda wall keeps its door
           float u = abs(vLocalN.x) > 0.5 ? vLocal.z : vLocal.x;
           float slots = abs(vLocalN.x) > 0.5 ? 2.0 : 3.0;
           float cu = (floor((u + 0.5) * slots) + 0.5) / slots - 0.5;
@@ -209,7 +256,23 @@ function houseMaterial(U: SharedUniforms, storeys: number) {
         `#include <color_fragment>
         float pwWin = pwWindow();
         diffuseColor.rgb = mix(vBase, vec3(0.05, 0.06, 0.06), pwWin * 0.85);
-        if (vPart < 0.5) diffuseColor.rgb *= 0.82 + 0.18 * smoothstep(0.0, 0.7, vLocal.y);`,
+        if (vPart < 0.5) {
+          // the walls: a laterite plinth, the door under the veranda, shade up under the eaves
+          diffuseColor.rgb *= 0.82 + 0.18 * smoothstep(0.0, 0.7, vLocal.y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.26, 0.18), 1.0 - smoothstep(0.5, 0.62, vLocal.y));
+          float door = step(abs(vLocal.x), 0.08) * step(vLocal.y, 2.1) * step(0.49, vLocal.z);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.1, 0.06), door * 0.9);
+        } else if (vPart < 1.5) {
+          // Mangalore tiles: courses down the slope, a ridge cap, the odd mossy tile
+          float course = smoothstep(0.0, 0.18, fract(vLocal.y * 5.5)) * (1.0 - smoothstep(0.82, 1.0, fract(vLocal.y * 5.5)));
+          diffuseColor.rgb *= 0.86 + 0.14 * course;
+          float ridge = smoothstep(2.1, 2.4, vLocal.y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.72, ridge * 0.6);
+          float moss = fract(sin(dot(floor(vLocal.xz * 7.0), vec2(12.9898, 78.233))) * 43758.5453);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.4, 0.26), step(0.93, moss) * 0.5);
+        } else {
+          diffuseColor.rgb = vec3(0.24, 0.16, 0.1);
+        }`,
       )
       .replace(
         "#include <emissivemap_fragment>",
@@ -256,22 +319,52 @@ function frondGeometry() {
   return merged;
 }
 
-/** A canopy that reads as foliage, not a ball: an icosphere pushed in and out. */
+/**
+ * A canopy that reads as foliage, not a ball: three lobes, each an icosphere
+ * pushed in and out, with the top lit and the underside in its own shade
+ * (vertex colour, multiplied with the instance's green).
+ */
 function canopyGeometry(detail: number, seed: number) {
-  const g = new THREE.IcosahedronGeometry(1, detail);
-  const pos = g.attributes.position as THREE.BufferAttribute;
-  const v = new THREE.Vector3();
+  const lobes: THREE.BufferGeometry[] = [];
+  const spec: [number, number, number, number][] = [
+    [0, 0.05, 0, 1.0],
+    [0.42, -0.18, 0.2, 0.74],
+    [-0.36, -0.1, -0.3, 0.7],
+    [0.08, -0.3, 0.44, 0.62],
+  ];
+  spec.forEach(([ox, oy, oz, sc], k) => {
+    const g = new THREE.IcosahedronGeometry(1, detail);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      const n =
+        Math.sin(v.x * 3.1 + seed + k) * Math.cos(v.z * 2.7 - seed * 0.5 + k * 0.7) * 0.17 +
+        Math.sin(v.y * 4.3 + v.x * 1.7 + seed * 2.0 + k) * 0.1;
+      v.multiplyScalar(sc * (1 + n));
+      v.y *= v.y < 0 ? 0.6 : 1.0;
+      pos.setXYZ(i, v.x + ox, v.y + oy, v.z + oz);
+    }
+    lobes.push(g.toNonIndexed());
+    g.dispose();
+  });
+  const merged = mergeGeometries(lobes)!;
+  lobes.forEach((g) => g.dispose());
+  merged.computeVertexNormals();
+  // shade: the top catches the sun, the underside is in its own shadow, with a little patchiness
+  const pos = merged.attributes.position as THREE.BufferAttribute;
+  const col = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const n =
-      Math.sin(v.x * 3.1 + seed) * Math.cos(v.z * 2.7 - seed * 0.5) * 0.16 +
-      Math.sin(v.y * 4.3 + v.x * 1.7 + seed * 2.0) * 0.1;
-    v.multiplyScalar(1 + n);
-    v.y *= v.y < 0 ? 0.62 : 1.0;
-    pos.setXYZ(i, v.x, v.y, v.z);
+    const y = pos.getY(i), x = pos.getX(i), z = pos.getZ(i);
+    const t = Math.min(1, Math.max(0, (y + 0.7) / 1.8));
+    const patch = 0.92 + 0.16 * Math.abs(Math.sin(x * 2.3 + z * 1.9 + seed));
+    const k = (0.5 + 0.62 * t) * patch;
+    col[i * 3] = k;
+    col[i * 3 + 1] = k;
+    col[i * 3 + 2] = k * 0.96;
   }
-  g.computeVertexNormals();
-  return g;
+  merged.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  return merged;
 }
 
 /* ------------------------------------------------------------------ build */
@@ -303,9 +396,9 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
   const monsoon = opts.month >= 6 && opts.month <= 9;
 
   /* roads ------------------------------------------------------------- */
-  const mainR: Ribbon = { pos: [], nor: [], t: [], idx: [] };
-  const laneR: Ribbon = { pos: [], nor: [], t: [], idx: [] };
-  const drawR: Ribbon = { pos: [], nor: [], t: [], idx: [] };
+  const mainR: Ribbon = { pos: [], nor: [], t: [], s: [], idx: [] };
+  const laneR: Ribbon = { pos: [], nor: [], t: [], s: [], idx: [] };
+  const drawR: Ribbon = { pos: [], nor: [], t: [], s: [], idx: [] };
   for (const [name, line] of Object.entries(v.roads)) {
     const main = name === "main" || name === "west" || name === "east";
     ribbon(ground, line, main ? 5.6 : 3.8, 0.35, main ? mainR : laneR);
@@ -394,7 +487,7 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
 
   /* trees -------------------------------------------------------------- */
   const treeMat = keep(
-    withGrow(new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9, metalness: 0 }), U, (shader) => {
+    withGrow(new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9, metalness: 0, vertexColors: true }), U, (shader) => {
       shader.uniforms.uForestTint = U.uForestTint;
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", "#include <common>\nuniform vec3 uForestTint;")
@@ -481,7 +574,7 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
     group.add(mesh);
   };
   addTrees(treeNear, treeNearC, 1, true, "trees-near");
-  addTrees(treeFar, treeFarC, 1, false, "trees-far");
+  addTrees(treeFar, treeFarC, 0, false, "trees-far");
   if (treeNear.length) {
     // trunks under the near trees, so they stand on the ground
     const tg = keep(new THREE.CylinderGeometry(0.22, 0.34, 1, 5, 1));
@@ -806,6 +899,58 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
     group.add(flow);
   });
 
+  /* kites over the hill: a few, gliding in slow circles ---------------------- */
+  const kiteN = opts.lowPower ? 4 : 7;
+  const kiteGeo = keep(
+    (() => {
+      // a shallow V, the wings swept back a little, seen from below as a dark shape against the sky
+      const v = [0, 0, 0.35, -1.5, 0.18, -0.25, 0, 0, -0.45, 0, 0, 0.35, 0, 0, -0.45, 1.5, 0.18, -0.25];
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3));
+      g.computeVertexNormals();
+      return g;
+    })(),
+  );
+  const kiteMat = keep(new THREE.MeshStandardMaterial({ color: "#3a2a1c", roughness: 0.9, side: THREE.DoubleSide }));
+  const kites = new THREE.InstancedMesh(kiteGeo, kiteMat, kiteN);
+  kites.frustumCulled = false;
+  kites.name = "kites";
+  group.add(kites);
+  const kiteBase = (() => {
+    const [tx, ty] = P.tanks;
+    return { x: tx - 40, y: ty + 60, h: ground.height(tx - 40, ty + 60) + 55 };
+  })();
+  const kiteSpec = Array.from({ length: kiteN }, (_, i) => ({
+    r: 38 + rand() * 70,
+    w: (0.05 + rand() * 0.04) * (rand() < 0.5 ? 1 : -1),
+    phase: rand() * Math.PI * 2,
+    lift: rand() * 28,
+    bob: 1.5 + rand() * 2,
+    s: 0.9 + rand() * 0.5,
+    i,
+  }));
+  const kiteM = new THREE.Matrix4();
+  const kiteQ = new THREE.Quaternion();
+  const kiteP = new THREE.Vector3();
+  const kiteS = new THREE.Vector3();
+  const tilt = new THREE.Quaternion();
+  const placeKites = (t: number) => {
+    for (const k of kiteSpec) {
+      const a = k.phase + t * k.w;
+      kiteP.set(kiteBase.x + Math.cos(a) * k.r, kiteBase.h + k.lift + Math.sin(t * 0.3 + k.phase) * k.bob, -(kiteBase.y + Math.sin(a) * k.r));
+      // heading along the circle, banked into the turn
+      kiteQ.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a - (k.w > 0 ? Math.PI / 2 : -Math.PI / 2));
+      tilt.setFromAxisAngle(new THREE.Vector3(0, 0, 1), k.w > 0 ? 0.28 : -0.28);
+      kiteQ.multiply(tilt);
+      kiteS.set(k.s, k.s, k.s);
+      kiteM.compose(kiteP, kiteQ, kiteS);
+      kites.setMatrixAt(k.i, kiteM);
+    }
+    kites.instanceMatrix.needsUpdate = true;
+  };
+  placeKites(0);
+  late.push(kites);
+
   const lampDay = new THREE.Color("#a9a69c");
   const lampNight = new THREE.Color("#ffd7a0").multiplyScalar(2.2);
 
@@ -826,9 +971,10 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
       poolMat.opacity = n * 0.55;
       pools.visible = n > 0.02;
     },
-    update() {
+    update(t) {
       const show = U.uGrow.value > 0.55;
       for (const o of late) o.visible = show;
+      if (show) placeKites(t);
     },
     dispose() {
       disposables.forEach((d) => d.dispose());

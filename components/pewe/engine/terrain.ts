@@ -188,7 +188,21 @@ function makeMaterial(U: SharedUniforms) {
           float h11 = fract(sin(dot(fi + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
           float cn = mix(mix(h00, h10, ff.x), mix(h01, h11, ff.x), ff.y);
           diffuseColor.rgb *= 1.0 + (cn - 0.5) * 0.26 * vMeta.y;
-          diffuseColor.rgb *= 1.0 - bund * 0.28 * smoothstep(0.5, 0.9, vMeta.x);
+          diffuseColor.rgb *= 1.0 - bund * 0.36 * smoothstep(0.5, 0.9, vMeta.x);
+          // dappled grass and earth on the open ground, at two scales, so the valley floor is not one flat green
+          vec2 gp = vWPos.xz / 4.5;
+          vec2 gi = floor(gp); vec2 gf = fract(gp); gf = gf * gf * (3.0 - 2.0 * gf);
+          float g00 = fract(sin(dot(gi, vec2(63.31, 17.77))) * 21345.123);
+          float g10 = fract(sin(dot(gi + vec2(1.0, 0.0), vec2(63.31, 17.77))) * 21345.123);
+          float g01 = fract(sin(dot(gi + vec2(0.0, 1.0), vec2(63.31, 17.77))) * 21345.123);
+          float g11 = fract(sin(dot(gi + vec2(1.0, 1.0), vec2(63.31, 17.77))) * 21345.123);
+          float gn = mix(mix(g00, g10, gf.x), mix(g01, g11, gf.x), gf.y);
+          vec2 hp = vWPos.xz / 14.0;
+          float hn = fract(sin(dot(floor(hp), vec2(91.17, 43.51))) * 9876.543);
+          float open = (1.0 - vMeta.y) * (1.0 - smoothstep(0.38, 0.5, vMeta.w));
+          diffuseColor.rgb *= 1.0 + ((gn - 0.5) * 0.16 + (hn - 0.5) * 0.08) * open;
+          // bare laterite shows through where the grass is thin
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.33, 0.21), smoothstep(0.86, 0.97, hn) * 0.35 * open * (1.0 - vMeta.x));
         }
         diffuseColor.rgb *= mix(vec3(1.0), uForestTint, vMeta.y);`,
       )

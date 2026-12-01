@@ -17,6 +17,7 @@ import {
   type MoneyOut,
   type MoneyOutFields, settleRequest } from "./data";
 import { aboutRecipient, familyCode, payeeCode } from "./privacy";
+import { tellApprovers } from "./push";
 import {
   HEADS,
   PURPOSES,
@@ -562,6 +563,7 @@ export async function askApproval(u: User, a: AskInput): Promise<{ id: number } 
   if (!rows[0]) return { error: "A request about this is already waiting for approval. See Approvals." };
   const id = num(rows[0].id);
   await logChange(u.id, "added", "approval", id, `Asked to ${a.action} ${a.summary}. Reason: ${a.reason}`);
+  tellApprovers({ title: "Your approval is needed", body: `${u.name} asks to ${a.action} ${a.summary}`, url: "/erp/approvals", tag: `approval-${id}` }, u.id);
   // asking, when you are one of the approvers, counts as your approval
   if (approvers.includes(u.id)) await vote(u, id, true, "Asked for it", true);
   return { id };

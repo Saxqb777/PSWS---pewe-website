@@ -160,6 +160,6 @@ export const NOTICES = [
     kind: "Election",
     title: "Pewe elects its committee",
     body: `${ELECTION.voted} of the ${ELECTION.registered} registered members voted, a turnout of ${ELECTION.turnout}. Seventeen members were returned.`,
-    link: { href: "#committee", label: "See the committee" },
+    link: { href: "/about#committee", label: "See the committee" },
   },
 ];

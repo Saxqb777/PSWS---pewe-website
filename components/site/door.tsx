@@ -1,4 +1,3 @@
-import { officeWhatsApp } from "@/lib/erp/bank";
 import { SiteBar } from "@/components/site/bar";
 import { SiteFooter } from "@/components/site/footer";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -25,7 +24,7 @@ export function Door({
 }) {
   return (
     <div className={`${pewe.site} ${d.door}`}>
-      <SiteBar whatsapp={officeWhatsApp()} />
+      <SiteBar />
       <main>
         <section className={`${pewe.section} ${pg.head} ${d.head}`}>
           <div className={`${pg.headGrid} ${d.grid}`}>

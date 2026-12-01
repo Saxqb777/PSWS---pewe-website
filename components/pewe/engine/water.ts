@@ -7,9 +7,9 @@ export function buildWater(U: SharedUniforms) {
   const geo = new THREE.PlaneGeometry(26000, 26000, 1, 1);
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.MeshStandardMaterial({
-    color: "#4f6156",
-    roughness: 0.4,
-    metalness: 0.0,
+    color: "#4a5e55",
+    roughness: 0.28,
+    metalness: 0.04,
     // the creek is brackish and brown-green; it should not glare white at a low angle
     envMapIntensity: 0.3,
   });
@@ -40,6 +40,16 @@ export function buildWater(U: SharedUniforms) {
           float dist = length(cameraPosition - vWPos);
           float k = 0.035 * (1.0 - smoothstep(400.0, 2200.0, dist));
           normal = normalize(normal + (viewMatrix * vec4(g.x * k, 0.0, g.y * k, 0.0)).xyz);
+        }`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        {
+          // the creek takes the sky at a low angle, its own brackish green looked at from above
+          vec3 V = normalize(cameraPosition - vWPos);
+          float fr = pow(1.0 - max(V.y, 0.0), 2.2);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.7, 0.76), fr * 0.5);
         }`,
       )
       .replace(

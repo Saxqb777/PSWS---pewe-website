@@ -29,10 +29,9 @@ export function pageIndex(pathname: string): number {
 }
 
 /** The same bar as the front page, pointing at the pages instead of the sections. */
-export function SiteBar({ whatsapp }: { whatsapp: string | null }) {
+export function SiteBar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const here = pageIndex(pathname);
   const on = (href: string) => (pathname === href ? p.navOn : "");
 
   return (
@@ -87,33 +86,6 @@ export function SiteBar({ whatsapp }: { whatsapp: string | null }) {
         </nav>
       )}
 
-      {here >= 0 && (
-        <nav className={p.dock} aria-label="Quick actions">
-          <a className={p.dockGive} href={pathname === "/give" ? "#how" : "/give"}>
-            {pathname === "/give" ? "Bank details & UPI" : "Donate"}
-          </a>
-          {whatsapp ? (
-            <a className={p.dockCall} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">
-              WhatsApp the office
-            </a>
-          ) : (
-            <a className={p.dockCall} href={SOCIETY.phoneHref}>
-              Call the office
-            </a>
-          )}
-        </nav>
-      )}
-
-      {here >= 0 && (
-        <div className={p.running} aria-hidden="true">
-          <span>
-            {SOCIETY.name} · Reg. {SOCIETY.registrationNo} · Est. {SOCIETY.foundedYear}
-          </span>
-          <span>
-            <b>{PAGES[here].label}</b> · {here + 1} / {PAGES.length}
-          </span>
-        </div>
-      )}
     </>
   );
 }

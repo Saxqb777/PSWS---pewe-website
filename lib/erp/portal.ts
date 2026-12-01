@@ -4,6 +4,7 @@ import type { User } from "./auth";
 import { addMoneyIn, getMoneyIn, type MoneyIn } from "./data";
 import { approverIds, closedMessage } from "./books";
 import { reopenPromiseOf } from "./collection";
+import { tellAccountant, tellAdmins, tellApprovers, tellEveryone, tellUser } from "./push";
 import type { MoneyDetail } from "./details";
 import {
   ASK_KINDS,
@@ -314,6 +315,7 @@ export async function addAsk(u: User, f: AskFields): Promise<number> {
     RETURNING id`;
   const id = num(rows[0].id);
   await logChange(u.id, "added", "ask", id, `${ASK_KINDS[f.kind].en}: ${f.title}${f.target_paise ? `, ${inr(f.target_paise)}` : ""}`);
+  tellApprovers({ title: "An ask needs your approval", body: `${ASK_KINDS[f.kind].en}: ${f.title}`, url: "/erp/portal", tag: `ask-${id}` }, u.id);
   if ((await approverIds()).includes(u.id)) await voteAsk(u, id, true, "Asked for it");
   return id;
 }
@@ -333,9 +335,11 @@ export async function voteAsk(u: User, id: number, yes: boolean, note: string | 
   if (num(counts[0].yes) >= ASK_YES_NEEDED) {
     const opened = await db()`
       UPDATE erp_ask SET status = 'live', live_at = now() WHERE id = ${id} AND status = 'waiting' RETURNING id`;
-    if (opened[0] && isPublicKind(a.kind))
-      await addFeed("live", id,
-        `New ${a.kind === "zakat" ? "Zakat appeal" : "collection"}: ${a.title}${a.target_paise ? `, for ${inr(a.target_paise)}` : ""}`);
+    if (opened[0] && isPublicKind(a.kind)) {
+      const line = `New ${a.kind === "zakat" ? "Zakat appeal" : "collection"}: ${a.title}${a.target_paise ? `, for ${inr(a.target_paise)}` : ""}`;
+      await addFeed("live", id, line);
+      tellEveryone({ title: a.kind === "zakat" ? "A new Zakat appeal" : "A new collection", body: `${a.title}${a.target_paise ? `, for ${inr(a.target_paise)}` : ""}`, url: `/erp/me/asks/${id}`, tag: `ask-${id}` });
+    }
   } else if (num(counts[0].no) >= ASK_YES_NEEDED) {
     await db()`UPDATE erp_ask SET status = 'declined', closed_at = now() WHERE id = ${id} AND status = 'waiting'`;
   }
@@ -498,6 +502,7 @@ export async function addPledge(u: User, f: PledgeFields): Promise<number> {
   const sum = f.amount_paise != null ? inr(f.amount_paise) : foreign(f.sent_amount, f.currency);
   await logChange(u.id, "added", "pledge", id,
     `Said they sent ${sum}${oneGiver(f) ? ` for ${oneGiver(f)}` : f.collected ? ` collected from ${f.people ? `${f.people} people` : "others"}` : ""} (${howPaid(f.method, f.method_other, f.bank_name, true)}${f.reference ? ` ${f.reference}` : ""}${fromAbroad(f.country, null, null) ? `, ${fromAbroad(f.country, null, null)}` : ""})`);
+  tellAccountant({ title: "A payment to find in the bank", body: `${u.name} says they sent ${sum}`, url: "/erp/portal", tag: `pledge-${id}` });
   return id;
 }
 
@@ -630,6 +635,12 @@ export async function confirmPledge(
   const collected = p.collected && !giver ? { people: p.people } : null;
   if (p.ask_id) await noteGift(p.ask_id, amount, shown, collected);
   else await noteFundGift(p.head, amount, shown, collected);
+  tellUser(p.member_id, {
+    title: `Receipt ${r.receipt_no} is made`,
+    body: `${inr(amount)}${p.ask_title ? ` for ${p.ask_title}` : ""} reached the PSWS account. Thank you.`,
+    url: `/erp/me/receipt/${r.id}`,
+    tag: `pledge-${id}`,
+  });
   return { receipt_no: r.receipt_no };
 }
 
@@ -642,6 +653,7 @@ export async function pledgeNotFound(u: User, id: number, note: string): Promise
     WHERE id = ${id} AND status = 'waiting' RETURNING id`;
   if (!rows[0] || !p) return "This has already been checked.";
   await logChange(u.id, "decided", "pledge", id, `Could not find ${pledgeAmount(p)} in the bank: ${note}`);
+  tellUser(p.member_id, { title: "Your payment is not in the bank yet", body: `${pledgeAmount(p)}: ${note}`, url: "/erp/me", tag: `pledge-${id}` });
   return null;
 }
 
@@ -742,6 +754,7 @@ export interface MemberMessage {
 
 export async function addMessage(u: User, body: string) {
   await db()`INSERT INTO erp_member_message (member_id, body) VALUES (${u.id}, ${body})`;
+  tellAdmins({ title: "A message from a member", body: `${u.name}: ${body.length > 120 ? `${body.slice(0, 117)}…` : body}`, url: "/erp/portal", tag: "member-message" }, u.id);
 }
 
 export async function openMessages(): Promise<MemberMessage[]> {

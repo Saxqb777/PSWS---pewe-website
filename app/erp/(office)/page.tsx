@@ -8,6 +8,9 @@ import { portalOn } from "@/lib/erp/flags";
 import { officeWaiting } from "@/lib/erp/portal";
 import styles from "@/components/erp/erp.module.css";
 import { maskMoneyRow, maskRequest, seesNames } from "@/lib/erp/privacy";
+import { NotifyCard } from "@/components/erp/notify";
+import { pushPublicKey } from "@/lib/erp/push";
+import p from "@/components/erp/portal.module.css";
 
 export const metadata = { title: "Home" };
 
@@ -71,6 +74,19 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
             Open
           </Link>
         </p>
+      )}
+
+      {editor && (
+        <NotifyCard
+          className={p.install}
+          button={styles.btn}
+          publicKey={pushPublicKey()}
+          line={
+            money
+              ? "A word when a member says they paid, or a change needs your approval."
+              : "A word when an ask or a change needs your approval, or a member writes in."
+          }
+        />
       )}
 
       {editor && (

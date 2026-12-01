@@ -515,3 +515,20 @@ CREATE TABLE IF NOT EXISTS erp_promise (
   closed_at    timestamptz
 );
 CREATE INDEX IF NOT EXISTS erp_promise_ask ON erp_promise (ask_id, status);
+
+-- ---------------------------------------------------------------- notifications on the phone
+-- One row for every phone a person turned notifications on from. The address
+-- and keys are what the phone's browser gave; a message to it is sealed with
+-- those keys, so the push service in between reads nothing. Nothing is sent
+-- that the person could not see on their own page.
+CREATE TABLE IF NOT EXISTS erp_push (
+  id         bigserial   PRIMARY KEY,
+  user_id    bigint      NOT NULL REFERENCES erp_user(id) ON DELETE CASCADE,
+  endpoint   text        NOT NULL UNIQUE,
+  p256dh     text        NOT NULL,
+  auth       text        NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_ok_at timestamptz,
+  failed     int         NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS erp_push_user ON erp_push (user_id);

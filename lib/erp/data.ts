@@ -2,6 +2,7 @@ import "server-only";
 import { db, logChange, num } from "./db";
 import type { User } from "./auth";
 import { OFFICE_BEARERS } from "../committee";
+import { tellEveryone } from "./push";
 import {
   showWhen,
   HEADS,
@@ -15,6 +16,8 @@ import {
   fyRange,
   inr,
   showMonth,
+  showDay,
+  todayIST,
   type Head,
   type Kind,
   type Method,
@@ -947,6 +950,12 @@ export async function addMeeting(u: User, f: MeetingFields): Promise<number> {
     VALUES (${f.on_date}, ${f.kind}, ${f.title}, ${f.body}, ${f.for_website}, ${u.id}) RETURNING id`;
   const id = num(rows[0].id);
   await logChange(u.id, "added", "meeting", id, `${f.kind === "meeting" ? "Meeting" : "Notice"}: ${f.title}`);
+  // a word to every phone, for a meeting still to come or a notice of today; old entries go in quietly
+  if (f.on_date >= todayIST())
+    tellEveryone(
+      { title: f.kind === "meeting" ? `Meeting on ${showDay(f.on_date)}` : "A notice from PSWS", body: f.title, url: "/erp/me/notices", tag: `meeting-${id}` },
+      u.id,
+    );
   return id;
 }
 

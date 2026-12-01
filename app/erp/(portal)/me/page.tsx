@@ -6,6 +6,8 @@ import { HEADS, fyOf, inr, labelOf, showDate, showDay, todayIST } from "@/lib/er
 import { AskCard, Feed, H2, MemberCard } from "@/components/erp/portal-ui";
 import { AutoRefresh } from "@/components/erp/portal-client";
 import { InstallCard } from "@/components/erp/install";
+import { NotifyCard } from "@/components/erp/notify";
+import { pushPublicKey } from "@/lib/erp/push";
 import { WelcomeTour } from "@/components/erp/welcome-tour";
 import styles from "@/components/erp/erp.module.css";
 import p from "@/components/erp/portal.module.css";
@@ -50,6 +52,12 @@ export default async function MyHome({ searchParams }: { searchParams: Promise<{
       </h1>
       <MemberCard name={u.name} memberNo={u.member_no} since={me?.member_since ?? null} post={u.post} />
       <InstallCard className={p.install} button={styles.btn} />
+      <NotifyCard
+        className={p.install}
+        button={styles.btn}
+        publicKey={pushPublicKey()}
+        line="A word when a receipt is made for you, a collection opens, or a notice goes out."
+      />
       <WelcomeTour name={u.name} off={(await isDemo()) || !!(await lookingAt())} />
 
       <div className={p.acts}>

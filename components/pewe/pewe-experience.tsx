@@ -4,10 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SOCIETY } from "@/lib/site";
 import type { PeweEngine, ClockInfo } from "./engine/engine";
 import { CARD_ORDER, PLACES, PLACE_BY_ID, type PlaceId } from "./places";
-import { BUS_TIMES, COMMITTEE, GIVE_WAYS, NOTICES, THREE_HEADS, WORKS, ZAKAT_HEADS } from "./content";
+import { BUS_TIMES, NOTICES, THREE_HEADS } from "./content";
 import { ToFill } from "./to-fill";
-import { Statement } from "./statement";
-import { STATEMENT } from "@/lib/record";
 import { Seal } from "@/components/seal";
 import styles from "./pewe.module.css";
 
@@ -23,14 +21,13 @@ function onSlowData() {
   return !!c && (!!c.saveData || /(^|-)2g$/.test(c.effectiveType ?? ""));
 }
 
-const SECTIONS = [
-  { id: "about", label: "Who we are" },
-  { id: "committee", label: "Committee" },
-  { id: "accounts", label: "Accounts" },
-  { id: "work", label: "Our work" },
-  { id: "zakat", label: "Zakat & help" },
-  { id: "notices", label: "Notices" },
-  { id: "contact", label: "Contact" },
+/** The same five as every other page: nobody gets a different menu on the front page. */
+const NAV = [
+  { href: "/about", label: "Who we are" },
+  { href: "/works", label: "Our work" },
+  { href: "/accounts", label: "Accounts" },
+  { href: "/members", label: "Members" },
+  { href: "#contact", label: "Contact" },
 ] as const;
 
 const isPlace = (s: string | null | undefined): s is PlaceId => !!s && s in PLACE_BY_ID;
@@ -190,12 +187,6 @@ export function PeweExperience({
   }, []);
 
   /** From the sections below: go up to the map and open a place there. */
-  const showOnMap = (id: PlaceId) => {
-    setMenuOpen(false);
-    revealMap();
-    window.setTimeout(() => select(id), 450);
-  };
-
   const selectRef = useRef(select);
   selectRef.current = select;
 
@@ -369,14 +360,14 @@ export function PeweExperience({
           <span className={styles.barName}>Pewe</span>
           <span className={styles.barSub}>{SOCIETY.name}</span>
         </a>
-        <nav className={styles.nav} aria-label="Sections">
-          {SECTIONS.map((s) => (
-            <a key={s.id} className={styles.navItem} href={`#${s.id}`}>
-              {s.label}
+        <nav className={styles.nav} aria-label="Pages">
+          {NAV.map((n) => (
+            <a key={n.href} className={styles.navItem} href={n.href}>
+              {n.label}
             </a>
           ))}
-          <a className={styles.navMembers} href="/erp">
-            Members
+          <a className={styles.navMembers} href="/erp/login">
+            Sign in
           </a>
         </nav>
         <a className={styles.barDonate} href="/give">
@@ -393,17 +384,17 @@ export function PeweExperience({
       </header>
 
       {menuOpen && (
-        <nav className={styles.menu} aria-label="Sections">
-          {SECTIONS.map((s) => (
-            <a key={s.id} className={styles.menuItem} href={`#${s.id}`} onClick={() => setMenuOpen(false)}>
-              {s.label}
+        <nav className={styles.menu} aria-label="Pages">
+          {NAV.map((n) => (
+            <a key={n.href} className={styles.menuItem} href={n.href} onClick={() => setMenuOpen(false)}>
+              {n.label}
             </a>
           ))}
           <a className={styles.menuItem} href="/give" onClick={() => setMenuOpen(false)}>
             Zakat &amp; Donation
           </a>
-          <a className={styles.menuItem} href="/erp">
-            Members
+          <a className={styles.menuItem} href="/erp/login">
+            Sign in
           </a>
           <a className={`${styles.menuItem} ${styles.menuCall}`} href={SOCIETY.phoneHref}>
             Call the office · {SOCIETY.phone}
@@ -605,10 +596,6 @@ export function PeweExperience({
                 </button>
               </div>
             )}
-            <p className={styles.heroLinks}>
-              <a href="#accounts">Where the money went ↓</a>
-              <a href="#give">Zakat &amp; Donation ↓</a>
-            </p>
             {!fallback && (
               <p className={styles.hint}>
                 {coarse
@@ -672,298 +659,66 @@ export function PeweExperience({
           </div>
         </section>
 
-        {/* ------------------------------------------------ who we are */}
-        <section id="about" className={`${styles.section} ${styles.sectionAlt}`}>
-          <div className={styles.split}>
-            <div>
-              <p className={styles.eyebrow}>Who we are · Society ke baare mein</p>
-              <h2 className={styles.sectionTitle}>Pewe gaon ki apni welfare society.</h2>
-              <p className={styles.text}>
-                A public trust of Village Pewe, Taluka Guhagar, District Ratnagiri, registered under the Maharashtra
-                Public Trusts Act, 1950. It was established to develop the village, to collect and distribute Zakat, and
-                to carry out welfare projects, with every single rupee accounted for and audited.
-              </p>
-              <p className={styles.text}>
-                We run the water scheme, the school works and the building repairs, and we stand behind any household in
-                the village that needs help in a hurry.
-              </p>
-              <p className={styles.text}>
-                Pewe&rsquo;s people work in Mumbai, Dubai, Riyadh and beyond, and they still give at home.
-                {!fallback && (
-                  <>
-                    {" "}
-                    <button type="button" className={styles.inlineLink} onClick={() => showOnMap("world")}>
-                      See it on the map ↑
-                    </button>
-                  </>
-                )}
-              </p>
-              <a className={styles.more} href="/about">Who we are, in full →</a>
-              {draft && (
-                <ToFill
-                  title="How the Society began"
-                  asks={[
-                    "Who started it, and in which year the work began",
-                    "Why the village needed it",
-                    "Two or three moments since then that the village remembers",
-                  ]}
-                />
-              )}
-            </div>
-            <div>
-              <figure className={`${styles.figure} ${styles.aboutPhoto}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/hero/hero.jpg"
-                  alt="The Community Building across the paddy, with the forested hill behind, in the monsoon"
-                  loading="lazy"
-                />
-                <figcaption>Pewe in the monsoon: the Community Building across the paddy.</figcaption>
-              </figure>
-              <div className={`${styles.plate} ${styles.register}`}>
-                <div className={styles.registerHead}>
-                  <Seal size={58} />
-                  <div>
-                    <p className={styles.registerName}>{SOCIETY.name}</p>
-                    <p className={styles.registerAlt}>{SOCIETY.nameMarathi}</p>
-                    <p className={styles.registerAlt} dir="rtl" lang="ur">
-                      {SOCIETY.nameUrdu}
-                    </p>
-                  </div>
-                </div>
-                <dl className={styles.facts}>
-                  <div>
-                    <dt>Public Trust Reg.</dt>
-                    <dd>{SOCIETY.registrationNo}</dd>
-                  </div>
-                  <div>
-                    <dt>Society Reg.</dt>
-                    <dd>{SOCIETY.societyRegNo}</dd>
-                  </div>
-                  <div>
-                    <dt>Established</dt>
-                    <dd>{SOCIETY.foundedYear}</dd>
-                  </div>
-                  <div>
-                    <dt>Registered office</dt>
-                    <dd>
-                      {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Committee</dt>
-                    <dd>
-                      <a href="#committee">{COMMITTEE.elected} elected, Sep 2026</a>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Contributions</dt>
-                    <dd>Domestic only</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ------------------------------------------------ the committee */}
-        <section id="committee" className={styles.section}>
+        {/* ------------------------------------------------ three doors */}
+        <section id="doors" className={`${styles.section} ${styles.sectionAlt}`}>
           <div>
-            <p className={styles.eyebrow}>The committee · Society kaun chalata hai</p>
-            <h2 className={styles.sectionTitle}>Elected by the village.</h2>
-            <p className={styles.text}>
-              The general election for Pewe was held on {COMMITTEE.electionDate}. {COMMITTEE.voted} of the{" "}
-              {COMMITTEE.registered} registered members voted, and {COMMITTEE.elected} were returned. On{" "}
-              {COMMITTEE.meetingDate} they appointed six office bearers, for two years.
-            </p>
-            <dl className={styles.electionStats}>
-              {COMMITTEE.stats.map((s) => (
-                <div key={s.l}>
-                  <dd>{s.v}</dd>
-                  <dt>{s.l}</dt>
-                </div>
-              ))}
-            </dl>
-            <h3 className={styles.subTitle}>Office bearers</h3>
-            <ul className={styles.officers}>
-              {COMMITTEE.officers.map((o) => (
-                <li key={o.post}>
-                  <p className={styles.officerPost}>{o.post}</p>
-                  <p className={styles.officerName}>{o.name}</p>
-                </li>
-              ))}
+            <p className={styles.eyebrow}>Where to go · Kahan jaana hai</p>
+            <h2 className={styles.sectionTitle}>Three doors.</h2>
+            <ul className={styles.doors}>
+              <li>
+                <p className={styles.threeHeadHinglish}>Dena</p>
+                <h3 className={styles.doorTitle}>Give</h3>
+                <p className={styles.doorLine}>
+                  Pay PSWS from your own bank or UPI, send the screenshot, and your numbered receipt comes on WhatsApp.
+                </p>
+                <a className={styles.primary} href="/give">
+                  Zakat &amp; Donation
+                </a>
+              </li>
+              <li>
+                <p className={styles.threeHeadHinglish}>Hisaab</p>
+                <h3 className={styles.doorTitle}>See the accounts</h3>
+                <p className={styles.doorLine}>
+                  Where the money went, straight from the bank statement. Totals only, never a name.
+                </p>
+                <a className={styles.secondary} href="/accounts">
+                  The accounts
+                </a>
+              </li>
+              <li>
+                <p className={styles.threeHeadHinglish}>Members</p>
+                <h3 className={styles.doorTitle}>Your own page</h3>
+                <p className={styles.doorLine}>
+                  What you gave and your receipts, the appeals, the office&rsquo;s notices and the committee&rsquo;s
+                  minutes.
+                </p>
+                <a className={styles.secondary} href="/erp/login">
+                  Sign in
+                </a>
+                <a className={styles.doorMore} href="/members">
+                  How to join →
+                </a>
+              </li>
             </ul>
-            <h3 className={styles.subTitle}>The three committees</h3>
-            <ul className={styles.committees}>
-              {COMMITTEE.committees.map((c) => (
-                <li key={c.name}>
-                  <p className={styles.committeeName}>{c.name}</p>
-                  <p className={styles.committeeLead}>Led by {c.lead}</p>
-                  {c.does && <p className={styles.committeeDoes}>{c.does}</p>}
-                </li>
-              ))}
-            </ul>
-            <div className={styles.members}>
-              <p className={styles.officerPost}>Members of the committee</p>
-              <p className={styles.membersNames}>{COMMITTEE.members.join(" · ")}</p>
-            </div>
-            <p className={styles.committeeNote}>
-              Every committee head and member reports to the President. Office bearers serve two years, with a review of
-              the work after the first. From the minutes of the meeting of {COMMITTEE.meetingDate}.{" "}
-              <a href="/minutes">Read the minutes →</a>
-            </p>
-            {draft && (
-              <ToFill
-                title="Before the committee goes public"
-                asks={[
-                  "Confirm that these names may be shown on the public website",
-                  "What the Advisory Committee does, in a line",
-                  "Photographs of the office bearers, if they want them shown",
-                ]}
-              />
-            )}
           </div>
         </section>
 
-        {/* ------------------------------------------------ the accounts */}
-        <section id="accounts" className={`${styles.section} ${styles.sectionAlt}`}>
-          <div>
-            <p className={styles.eyebrow}>Accounts · Paisa kahan gaya, poora hisaab</p>
-            <h2 className={styles.sectionTitle}>Where the money went.</h2>
-            <p className={styles.text}>
-              The last two months, straight from the Society&rsquo;s bank statement and added up by head. Everything
-              collected in a year is spent inside that year; nothing is carried forward.
-            </p>
-            <Statement />
-            <p className={styles.provisional}>
-              Totals only, never a name. The year-by-year accounts are with the office and the Society&rsquo;s auditor;
-              members see them on request.
-            </p>
-            <a className={styles.more} href="/accounts">The accounts page →</a>
-            {draft && (
-              <ToFill
-                title="Audited statements"
-                asks={[
-                  "Which years' audited statements are filed, and with whom",
-                  "The latest audited statement, to put up for anyone to download",
-                  "Which eleven-year total is right: the sum of the yearly figures, or the office's own total",
-                ]}
-              />
-            )}
-          </div>
-        </section>
-
-        {/* ------------------------------------------------ our work */}
-        <section id="work" className={styles.section}>
-          <div>
-            <p className={styles.eyebrow}>Our work · Gaon ke kaam, ab tak kya bana</p>
-            <h2 className={styles.sectionTitle}>What eleven years has built.</h2>
-            <p className={styles.text}>
-              Seven works finished or still running since 2015, from the Society&rsquo;s own record. Each is paid for out
-              of the Village Work fund, and every payment is receipted.
-            </p>
-            <ul className={styles.works}>
-              {WORKS.map((w) => (
-                <li key={w.id} className={styles.work}>
-                  <p className={styles.workPeriod}>
-                    {w.period}
-                    {w.ongoing && <span className={styles.workOngoing}>Ongoing</span>}
-                  </p>
-                  <h3 className={styles.workTitle}>{w.title.split(" — ")[0]}</h3>
-                  <p className={styles.workHinglish}>{w.hinglish}</p>
-                  <p className={styles.workLine}>{w.line}</p>
-                  {w.place && !fallback && (
-                    <button type="button" className={styles.mapLink} onClick={() => showOnMap(w.place!)}>
-                      See it on the map ↑
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <a className={styles.more} href="/works">Every work, and the ones running now →</a>
-            {draft && (
-              <ToFill
-                title="Photographs we still need"
-                asks={[
-                  "The Haveli, the hill tanks and pipelines, the roads and street lights, the wells, the paddy and the creek",
-                  "Taken by the Society or its members, with their permission to put them on the website",
-                  "No photographs of the families who are helped",
-                ]}
-              />
-            )}
-            {draft && (
-              <ToFill
-                title="Works running now · Abhi ke kaam"
-                asks={[
-                  "Each work running now: what it is, and where in the village",
-                  "Its budget, and what has been spent so far",
-                  "The quotations received, if the committee wants them public",
-                  "What is planned next",
-                ]}
-              />
-            )}
-          </div>
-        </section>
-
-        {/* ------------------------------------------------ zakat */}
-        <section id="zakat" className={`${styles.section} ${styles.sectionAlt}`}>
-          <div className={styles.split}>
+        {/* ------------------------------------------------ the latest */}
+        <section id="latest" className={styles.section}>
+          <div className={`${styles.split} ${styles.splitTop}`}>
             <div>
-              <p className={styles.eyebrow}>Zakat &amp; help · Zakat aur madad</p>
-              <h2 className={styles.sectionTitle}>Help for any household that needs it.</h2>
+              <p className={styles.eyebrow}>The latest · Taaza khabar</p>
+              <h2 className={styles.sectionTitle}>What is happening.</h2>
               <p className={styles.text}>
-                Zakat is collected from Pewe&rsquo;s people at home and abroad, and given out under five heads. For ten
-                years it has gone straight to families: housing, livelihood, medical and education.
+                Every meeting notice and report goes up here. A member abroad sees it on the same day as a member in the
+                village.
               </p>
-              <p className={styles.text}>
-                In August and September 2026, {STATEMENT.stipendHouseholds} households received a monthly stipend, paid
-                by NEFT into their own bank account, and the Society paid fees directly to 11 schools, colleges and
-                institutes.
-              </p>
-              <p className={styles.text}>
-                Every rupee is receipted and audited. The names of the families helped, and their circumstances, are
-                never made public.
-              </p>
-              <a className={styles.primary} href={SOCIETY.phoneHref}>
-                Ask the office for help
+              <a className={styles.more} href="/minutes">
+                The committee&rsquo;s minutes →
               </a>
-              <a className={styles.more} href="/give#zakat">How a request is decided, and what Zakat pays for →</a>
-              {draft && (
-                <ToFill
-                  title="How to ask for help"
-                  asks={[
-                    "Who a family should speak to first",
-                    "How a request is decided, and by whom",
-                    "How long it usually takes",
-                    "When Zakat is collected each year",
-                  ]}
-                />
-              )}
             </div>
-            <ul className={styles.heads}>
-              {ZAKAT_HEADS.map((z) => (
-                <li key={z.title}>
-                  <h3 className={styles.headTitle}>
-                    {z.title} <span>{z.hinglish}</span>
-                  </h3>
-                  <p className={styles.headLine}>{z.line}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* ------------------------------------------------ notices */}
-        <section id="notices" className={styles.section}>
-          <div>
-            <p className={styles.eyebrow}>Notice board · Suchna</p>
-            <h2 className={styles.sectionTitle}>What the office has put up.</h2>
-            <p className={styles.text}>
-              Meeting notices and reports. A member working abroad sees the same notice on the same day as a member in
-              the village.
-            </p>
             <ol className={styles.notices}>
-              {NOTICES.map((n) => (
+              {NOTICES.slice(0, 2).map((n) => (
                 <li key={n.title} className={styles.notice}>
                   <p className={styles.noticeMeta}>
                     <span>{n.date}</span>
@@ -977,84 +732,6 @@ export function PeweExperience({
                 </li>
               ))}
             </ol>
-            {draft && (
-              <ToFill
-                title="More notices"
-                asks={[
-                  "The next General Body meeting: date, place and agenda",
-                  "Any other notice the office wants every member to see",
-                ]}
-              />
-            )}
-          </div>
-        </section>
-
-        {/* ------------------------------------------------ give */}
-        <section id="give" className={`${styles.section} ${styles.sectionInk}`}>
-          <div className={styles.split}>
-            <div>
-              <p className={styles.eyebrow}>Zakat &amp; Donation · Dene ke tareeke</p>
-              <h2 className={styles.sectionTitle}>Four ways to give, one account book.</h2>
-              <p className={styles.text}>
-                However it arrives, every rupee is entered against its head and audited with the rest. The
-                Society&rsquo;s account details are one tap away, below.
-              </p>
-              <p className={styles.text}>
-                Read the accounts first. We would rather you gave having seen where last year&rsquo;s money went.{" "}
-                <a className={styles.inkLink} href="#accounts">
-                  Where the money went ↑
-                </a>
-              </p>
-              <a className={styles.primaryOnInk} href={SOCIETY.phoneHref}>
-                Call the office · {SOCIETY.phone}
-              </a>
-              <p className={styles.moreLine}>
-                <a className={`${styles.more} ${styles.moreOnInk}`} href="/give#how">
-                  Bank details, UPI, and how to send the screenshot →
-                </a>
-              </p>
-            </div>
-            <div>
-              <ul className={styles.ways}>
-                {GIVE_WAYS.map((g) => (
-                  <li key={g.head}>
-                    <p className={styles.wayHead}>
-                      {g.head} <span>{g.hinglish}</span>
-                    </p>
-                    <p className={styles.wayLine}>
-                      {g.line}
-                      {g.href && (
-                        <>
-                          {" "}
-                          <a className={styles.inkLink} href={g.href}>
-                            {g.link}
-                          </a>
-                        </>
-                      )}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              <div className={styles.fcra}>
-                <p className={styles.fcraHead}>Members working outside India</p>
-                <p>
-                  The Society takes domestic contributions only. Please give through your own Indian bank account, or
-                  through family at home.
-                </p>
-              </div>
-              {draft && (
-                <ToFill
-                  onInk
-                  title="For donors · and sponsors (Hamare saath)"
-                  asks={[
-                    "Bank account and UPI details, only if the office wants them public",
-                    "Whether every donor gets a receipt, and how",
-                    "Any appeal open right now: what it is for, the target, and how much has come in",
-                    "Businesses that support the Society's running costs, if any, and whether they want to be named",
-                  ]}
-                />
-              )}
-            </div>
           </div>
         </section>
 
