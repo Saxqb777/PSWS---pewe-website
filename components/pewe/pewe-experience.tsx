@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SOCIETY } from "@/lib/site";
 import type { PeweEngine, ClockInfo } from "./engine/engine";
 import { CARD_ORDER, PLACES, PLACE_BY_ID, type PlaceId } from "./places";
-import { COMMITTEE, GIVE_WAYS, NOTICES, THREE_HEADS, WORKS, ZAKAT_HEADS } from "./content";
+import { BUS_TIMES, COMMITTEE, GIVE_WAYS, NOTICES, THREE_HEADS, WORKS, ZAKAT_HEADS } from "./content";
 import { ToFill } from "./to-fill";
 import { Statement } from "./statement";
 import { STATEMENT } from "@/lib/record";
@@ -1080,6 +1080,15 @@ export function PeweExperience({
                     <a href="/erp">Members&rsquo; area →</a>
                   </dd>
                 </div>
+              </dl>
+              <h3 className={styles.subTitle}>By ST bus</h3>
+              <dl className={styles.facts} style={{ marginTop: 12 }}>
+                {BUS_TIMES.map((b) => (
+                  <div key={b.route}>
+                    <dt>{b.route}</dt>
+                    <dd>{b.times}</dd>
+                  </div>
+                ))}
               </dl>
               {draft && (
                 <ToFill

@@ -1,4 +1,4 @@
-import { COMPLETED_WORKS, ELEVEN_YEARS, STATEMENT, YEARLY_COLLECTION, type CompletedWork } from "@/lib/record";
+import { COMPLETED_WORKS, ELEVEN_YEARS, IMPACT, YEARLY_COLLECTION, type CompletedWork } from "@/lib/record";
 import {
   COMMITTEES,
   COMMITTEE_WORK,
@@ -40,6 +40,15 @@ const LINE: Record<string, string> = {
 };
 
 export const WORKS: Work[] = COMPLETED_WORKS.map((w) => ({ ...w, place: PLACE[w.id], line: LINE[w.id] ?? w.detail }));
+
+/** The ST bus, as the office gave it on 30 Nov 2026. Buses via Pangari halt there for the night. */
+export const BUS_TIMES: { route: string; times: string }[] = [
+  { route: "Pewe → Chiplun", times: "7:45 am" },
+  { route: "Chiplun → Pewe", times: "4:00 pm, reaches Pewe 6:30 pm, then on to Pangari" },
+  { route: "Pewe → Tali / Guhagar", times: "7:10 am · 10:10 am · 12:00 pm via Pangari · 2:15 pm · 5:00 pm via Pangari" },
+  { route: "Guhagar → Pewe", times: "9:00 am · 11:00 am · 1:00 pm · 4:00 pm · 6:30 pm, night halt at Pangari" },
+  { route: "Pewe → Pangari", times: "7:45 pm, the last bus, halts there" },
+];
 
 export const ZAKAT_HEADS: { title: string; hinglish: string; line: string }[] = [
   { title: "Medical", hinglish: "Ilaaj", line: "Treatment, surgery, medicines and travel to hospital." },
@@ -94,8 +103,8 @@ export const THREE_HEADS = [
     title: "Collect and give Zakat",
     hinglish: "Zakat aur madad",
     line: "Collected from Pewe's people at home and abroad, and given under five heads: medical, monthly stipends, education, livelihood and emergencies.",
-    figure: `${STATEMENT.stipendHouseholds} households`,
-    figureLabel: "on a monthly stipend, paid by NEFT to their own account · Aug–Sep 2026",
+    figure: `${IMPACT.families} families`,
+    figureLabel: `on monthly aid, and ${IMPACT.students} students' fees paid, in ${IMPACT.year}`,
     href: "#zakat",
   },
   {
@@ -103,8 +112,8 @@ export const THREE_HEADS = [
     title: "Welfare for families",
     hinglish: "Madad ke kaam",
     line: "Standing behind any household in the village that needs help in a hurry.",
-    figure: `${ELEVEN_YEARS.years} years`,
-    figureLabel: "of direct help to families: housing, livelihood, medical and education, since the Society began",
+    figure: `${IMPACT.patients} patients`,
+    figureLabel: `treated in ${IMPACT.year}, the bill paid straight to the hospital; housing and livelihood help besides`,
     href: "#accounts",
   },
 ];

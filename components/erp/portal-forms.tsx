@@ -5,7 +5,7 @@ import { ASK_KINDS, HEADS, inr, showDate, todayIST, type AskKind } from "@/lib/e
 import type { FormState } from "@/lib/erp/form-state";
 import { readProof, type ProofRead } from "@/app/erp/(portal)/me/actions";
 import { AmountInput, ChoiceWithOther, Chips, ErpForm, Field, Submit, type Choice } from "./form";
-import { AmountBox, CountryField, GiversFields, HowBox, type RefLabels } from "./money-detail";
+import { AmountBox, GiversFields, HowBox, type RefLabels } from "./money-detail";
 import { PictureInput } from "./picture-input";
 import styles from "./erp.module.css";
 import { DateInput } from "./date-input";
@@ -167,7 +167,6 @@ export function GiveForm({
                 onChange={(e) => setGiverName(e.target.value)}
               />
             </Field>
-            <CountryField key={`c${promise}`} initial={kept?.country} label="Where do they live?" hint="Kis desh mein rehte hain" />
           </div>
         </div>
       )}
@@ -206,14 +205,6 @@ export function GiveForm({
         initial={{ reference: seen?.reference, bank_name: seen?.method === "bank" ? seen.payer_bank : null }}
       />
       <div className={styles.grid}>
-        {from !== "someone" && (
-          <CountryField
-            key={`c${promise}`}
-            initial={kept?.country}
-            label={from === "many" ? "Where do they live?" : "Where do you live?"}
-            hint={from === "many" ? "Most of them, kis desh mein" : "Kis desh mein rehte hain"}
-          />
-        )}
         <Field label="When?" hint="Kab bheja" name="sent_on">
           <DateInput key={`d${fill}`} name="sent_on" defaultValue={seen?.sent_on ?? todayIST()} max={todayIST()} />
         </Field>
@@ -259,7 +250,7 @@ function ReadNote({ read, reading }: { read: ProofRead | null; reading: boolean 
     <span className={styles.note} style={{ display: "block" }}>
       <b>Read from the screenshot:</b> {bits.length ? bits.join(" · ") : "nothing clear"}.
       {read.paid_to === "psws" && " Paid to PSWS ✓."}
-      {read.abroad && " Paid from an NRO / NRE account: if the giver lives abroad, pick their country."}
+      {read.abroad && " Paid from an NRO / NRE account."}
       {" "}Check the form below and change anything that is wrong.
       {read.paid_to === "other" && (
         <span className={styles.err} style={{ display: "block" }}>
@@ -419,10 +410,6 @@ export function PromiseForm({ action }: { action: Action }) {
             <input name="promise_name" autoComplete="off" maxLength={80} />
           </Field>
         )}
-        <CountryField
-          label={who === "someone" ? "Where do they live?" : "Where do you live?"}
-          hint="Kis desh mein rehte hain"
-        />
         <AmountInput name="promise_amount" label="How much is committed?" hint="Kitne ka waada" />
         <Field label="A note" hint="Optional, e.g. after salary on the 5th" name="promise_note">
           <input name="promise_note" autoComplete="off" maxLength={200} />

@@ -1,6 +1,6 @@
 import { Seal } from "@/components/seal";
 import { SOCIETY } from "@/lib/site";
-import { COMMITTEE, THREE_HEADS } from "@/components/pewe/content";
+import { BUS_TIMES, COMMITTEE, THREE_HEADS } from "@/components/pewe/content";
 import { STATEMENT } from "@/lib/record";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -228,6 +228,15 @@ export default function AboutPage() {
                   <a href="/members">The members&rsquo; portal →</a>
                 </dd>
               </div>
+            </dl>
+            <h3 className={pewe.subTitle}>By ST bus</h3>
+            <dl className={pewe.facts} style={{ marginTop: 12 }}>
+              {BUS_TIMES.map((b) => (
+                <div key={b.route}>
+                  <dt>{b.route}</dt>
+                  <dd>{b.times}</dd>
+                </div>
+              ))}
             </dl>
           </div>
           <figure className={pewe.figure}>

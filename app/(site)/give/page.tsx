@@ -1,5 +1,5 @@
 import { SOCIETY } from "@/lib/site";
-import { STATEMENT } from "@/lib/record";
+import { IMPACT, STATEMENT } from "@/lib/record";
 import { WORKS, ZAKAT_HEADS } from "@/components/pewe/content";
 import { SLAB_ROWS, NOT_COVERED } from "@/lib/erp/zakat";
 import { bankDetails, officeWhatsApp, upiId, whatsAppHref } from "@/lib/erp/bank";
@@ -18,8 +18,8 @@ const FUNDS = [
     title: "Zakat",
     hinglish: "Zakat",
     line: "Collected every year in Ramadan from Pewe's people at home and abroad, and given to families in the village who qualify: medical bills, school and college fees, monthly help, a livelihood, an emergency.",
-    figure: `${STATEMENT.stipendHouseholds} households`,
-    label: "on monthly help right now, paid to their own bank account",
+    figure: `${IMPACT.families} families`,
+    label: `on monthly aid in ${IMPACT.year}, paid to their own bank account, and ${IMPACT.students} students' fees`,
     href: "#zakat",
   },
   {

@@ -131,6 +131,20 @@ export const COMPLETED_WORKS: CompletedWork[] = [
 
 
 /* ---------------------------------------------------------- */
+/*  IMPACT SUMMARY 2025-26 — the Society's own printed poster  */
+/*  Counts, never rupees: what the committee is happy to say   */
+/*  openly. "51+" is the poster's own wording.                 */
+/* ---------------------------------------------------------- */
+
+export const IMPACT = {
+  year: "2025–26",
+  families: "51+",
+  students: "40+",
+  patients: "12+",
+  source: "the Society's impact summary, 2025–26",
+};
+
+/* ---------------------------------------------------------- */
 /*  LATEST BANK STATEMENT — REAL, totals only                  */
 /*  The Society's current-account statement, 1 Aug – 30 Sep   */
 /*  2026, added up by head. No names, account numbers or other */
