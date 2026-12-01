@@ -3,7 +3,6 @@ import { IMPACT, STATEMENT } from "@/lib/record";
 import { WORKS, ZAKAT_HEADS } from "@/components/pewe/content";
 import { SLAB_ROWS, NOT_COVERED } from "@/lib/erp/zakat";
 import { bankDetails, officeWhatsApp, upiId, whatsAppHref } from "@/lib/erp/bank";
-import { rupees } from "@/lib/format";
 import { Receipt } from "@/components/site/receipt";
 import { Copy } from "@/components/site/copy";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -109,9 +108,8 @@ export default function GivePage() {
             <h2 className={pewe.sectionTitle}>Help for any household that needs it.</h2>
             <p className={pewe.text}>
               Zakat is given out under five heads, and goes straight to the family or to whoever they owe. Right now{" "}
-              {STATEMENT.stipendHouseholds} households receive monthly help of {rupees(STATEMENT.stipendRange[0])} to{" "}
-              {rupees(STATEMENT.stipendRange[1])}, paid by bank transfer to their own account. Fees go to the school or
-              college. Hospital bills go to the hospital.
+              {STATEMENT.stipendHouseholds} households receive a monthly stipend, paid by bank transfer to their own
+              account. Fees go to the school or college. Hospital bills go to the hospital.
             </p>
             <p className={pewe.text}>
               Every rupee is receipted and audited. The names of the families helped, and their circumstances, are never

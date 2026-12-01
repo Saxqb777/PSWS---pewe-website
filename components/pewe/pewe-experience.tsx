@@ -679,7 +679,7 @@ export function PeweExperience({
                 <p className={styles.threeHeadHinglish}>Hisaab</p>
                 <h3 className={styles.doorTitle}>See the accounts</h3>
                 <p className={styles.doorLine}>
-                  Where the money went, straight from the bank statement. Totals only, never a name.
+                  Where the money goes, head by head, straight from the bank statement. Never a name.
                 </p>
                 <a className={styles.secondary} href="/accounts">
                   The accounts

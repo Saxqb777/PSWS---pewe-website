@@ -1,7 +1,5 @@
 import { SOCIETY } from "@/lib/site";
 import { STATEMENT } from "@/lib/record";
-import { rupees } from "@/lib/format";
-import { lakh } from "@/components/pewe/places";
 import { HEADS, PURPOSES, inr, labelOf, showDate } from "@/lib/erp/labels";
 import { publicAccountsOn, publicFigures } from "@/lib/erp/public-figures";
 import { Statement } from "@/components/pewe/statement";
@@ -156,8 +154,8 @@ export default async function AccountsPage() {
             What went out, {STATEMENT.from} to {STATEMENT.to}.
           </h2>
           <p className={pewe.text}>
-            The Society&rsquo;s current-account statement for two months, added up by head. Real figures, from the bank.
-            Point at a part of the bar to read what it was.
+            The Society&rsquo;s current-account statement for two months, added up by head and shown as shares of the
+            whole. Point at a part of the bar to read what it was.
           </p>
           <Statement />
           <div className={pewe.accounts} style={{ alignItems: "start", marginTop: 48 }}>
@@ -166,26 +164,26 @@ export default async function AccountsPage() {
                 <dt>Monthly help</dt>
                 <dd>{STATEMENT.stipendHouseholds} households</dd>
                 <p>
-                  Between {rupees(STATEMENT.stipendRange[0])} and {rupees(STATEMENT.stipendRange[1])} a month each, paid by
-                  bank transfer to the household&rsquo;s own account on about the same day every month.
+                  A fixed sum a month each, paid by bank transfer to the household&rsquo;s own account on about the same
+                  day every month.
                 </p>
               </div>
               <div>
                 <dt>School and college fees</dt>
-                <dd>{rupees(STATEMENT.heads[1].amount)}</dd>
-                <p>{STATEMENT.heads[1].note}.</p>
+                <dd>Paid to the institution</dd>
+                <p>Never to the family in cash: the college or school is paid, against its own fee receipt.</p>
               </div>
             </dl>
             <dl className={pewe.stats}>
               <div>
-                <dt>A month of stipends</dt>
-                <dd>≈ {lakh(STATEMENT.heads[0].amount / 2)}</dd>
-                <p>The two months of stipends, halved.</p>
+                <dt>Medical</dt>
+                <dd>Paid to the hospital</dd>
+                <p>The bill is settled with the hospital or chemist directly.</p>
               </div>
               <div>
                 <dt>Not counted</dt>
                 <dd>{STATEMENT.returnedCheques} cheques</dd>
-                <p>Returned unpaid by the payee&rsquo;s bank and left out of the total.</p>
+                <p>Returned unpaid by the payee&rsquo;s bank and left out of the shares.</p>
               </div>
             </dl>
           </div>

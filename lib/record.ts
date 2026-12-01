@@ -161,7 +161,7 @@ export const STATEMENT = {
       key: "stipend",
       label: "Monthly stipends",
       amount: 255400,
-      note: "43 households, paid by NEFT straight to their own account, twice in the period, including two batch transfers of ₹28,300 made on the stipend days",
+      note: "43 households, paid by NEFT straight to their own account, twice in the period, including two batch transfers made on the stipend days",
     },
     { key: "education", label: "School and college fees", amount: 235000, note: "12 payments, made direct to 11 schools, colleges and institutes" },
     { key: "medical", label: "Medical", amount: 26134, note: "One hospital bill, paid direct" },
