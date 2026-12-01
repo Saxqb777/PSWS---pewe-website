@@ -674,6 +674,9 @@ export function PeweExperience({
                 <a className={styles.primary} href="/give">
                   Zakat &amp; Donation
                 </a>
+                <a className={styles.doorMore} href="/request">
+                  Need help yourself? Ask PSWS →
+                </a>
               </li>
               <li>
                 <p className={styles.threeHeadHinglish}>Hisaab</p>

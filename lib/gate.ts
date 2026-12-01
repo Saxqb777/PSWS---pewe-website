@@ -53,7 +53,7 @@ export function digestsMatch(a: string, b: string): boolean {
 export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
   // the public website
-  if (["/about", "/works", "/projects", "/give", "/accounts", "/members"].includes(pathname)) return true;
+  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request"].includes(pathname)) return true;
   if (pathname === "/enter" || pathname === "/api/enter") return true;
   if (pathname === "/minutes") return true;
   // The details form is opened from a WhatsApp link, so members are not sent

@@ -532,3 +532,28 @@ CREATE TABLE IF NOT EXISTS erp_push (
   failed     int         NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS erp_push_user ON erp_push (user_id);
+
+-- ---------------------------------------------------------------- requests from the website
+-- Anyone in the village can ask PSWS for help from the website, without a
+-- login. The office rings them back. Nothing here is ever shown in public,
+-- and the name and number are seen only by those who see families' names.
+CREATE TABLE IF NOT EXISTS erp_enquiry (
+  id         bigserial   PRIMARY KEY,
+  name       text        NOT NULL,            -- who needs the help
+  phone      text        NOT NULL,            -- digits with country code
+  place      text,                            -- wadi or town
+  by_name    text,                            -- who wrote in, when it is for someone else
+  by_phone   text,
+  kind       text        NOT NULL CHECK (kind IN ('medical', 'stipend', 'education', 'livelihood', 'emergency', 'other')),
+  details    text        NOT NULL,
+  photo_id   bigint      REFERENCES erp_file(id),
+  ip_hash    text,                            -- only to slow a flood down; never shown
+  created_at timestamptz NOT NULL DEFAULT now(),
+  closed_at  timestamptz,
+  closed_by  bigint      REFERENCES erp_user(id),
+  close_note text
+);
+CREATE INDEX IF NOT EXISTS erp_enquiry_open ON erp_enquiry (created_at) WHERE closed_at IS NULL;
+-- a photo of a bill or a paper sent with a request
+ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
+ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry'));

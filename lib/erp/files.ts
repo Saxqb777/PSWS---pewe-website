@@ -8,7 +8,7 @@ import type { User } from "./auth";
  * them (lib/erp/files read by app/erp/file/[id]), never at a public address.
  */
 
-export type FileKind = "proof" | "ask_photo";
+export type FileKind = "proof" | "ask_photo" | "enquiry";
 
 const TYPES: Record<string, (b: Buffer) => boolean> = {
   "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
@@ -37,12 +37,22 @@ export async function savePicture(
   kind: FileKind,
   { askId = null, caption = null }: { askId?: number | null; caption?: string | null } = {},
 ): Promise<{ id: number } | { error: string } | null> {
+  return keepPicture(file, kind, u.id, { askId, caption });
+}
+
+/** The same, by someone with no login: a request for help from the website. */
+export async function keepPicture(
+  file: FormDataEntryValue | null,
+  kind: FileKind,
+  uploadedBy: number | null,
+  { askId = null, caption = null }: { askId?: number | null; caption?: string | null } = {},
+): Promise<{ id: number } | { error: string } | null> {
   const pic = await pictureBytes(file);
   if (!pic || "error" in pic) return pic;
   const { bytes, mime } = pic;
   const rows = await db()`
     INSERT INTO erp_file (kind, mime, bytes, caption, ask_id, uploaded_by)
-    VALUES (${kind}, ${mime}, ${bytes}, ${caption}, ${askId}, ${u.id}) RETURNING id`;
+    VALUES (${kind}, ${mime}, ${bytes}, ${caption}, ${askId}, ${uploadedBy}) RETURNING id`;
   return { id: num(rows[0].id) };
 }
 

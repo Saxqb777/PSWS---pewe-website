@@ -23,6 +23,7 @@ const GROUPS: { href: string; label: string; admin?: boolean; portal?: boolean; 
   ],
   [
     { href: "/erp/portal", label: "Members' portal", portal: true },
+    { href: "/erp/enquiries", label: "From the website" },
     { href: "/erp/approvals", label: "Approvals" },
     { href: "/erp/reports", label: "Reports and Excel" },
     { href: "/erp/history", label: "Who changed what" },

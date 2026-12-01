@@ -97,8 +97,8 @@ const KEYS: {
   hemiGround: RGB;
   hemiI: number;
 }[] = [
-  { el: -18, zenith: hex("#0a1730"), horizon: hex("#23324f"), sun: hex("#a9bde6"), sunI: 0.32, hemiSky: hex("#4a6196"), hemiGround: hex("#1c2029"), hemiI: 0.95 },
-  { el: -8, zenith: hex("#132650"), horizon: hex("#46557a"), sun: hex("#a9bde6"), sunI: 0.3, hemiSky: hex("#566c9c"), hemiGround: hex("#22242b"), hemiI: 0.95 },
+  { el: -18, zenith: hex("#0a1730"), horizon: hex("#23324f"), sun: hex("#a9bde6"), sunI: 0.55, hemiSky: hex("#5d78b0"), hemiGround: hex("#2a2f38"), hemiI: 1.7 },
+  { el: -8, zenith: hex("#132650"), horizon: hex("#46557a"), sun: hex("#a9bde6"), sunI: 0.5, hemiSky: hex("#687fb2"), hemiGround: hex("#2e3038"), hemiI: 1.6 },
   { el: -2, zenith: hex("#29426b"), horizon: hex("#c98d6c"), sun: hex("#ff8a4a"), sunI: 0.35, hemiSky: hex("#6b6f8f"), hemiGround: hex("#3a2c26"), hemiI: 0.5 },
   { el: 4, zenith: hex("#4f74a6"), horizon: hex("#eeb487"), sun: hex("#ffa463"), sunI: 1.6, hemiSky: hex("#b4b1c0"), hemiGround: hex("#6e553f"), hemiI: 1.0 },
   { el: 12, zenith: hex("#6c94c6"), horizon: hex("#f0d0a8"), sun: hex("#ffc995"), sunI: 2.7, hemiSky: hex("#cfd3dc"), hemiGround: hex("#857258"), hemiI: 1.35 },

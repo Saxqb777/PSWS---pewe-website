@@ -42,10 +42,10 @@ export function SiteFooter() {
             <p className={pewe.footerHead}>
               Take part <span>Saath dijiye</span>
             </p>
-            <a href="/give#zakat">Ask for help</a>
+            <a href="/request">Ask for help</a>
             <a href="/give">Zakat &amp; Donation</a>
             <a href="/give#how">Bank details and UPI</a>
-            <a href="/#notices">Notices</a>
+            <a href="/#latest">Notices</a>
             <a href="/#contact">Contact</a>
           </div>
           <div>

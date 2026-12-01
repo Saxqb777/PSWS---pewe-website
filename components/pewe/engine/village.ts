@@ -277,7 +277,7 @@ function houseMaterial(U: SharedUniforms, storeys: number) {
       .replace(
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(1.0, 0.68, 0.36) * pwWin * vLit * uNight * 2.4;`,
+        totalEmissiveRadiance += vec3(1.0, 0.7, 0.4) * pwWin * vLit * uNight * 3.6;`,
       );
   });
   m.customProgramCacheKey = () => "pewe-house-" + storeys;
@@ -358,7 +358,7 @@ function canopyGeometry(detail: number, seed: number) {
     const y = pos.getY(i), x = pos.getX(i), z = pos.getZ(i);
     const t = Math.min(1, Math.max(0, (y + 0.7) / 1.8));
     const patch = 0.92 + 0.16 * Math.abs(Math.sin(x * 2.3 + z * 1.9 + seed));
-    const k = (0.5 + 0.62 * t) * patch;
+    const k = (0.64 + 0.5 * t) * patch;
     col[i * 3] = k;
     col[i * 3 + 1] = k;
     col[i * 3 + 2] = k * 0.96;
@@ -454,8 +454,8 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
     const mat = keep(houseMaterial(U, si + 1));
     const mesh = new THREE.InstancedMesh(geo, mat, n);
     bucket.list.forEach(([x, y, ang], i) => {
-      const w = 7.5 + rand() * 4.5;
-      const d = 6 + rand() * 2.6;
+      const w = 9 + rand() * 5.4;
+      const d = 7.2 + rand() * 3.1;
       dummy.position.set(x, ground.height(x, y) - 0.4, -y);
       dummy.rotation.set(0, (ang * Math.PI) / 180, 0);
       dummy.scale.set(w, 1, d);
@@ -469,7 +469,7 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
       else if (monsoon && r < 0.24) rc = lin("#2f62a8");
       aWall.set([wc.r, wc.g, wc.b], i * 3);
       aRoof.set([rc.r, rc.g, rc.b], i * 3);
-      aLit[i] = rand() < 0.72 ? 0.55 + rand() * 0.45 : 0;
+      aLit[i] = rand() < 0.86 ? 0.65 + rand() * 0.35 : 0;
     });
     geo.setAttribute("aWall", new THREE.InstancedBufferAttribute(aWall, 3));
     geo.setAttribute("aRoof", new THREE.InstancedBufferAttribute(aRoof, 3));
@@ -952,7 +952,7 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
   late.push(kites);
 
   const lampDay = new THREE.Color("#a9a69c");
-  const lampNight = new THREE.Color("#ffd7a0").multiplyScalar(2.2);
+  const lampNight = new THREE.Color("#ffd7a0").multiplyScalar(3.0);
 
   return {
     group,
@@ -968,7 +968,7 @@ export function buildVillage(ground: Ground, data: MapData, U: SharedUniforms, o
     },
     setNight(n) {
       lampMat.color.copy(lampDay).lerp(lampNight, n);
-      poolMat.opacity = n * 0.55;
+      poolMat.opacity = n * 0.8;
       pools.visible = n > 0.02;
     },
     update(t) {

@@ -214,7 +214,7 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: EngineOption
       dirFrom(m.azimuth, m.elevation, lightDir);
     } else dirFrom(azimuth, Math.max(elevation, 3), lightDir);
     sunLight.color.setRGB(...s.sun, THREE.SRGBColorSpace);
-    sunLight.intensity = moon ? 0.95 * (1 - weather.cloud * 0.6) : s.sunI;
+    sunLight.intensity = moon ? 1.45 * (1 - weather.cloud * 0.45) : s.sunI;
     hemi.color.setRGB(...s.hemiSky, THREE.SRGBColorSpace);
     hemi.groundColor.setRGB(...s.hemiGround, THREE.SRGBColorSpace);
     hemi.intensity = s.hemiI;
@@ -230,7 +230,7 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: EngineOption
     nightNow = s.night;
     village.setNight(s.night);
     landmarks?.setNight(s.night);
-    renderer.toneMappingExposure = 1.12 + s.night * 0.7;
+    renderer.toneMappingExposure = 1.12 + s.night * 1.05;
     const key = `${Math.round(elevation / 3)}|${weather.cloud.toFixed(1)}|${weather.rain}`;
     if (key !== lastEnvKey) {
       lastEnvKey = key;

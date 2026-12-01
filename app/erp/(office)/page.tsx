@@ -6,6 +6,7 @@ import { Empty, MoneyList, Section } from "@/components/erp/ui";
 import { ACTION_LABEL, approvalsForMe, fundBalances, getOpening, placeBalances } from "@/lib/erp/books";
 import { portalOn } from "@/lib/erp/flags";
 import { officeWaiting } from "@/lib/erp/portal";
+import { openEnquiries } from "@/lib/erp/enquiry";
 import styles from "@/components/erp/erp.module.css";
 import { maskMoneyRow, maskRequest, seesNames } from "@/lib/erp/privacy";
 import { NotifyCard } from "@/components/erp/notify";
@@ -23,7 +24,7 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
   const fy = fyOf(today);
   const year = fyRange(fy);
   const sees = seesNames(u);
-  const [m, y, waitingAll, stipends, latestAll, opening, places, funds, forMe, portal] = await Promise.all([
+  const [m, y, waitingAll, stipends, latestAll, opening, places, funds, forMe, portal, enquiries] = await Promise.all([
     totals(`${month}-01`, today),
     totals(year.from, year.to),
     listRequests({ open: true }),
@@ -34,6 +35,7 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
     fundBalances(),
     approvalsForMe(u.id),
     portalOn() ? officeWaiting(u.id) : Promise.resolve(null),
+    openEnquiries(),
   ]);
   // the people helped show by their code to anyone who may not see names
   const waiting = waitingAll.map((r) => maskRequest(r, sees));
@@ -71,6 +73,15 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
             .join(" · ")}
           .{" "}
           <Link href="/erp/portal" className={styles.link}>
+            Open
+          </Link>
+        </p>
+      )}
+
+      {enquiries > 0 && (
+        <p className={styles.banner}>
+          <b>From the website:</b> {enquiries} request{enquiries === 1 ? "" : "s"} for help, waiting for a call back.{" "}
+          <Link href="/erp/enquiries" className={styles.link}>
             Open
           </Link>
         </p>
