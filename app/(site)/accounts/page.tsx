@@ -179,8 +179,8 @@ export default async function AccountsPage() {
             <dl className={pewe.stats}>
               <div>
                 <dt>A month of stipends</dt>
-                <dd>≈ {lakh(STATEMENT.heads[0].amount / 2 + STATEMENT.heads[2].amount / 2)}</dd>
-                <p>Stipends and the bulk transfers made with them, over the two months, halved.</p>
+                <dd>≈ {lakh(STATEMENT.heads[0].amount / 2)}</dd>
+                <p>The two months of stipends, halved.</p>
               </div>
               <div>
                 <dt>Not counted</dt>

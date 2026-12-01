@@ -53,12 +53,24 @@ export const ZAKAT_HEADS: { title: string; hinglish: string; line: string }[] = 
   { title: "Emergency", hinglish: "Aafat", line: "Fire, a house collapse, or the sudden loss of the earning member." },
 ];
 
-/** Ways to give. Every one of them is a domestic channel (FCRA). */
-export const GIVE_WAYS: { head: string; hinglish: string; line: string }[] = [
+/** Ways to give. Every one of them is a domestic channel (FCRA). The details are a tap away, never "ask the office". */
+export const GIVE_WAYS: { head: string; hinglish: string; line: string; href?: string; link?: string }[] = [
   { head: "Cash", hinglish: "Nakad", line: "At the office in Pewe." },
-  { head: "GPay or PhonePe", hinglish: "UPI se", line: "The office gives you the Society's UPI details." },
-  { head: "Bank transfer", hinglish: "Bank se", line: "NEFT, IMPS or RTGS. The office gives you the account details." },
-  { head: "Cheque", hinglish: "Cheque se", line: "Drawn in the Society's name." },
+  {
+    head: "GPay or PhonePe",
+    hinglish: "UPI se",
+    line: "From your own UPI app to the Society's account.",
+    href: "/give#how",
+    link: "Account details →",
+  },
+  {
+    head: "Bank transfer",
+    hinglish: "Bank se",
+    line: "NEFT, IMPS or RTGS to the Society's current account.",
+    href: "/give#how",
+    link: "Account details →",
+  },
+  { head: "Cheque", hinglish: "Cheque se", line: "Drawn in the Society's name.", href: "/give#how", link: "The name to write →" },
 ];
 
 /* ------------------------------------------------------------------ */

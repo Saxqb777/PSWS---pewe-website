@@ -996,8 +996,8 @@ export function PeweExperience({
               <p className={styles.eyebrow}>Zakat &amp; Donation · Dene ke tareeke</p>
               <h2 className={styles.sectionTitle}>Four ways to give, one account book.</h2>
               <p className={styles.text}>
-                However it arrives, every rupee is entered against its head and audited with the rest. Call the office
-                and they will give you the details.
+                However it arrives, every rupee is entered against its head and audited with the rest. The
+                Society&rsquo;s account details are one tap away, below.
               </p>
               <p className={styles.text}>
                 Read the accounts first. We would rather you gave having seen where last year&rsquo;s money went.{" "}
@@ -1021,7 +1021,17 @@ export function PeweExperience({
                     <p className={styles.wayHead}>
                       {g.head} <span>{g.hinglish}</span>
                     </p>
-                    <p className={styles.wayLine}>{g.line}</p>
+                    <p className={styles.wayLine}>
+                      {g.line}
+                      {g.href && (
+                        <>
+                          {" "}
+                          <a className={styles.inkLink} href={g.href}>
+                            {g.link}
+                          </a>
+                        </>
+                      )}
+                    </p>
                   </li>
                 ))}
               </ul>

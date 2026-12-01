@@ -143,9 +143,13 @@ export const STATEMENT = {
   /** money that left the account, less the two cheques that came back */
   paidOut: 536242,
   heads: [
-    { key: "stipend", label: "Monthly stipends", amount: 198800, note: "43 households, paid by NEFT straight to their own account, twice in the period" },
+    {
+      key: "stipend",
+      label: "Monthly stipends",
+      amount: 255400,
+      note: "43 households, paid by NEFT straight to their own account, twice in the period, including two batch transfers of ₹28,300 made on the stipend days",
+    },
     { key: "education", label: "School and college fees", amount: 235000, note: "12 payments, made direct to 11 schools, colleges and institutes" },
-    { key: "bulk", label: "Bulk transfers on stipend days", amount: 56600, note: "Two transfers of ₹28,300, made with the stipends" },
     { key: "medical", label: "Medical", amount: 26134, note: "One hospital bill, paid direct" },
     { key: "other", label: "Other transfer", amount: 19000, note: "One transfer" },
     { key: "charges", label: "Bank charges", amount: 708, note: "Charged on two cheques that came back" },
