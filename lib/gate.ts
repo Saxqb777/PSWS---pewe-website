@@ -61,6 +61,8 @@ export function isOpenPath(pathname: string): boolean {
   if (pathname === "/kyc" || pathname === "/api/kyc") return true;
   // The private preview link for the new front page checks its own key.
   if (pathname === "/preview") return true;
+  // The model turntable exists only where MODEL_VIEWER=1 is set, never on the live site.
+  if (pathname === "/preview/model" && process.env.MODEL_VIEWER === "1") return true;
   // The office has its own sign-in: everyone there has a login of their own.
   if (pathname === "/erp" || pathname.startsWith("/erp/")) return true;
   // A vote is shared by link with the members who vote on it.

@@ -3,8 +3,14 @@ import type { ModelContext, ModelHandle } from "../types";
 
 /*
  * MSRTC ordinary bus, the "Lal Pari": the red State Transport bus that links
- * Pewe to Guhagar. Bright red body, cream band under the windows, dark window
- * band with red pillars, grey roof with a luggage rail, black bumpers.
+ * Pewe to Chiplun and Guhagar, after the Tata-front bus the office knows.
+ * Red, and only red, on the body, the roof, the carrier, the ladder and the
+ * hubs. Black rubber round the windows, a black grille and bumpers. Eleven
+ * sliding-window bays a side, a passenger door behind the front wheel, an
+ * emergency door at the rear right, a tubular roof carrier the length of the
+ * roof with its ladder at the back, big mirrors on stalks, a Marathi
+ * destination board, and people inside: a driver and the passengers of a
+ * half-full run.
  *
  * Local frame: origin at ground level under the centre of the footprint.
  * The FRONT faces +Z, so the bus's left (kerb side, passenger door) is +X.
@@ -12,7 +18,6 @@ import type { ModelContext, ModelHandle } from "../types";
  * about their local X axis. update() adds a slight body sway that follows
  * how fast the wheels are turning.
  */
-
 // ---------------------------------------------------------------------------
 // small toolkit
 // ---------------------------------------------------------------------------
@@ -152,39 +157,54 @@ function rodGeo(a: V3, b: V3, r: number, seg: number): THREE.BufferGeometry {
 const L = 11, W = 2.5;
 const HW = W / 2, ZF = L / 2, ZR = -L / 2;
 const Y0 = 0.42; // underside of the body
-const YK = 0.56; // top of the dark skirt band
-const YRUB = 0.95; // rub rail
-const YB0 = 1.4, YB1 = 1.66; // cream band
+const YK = 0.58; // top of the dark skirt
+const YRUB = 1.0; // rub rail seam
 const YW0 = 1.72, YW1 = 2.58; // window band
+const YSPLIT = 2.16; // the sliding half of each window starts here
 const YS = 2.74; // top of the straight side
 const RR = 0.21; // roof edge radius
 const YT = YS + RR; // roof crown, 2.95 m
-const YRAIL = 3.1; // luggage rail top
+const YRAIL = 3.14; // luggage carrier rail
 const FA = 3.3, RA = -2.4; // axle positions (z)
 const WR = 0.5, AR = 0.6; // wheel radius, arch radius
-const DOOR: [number, number] = [-4.45, -3.45]; // rear-left passenger door (z)
+const DOOR: [number, number] = [1.92, 2.68]; // passenger door, front-left, behind the front wheel
+const EXIT: [number, number] = [-4.95, -4.2]; // emergency door, rear-right
+const YFLOOR = 0.96; // cabin floor
 const LIVERY_W = 22, LIVERY_H = 3.2; // metres covered by the side livery canvas
 
 // window spans (z0, z1) per side
 function windowSpans(): { left: [number, number][]; right: [number, number][] } {
-  const left: [number, number][] = [[4.3, 5.28]];
-  const right: [number, number][] = [[4.34, 5.28]];
-  const pil = 0.13;
+  const pil = 0.12;
   const spanL = (z1: number, z0: number, n: number, out: [number, number][]) => {
     const pitch = (z1 - z0) / n;
     for (let i = 0; i < n; i++) out.push([z0 + i * pitch + pil / 2, z0 + (i + 1) * pitch - pil / 2]);
   };
-  spanL(4.2, -3.28, 7, left);
-  left.push([-5.32, -4.58]);
-  spanL(4.22, -5.38, 9, right);
+  // left: the front window, one over the wheel arch, the door, then seven bays to the back
+  const left: [number, number][] = [[4.32, 5.3], [2.86, 4.16]];
+  spanL(1.8, -5.36, 7, left);
+  // right: the driver's window, then nine bays
+  const right: [number, number][] = [[4.34, 5.3]];
+  spanL(4.22, -5.36, 9, right);
   return { left, right };
 }
 
 // ---------------------------------------------------------------------------
-// painters
+// painters: red, and only red, on the body
 // ---------------------------------------------------------------------------
 
-const RED = "#c3352b", RED_DARK = "#992820", CREAM = "#efe2c4", ALU = "#c4c2bb";
+const RED = "#c23a2e", RED_DEEP = "#8e2219", RED_FADE = "#cf4a3b";
+const RUBBER = "#161616", CREAM = "#f0e6cf";
+
+/** Devanagari for the boards: the site's Marathi face when it is loaded, else what the device has. */
+function devanagariFont(): string {
+  let fam = "";
+  try {
+    fam = getComputedStyle(document.documentElement).getPropertyValue("--font-tiro-marathi").trim();
+  } catch {
+    fam = "";
+  }
+  return `${fam ? fam + ", " : ""}"Tiro Devanagari Marathi", "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif`;
+}
 
 function paintLivery(ppm: number, rand: Rand, spans: { left: [number, number][]; right: [number, number][] }): HTMLCanvasElement {
   const [c, g] = makeCanvas(LIVERY_W * ppm, LIVERY_H * ppm);
@@ -192,85 +212,105 @@ function paintLivery(ppm: number, rand: Rand, spans: { left: [number, number][];
   const Y = (y: number) => (LIVERY_H - y) * ppm;
   g.fillStyle = RED;
   g.fillRect(0, 0, c.width, c.height);
-  // faint panel tonal variation (sun-faded panels)
-  for (let i = 0; i < 40; i++) {
-    g.fillStyle = `rgba(${rand() < 0.5 ? "255,190,170" : "70,10,8"},${0.025 + rand() * 0.03})`;
-    g.fillRect(X(rand() * LIVERY_W), Y(2.6), X(0.6 + rand() * 1.4), (2.6 - Y0) * ppm);
+  // sun-faded panels: the same red, lighter and darker by a hair
+  for (let i = 0; i < 48; i++) {
+    g.fillStyle = `rgba(${rand() < 0.5 ? "255,200,180" : "60,8,6"},${0.02 + rand() * 0.035})`;
+    g.fillRect(X(rand() * LIVERY_W), Y(2.7), X(0.5 + rand() * 1.6), (2.7 - Y0) * ppm);
   }
   for (const side of ["R", "L"] as const) {
     const U = (z: number) => (side === "R" ? z + 5.5 : 16.5 - z);
     const u0 = side === "R" ? 0 : 11;
-    const bandRect = (y0: number, y1: number, col: string) => {
+    const band = (y0: number, y1: number, col: string) => {
       g.fillStyle = col;
       g.fillRect(X(u0), Y(y1), X(11), (y1 - y0) * ppm);
     };
-    bandRect(Y0 - 0.1, YK, RED_DARK);
-    bandRect(YRUB - 0.025, YRUB + 0.02, ALU);
-    bandRect(YRUB - 0.045, YRUB - 0.025, "rgba(60,8,6,0.55)");
-    bandRect(YB0, YB1, CREAM);
-    bandRect(YB0, YB0 + 0.012, "rgba(90,40,20,0.5)");
-    bandRect(YB1, YW0, ALU);
-    bandRect(2.65, 2.68, ALU);
-    bandRect(2.63, 2.65, "rgba(60,8,6,0.5)");
-    // aluminium window surrounds + panel seams with rivets under each pillar
+    band(Y0 - 0.1, YK, RED_DEEP); // the skirt, a deeper red
+    band(YRUB - 0.03, YRUB + 0.03, RED_DEEP); // the rub rail seam
+    band(YRUB + 0.03, YRUB + 0.045, "rgba(255,210,190,0.35)"); // its highlight
+    band(YW1 + 0.02, YS, RED_FADE); // the cant rail above the windows catches the sun
+    band(2.66, 2.69, "rgba(60,8,6,0.5)"); // the drip rail
+    // black rubber surrounds, and the panel seams with their rivets under each pillar
     const spans1 = side === "R" ? spans.right : spans.left;
     for (const [z0, z1] of spans1) {
       const a = Math.min(U(z0), U(z1)), b = Math.max(U(z0), U(z1));
-      g.strokeStyle = ALU;
-      g.lineWidth = Math.max(1, 0.035 * ppm);
+      g.strokeStyle = RUBBER;
+      g.lineWidth = Math.max(1, 0.045 * ppm);
       g.strokeRect(X(a) - 0.02 * ppm, Y(YW1 + 0.02), X(b - a) + 0.04 * ppm, (YW1 - YW0 + 0.04) * ppm);
-      for (const e of [a - 0.065, b + 0.065]) {
+      for (const e of [a - 0.06, b + 0.06]) {
         if (e < u0 + 0.1 || e > u0 + 10.9) continue;
-        g.fillStyle = "rgba(70,12,8,0.45)";
-        g.fillRect(X(e) - 0.5, Y(YB0), Math.max(1, 0.012 * ppm), (YB0 - YK) * ppm);
+        g.fillStyle = "rgba(70,12,8,0.5)";
+        g.fillRect(X(e) - 0.5, Y(YW0), Math.max(1, 0.012 * ppm), (YW0 - YK) * ppm);
         g.fillStyle = "rgba(255,225,210,0.35)";
-        for (let y = YK + 0.06; y < YB0 - 0.03; y += 0.09) g.fillRect(X(e + 0.025), Y(y), 1, 1);
+        for (let y = YK + 0.08; y < YW0 - 0.06; y += 0.1) g.fillRect(X(e + 0.025), Y(y), 1, 1);
       }
     }
     // rubber trims around the wheel arches
     for (const za of [FA, RA]) {
-      g.strokeStyle = "#1c1c1c";
+      g.strokeStyle = RUBBER;
       g.lineWidth = 0.07 * ppm;
       g.beginPath();
       g.arc(X(U(za)), Y(WR), (AR + 0.03) * ppm, Math.PI, 0);
       g.stroke();
-      g.fillStyle = "#1c1c1c";
+      g.fillStyle = RUBBER;
       g.fillRect(X(U(za) - AR - 0.065), Y(WR), 0.07 * ppm, (WR - Y0 + 0.1) * ppm);
       g.fillRect(X(U(za) + AR - 0.005), Y(WR), 0.07 * ppm, (WR - Y0 + 0.1) * ppm);
     }
-    // amber side reflectors
-    for (const z of [4.6, 1.2, -1.2, -5.0]) {
-      g.fillStyle = "#d9901f";
-      g.fillRect(X(U(z)) - 0.05 * ppm, Y(0.7), 0.1 * ppm, 0.05 * ppm);
+    // amber side reflectors, small
+    for (const z of [4.6, 0.6, -2.0, -5.0]) {
+      g.fillStyle = "#d8921f";
+      g.fillRect(X(U(z)) - 0.045 * ppm, Y(0.74), 0.09 * ppm, 0.045 * ppm);
     }
-    if (side === "R") {
-      // driver's door outline and handle, fuel filler
-      g.strokeStyle = "rgba(40,6,4,0.7)";
-      g.lineWidth = Math.max(1, 0.012 * ppm);
-      g.strokeRect(X(U(4.3)), Y(YW1 + 0.04), X(0.98), (YW1 + 0.04 - 0.62) * ppm);
-      g.fillStyle = ALU;
-      g.fillRect(X(U(4.42)), Y(1.32), 0.12 * ppm, 0.03 * ppm);
-      g.fillStyle = "#3b3b3b";
+    // the ST roundel beside the door, and the Corporation's name along the side, small
+    const roundel = (u: number, y: number, r: number) => {
+      g.fillStyle = CREAM;
       g.beginPath();
-      g.arc(X(U(-0.9)), Y(0.78), 0.07 * ppm, 0, Math.PI * 2);
+      g.arc(X(u), Y(y), r * ppm, 0, Math.PI * 2);
       g.fill();
-    } else {
-      // door surround
-      g.strokeStyle = "#1c1c1c";
+      g.fillStyle = RED_DEEP;
+      g.beginPath();
+      g.arc(X(u), Y(y), r * 0.62 * ppm, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = CREAM;
+      g.beginPath();
+      g.arc(X(u), Y(y), r * 0.22 * ppm, 0, Math.PI * 2);
+      g.fill();
+    };
+    if (side === "L") {
+      roundel(U(1.45), 1.36, 0.14);
+      g.strokeStyle = RUBBER;
       g.lineWidth = Math.max(1, 0.03 * ppm);
       g.strokeRect(X(U(DOOR[1])) - 0.015 * ppm, Y(YW1 + 0.015), X(DOOR[1] - DOOR[0]) + 0.03 * ppm, (YW1 - Y0 + 0.1) * ppm);
+    } else {
+      roundel(U(-1.1), 1.36, 0.14);
+      // the emergency door's outline and handle
+      g.strokeStyle = "rgba(40,6,4,0.75)";
+      g.lineWidth = Math.max(1, 0.014 * ppm);
+      g.strokeRect(X(U(EXIT[0])), Y(YW1 + 0.03), X(EXIT[1] - EXIT[0]), (YW1 + 0.03 - 0.64) * ppm);
+      g.fillStyle = RUBBER;
+      g.fillRect(X(U(EXIT[0]) + 0.1), Y(1.32), 0.14 * ppm, 0.03 * ppm);
+      // the driver's door outline and the fuel filler
+      g.strokeRect(X(U(4.32)), Y(YW1 + 0.04), X(0.98), (YW1 + 0.04 - 0.64) * ppm);
+      g.fillStyle = "#3b3b3b";
+      g.beginPath();
+      g.arc(X(U(-0.2)), Y(0.8), 0.07 * ppm, 0, Math.PI * 2);
+      g.fill();
     }
+    g.fillStyle = "rgba(240,230,207,0.85)";
+    g.font = `500 ${Math.max(6, 0.13 * ppm)}px ${devanagariFont()}`;
+    g.textBaseline = "middle";
+    g.textAlign = "center";
+    g.fillText("महाराष्ट्र राज्य मार्ग परिवहन महामंडळ", X(u0 + 5.5), Y(1.24));
     // road dust: laterite-red at the foot, fading upward
-    const grad = g.createLinearGradient(0, Y(Y0), 0, Y(1.1));
-    grad.addColorStop(0, "rgba(128,82,52,0.55)");
+    const grad = g.createLinearGradient(0, Y(Y0), 0, Y(1.15));
+    grad.addColorStop(0, "rgba(128,82,52,0.6)");
     grad.addColorStop(1, "rgba(128,82,52,0)");
     g.fillStyle = grad;
-    g.fillRect(X(u0), Y(1.1), X(11), (1.1 - Y0 + 0.1) * ppm);
+    g.fillRect(X(u0), Y(1.15), X(11), (1.15 - Y0 + 0.1) * ppm);
   }
   return c;
 }
 
-/** Front face: windscreen surround, grille, lamp bezels, cream band. */
+/** Front face: the Tata-style grille, lamp bezels, the windscreen rubber, the roundel. */
 function paintFront(ppm: number): HTMLCanvasElement {
   const H = YT - Y0;
   const [c, g] = makeCanvas(W * ppm, H * ppm);
@@ -278,25 +318,44 @@ function paintFront(ppm: number): HTMLCanvasElement {
   const Y = (y: number) => (YT - y) * ppm;
   g.fillStyle = RED;
   g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = RED_DARK;
+  g.fillStyle = RED_DEEP;
   g.fillRect(0, Y(YK), c.width, (YK - Y0 + 0.1) * ppm);
+  g.fillStyle = RED_FADE;
+  g.fillRect(0, Y(YS), c.width, (YS - 2.62) * ppm);
+  // the windscreen's rubber surround, with the centre pillar
+  g.fillStyle = RUBBER;
+  g.fillRect(X(-1.17), Y(2.6), 2.34 * ppm, (2.6 - 1.52) * ppm);
+  // the destination box surround
+  g.fillRect(X(-0.9), Y(2.93), 1.8 * ppm, 0.32 * ppm);
+  // the grille: a black box with grey slats, the badge in the middle
+  g.fillStyle = "#121212";
+  g.fillRect(X(-0.66), Y(1.1), 1.32 * ppm, 0.5 * ppm);
+  g.fillStyle = "#7b7f82";
+  for (let y = 0.64; y < 1.08; y += 0.07) g.fillRect(X(-0.62), Y(y), 1.24 * ppm, Math.max(1, 0.02 * ppm));
+  g.fillStyle = "#121212";
+  g.fillRect(X(-0.2), Y(0.95), 0.4 * ppm, 0.18 * ppm);
   g.fillStyle = CREAM;
-  g.fillRect(0, Y(YB1), c.width, (YB1 - YB0) * ppm);
-  g.fillStyle = ALU;
-  g.fillRect(0, Y(YRUB + 0.02), c.width, 0.045 * ppm);
-  // windscreen rubber surround and destination-board surround
-  g.fillStyle = "#151515";
-  g.fillRect(X(-1.15), Y(2.62), 2.3 * ppm, (2.62 - 1.55) * ppm);
-  g.fillRect(X(-0.86), Y(2.92), 1.72 * ppm, 0.3 * ppm);
-  // grille with chrome slats
-  g.fillStyle = "#1b1b1b";
-  g.fillRect(X(-0.56), Y(1.14), 1.12 * ppm, 0.52 * ppm);
-  g.fillStyle = "#8e9295";
-  for (let y = 0.67; y < 1.12; y += 0.065) g.fillRect(X(-0.52), Y(y), 1.04 * ppm, Math.max(1, 0.018 * ppm));
-  // lamp bezels
-  g.fillStyle = "#1b1b1b";
-  g.fillRect(X(0.62), Y(1.02), 0.6 * ppm, 0.32 * ppm);
-  g.fillRect(X(-1.22), Y(1.02), 0.6 * ppm, 0.32 * ppm);
+  g.font = `700 ${Math.max(6, 0.1 * ppm)}px "IBM Plex Sans", system-ui, sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("TATA", X(0), Y(0.86));
+  // the lamp bezels, rectangular
+  g.fillStyle = RUBBER;
+  g.fillRect(X(0.74), Y(1.3), 0.46 * ppm, 0.3 * ppm);
+  g.fillRect(X(-1.2), Y(1.3), 0.46 * ppm, 0.3 * ppm);
+  // the roundel under the screen
+  g.fillStyle = CREAM;
+  g.beginPath();
+  g.arc(X(0), Y(1.38), 0.12 * ppm, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = RED_DEEP;
+  g.beginPath();
+  g.arc(X(0), Y(1.38), 0.075 * ppm, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = CREAM;
+  g.beginPath();
+  g.arc(X(0), Y(1.38), 0.027 * ppm, 0, Math.PI * 2);
+  g.fill();
   const grad = g.createLinearGradient(0, Y(Y0), 0, Y(1.0));
   grad.addColorStop(0, "rgba(128,82,52,0.5)");
   grad.addColorStop(1, "rgba(128,82,52,0)");
@@ -305,7 +364,7 @@ function paintFront(ppm: number): HTMLCanvasElement {
   return c;
 }
 
-/** Rear face: rear window surround, lamp housings, cream band. */
+/** Rear face: the rear window's rubber, lamp housings, the depot's number panel. */
 function paintRear(ppm: number): HTMLCanvasElement {
   const H = YT - Y0;
   const [c, g] = makeCanvas(W * ppm, H * ppm);
@@ -313,46 +372,59 @@ function paintRear(ppm: number): HTMLCanvasElement {
   const Y = (y: number) => (YT - y) * ppm;
   g.fillStyle = RED;
   g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = RED_DARK;
+  g.fillStyle = RED_DEEP;
   g.fillRect(0, Y(YK), c.width, (YK - Y0 + 0.1) * ppm);
+  g.fillStyle = RED_FADE;
+  g.fillRect(0, Y(YS), c.width, (YS - 2.62) * ppm);
+  g.fillStyle = RUBBER;
+  g.fillRect(X(-0.98), Y(2.6), 1.96 * ppm, (2.6 - 1.84) * ppm);
+  g.fillRect(X(-1.22), Y(1.2), 0.3 * ppm, 0.6 * ppm);
+  g.fillRect(X(0.92), Y(1.2), 0.3 * ppm, 0.6 * ppm);
+  // the depot paints the bus number on a cream panel
   g.fillStyle = CREAM;
-  g.fillRect(0, Y(YB1), c.width, (YB1 - YB0) * ppm);
-  g.fillStyle = ALU;
-  g.fillRect(0, Y(YRUB + 0.02), c.width, 0.045 * ppm);
-  g.fillStyle = "#151515";
-  g.fillRect(X(-0.96), Y(2.6), 1.92 * ppm, (2.6 - 1.86) * ppm);
-  g.fillRect(X(-1.22), Y(1.18), 0.3 * ppm, 0.58 * ppm);
-  g.fillRect(X(0.92), Y(1.18), 0.3 * ppm, 0.58 * ppm);
-  // a blank, cream panel where the depot paints its numbers
-  g.fillStyle = "rgba(239,226,196,0.9)";
-  g.fillRect(X(-0.3), Y(1.24), 0.6 * ppm, 0.16 * ppm);
-  const grad = g.createLinearGradient(0, Y(Y0), 0, Y(1.3));
-  grad.addColorStop(0, "rgba(118,76,48,0.65)");
+  g.fillRect(X(-0.34), Y(1.3), 0.68 * ppm, 0.18 * ppm);
+  g.fillStyle = RED_DEEP;
+  g.font = `600 ${Math.max(6, 0.11 * ppm)}px "IBM Plex Mono", monospace`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("MH 08", X(0), Y(1.21));
+  const grad = g.createLinearGradient(0, Y(Y0), 0, Y(1.35));
+  grad.addColorStop(0, "rgba(118,76,48,0.7)");
   grad.addColorStop(1, "rgba(118,76,48,0)");
   g.fillStyle = grad;
-  g.fillRect(0, Y(1.3), c.width, (1.3 - Y0) * ppm);
+  g.fillRect(0, Y(1.35), c.width, (1.35 - Y0) * ppm);
   return c;
 }
 
+/** The roof: the same red, faded by the sun, dirt along the gutters. */
 function paintRoof(ppm: number, rand: Rand): HTMLCanvasElement {
-  // u = arc length across the roof (3 m), v = along the bus (1 m repeat)
   const [c, g] = makeCanvas(3 * ppm, 1 * ppm);
-  g.fillStyle = "#a6a9a7";
+  g.fillStyle = RED_FADE;
   g.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < 60; i++) {
-    g.fillStyle = `rgba(${rand() < 0.5 ? "70,66,58" : "220,222,220"},0.05)`;
+    g.fillStyle = `rgba(${rand() < 0.5 ? "70,20,14" : "255,215,200"},0.06)`;
     g.fillRect(rand() * c.width, rand() * c.height, 4 + rand() * 12, 2 + rand() * 6);
   }
-  g.fillStyle = "rgba(60,60,58,0.35)";
-  g.fillRect(0, 0, c.width, Math.max(1, 0.015 * ppm));
-  // dirt collects along the curved edges
   const grad = g.createLinearGradient(0, 0, c.width, 0);
-  grad.addColorStop(0, "rgba(90,72,56,0.35)");
-  grad.addColorStop(0.12, "rgba(90,72,56,0)");
-  grad.addColorStop(0.88, "rgba(90,72,56,0)");
-  grad.addColorStop(1, "rgba(90,72,56,0.35)");
+  grad.addColorStop(0, "rgba(70,40,30,0.4)");
+  grad.addColorStop(0.1, "rgba(70,40,30,0)");
+  grad.addColorStop(0.9, "rgba(70,40,30,0)");
+  grad.addColorStop(1, "rgba(70,40,30,0.4)");
   g.fillStyle = grad;
   g.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+/** The destination board: black, with the route in Marathi. */
+function paintBoard(ppm: number): HTMLCanvasElement {
+  const [c, g] = makeCanvas(1.6 * ppm, 0.24 * ppm);
+  g.fillStyle = "#101010";
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = CREAM;
+  g.font = `500 ${Math.max(8, 0.15 * ppm)}px ${devanagariFont()}`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText("पेवे – गुहागर", c.width / 2, c.height * 0.54);
   return c;
 }
 
@@ -361,9 +433,9 @@ function paintGlass(): HTMLCanvasElement {
   const [c, g] = makeCanvas(4, 128);
   const Y = (y: number) => ((4 - y) / 4) * 128;
   const grad = g.createLinearGradient(0, Y(2.65), 0, Y(1.55));
-  grad.addColorStop(0, "#73848c");
-  grad.addColorStop(0.3, "#3a464c");
-  grad.addColorStop(1, "#171c1e");
+  grad.addColorStop(0, "#7d8e95");
+  grad.addColorStop(0.35, "#434f55");
+  grad.addColorStop(1, "#1a1f21");
   g.fillStyle = grad;
   g.fillRect(0, 0, 4, 128);
   return c;
@@ -381,6 +453,7 @@ function paintCabinGlow(): HTMLCanvasElement {
   return c;
 }
 
+/** The wheel hub: red, as the depot paints them, rust at the nuts. */
 function paintHub(): HTMLCanvasElement {
   const [c, g] = makeCanvas(64, 64);
   const disc = (r: number, col: string, x = 32, y = 32) => {
@@ -389,23 +462,22 @@ function paintHub(): HTMLCanvasElement {
     g.arc(x, y, r, 0, Math.PI * 2);
     g.fill();
   };
-  g.fillStyle = "#222";
+  g.fillStyle = "#1c1c1c";
   g.fillRect(0, 0, 64, 64);
-  disc(31, "#5d6264");
-  disc(28, "#8b9092");
-  disc(25, "#80868a");
+  disc(31, "#7a2a20");
+  disc(28, RED);
+  disc(25, "#b4382b");
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    disc(3.4, "#1d1f20", 32 + Math.cos(a) * 17.5, 32 + Math.sin(a) * 17.5);
+    disc(3.4, "#3a1a14", 32 + Math.cos(a) * 17.5, 32 + Math.sin(a) * 17.5);
   }
-  disc(11, "#6a7073");
+  disc(11, "#8e2a1f");
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.2;
-    disc(1.6, "#c9cdcf", 32 + Math.cos(a) * 7.5, 32 + Math.sin(a) * 7.5);
+    disc(1.6, "#6a4a3a", 32 + Math.cos(a) * 7.5, 32 + Math.sin(a) * 7.5);
   }
-  disc(3.5, "#3e4244");
-  // a red valve stem mark so the spin reads
-  g.fillStyle = "#b8352a";
+  disc(3.5, "#2a1410");
+  g.fillStyle = "#e6d9b8";
   g.fillRect(30, 6, 4, 4);
   return c;
 }
@@ -446,41 +518,50 @@ export function buildStBus(ctx: ModelContext): ModelHandle {
   };
 
   const spans = windowSpans();
-  // the livery carries fine linework, so it gets a denser canvas
   const liveryMap = tex(paintLivery(ppm * 1.6, rand, spans), true);
   const frontMap = tex(paintFront(ppm * 2), true);
   const rearMap = tex(paintRear(ppm * 2), true);
   const roofMap = tex(paintRoof(ppm, rand), true, 1 / 3, 1, true);
+  const boardMap = tex(paintBoard(ppm * 3), true);
   const glassMap = tex(paintGlass(), true, 1, 1 / 4, true);
   const cabinMap = tex(paintCabinGlow(), true, 1, 1 / 4, true);
   const hubMap = tex(paintHub(), true);
 
-  const glass = std({ map: glassMap, roughness: 0.15, metalness: 0.2, emissive: "#ffd7a0", emissiveMap: cabinMap, emissiveIntensity: 0 });
-  const head = std({ color: "#e9e7e0", roughness: 0.18, metalness: 0.4, emissive: "#fff1d6", emissiveIntensity: 0 });
+  const glass = std({ map: glassMap, roughness: 0.14, metalness: 0.2, emissive: "#ffd7a0", emissiveMap: cabinMap, emissiveIntensity: 0, transparent: true, opacity: 0.86 });
+  const head = std({ color: "#ece9df", roughness: 0.18, metalness: 0.4, emissive: "#fff1d6", emissiveIntensity: 0 });
   const tail = std({ color: "#8f1c14", roughness: 0.3, emissive: "#ff0c04", emissiveIntensity: 0 });
-  const board = std({ color: "#f1e6c6", roughness: 0.55, emissive: "#fff0d0", emissiveIntensity: 0 });
+  const board = std({ map: boardMap, roughness: 0.6, emissive: "#fff0d0", emissiveMap: boardMap, emissiveIntensity: 0 });
   const rubber = std({ color: "#1d1d1d", roughness: 0.92 });
-  const hubMat = std({ map: hubMap, roughness: 0.5, metalness: 0.45 });
+  const hubMat = std({ map: hubMap, roughness: 0.55, metalness: 0.3 });
   const M: Record<string, THREE.Material> = {
-    livery: std({ map: liveryMap, roughness: 0.5 }),
-    front: std({ map: frontMap, roughness: 0.5 }),
-    rear: std({ map: rearMap, roughness: 0.5 }),
-    roof: std({ map: roofMap, roughness: 0.75 }),
+    livery: std({ map: liveryMap, roughness: 0.48 }),
+    front: std({ map: frontMap, roughness: 0.48 }),
+    rear: std({ map: rearMap, roughness: 0.48 }),
+    roof: std({ map: roofMap, roughness: 0.72 }),
     red: std({ color: RED, roughness: 0.5 }),
+    redDeep: std({ color: RED_DEEP, roughness: 0.55, metalness: 0.15 }),
     black: std({ color: "#1a1a1a", roughness: 0.7 }),
     under: std({ color: "#141414", roughness: 0.9, side: THREE.DoubleSide }),
-    metal: std({ color: "#a3a7a9", roughness: 0.4, metalness: 0.6 }),
+    grey: std({ color: "#6f7376", roughness: 0.5, metalness: 0.5 }),
     amber: std({ color: "#d58a1e", roughness: 0.35 }),
     plate: std({ color: "#ece8dc", roughness: 0.6 }),
+    cabin: std({ color: "#3a3330", roughness: 0.9, side: THREE.DoubleSide }),
+    seat: std({ color: "#4a403a", roughness: 0.85 }),
     glass,
     head,
     tail,
     board,
   };
+  // the people inside: skin, cloth, a few white caps
+  const SKIN = ["#8d5a3b", "#a9704b", "#6e4631", "#9c6a4a"];
+  const CLOTH = ["#ece9e2", "#e6dcc3", "#6f6a4a", "#5a2a2a", "#4b5868", "#7a2e52", "#dedbd2", "#3f4a3e"];
+  const skinMats = SKIN.map((c) => std({ color: c, roughness: 0.8 }));
+  const clothMats = CLOTH.map((c) => std({ color: c, roughness: 0.9 }));
+  const capMat = std({ color: "#f2efe6", roughness: 0.9 });
 
   const B = new Batch();
 
-  // ---- side panels: silhouette with wheel arches, window holes, door notch ----
+  // ---- side panels: silhouette with wheel arches, window holes, the door notch ----
   for (const left of [true, false]) {
     const sOf = (z: number) => (left ? -z : z);
     const shape = new THREE.Shape();
@@ -573,104 +654,191 @@ export function buildStBus(ctx: ModelContext): ModelHandle {
     B.add("roof", g, null, "keep");
   }
 
-  // ---- glass: inset window band, windscreen, rear window ----
+  // ---- the cabin behind the glass: floor, a dark ceiling, seats ----
+  {
+    B.add("cabin", boxMM(-HW + 0.06, YFLOOR - 0.02, ZR + 0.06, HW - 0.06, YFLOOR, ZF - 0.06));
+    B.add("cabin", boxMM(-HW + 0.06, YS - 0.03, ZR + 0.06, HW - 0.06, YS - 0.01, ZF - 0.06));
+    // a dark inner skin below the windows and the pillars' inner faces: nothing bright shows through
+    B.add("cabin", boxMM(-HW + 0.08, YFLOOR, ZR + 0.06, -HW + 0.09, YW0, ZF - 0.06));
+    B.add("cabin", boxMM(HW - 0.09, YFLOOR, ZR + 0.06, HW - 0.08, YW0, ZF - 0.06));
+  }
+  const seatRows: number[] = [];
+  for (let z = 1.45; z > ZR + 0.7; z -= 0.78) seatRows.push(z);
+  const seatX = [-1.0, -0.55, 0.55, 1.0];
+  for (const z of seatRows) {
+    for (const x of seatX) {
+      B.add("seat", boxMM(x - 0.21, YFLOOR + 0.38, z - 0.22, x + 0.21, YFLOOR + 0.46, z + 0.2)); // cushion
+      B.add("seat", boxMM(x - 0.21, YFLOOR + 0.46, z - 0.24, x + 0.21, YFLOOR + 0.98, z - 0.17)); // back
+    }
+  }
+  // the driver's seat and the wheel, front right
+  B.add("seat", boxMM(-1.0, YFLOOR + 0.38, 4.25, -0.58, YFLOOR + 0.46, 4.65));
+  B.add("seat", boxMM(-1.0, YFLOOR + 0.46, 4.22, -0.58, YFLOOR + 1.0, 4.3));
+  {
+    const wheel = new THREE.TorusGeometry(0.2, 0.02, 6, low ? 12 : 18);
+    wheel.rotateX(Math.PI / 2 - 0.5);
+    wheel.translate(-0.79, YFLOOR + 0.98, 4.98);
+    B.add("black", wheel);
+  }
+
+  B.build(
+    body,
+    M,
+    (key) => {
+      if (key === "head" || key === "tail" || key === "amber" || key === "plate" || key === "board") return [false, true];
+      if (key === "cabin" || key === "seat") return [false, false];
+      return [true, true];
+    },
+    geometries,
+  );
+
+  // ---- the people: a driver, and passengers in some of the seats ----
+  {
+    const headGeo = new THREE.SphereGeometry(0.12, low ? 8 : 12, low ? 6 : 9);
+    const torsoGeo = new THREE.BoxGeometry(0.36, 0.5, 0.26);
+    const capGeo = new THREE.CylinderGeometry(0.1, 0.12, 0.09, low ? 8 : 12);
+    geometries.push(headGeo, torsoGeo, capGeo);
+    const person = (x: number, z: number, facing: number, i: number, cap: boolean) => {
+      const p = new THREE.Group();
+      const torso = new THREE.Mesh(torsoGeo, clothMats[i % clothMats.length]);
+      torso.position.set(0, YFLOOR + 0.46 + 0.25, 0);
+      const hd = new THREE.Mesh(headGeo, skinMats[(i * 7) % skinMats.length]);
+      hd.position.set(0, YFLOOR + 0.46 + 0.5 + 0.13, 0.02);
+      p.add(torso, hd);
+      if (cap) {
+        const c = new THREE.Mesh(capGeo, capMat);
+        c.position.set(0, YFLOOR + 0.46 + 0.5 + 0.22, 0.02);
+        p.add(c);
+      }
+      p.position.set(x, 0, z);
+      p.rotation.y = facing;
+      p.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) {
+          (o as THREE.Mesh).castShadow = false;
+          (o as THREE.Mesh).receiveShadow = false;
+        }
+      });
+      body.add(p);
+    };
+    person(-0.79, 4.45, 0, 0, true); // the driver
+    const seats: [number, number][] = [];
+    for (const z of seatRows) for (const x of seatX) seats.push([x, z]);
+    // about a third of the seats taken, the window seats first, as on a real run
+    let i = 1;
+    for (const [x, z] of seats) {
+      const window = Math.abs(x) > 0.8;
+      const take = rand() < (window ? 0.5 : 0.22);
+      if (!take) continue;
+      person(x, z + 0.02, 0, i, rand() < 0.35);
+      i++;
+    }
+  }
+
+  const C = new Batch();
+
+  // ---- glass: window band, the sliding split bar, windscreen, rear window ----
   {
     const gh = YW1 - YW0 + 0.04, gy = (YW0 + YW1) / 2;
     const pane = (left: boolean, z0: number, z1: number) => {
       const p = new THREE.PlaneGeometry(z1 - z0, gh);
       p.rotateY(left ? Math.PI / 2 : -Math.PI / 2);
       p.translate(left ? HW - 0.04 : -HW + 0.04, gy, (z0 + z1) / 2);
-      B.add("glass", p);
+      C.add("glass", p);
     };
     pane(false, ZR + 0.08, ZF - 0.1);
     pane(true, ZR + 0.08, DOOR[0] - 0.02);
     pane(true, DOOR[1] + 0.02, ZF - 0.1);
-  }
-  B.add("metal", boxMM(-HW + 0.025, 2.16, ZR + 0.1, -HW + 0.045, 2.2, ZF - 0.12));
-  B.add("metal", boxMM(HW - 0.045, 2.16, ZR + 0.1, HW - 0.025, 2.2, ZF - 0.12));
-  {
-    const ws = new THREE.PlaneGeometry(2.2, 1.0);
-    ws.translate(0, 2.08, ZF + 0.012);
-    B.add("glass", ws);
-    B.add("black", boxMM(-0.035, 1.58, ZF, 0.035, 2.6, ZF + 0.03));
-    // wipers parked along the bottom of the screen
+    // the aluminium channel where the sliding half meets the fixed half, dark in the shade
+    C.add("black", boxMM(-HW + 0.025, YSPLIT - 0.014, ZR + 0.1, -HW + 0.05, YSPLIT + 0.014, ZF - 0.12));
+    C.add("black", boxMM(HW - 0.05, YSPLIT - 0.014, ZR + 0.1, HW - 0.025, YSPLIT + 0.014, ZF - 0.12));
+    const ws = new THREE.PlaneGeometry(2.24, 1.02);
+    ws.translate(0, 2.06, ZF + 0.012);
+    C.add("glass", ws);
+    C.add("black", boxMM(-0.03, 1.54, ZF, 0.03, 2.6, ZF + 0.03)); // the centre pillar
     for (const sx of [-1, 1]) {
-      const wg = new THREE.BoxGeometry(0.78, 0.022, 0.02);
+      const wg = new THREE.BoxGeometry(0.8, 0.022, 0.02);
       wg.rotateZ(sx * 0.12);
-      wg.translate(sx * 0.52, 1.7, ZF + 0.035);
-      B.add("black", wg);
+      wg.translate(sx * 0.54, 1.66, ZF + 0.035);
+      C.add("black", wg);
     }
-    const rw = new THREE.PlaneGeometry(1.84, 0.68);
+    const rw = new THREE.PlaneGeometry(1.88, 0.7);
     rw.rotateY(Math.PI);
-    rw.translate(0, 2.23, ZR - 0.012);
-    B.add("glass", rw);
+    rw.translate(0, 2.22, ZR - 0.012);
+    C.add("glass", rw);
   }
 
-  // ---- destination board (left blank on purpose) ----
-  B.add("board", boxMM(-0.8, 2.65, ZF - 0.02, 0.8, 2.89, ZF + 0.035));
-
-  // ---- lamps, bumpers, plate, mirrors ----
-  const lampSeg = low ? 10 : 14;
-  for (const x of [-1.02, -0.79, 0.79, 1.02]) {
-    const hg = new THREE.CylinderGeometry(0.088, 0.088, 0.05, lampSeg);
-    hg.rotateX(Math.PI / 2);
-    hg.translate(x, 0.87, ZF + 0.025);
-    B.add("head", hg);
-  }
-  for (const sx of [-1, 1]) {
-    B.add("amber", boxMM(sx * 1.12 - 0.04, 0.8, ZF, sx * 1.12 + 0.04, 0.93, ZF + 0.04));
-    B.add("tail", boxMM(sx * 1.07 - 0.1, 0.84, ZR - 0.035, sx * 1.07 + 0.1, 1.08, ZR));
-    B.add("amber", boxMM(sx * 1.07 - 0.1, 0.7, ZR - 0.035, sx * 1.07 + 0.1, 0.82, ZR));
-  }
-  B.add("black", boxMM(-HW - 0.03, 0.32, ZF - 0.05, HW + 0.03, 0.6, ZF + 0.16));
-  B.add("black", boxMM(-HW - 0.03, 0.32, ZR - 0.15, HW + 0.03, 0.58, ZR + 0.05));
-  B.add("plate", boxMM(-0.26, 0.38, ZF + 0.16, 0.26, 0.54, ZF + 0.175));
-  B.add("plate", boxMM(-0.26, 0.62, ZR - 0.05, 0.26, 0.78, ZR - 0.035));
-  for (const sx of [-1, 1]) {
-    const x0 = sx * (HW - 0.06), x1 = sx * (HW + 0.2);
-    B.add("black", rodGeo([x0, 2.62, ZF - 0.1], [x1, 2.66, ZF + 0.42], 0.018, 5));
-    B.add("black", rodGeo([x1, 2.66, ZF + 0.42], [x1, 2.18, ZF + 0.42], 0.018, 5));
-    B.add("black", boxMM(x1 - 0.04, 1.82, ZF + 0.33, x1 + 0.04, 2.2, ZF + 0.52));
-  }
-
-  // ---- roof luggage rail ----
+  // ---- the destination board, lit at night ----
+  C.add("board", boxMM(-0.82, 2.65, ZF - 0.02, 0.82, 2.9, ZF + 0.035), null, "keep");
   {
-    const z0 = -5.1, z1 = 0.7, rx = HW - 0.27, t = 0.035;
-    for (const sx of [-1, 1]) B.add("metal", boxMM(sx * rx - t / 2, YRAIL - t, z0, sx * rx + t / 2, YRAIL, z1));
-    for (const z of [z0, -3.17, -1.23, z1]) B.add("metal", boxMM(-rx, YRAIL - t, z - t / 2, rx, YRAIL, z + t / 2));
-    for (const sx of [-1, 1]) {
-      for (const z of [z0, -3.17, -1.23, z1]) B.add("metal", boxMM(sx * rx - 0.02, YT - 0.02, z - 0.02, sx * rx + 0.02, YRAIL - t, z + 0.02));
-    }
-    for (let i = 1; i < 6; i++) {
-      const x = -rx + (i * 2 * rx) / 6;
-      B.add("metal", boxMM(x - 0.015, YT + 0.005, z0, x + 0.015, YT + 0.03, z1));
-    }
+    // the board's text sits on its front face only: the box above gets plain UVs, so give the face its own quad
+    const face = new THREE.PlaneGeometry(1.6, 0.24);
+    face.translate(0, 2.775, ZF + 0.037);
+    C.add("board", face, null, "keep");
   }
 
-  // ---- rear ladder up to the roof carrier (left side) ----
+  // ---- lamps, bumpers, plates, mirrors ----
+  for (const sx of [-1, 1]) {
+    C.add("head", boxMM(sx * 0.97 - 0.2, 1.04, ZF + 0.005, sx * 0.97 + 0.2, 1.26, ZF + 0.03));
+    C.add("amber", boxMM(sx * 1.16 - 0.05, 0.78, ZF, sx * 1.16 + 0.05, 0.92, ZF + 0.04));
+    C.add("tail", boxMM(sx * 1.07 - 0.1, 0.86, ZR - 0.035, sx * 1.07 + 0.1, 1.1, ZR));
+    C.add("amber", boxMM(sx * 1.07 - 0.1, 0.7, ZR - 0.035, sx * 1.07 + 0.1, 0.84, ZR));
+  }
+  C.add("black", boxMM(-HW - 0.03, 0.3, ZF - 0.05, HW + 0.03, 0.6, ZF + 0.17));
+  C.add("black", boxMM(-HW - 0.03, 0.3, ZR - 0.16, HW + 0.03, 0.58, ZR + 0.05));
+  C.add("plate", boxMM(-0.27, 0.37, ZF + 0.17, 0.27, 0.53, ZF + 0.185));
+  C.add("plate", boxMM(-0.27, 0.62, ZR - 0.05, 0.27, 0.78, ZR - 0.035));
+  for (const sx of [-1, 1]) {
+    const x0 = sx * (HW - 0.06), x1 = sx * (HW + 0.24);
+    C.add("black", rodGeo([x0, 2.6, ZF - 0.1], [x1, 2.62, ZF + 0.46], 0.02, 5));
+    C.add("black", rodGeo([x1, 2.62, ZF + 0.46], [x1, 1.98, ZF + 0.46], 0.02, 5));
+    C.add("black", boxMM(x1 - 0.05, 1.92, ZF + 0.34, x1 + 0.05, 2.36, ZF + 0.58));
+    C.add("grey", boxMM(x1 - 0.045, 1.94, ZF + 0.33, x1 + 0.045, 2.34, ZF + 0.34)); // the mirror face
+  }
+
+  // ---- the roof carrier: tubular, painted red, the full length of the roof ----
   {
-    const zl = ZR - 0.07;
-    for (const x of [0.6, 0.92]) B.add("metal", boxMM(x - 0.015, 0.75, zl - 0.015, x + 0.015, YRAIL - 0.02, zl + 0.015));
-    for (let y = 0.95; y < YRAIL - 0.1; y += 0.3) B.add("metal", boxMM(0.6, y - 0.012, zl - 0.012, 0.92, y + 0.012, zl + 0.012));
+    const z0 = -5.15, z1 = 2.9, rx = HW - 0.24, r = 0.02;
+    const seg = low ? 5 : 7;
+    for (const sx of [-1, 1]) C.add("redDeep", rodGeo([sx * rx, YRAIL, z0], [sx * rx, YRAIL, z1], r, seg));
+    for (const z of [z0, z1]) C.add("redDeep", rodGeo([-rx, YRAIL, z], [rx, YRAIL, z], r, seg));
+    const n = 7;
+    for (let i = 0; i <= n; i++) {
+      const z = z0 + ((z1 - z0) * i) / n;
+      for (const sx of [-1, 1]) C.add("redDeep", rodGeo([sx * rx, YT - 0.03, z], [sx * rx, YRAIL, z], r, seg));
+      if (i > 0 && i < n) C.add("redDeep", rodGeo([-rx, YT + 0.02, z], [rx, YT + 0.02, z], r * 0.8, seg));
+    }
+    for (let i = 1; i < 5; i++) {
+      const x = -rx + (i * 2 * rx) / 5;
+      C.add("redDeep", rodGeo([x, YT + 0.02, z0], [x, YT + 0.02, z1], r * 0.7, seg));
+    }
   }
 
-  // ---- passenger door (folding, rear left), step and jambs ----
+  // ---- the ladder up to the carrier, rear left ----
+  {
+    const zl = ZR - 0.08;
+    const seg = low ? 5 : 7;
+    for (const x of [0.62, 0.96]) C.add("redDeep", rodGeo([x, 0.72, zl], [x, YRAIL + 0.08, zl], 0.018, seg));
+    for (let y = 0.92; y < YRAIL; y += 0.3) C.add("redDeep", rodGeo([0.62, y, zl], [0.96, y, zl], 0.014, seg));
+    for (const x of [0.62, 0.96]) C.add("black", boxMM(x - 0.03, 0.66, zl - 0.03, x + 0.03, 0.74, zl + 0.03));
+  }
+
+  // ---- passenger door (folding, front left), step and jambs ----
   {
     const xd = HW - 0.07, zm = (DOOR[0] + DOOR[1]) / 2, dw = DOOR[1] - DOOR[0];
     const lower = new THREE.PlaneGeometry(dw - 0.04, 1.08);
     lower.rotateY(Math.PI / 2);
     lower.translate(xd, 0.5 + 0.54, zm);
-    B.add("red", lower);
+    C.add("red", lower);
     const upper = new THREE.PlaneGeometry(dw - 0.04, 0.92);
     upper.rotateY(Math.PI / 2);
     upper.translate(xd, 1.58 + 0.46, zm);
-    B.add("glass", upper);
-    B.add("black", boxMM(xd - 0.01, 0.5, zm - 0.015, xd + 0.01, YW1, zm + 0.015));
-    B.add("black", boxMM(xd - 0.01, 1.56, DOOR[0], xd + 0.01, 1.6, DOOR[1]));
-    B.add("black", boxMM(HW - 0.08, Y0, DOOR[0] - 0.02, HW, YW1, DOOR[0] + 0.01));
-    B.add("black", boxMM(HW - 0.08, Y0, DOOR[1] - 0.01, HW, YW1, DOOR[1] + 0.02));
-    B.add("black", boxMM(HW - 0.08, YW1 - 0.03, DOOR[0], HW, YW1, DOOR[1]));
-    B.add("under", boxMM(HW - 0.42, 0.3, DOOR[0], HW - 0.06, 0.5, DOOR[1]));
+    C.add("glass", upper);
+    C.add("black", boxMM(xd - 0.01, 0.5, zm - 0.015, xd + 0.01, YW1, zm + 0.015));
+    C.add("black", boxMM(xd - 0.01, 1.56, DOOR[0], xd + 0.01, 1.6, DOOR[1]));
+    C.add("black", boxMM(HW - 0.08, Y0, DOOR[0] - 0.02, HW, YW1, DOOR[0] + 0.01));
+    C.add("black", boxMM(HW - 0.08, Y0, DOOR[1] - 0.01, HW, YW1, DOOR[1] + 0.02));
+    C.add("black", boxMM(HW - 0.08, YW1 - 0.03, DOOR[0], HW, YW1, DOOR[1]));
+    C.add("under", boxMM(HW - 0.42, 0.3, DOOR[0], HW - 0.06, 0.5, DOOR[1]));
   }
 
   // ---- underbody: wheel wells, chassis, axles, mud flaps ----
@@ -679,31 +847,31 @@ export function buildStBus(ctx: ModelContext): ModelHandle {
       const well = new THREE.CylinderGeometry(AR - 0.01, AR - 0.01, W - 0.03, low ? 8 : 12, 1, true, 0, Math.PI);
       well.rotateZ(Math.PI / 2);
       well.translate(0, WR, za);
-      B.add("under", well);
-      B.add("under", rodGeo([-1.0, WR, za], [1.0, WR, za], 0.06, 6));
+      C.add("under", well);
+      C.add("under", rodGeo([-1.0, WR, za], [1.0, WR, za], 0.06, 6));
     }
-    B.add("under", boxMM(-HW, Y0 - 0.02, FA + AR, HW, Y0 + 0.02, ZF));
-    B.add("under", boxMM(-HW, Y0 - 0.02, RA + AR, HW, Y0 + 0.02, FA - AR));
-    B.add("under", boxMM(-HW, Y0 - 0.02, ZR, HW, Y0 + 0.02, RA - AR));
-    for (const sx of [-1, 1]) B.add("under", boxMM(sx * 0.45 - 0.07, 0.26, -4.7, sx * 0.45 + 0.07, Y0, 4.9));
-    B.add("under", boxMM(-0.2, 0.3, RA - 0.18, 0.2, 0.62, RA + 0.18));
+    C.add("under", boxMM(-HW, Y0 - 0.02, FA + AR, HW, Y0 + 0.02, ZF));
+    C.add("under", boxMM(-HW, Y0 - 0.02, RA + AR, HW, Y0 + 0.02, FA - AR));
+    C.add("under", boxMM(-HW, Y0 - 0.02, ZR, HW, Y0 + 0.02, RA - AR));
+    for (const sx of [-1, 1]) C.add("under", boxMM(sx * 0.45 - 0.07, 0.26, -4.7, sx * 0.45 + 0.07, Y0, 4.9));
+    C.add("under", boxMM(-0.2, 0.3, RA - 0.18, 0.2, 0.62, RA + 0.18));
     for (const sx of [-1, 1]) {
-      B.add("black", boxMM(sx * 0.62, 0.14, RA - AR - 0.06, sx * 1.2, Y0 + 0.02, RA - AR - 0.04));
-      B.add("black", boxMM(sx * 0.86, 0.16, FA - AR - 0.06, sx * 1.2, Y0 + 0.02, FA - AR - 0.04));
+      C.add("black", boxMM(sx * 0.62, 0.14, RA - AR - 0.06, sx * 1.2, Y0 + 0.02, RA - AR - 0.04));
+      C.add("black", boxMM(sx * 0.86, 0.16, FA - AR - 0.06, sx * 1.2, Y0 + 0.02, FA - AR - 0.04));
     }
   }
 
-  B.build(
+  C.build(
     body,
     M,
     (key) => {
-      if (key === "head" || key === "tail" || key === "amber" || key === "plate" || key === "board") return [false, true];
+      if (key === "head" || key === "tail" || key === "amber" || key === "plate" || key === "board" || key === "glass") return [false, true];
       return [true, true];
     },
     geometries,
   );
 
-  // ---- wheels: lathe-turned tyre + textured steel hub, one mesh each ----
+  // ---- wheels: lathe-turned tyre + red steel hub, one mesh each ----
   const wheelGeo = (() => {
     const segs = low ? 12 : 16;
     const prof = [
@@ -754,8 +922,8 @@ export function buildStBus(ctx: ModelContext): ModelHandle {
       const k = Math.min(1, Math.max(0, n));
       head.emissiveIntensity = 3.2 * k;
       tail.emissiveIntensity = 0.9 * k;
-      glass.emissiveIntensity = 0.2 * k;
-      board.emissiveIntensity = 0.35 * k;
+      glass.emissiveIntensity = 0.22 * k;
+      board.emissiveIntensity = 0.5 * k;
     },
     update(t: number, dt: number) {
       const r = wheels[0].rotation.x;

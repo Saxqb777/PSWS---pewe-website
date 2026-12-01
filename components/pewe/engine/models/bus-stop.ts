@@ -4,7 +4,8 @@ import type { ModelContext, ModelHandle } from "../types";
 /*
  * Village ST bus shelter: laterite side and back walls on a concrete floor,
  * a concrete bench, and a corrugated tin roof that sheds the monsoon to the
- * back. A small blank stop sign (a bus pictogram, no lettering) stands beside it.
+ * back. A small stop sign (a bus pictogram, no lettering) stands beside it,
+ * and the ST timetable the office gave hangs on the back wall.
  *
  * Local frame: origin = centre of the footprint at ground level.
  * 4.5 m wide along Z, 2.2 m deep along X, open side facing -X.
@@ -215,6 +216,54 @@ function paintSign(): HTMLCanvasElement {
   return c;
 }
 
+/** The timetable board on the back wall: the times the office gave on 30 Nov 2026. */
+function paintTimetable(): HTMLCanvasElement {
+  const [c, g] = makeCanvas(512, 352);
+  let fam = "";
+  try {
+    fam = getComputedStyle(document.documentElement).getPropertyValue("--font-tiro-marathi").trim();
+  } catch {
+    fam = "";
+  }
+  const dev = `${fam ? fam + ", " : ""}"Tiro Devanagari Marathi", "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", sans-serif`;
+  g.fillStyle = "#efe6cf";
+  g.fillRect(0, 0, 512, 352);
+  g.fillStyle = "#b8322a";
+  g.fillRect(0, 0, 512, 54);
+  g.fillStyle = "#efe6cf";
+  g.font = `500 30px ${dev}`;
+  g.textBaseline = "middle";
+  g.textAlign = "left";
+  g.fillText("एस.टी. वेळापत्रक", 18, 28);
+  g.font = `500 17px "IBM Plex Mono", monospace`;
+  g.textAlign = "right";
+  g.fillText("ST BUS TIMES", 494, 29);
+  const rows: [string, string][] = [
+    ["पेवे → चिपळूण", "7.45 am"],
+    ["चिपळूण → पेवे", "4.00 pm"],
+    ["पेवे → गुहागर", "7.10 · 10.10 · 12.00 · 2.15 · 5.00"],
+    ["गुहागर → पेवे", "9.00 · 11.00 · 1.00 · 4.00 · 6.30"],
+    ["पेवे → पांगारी", "7.45 pm"],
+  ];
+  let y = 92;
+  for (const [a, b] of rows) {
+    g.fillStyle = "#1d1a17";
+    g.font = `500 25px ${dev}`;
+    g.textAlign = "left";
+    g.fillText(a, 18, y);
+    g.font = `500 19px "IBM Plex Mono", monospace`;
+    g.textAlign = "right";
+    g.fillText(b, 494, y + 2);
+    g.fillStyle = "rgba(29,26,23,0.18)";
+    g.fillRect(18, y + 24, 476, 1);
+    y += 52;
+  }
+  // the paper has seen a few monsoons
+  g.fillStyle = "rgba(120,90,50,0.12)";
+  g.fillRect(0, 300, 512, 52);
+  return c;
+}
+
 // ---------------------------------------------------------------------------
 
 export function buildBusStop(ctx: ModelContext): ModelHandle {
@@ -250,6 +299,7 @@ export function buildBusStop(ctx: ModelContext): ModelHandle {
     tin: std({ map: tex(paintTin(ppm, rand), TIN_WM, TIN_HM), roughness: 0.55, metalness: 0.35, side: THREE.DoubleSide }),
     steel: std({ color: "#3a3d3e", roughness: 0.6, metalness: 0.4 }),
     sign: std({ map: tex(paintSign(), 1, 1), roughness: 0.6 }),
+    timetable: std({ map: tex(paintTimetable(), 1, 1), roughness: 0.75 }),
   };
 
   const B = new Batch();
@@ -322,6 +372,15 @@ export function buildBusStop(ctx: ModelContext): ModelHandle {
   // concrete bench along the back wall
   B.add("concrete", boxMM(HX - T - 0.42, 0.44, -HZ + T + 0.15, HX - T, 0.5, HZ - T - 0.15));
   for (const z of [-1.4, 0, 1.4]) B.add("concrete", boxMM(HX - T - 0.36, FLOOR, z - 0.07, HX - T - 0.04, 0.44, z + 0.07));
+
+  // the timetable on the back wall, inside, where the waiting read it
+  {
+    B.add("steel", boxMM(HX - T - 0.03, 1.28, -0.66, HX - T, 2.1, 0.66));
+    const face = new THREE.PlaneGeometry(1.24, 0.76);
+    face.rotateY(-Math.PI / 2);
+    face.translate(HX - T - 0.032, 1.69, 0);
+    B.add("timetable", face, null, "keep");
+  }
 
   // stop sign on a post beside the shelter (board faces along the road)
   {
