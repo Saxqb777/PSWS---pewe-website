@@ -70,6 +70,9 @@ export default function GivePage() {
               <a className={pewe.primary} href="#how">
                 Bank details &amp; UPI ↓
               </a>
+              <a className={pewe.secondary} href="/request">
+                Need help? Ask PSWS
+              </a>
               <a className={pewe.secondary} href="/erp/login">
                 A member? Sign in
               </a>

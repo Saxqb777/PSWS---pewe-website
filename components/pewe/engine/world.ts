@@ -32,11 +32,29 @@ export interface WorldData {
   lines: number[][];
 }
 
+export type WorldCityId =
+  | "mumbai"
+  | "muscat"
+  | "dubai"
+  | "abudhabi"
+  | "doha"
+  | "manama"
+  | "dammam"
+  | "kuwait"
+  | "riyadh"
+  | "jeddah"
+  | "london"
+  | "newyork";
+
 export interface WorldCity {
-  id: "mumbai" | "dubai" | "riyadh";
+  id: WorldCityId;
   name: string;
   lat: number;
   lng: number;
+  /** near: the Gulf sheet, framed first; far: London and New York, for which the camera pulls back again */
+  stage: "near" | "far";
+  /** Metres: beyond this camera distance the city's name is hidden, so the Gulf's names do not pile up from far out. */
+  labelFar: number;
   position: THREE.Vector3;
 }
 
@@ -49,9 +67,11 @@ export interface WorldHandle {
   center: THREE.Vector3;
   /** Metres: radius of the circle around `center` (on y = 0) holding Pewe + all cities, plus 6%. */
   radius: number;
+  /** The same for Pewe and the near cities only: Mumbai and the Gulf, framed before the camera pulls back further. */
+  near: { center: THREE.Vector3; radius: number };
   /** 0..1: fades coastlines, graticule, markers and arcs together. */
   setOpacity(o: number): void;
-  /** 0..1: arcs draw out from Pewe to each city, staggered (Mumbai, Dubai, Riyadh). */
+  /** 0..1: arcs draw out from Pewe to each city, staggered: the Gulf by 0.6, then London and New York. */
   setProgress(p: number): void;
   /** Viewport size in CSS pixels (renderer.getSize). Optional: it is also read from the renderer each frame. */
   setResolution(w: number, h: number): void;
@@ -67,18 +87,42 @@ export interface WorldHandle {
 }
 
 /** Progress window [start, end] of each arc inside setProgress(0..1); eased in-out within it. */
-export const WORLD_ARC_TIMING: Record<WorldCity["id"], readonly [number, number]> = {
-  mumbai: [0.0, 0.35],
-  dubai: [0.16, 0.72],
-  riyadh: [0.35, 1.0],
+export const WORLD_ARC_TIMING: Record<WorldCityId, readonly [number, number]> = {
+  mumbai: [0.0, 0.18],
+  muscat: [0.06, 0.3],
+  dubai: [0.1, 0.36],
+  abudhabi: [0.14, 0.4],
+  doha: [0.18, 0.44],
+  manama: [0.22, 0.47],
+  dammam: [0.24, 0.49],
+  riyadh: [0.26, 0.54],
+  kuwait: [0.28, 0.55],
+  jeddah: [0.32, 0.6],
+  london: [0.58, 0.86],
+  newyork: [0.66, 1.0],
 };
+
+/** Where the stage changes inside setProgress: the Gulf is drawn by here, then the camera pulls back for the far two. */
+export const WORLD_NEAR_DONE = 0.6;
 
 const PEWE = { lat: 17.558976159379238, lng: 73.24268669549738 };
 
+const NEAR_LABEL = 1e12; // always named
+const CLUSTER_LABEL = 9e6; // named while the camera is within 9,000 km: the Gulf sheet, not the far sheet
 const CITY_TABLE: ReadonlyArray<Omit<WorldCity, "position">> = [
-  { id: "mumbai", name: "Mumbai", lat: 19.076, lng: 72.8777 },
-  { id: "dubai", name: "Dubai", lat: 25.2048, lng: 55.2708 },
-  { id: "riyadh", name: "Riyadh", lat: 24.7136, lng: 46.6753 },
+  { id: "mumbai", name: "Mumbai", lat: 19.076, lng: 72.8777, stage: "near", labelFar: NEAR_LABEL },
+  { id: "muscat", name: "Muscat", lat: 23.588, lng: 58.3829, stage: "near", labelFar: CLUSTER_LABEL },
+  // Sharjah is fifteen kilometres from Dubai: one marker, both names
+  { id: "dubai", name: "Dubai · Sharjah", lat: 25.2048, lng: 55.2708, stage: "near", labelFar: NEAR_LABEL },
+  { id: "abudhabi", name: "Abu Dhabi", lat: 24.4539, lng: 54.3773, stage: "near", labelFar: CLUSTER_LABEL },
+  { id: "doha", name: "Doha", lat: 25.2854, lng: 51.531, stage: "near", labelFar: CLUSTER_LABEL },
+  { id: "manama", name: "Manama", lat: 26.2285, lng: 50.586, stage: "near", labelFar: CLUSTER_LABEL },
+  { id: "dammam", name: "Dammam", lat: 26.4207, lng: 50.0888, stage: "near", labelFar: CLUSTER_LABEL },
+  { id: "kuwait", name: "Kuwait", lat: 29.3759, lng: 47.9774, stage: "near", labelFar: CLUSTER_LABEL },
+  { id: "riyadh", name: "Riyadh", lat: 24.7136, lng: 46.6753, stage: "near", labelFar: NEAR_LABEL },
+  { id: "jeddah", name: "Jeddah", lat: 21.4858, lng: 39.1925, stage: "near", labelFar: NEAR_LABEL },
+  { id: "london", name: "London", lat: 51.5074, lng: -0.1278, stage: "far", labelFar: NEAR_LABEL },
+  { id: "newyork", name: "New York", lat: 40.7128, lng: -74.006, stage: "far", labelFar: NEAR_LABEL },
 ];
 
 // Palette (sRGB hex). The page background while the world shows is PAPER.
@@ -124,10 +168,19 @@ const ARC_LIFT_POWER = 1.5;
  * the Riyadh arc clears Mumbai's centre by ~11 px, the Dubai and Riyadh arcs
  * stay ~7 px apart near Pewe, nothing crosses.
  */
-const ARC_BOW: Record<WorldCity["id"], readonly [number, number]> = {
+const ARC_BOW: Record<WorldCityId, readonly [number, number]> = {
   mumbai: [0, 1],
+  muscat: [-0.2, 1],
   dubai: [-0.08, 1],
-  riyadh: [0.18, 0.3],
+  abudhabi: [-0.14, 1],
+  doha: [0.04, 0.5],
+  manama: [0.1, 0.4],
+  dammam: [0.16, 0.3],
+  kuwait: [0.3, 0.3],
+  riyadh: [0.08, 0.4],
+  jeddah: [-0.03, 0.6],
+  london: [0.12, 0.5],
+  newyork: [0.2, 0.5],
 };
 
 // Markers, CSS px.
@@ -465,12 +518,15 @@ export function buildWorld(data: WorldData, origin: { lat: number; lng: number }
     position: new THREE.Vector3(projX(c.lng), 0, projZ(c.lat)),
   }));
 
-  // Framing: centre of the bbox of Pewe + cities, and the circle around it.
-  const places = [pewe, ...cities.map((c) => c.position)];
-  const center = new THREE.Box3().setFromPoints(places).getCenter(new THREE.Vector3()).setY(0);
-  let reach = 0;
-  for (const p of places) reach = Math.max(reach, p.distanceTo(center));
-  const radius = reach * 1.06;
+  // Framing: centre of the bbox of Pewe + cities, and the circle around it; once for the Gulf sheet, once for all.
+  const frameOf = (pts: THREE.Vector3[]) => {
+    const c = new THREE.Box3().setFromPoints(pts).getCenter(new THREE.Vector3()).setY(0);
+    let reach = 0;
+    for (const p of pts) reach = Math.max(reach, p.distanceTo(c));
+    return { center: c, radius: reach * 1.06 };
+  };
+  const { center, radius } = frameOf([pewe, ...cities.map((c) => c.position)]);
+  const near = frameOf([pewe, ...cities.filter((c) => c.stage === "near").map((c) => c.position)]);
 
   // --- markers ---------------------------------------------------------------
   const quad = new THREE.PlaneGeometry(2, 2);
@@ -652,6 +708,7 @@ export function buildWorld(data: WorldData, origin: { lat: number; lng: number }
     cities,
     center,
     radius,
+    near,
     setOpacity(o: number) {
       opacity = clamp01(o);
       applyOpacity();

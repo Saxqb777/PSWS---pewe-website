@@ -77,6 +77,9 @@ export function SiteBar() {
           <a className={pewe.menuItem} href="/give" onClick={() => setOpen(false)}>
             Zakat &amp; Donation
           </a>
+          <a className={pewe.menuItem} href="/request" onClick={() => setOpen(false)}>
+            Ask for help
+          </a>
           <a className={pewe.menuItem} href="/erp/login">
             Sign in
           </a>

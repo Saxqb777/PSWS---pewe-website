@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Builds public/map/world.json: the coastlines for the "world finale" survey
- * sheet (Pewe -> Mumbai, Dubai, Riyadh, Kigali).
+ * sheet (Pewe -> Mumbai, the Gulf, London, New York).
  *
  *   node scripts/map/build-world.mjs [path/to/node_modules]
  *   WORLD_NODE_MODULES=/path/to/node_modules node scripts/map/build-world.mjs
@@ -20,7 +20,7 @@
  *     sources meet on the window edge the 1:50m ends are snapped onto the 1:10m
  *     ends, so the coast stays continuous.
  *
- * Output: {"bbox":[18,-28,102,46],"lines":[[lng,lat,lng,lat,...],...]}
+ * Output: {"bbox":[-84,-40,102,62],"lines":[[lng,lat,lng,lat,...],...]}
  * with 3-decimal coordinates (~110 m).
  */
 import fs from "node:fs";
@@ -36,7 +36,7 @@ const DEFAULT_NODE_MODULES =
 const NODE_MODULES = path.resolve(process.argv[2] || process.env.WORLD_NODE_MODULES || DEFAULT_NODE_MODULES);
 
 // Sheet extent [west, south, east, north] in degrees.
-const BBOX = [18, -28, 102, 46];
+const BBOX = [-84, -40, 102, 62];
 // Pewe, the origin of the map.
 const PEWE = { lat: 17.558976159379238, lng: 73.24268669549738 };
 const COS0 = Math.cos((PEWE.lat * Math.PI) / 180);

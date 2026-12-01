@@ -12,7 +12,7 @@ import { Labels, type LabelClasses } from "./labels";
 import { sunPosition, moonPosition, skyFor, seasonOf, seasonColours, peweClock, formatClock } from "./sun";
 import { fetchWeather, weatherOverride, buildRain, CLEAR, type Weather } from "./weather";
 import { PLACES, PLACE_BY_ID, MINOR_LABELS, HOME_VIEW, TOUR_LINES, type PlaceId, type PlaceView } from "../places";
-import type { WorldHandle } from "./world";
+import { WORLD_NEAR_DONE, type WorldHandle } from "./world";
 
 export interface ClockInfo {
   time: string;
@@ -275,7 +275,7 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: EngineOption
     world.setResolution(canvas.clientWidth, canvas.clientHeight);
     scene.add(world.group);
     labels.add("world-pewe", "city", "Pewe", world.pewe.clone().setY(0));
-    for (const c of world.cities) labels.add(`city-${c.id}`, "city", c.name, c.position.clone());
+    for (const c of world.cities) labels.add(`city-${c.id}`, "city", c.name, c.position.clone(), { far: c.labelFar });
     return world;
   }
   const landObjects = () => [terrain.inner, terrain.outer, water.mesh, village.group, landmarks?.group, rain.object].filter(Boolean) as THREE.Object3D[];
@@ -301,8 +301,9 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: EngineOption
     const d0 = off.length();
     const el0 = (Math.asin(off.y / d0) * 180) / Math.PI;
     const az0 = (Math.atan2(off.x, -off.z) * 180) / Math.PI;
-    const tEnd = w.center.clone();
-    const dEnd = fitDistance(w.radius);
+    // first the Gulf sheet: Pewe, Mumbai and the Gulf cities
+    const tEnd = w.near.center.clone();
+    const dEnd = fitDistance(w.near.radius);
     const tg = new THREE.Vector3();
     await rig.drive((_dt, t) => {
       const k = Math.min(t / dur, 1);
@@ -322,7 +323,23 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: EngineOption
       }
       return k >= 1 ? null : { pos, target: tg.clone() };
     });
-    await tween(2.8, (e) => w.setProgress(e), easeInOutSine);
+    await tween(2.6, (e) => w.setProgress(e * WORLD_NEAR_DONE), easeInOutSine);
+    // then the camera pulls back again, and the long arcs go out to London and New York as it does
+    const t1 = rig.controls.target.clone();
+    const d1 = camera.position.distanceTo(t1);
+    const tFar = w.center.clone();
+    const dFar = fitDistance(w.radius);
+    await rig.drive((_dt, t) => {
+      const k = Math.min(t / 3.8, 1);
+      const e = easeInOutSine(k);
+      const d = Math.exp(Math.log(d1) + (Math.log(dFar) - Math.log(d1)) * e);
+      tg.lerpVectors(t1, tFar, e);
+      const pos = orbitPosition(tg, 190, 66, d);
+      w.setCameraDistance(d);
+      w.setProgress(WORLD_NEAR_DONE + (1 - WORLD_NEAR_DONE) * e);
+      return k >= 1 ? null : { pos, target: tg.clone() };
+    });
+    w.setProgress(1);
   }
 
   async function worldIn(dur: number, to = poseFor(HOME_VIEW, HOME_VIEW.target!)) {

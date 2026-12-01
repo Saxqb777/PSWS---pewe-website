@@ -123,7 +123,7 @@ export const PLACES: Place[] = [
     coords: "17.5696° N · 73.2404° E",
     tag: "Pewe's people",
     title: "Pewe's people",
-    meta: "Mumbai · Dubai · Riyadh",
+    meta: "Mumbai · the Gulf · London · New York",
     body: "From this creek to the world. Pewe's people live and work far from home, and still build it.",
     figure: { value: `${ELEVEN_YEARS.years} years`, label: "of giving by Pewe's people, at home and abroad, since 2015" },
     anchor: [-240, 1180],
