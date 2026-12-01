@@ -56,6 +56,9 @@ export function SiteBar() {
             Sign in
           </a>
         </nav>
+        <a className={pewe.barHelp} href="/request" aria-current={pathname === "/request" ? "page" : undefined}>
+          Ask for help
+        </a>
         <a className={pewe.barDonate} href="/give" aria-current={pathname === "/give" ? "page" : undefined}>
           Donate
         </a>

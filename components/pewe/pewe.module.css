@@ -1235,19 +1235,32 @@
 }
 
 /* the one big button: Donate, in the right corner of the bar at every width */
+/* the two doors in the bar's corner: asking for help in ink, giving in laterite */
+.barHelp,
 .barDonate {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  margin-left: auto;
-  padding: 0 44px;
+  padding: 0 36px;
   font-size: 19px;
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--paper);
   text-decoration: none;
-  background: var(--laterite);
   border-left: 1px solid var(--ink);
+}
+
+.barHelp {
+  margin-left: auto;
+  background: var(--ink);
+}
+
+.barHelp:hover {
+  background: #2c3a34;
+}
+
+.barDonate {
+  background: var(--laterite);
 }
 
 .barDonate:hover {
@@ -2312,9 +2325,10 @@
     cursor: pointer;
   }
 
+  .barHelp,
   .barDonate {
-    padding: 0 18px;
-    font-size: 16px;
+    padding: 0 12px;
+    font-size: 15px;
   }
 
   .hero {

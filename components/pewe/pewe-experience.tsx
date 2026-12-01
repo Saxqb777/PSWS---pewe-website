@@ -370,6 +370,9 @@ export function PeweExperience({
             Sign in
           </a>
         </nav>
+        <a className={styles.barHelp} href="/request">
+          Ask for help
+        </a>
         <a className={styles.barDonate} href="/give">
           Donate
         </a>
