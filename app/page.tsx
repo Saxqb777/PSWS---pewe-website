@@ -50,6 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Tells search engines and AI assistants plainly what the Society is. Only once the site is public. */
+/** What search engines are told: which Pewe this is (Guhagar taluka, Ratnagiri, PIN 415703, the spot on the map) and whom to ring. */
 function Structured() {
   const data = {
     "@context": "https://schema.org",
@@ -57,14 +58,16 @@ function Structured() {
     name: SOCIETY.name,
     alternateName: [SOCIETY.shortName, SOCIETY.nameMarathi],
     foundingDate: String(SOCIETY.foundedYear),
-    telephone: SOCIETY.phone,
+    telephone: officeContacts().map((c) => c.tel.replace("tel:", "")),
     address: {
       "@type": "PostalAddress",
       streetAddress: SOCIETY.address.line1,
-      addressLocality: "Pewe, Taluka Guhagar",
+      addressLocality: "Pewe, Taluka Guhagar, District Ratnagiri",
       addressRegion: SOCIETY.address.state,
+      postalCode: SOCIETY.address.pin,
       addressCountry: "IN",
     },
+    geo: { "@type": "GeoCoordinates", latitude: 17.559, longitude: 73.2427 },
     identifier: [
       { "@type": "PropertyValue", name: "Public Trust Registration", value: SOCIETY.registrationNo },
       { "@type": "PropertyValue", name: "Society Registration", value: SOCIETY.societyRegNo },
