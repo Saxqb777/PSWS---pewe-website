@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LANGS, LANG_NAMES, RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
 import { Door } from "@/components/site/door";
 import { RequestForm } from "@/components/site/request-form";
-import { ContactLines } from "@/components/site/contact-links";
+import { ContactLines, SALAM } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
 import pewe from "@/components/pewe/pewe.module.css";
 import d from "@/components/site/door.module.css";
@@ -23,7 +23,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
   const lang: Lang = isLang(sp.lang) ? sp.lang : "en";
   const t = TEXT[lang];
   const contacts = officeContacts();
-  const hello = "Assalamu alaikum. I want to ask PSWS for help.";
+  const hello = `${SALAM}\n\nI want to ask PSWS for help.`;
   const langs = (
     <nav className={d.langs} aria-label="Language">
       {LANGS.map((l) => (

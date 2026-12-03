@@ -1,5 +1,5 @@
 import { SOCIETY } from "@/lib/site";
-import { ContactLines } from "@/components/site/contact-links";
+import { ContactLines, SALAM } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
 import { UpiButtons } from "@/components/erp/upi-buttons";
 import { IMPACT, STATEMENT } from "@/lib/record";
@@ -49,7 +49,7 @@ export default function GivePage() {
   const upi = upiId();
   const wa = officeWhatsApp();
   const contacts = officeContacts();
-  const waText = `Assalamu alaikum. I have sent a contribution to PSWS. Here is the screenshot. Name: ____  For: Zakat / Donation / Village Work`;
+  const waText = `${SALAM}\n\nI have sent a contribution to PSWS. Here is the screenshot. Name: ____  For: Zakat / Donation / Village Work`;
 
   return (
     <>
@@ -150,7 +150,7 @@ export default function GivePage() {
                 Ask for help
               </a>
               {contacts[0]?.wa && (
-                <a className={pewe.secondary} href={whatsAppHref(contacts[0].wa, "Assalamu alaikum. I want to ask PSWS for help.")} target="_blank" rel="noopener noreferrer">
+                <a className={pewe.secondary} href={whatsAppHref(contacts[0].wa, `${SALAM}\n\nI want to ask PSWS for help.`)} target="_blank" rel="noopener noreferrer">
                   WhatsApp the office
                 </a>
               )}
@@ -273,7 +273,7 @@ export default function GivePage() {
                 </dl>
               ) : (
                 <p className={p.bankAsk}>
-                  Ask the office for the account details: <ContactLines contacts={contacts} text="Assalamu alaikum. Please send me PSWS's bank details." />.
+                  Ask the office for the account details: <ContactLines contacts={contacts} text={`${SALAM}\n\nPlease send me PSWS's bank details.`} />.
                 </p>
               )}
               <div style={{ margin: "18px 0 6px" }}>

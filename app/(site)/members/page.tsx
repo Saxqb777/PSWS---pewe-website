@@ -1,4 +1,5 @@
 import { SOCIETY } from "@/lib/site";
+import { SALAM } from "@/components/site/contact-links";
 import { officeWhatsApp, whatsAppHref } from "@/lib/erp/bank";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -146,7 +147,7 @@ export default function MembersPage() {
                     className={pewe.secondary}
                     href={whatsAppHref(
                       wa,
-                      "Assalamu alaikum. I would like to join the PSWS members' portal. Name: ____  House in Pewe: ____  Mobile: ____",
+                      `${SALAM}\n\nI would like to join the PSWS members' portal. Name: ____  House in Pewe: ____  Mobile: ____`,
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
