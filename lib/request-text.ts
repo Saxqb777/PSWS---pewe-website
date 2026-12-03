@@ -91,6 +91,7 @@ const en = {
   eCheck: "Please check the boxes marked in red.",
   eMany: "The office already has your request from today and will ring you.",
   eCountry: "Pick the country from the list.",
+  other: "Other, type it",
 };
 
 export type RequestText = typeof en;
@@ -175,6 +176,7 @@ const hn: RequestText = {
   eCheck: "Laal nishaan wale khaane dekhiye.",
   eMany: "Aaj ki aapki request office ke paas pahunch gayi hai; office phone karega.",
   eCountry: "List se desh chuniye.",
+  other: "Aur koi, likhiye",
 };
 
 const hi: RequestText = {
@@ -257,6 +259,7 @@ const hi: RequestText = {
   eCheck: "लाल निशान वाले खाने देखिए।",
   eMany: "आज की आपकी दरख़्वास्त दफ़्तर के पास पहुँच गई है; दफ़्तर फ़ोन करेगा।",
   eCountry: "सूची से देश चुनिए।",
+  other: "और कोई, लिखिए",
 };
 
 const mr: RequestText = {
@@ -339,6 +342,7 @@ const mr: RequestText = {
   eCheck: "लाल खुणेचे रकाने तपासा.",
   eMany: "आजची तुमची विनंती कार्यालयाकडे पोहोचली आहे; कार्यालय फोन करेल.",
   eCountry: "यादीतून देश निवडा.",
+  other: "इतर, लिहा",
 };
 
 const ur: RequestText = {
@@ -421,6 +425,7 @@ const ur: RequestText = {
   eCheck: "سرخ نشان والے خانے دیکھیے۔",
   eMany: "آج کی آپ کی درخواست دفتر کے پاس پہنچ گئی ہے؛ دفتر فون کرے گا۔",
   eCountry: "فہرست سے ملک چنیے۔",
+  other: "اور کوئی، لکھیے",
 };
 
 export const TEXT: Record<Lang, RequestText> = { en, hn, hi, mr, ur };

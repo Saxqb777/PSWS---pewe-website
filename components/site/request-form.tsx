@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { KINDS, OTHER_COUNTRIES, TOP_COUNTRIES } from "@/lib/erp/labels";
-import { STATES } from "@/lib/states";
+import { KNOWN_PLACES, STATES, placeListFits } from "@/lib/states";
 import { TEXT, type Lang, type RequestText } from "@/lib/request-text";
 import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
 import { FileInput } from "@/components/erp/file-input";
@@ -73,14 +73,19 @@ export function RequestForm({ lang }: { lang: Lang }) {
 /**
  * Where they live, all of it optional: the country from a list, then its
  * state or emirate from a list where there is one (India, the Gulf, the UK,
- * the US) or typed, then the village or town. One tap fills Pewe.
+ * the US) or typed, then the village or town: in Maharashtra from a list
+ * with Pewe's wadis first and "Other" to type one, elsewhere typed. One
+ * tap fills Pewe.
  */
 export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: boolean }) {
   const [country, setCountry] = useState("India");
   const [state, setState] = useState("");
+  // the village list's pick: "" for nothing, a place, or "other" for the box
+  const [pick, setPick] = useState("");
   const place = useRef<HTMLInputElement>(null);
   const list = STATES[country];
   const india = country === "India";
+  const fromList = placeListFits(country, state);
   return (
     <>
       <Field label={me ? t.whereMe : t.where} hint={t.optional} name="country">
@@ -90,6 +95,7 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
           onChange={(e) => {
             setCountry(e.target.value);
             setState("");
+            setPick("");
           }}
         >
           {TOP_COUNTRIES.map((c) => (
@@ -107,7 +113,14 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
       </Field>
       <Field label={list ? t.state : t.stateFree} hint={t.optional} name="state">
         {list ? (
-          <select name="state" value={state} onChange={(e) => setState(e.target.value)}>
+          <select
+            name="state"
+            value={state}
+            onChange={(e) => {
+              setState(e.target.value);
+              if (!placeListFits(country, e.target.value)) setPick("");
+            }}
+          >
             <option value="">—</option>
             {list.map((s) => (
               <option key={s} value={s}>
@@ -119,25 +132,34 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
           <input name="state" value={state} onChange={(e) => setState(e.target.value)} autoComplete="off" maxLength={60} />
         )}
       </Field>
-      <Field label={t.place} hint={india ? t.placeIndia : t.optional} name="place" wide>
+      <Field label={t.place} hint={fromList ? t.optional : india ? t.placeIndia : t.optional} name="place" wide>
         <span style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-          <input
-            ref={place}
-            name="place"
-            autoComplete="off"
-            maxLength={120}
-            placeholder={india ? "Kasba, Sangmeshwar, Ratnagiri" : ""}
-            style={{ flex: "1 1 auto", minWidth: 0 }}
-          />
+          {fromList ? (
+            <select name="place_pick" value={pick} onChange={(e) => setPick(e.target.value)} style={{ flex: "1 1 auto", minWidth: 0 }}>
+              <option value="">—</option>
+              {KNOWN_PLACES.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+              <option value="other">{t.other}</option>
+            </select>
+          ) : (
+            <input
+              ref={place}
+              name="place"
+              autoComplete="off"
+              maxLength={120}
+              placeholder={india ? "Kasba, Sangmeshwar, Ratnagiri" : ""}
+              style={{ flex: "1 1 auto", minWidth: 0 }}
+            />
+          )}
           {india && (
             <button
               type="button"
               onClick={() => {
                 setState("Maharashtra");
-                if (place.current) {
-                  place.current.value = "Pewe, Guhagar, Ratnagiri";
-                  place.current.focus();
-                }
+                setPick("Pewe");
               }}
               style={{ flex: "0 0 auto", padding: "0 14px", font: "inherit", fontSize: 15, fontWeight: 500, cursor: "pointer" }}
             >
@@ -145,6 +167,11 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
             </button>
           )}
         </span>
+        {/* what the list gave goes as the place; "Other" opens the box instead */}
+        {fromList && pick !== "other" && <input type="hidden" name="place" value={pick} />}
+        {fromList && pick === "other" && (
+          <input name="place" autoComplete="off" maxLength={120} placeholder="Kasba, Sangmeshwar, Ratnagiri" style={{ marginTop: 8 }} autoFocus />
+        )}
       </Field>
     </>
   );

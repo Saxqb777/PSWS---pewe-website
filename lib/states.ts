@@ -3,6 +3,8 @@
  * for a second dropdown once the country is picked. Any other country takes
  * the state typed in.
  */
+import { statesOf } from "@/lib/places";
+
 export const STATES: Record<string, string[]> = {
   India: [
     "Maharashtra", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana",
@@ -30,6 +32,24 @@ export const STATES: Record<string, string[]> = {
     "Wisconsin", "Wyoming", "Washington, D.C.",
   ],
 };
+
+/**
+ * Villages and towns offered in India: Pewe's own wadis first, then the
+ * Konkan talukas and the Maharashtra towns the members' form offers. Anyone
+ * from elsewhere picks "Other" and types it.
+ */
+export const KNOWN_PLACES: string[] = [
+  "Pewe",
+  "Amshet Bhoiwadi",
+  "Rab Bhoiwadi",
+  "Pere",
+  "Pardalewadi",
+  "Pangari",
+  ...(statesOf("IN").find((r) => r.name === "Maharashtra")?.cities.filter((c) => c !== "Pewe") ?? []),
+];
+
+/** The village list fits when the person is in India and in Maharashtra, or has not said the state yet. */
+export const placeListFits = (country: string, state: string) => country === "India" && (state === "" || state === "Maharashtra");
 
 /** A state as typed or picked, checked against the list where there is one. */
 export function normalState(country: string | null, raw: unknown): string | null {
