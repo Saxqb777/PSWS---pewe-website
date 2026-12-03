@@ -41,8 +41,8 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
       }
     >
       <p className={pewe.text}>
-        Anyone from Pewe and the wadis can write in: for yourself, or for a neighbour or a relative who cannot. No
-        login, no form to collect.
+        Anyone can write in: for yourself, or for someone who cannot. No login, no form to collect. The office rings
+        back.
       </p>
       <dl className={pewe.facts}>
         <div>
@@ -55,9 +55,13 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
         <div>
           <dt>What happens next</dt>
           <dd>
-            The office rings the number you give and asks what it needs to; the Zakat committee decides. Help goes
-            straight to the hospital, the school, or the family&rsquo;s own bank account.
+            The office rings the number you give and asks what it needs to; the Zakat committee decides. The money
+            goes straight to the hospital, the college or the school, never into anyone&rsquo;s hand.
           </dd>
+        </div>
+        <div>
+          <dt>Papers that help</dt>
+          <dd>The fee letter or the hospital bill, the 7/12 extract, Aadhaar. A photo of each from the phone.</dd>
         </div>
         <div>
           <dt>Who sees this</dt>

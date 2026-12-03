@@ -80,8 +80,8 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
 
       {enquiries > 0 && (
         <p className={styles.banner}>
-          <b>From the website:</b> {enquiries} request{enquiries === 1 ? "" : "s"} for help, waiting for a call back.{" "}
-          <Link href="/erp/enquiries" className={styles.link}>
+          <b>Requests:</b> {enquiries} for help, open.{" "}
+          <Link href="/erp/requests" className={styles.link}>
             Open
           </Link>
         </p>

@@ -2,15 +2,29 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { db, logChange, num } from "./db";
 import type { User } from "./auth";
-import { KINDS, type Kind } from "./labels";
+import { KINDS, inr, type Kind } from "./labels";
 import { tellAdmins } from "./push";
 
 /**
- * Requests for help from the website: anyone in the village can write in,
- * with no login. The office rings them back, and either helps, or adds the
- * family and a proper request in the books. Nothing here is public, and the
- * name and number are shown only to those who see families' names.
+ * Requests: help asked for a person, by that person or by someone writing
+ * in for them. From the website with no login, or typed in by the office
+ * when it arrives on WhatsApp or at the door. A request stands on its own:
+ * rung back, decided, paid, done, all on the one row. The money, when
+ * approved, goes to the college, the hospital or the household's own
+ * account, never into anyone's hand, so the request carries who is to be
+ * paid. Nothing here is public, and the name and number are shown only to
+ * those who see families' names.
  */
+
+export type EnquiryStatus = "waiting" | "approved" | "declined" | "paid" | "done";
+export const ENQUIRY_STATUS: Record<EnquiryStatus, { en: string; hi: string }> = {
+  waiting: { en: "Waiting", hi: "Intezaar" },
+  approved: { en: "Approved", hi: "Manzoor" },
+  declined: { en: "Not approved", hi: "Na-manzoor" },
+  paid: { en: "Paid", hi: "Diya gaya" },
+  done: { en: "Done", hi: "Ho gaya" },
+};
+export const OPEN_STATUSES: EnquiryStatus[] = ["waiting", "approved"];
 
 export interface EnquiryFields {
   name: string;
@@ -20,15 +34,35 @@ export interface EnquiryFields {
   by_phone: string | null;
   kind: Kind;
   details: string;
-  photo_id: number | null;
+  /** the college, hospital or shop the money goes to, and its account as on the letter */
+  pay_to: string | null;
+  pay_account: string | null;
+  pay_ifsc: string | null;
+  asked_paise: number | null;
 }
 
 export interface Enquiry extends EnquiryFields {
   id: number;
+  status: EnquiryStatus;
+  source: "website" | "office";
   created_at: string;
+  created_by_name: string | null;
+  called_at: string | null;
+  called_by_name: string | null;
+  call_note: string | null;
+  decided_at: string | null;
+  decided_by_name: string | null;
+  decision_note: string | null;
+  approved_paise: number | null;
   closed_at: string | null;
   closed_by_name: string | null;
   close_note: string | null;
+  /** the payment that settled it */
+  voucher: { id: number; voucher_no: string; amount_paise: number } | null;
+  /** other requests from the same mobile */
+  asked_before: number;
+  /** papers sent with it */
+  photos: number;
 }
 
 /** The address, hashed: enough to slow a flood down, never enough to say who. */
@@ -39,49 +73,123 @@ export async function tooMany(phone: string, ip: string | null): Promise<boolean
   const rows = await db()`
     SELECT count(*) FILTER (WHERE phone = ${phone}) AS by_phone,
            count(*) FILTER (WHERE ${ip}::text IS NOT NULL AND ip_hash = ${ip}) AS by_ip
-    FROM erp_enquiry WHERE created_at > now() - interval '1 day'`;
+    FROM erp_enquiry WHERE created_at > now() - interval '1 day' AND source = 'website'`;
   return num(rows[0].by_phone) >= 3 || num(rows[0].by_ip) >= 12;
 }
 
-export async function addEnquiry(f: EnquiryFields, ip: string | null): Promise<number> {
+/** A new request. From the website (no one signed in), or typed in by someone in the office. */
+export async function addEnquiry(
+  f: EnquiryFields,
+  ip: string | null,
+  by: { source: "website" } | { source: "office"; user: User } = { source: "website" },
+): Promise<number> {
+  const createdBy = by.source === "office" ? by.user.id : null;
   const rows = await db()`
-    INSERT INTO erp_enquiry (name, phone, place, by_name, by_phone, kind, details, photo_id, ip_hash)
-    VALUES (${f.name}, ${f.phone}, ${f.place}, ${f.by_name}, ${f.by_phone}, ${f.kind}, ${f.details}, ${f.photo_id}, ${ip})
+    INSERT INTO erp_enquiry (name, phone, place, by_name, by_phone, kind, details, pay_to, pay_account, pay_ifsc, asked_paise,
+                             ip_hash, source, created_by)
+    VALUES (${f.name}, ${f.phone}, ${f.place}, ${f.by_name}, ${f.by_phone}, ${f.kind}, ${f.details}, ${f.pay_to}, ${f.pay_account},
+            ${f.pay_ifsc}, ${f.asked_paise}, ${ip}, ${by.source}, ${createdBy})
     RETURNING id`;
   const id = num(rows[0].id);
-  // the admins' phones: what kind, from where, never a name
-  tellAdmins({
-    title: "A request for help from the website",
-    body: `${KINDS[f.kind].en}${f.place ? `, from ${f.place}` : ""}. Someone to ring back.`,
-    url: "/erp/enquiries",
-    tag: `enquiry-${id}`,
-  });
+  if (by.source === "office") {
+    await logChange(by.user.id, "added", "enquiry", id, `Request ${requestNo(id)}: ${KINDS[f.kind].en}${f.pay_to ? `, to be paid to ${f.pay_to}` : ""}`);
+  } else {
+    // the admins' phones: what kind, from where, never a name
+    tellAdmins({
+      title: "A request for help from the website",
+      body: `${KINDS[f.kind].en}${f.place ? `, from ${f.place}` : ""}. Someone to ring back.`,
+      url: "/erp/requests",
+      tag: `enquiry-${id}`,
+    });
+  }
   return id;
 }
 
-const asEnquiry = (r: Record<string, unknown>) =>
-  ({ ...r, id: num(r.id), photo_id: r.photo_id == null ? null : num(r.photo_id) }) as Enquiry;
+/** How a request is named in the office and on a voucher: never the person. */
+export const requestNo = (id: number) => `Q-${String(id).padStart(4, "0")}`;
 
+const SELECT = `
+  SELECT e.id, e.name, e.phone, e.place, e.by_name, e.by_phone, e.kind, e.details, e.pay_to, e.pay_account, e.pay_ifsc,
+         e.asked_paise, e.approved_paise, e.status, e.source, e.created_at, e.called_at, e.call_note, e.decided_at,
+         e.decision_note, e.closed_at, e.close_note,
+         cu.name AS created_by_name, ku.name AS called_by_name, du.name AS decided_by_name, xu.name AS closed_by_name,
+         (SELECT count(*) FROM erp_enquiry o WHERE o.phone = e.phone AND o.id <> e.id) AS asked_before,
+         (SELECT count(*) FROM erp_file f WHERE f.enquiry_id = e.id AND f.removed_at IS NULL) AS photos,
+         (SELECT json_build_object('id', m.id, 'voucher_no', m.voucher_no, 'amount_paise', m.amount_paise)
+            FROM erp_money_out m WHERE m.enquiry_id = e.id AND m.cancelled_at IS NULL ORDER BY m.id DESC LIMIT 1) AS voucher
+  FROM erp_enquiry e
+  LEFT JOIN erp_user cu ON cu.id = e.created_by
+  LEFT JOIN erp_user ku ON ku.id = e.called_by
+  LEFT JOIN erp_user du ON du.id = e.decided_by
+  LEFT JOIN erp_user xu ON xu.id = e.closed_by`;
+
+const asEnquiry = (r: Record<string, unknown>) =>
+  ({
+    ...r,
+    id: num(r.id),
+    asked_paise: r.asked_paise == null ? null : num(r.asked_paise),
+    approved_paise: r.approved_paise == null ? null : num(r.approved_paise),
+    asked_before: num(r.asked_before),
+    photos: num(r.photos),
+    voucher: r.voucher
+      ? { ...(r.voucher as { id: number; voucher_no: string; amount_paise: number }), id: num((r.voucher as { id: unknown }).id), amount_paise: num((r.voucher as { amount_paise: unknown }).amount_paise) }
+      : null,
+  }) as Enquiry;
+
+/** Open: waiting for a call or a decision, or approved and not yet paid. Closed: paid, done, or not approved. */
 export async function listEnquiries(open: boolean): Promise<Enquiry[]> {
-  const rows = await db()`
-    SELECT e.id, e.name, e.phone, e.place, e.by_name, e.by_phone, e.kind, e.details, e.photo_id, e.created_at, e.closed_at,
-           e.close_note, u.name AS closed_by_name
-    FROM erp_enquiry e LEFT JOIN erp_user u ON u.id = e.closed_by
-    WHERE (${open} AND e.closed_at IS NULL) OR (NOT ${open} AND e.closed_at IS NOT NULL)
-    ORDER BY e.created_at DESC LIMIT 200`;
+  const rows = await db().query(
+    `${SELECT} WHERE (e.status = ANY($1::text[])) = $2
+     ORDER BY (e.status = 'waiting') DESC, e.created_at DESC LIMIT 300`,
+    [OPEN_STATUSES, open],
+  );
   return rows.map(asEnquiry);
 }
 
+export async function getEnquiry(id: number): Promise<Enquiry | null> {
+  const rows = await db().query(`${SELECT} WHERE e.id = $1`, [id]);
+  return rows[0] ? asEnquiry(rows[0]) : null;
+}
+
 export async function openEnquiries(): Promise<number> {
-  const rows = await db()`SELECT count(*) AS n FROM erp_enquiry WHERE closed_at IS NULL`;
+  const rows = await db()`SELECT count(*) AS n FROM erp_enquiry WHERE status = ANY(${OPEN_STATUSES}::text[])`;
   return num(rows[0].n);
 }
 
-/** Rung back, helped or not: the request leaves the open list, with a line saying what was done. */
+/** Rung back: what was heard. */
+export async function noteCall(u: User, id: number, note: string | null) {
+  await db()`UPDATE erp_enquiry SET called_at = now(), called_by = ${u.id}, call_note = ${note} WHERE id = ${id}`;
+  await logChange(u.id, "changed", "enquiry", id, `Request ${requestNo(id)} rung back${note ? `: ${note}` : ""}`);
+}
+
+/** The decision: approved with the amount to pay, or not approved, with a line why. */
+export async function decideEnquiry(
+  u: User,
+  id: number,
+  d: { approve: boolean; approved_paise: number | null; note: string | null },
+): Promise<string | null> {
+  const rows = await db()`
+    UPDATE erp_enquiry SET status = ${d.approve ? "approved" : "declined"}, approved_paise = ${d.approve ? d.approved_paise : null},
+      decided_at = now(), decided_by = ${u.id}, decision_note = ${d.note},
+      closed_at = ${d.approve ? null : "now()"}::timestamptz, closed_by = ${d.approve ? null : u.id}
+    WHERE id = ${id} AND status IN ('waiting', 'approved') RETURNING kind`;
+  if (!rows[0]) return "This request has already been decided and paid, or closed.";
+  await logChange(u.id, "decided", "enquiry", id,
+    `Request ${requestNo(id)} (${KINDS[String(rows[0].kind) as Kind].en}) ${d.approve ? `approved${d.approved_paise ? ` for ${inr(d.approved_paise)}` : ""}` : "not approved"}${d.note ? `: ${d.note}` : ""}`);
+  return null;
+}
+
+/** The payment is saved: the request is paid, and closes. */
+export async function settleEnquiry(userId: number, id: number) {
+  await db()`UPDATE erp_enquiry SET status = 'paid', closed_at = now(), closed_by = ${userId}
+             WHERE id = ${id} AND status IN ('waiting', 'approved')`;
+}
+
+/** Done without a payment: helped another way, or nothing for PSWS to do. */
 export async function closeEnquiry(u: User, id: number, note: string | null) {
   const rows = await db()`
-    UPDATE erp_enquiry SET closed_at = now(), closed_by = ${u.id}, close_note = ${note}
-    WHERE id = ${id} AND closed_at IS NULL RETURNING kind`;
+    UPDATE erp_enquiry SET status = 'done', closed_at = now(), closed_by = ${u.id}, close_note = ${note}
+    WHERE id = ${id} AND status = ANY(${OPEN_STATUSES}::text[]) RETURNING kind`;
   if (!rows[0]) return;
-  await logChange(u.id, "decided", "enquiry", id, `Request from the website (${KINDS[String(rows[0].kind) as Kind].en}) closed${note ? `: ${note}` : ""}`);
+  await logChange(u.id, "decided", "enquiry", id, `Request ${requestNo(id)} (${KINDS[String(rows[0].kind) as Kind].en}) done${note ? `: ${note}` : ""}`);
 }

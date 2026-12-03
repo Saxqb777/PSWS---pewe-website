@@ -557,3 +557,30 @@ CREATE INDEX IF NOT EXISTS erp_enquiry_open ON erp_enquiry (created_at) WHERE cl
 -- a photo of a bill or a paper sent with a request
 ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
 ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry'));
+
+-- ---------------------------------------------------------------- a request stands on its own
+-- Help is asked for a person, by that person or by someone writing in for
+-- them; the money, when approved, goes to the college, the hospital or the
+-- household's own account, never into anyone's hand. A request carries who
+-- is to be paid, is rung back, decided, paid and done, all on the one row.
+-- The office types in the ones that arrive on WhatsApp or at the door.
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS status         text NOT NULL DEFAULT 'waiting'
+  CHECK (status IN ('waiting', 'approved', 'declined', 'paid', 'done'));
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS source         text NOT NULL DEFAULT 'website' CHECK (source IN ('website', 'office'));
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS created_by     bigint REFERENCES erp_user(id);
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS pay_to         text;            -- the college, hospital or shop to be paid
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS pay_account    text;            -- its account number, as on the letter
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS pay_ifsc       text;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS asked_paise    bigint CHECK (asked_paise IS NULL OR asked_paise > 0);
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS approved_paise bigint CHECK (approved_paise IS NULL OR approved_paise > 0);
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS called_at      timestamptz;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS called_by      bigint REFERENCES erp_user(id);
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS call_note      text;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS decided_at     timestamptz;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS decided_by     bigint REFERENCES erp_user(id);
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS decision_note  text;
+-- the papers sent with a request: up to three
+ALTER TABLE erp_file ADD COLUMN IF NOT EXISTS enquiry_id bigint REFERENCES erp_enquiry(id);
+CREATE INDEX IF NOT EXISTS erp_file_enquiry ON erp_file (enquiry_id) WHERE enquiry_id IS NOT NULL AND removed_at IS NULL;
+-- the payment that settled a request
+ALTER TABLE erp_money_out ADD COLUMN IF NOT EXISTS enquiry_id bigint REFERENCES erp_enquiry(id);

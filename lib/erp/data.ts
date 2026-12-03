@@ -2,6 +2,7 @@ import "server-only";
 import { db, logChange, num } from "./db";
 import type { User } from "./auth";
 import { OFFICE_BEARERS } from "../committee";
+import { settleEnquiry } from "./enquiry";
 import { tellEveryone } from "./push";
 import {
   showWhen,
@@ -219,6 +220,8 @@ export interface MoneyOutFields {
   request_id: number | null;
   work_id: number | null;
   note: string | null;
+  /** a request that stands on its own (lib/erp/enquiry), settled by this payment */
+  enquiry_id?: number | null;
 }
 
 const outSummary = (
@@ -266,15 +269,16 @@ export async function addMoneyOut(u: User, f: MoneyOutFields): Promise<{ id: num
     )
     INSERT INTO erp_money_out
       (voucher_no, fy, on_date, paid_to, amount_paise, head, head_other, purpose, purpose_other, method, method_other,
-       bank_name, reference, family_id, request_id, work_id, note, created_by)
+       bank_name, reference, family_id, request_id, work_id, enquiry_id, note, created_by)
     SELECT 'P/' || ${fy} || '/' || lpad(n.last_no::text, 4, '0'), ${fy}, ${f.on_date}, ${f.paid_to}, ${f.amount_paise},
            ${f.head}, ${f.head_other}, ${f.purpose}, ${f.purpose_other}, ${f.method}, ${f.method_other ?? null},
            ${f.bank_name ?? null}, ${f.reference}, ${f.family_id},
-           ${f.request_id}, ${f.work_id}, ${f.note}, ${u.id}
+           ${f.request_id}, ${f.work_id}, ${f.enquiry_id ?? null}, ${f.note}, ${u.id}
     FROM n
     RETURNING id, voucher_no`;
   const r = { id: num(rows[0].id), voucher_no: String(rows[0].voucher_no) };
   if (f.request_id) await settleRequest(u.id, f.request_id);
+  if (f.enquiry_id) await settleEnquiry(u.id, f.enquiry_id);
   await logChange(u.id, "added", "money_out", r.id, outSummary(r.voucher_no, await payeeInWords(f), f));
   return r;
 }

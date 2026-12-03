@@ -45,15 +45,21 @@ export async function keepPicture(
   file: FormDataEntryValue | null,
   kind: FileKind,
   uploadedBy: number | null,
-  { askId = null, caption = null }: { askId?: number | null; caption?: string | null } = {},
+  { askId = null, caption = null, enquiryId = null }: { askId?: number | null; caption?: string | null; enquiryId?: number | null } = {},
 ): Promise<{ id: number } | { error: string } | null> {
   const pic = await pictureBytes(file);
   if (!pic || "error" in pic) return pic;
   const { bytes, mime } = pic;
   const rows = await db()`
-    INSERT INTO erp_file (kind, mime, bytes, caption, ask_id, uploaded_by)
-    VALUES (${kind}, ${mime}, ${bytes}, ${caption}, ${askId}, ${uploadedBy}) RETURNING id`;
+    INSERT INTO erp_file (kind, mime, bytes, caption, ask_id, enquiry_id, uploaded_by)
+    VALUES (${kind}, ${mime}, ${bytes}, ${caption}, ${askId}, ${enquiryId}, ${uploadedBy}) RETURNING id`;
   return { id: num(rows[0].id) };
+}
+
+/** The papers sent with a request, oldest first. */
+export async function enquiryPictures(enquiryId: number): Promise<number[]> {
+  const rows = await db()`SELECT id FROM erp_file WHERE enquiry_id = ${enquiryId} AND removed_at IS NULL ORDER BY id`;
+  return rows.map((r) => num(r.id));
 }
 
 export interface StoredFile {

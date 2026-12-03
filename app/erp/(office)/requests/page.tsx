@@ -1,0 +1,202 @@
+import Link from "next/link";
+import { requireUser } from "@/lib/erp/auth";
+import { ENQUIRY_STATUS, listEnquiries, requestNo, type Enquiry } from "@/lib/erp/enquiry";
+import { enquiryPictures } from "@/lib/erp/files";
+import { KINDS, canDo, handlesMoney, inr, showPhone, showWhen } from "@/lib/erp/labels";
+import { WHO_SEES, seesNames } from "@/lib/erp/privacy";
+import { AmountInput, Chips, ErpForm, Field, Submit } from "@/components/erp/form";
+import { Empty, PageHead } from "@/components/erp/ui";
+import styles from "@/components/erp/erp.module.css";
+import { decideRequest, rangBack, requestDone } from "./actions";
+
+export const metadata = { title: "Requests" };
+
+const chip = (s: Enquiry["status"]) =>
+  `${styles.status} ${s === "waiting" ? styles.stWait : s === "declined" ? styles.stNo : styles.stOk}`;
+
+/** Requests for help, each on its own: from the website or typed in. Ring back, decide, pay, done. */
+export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ show?: string; new?: string }> }) {
+  const u = await requireUser();
+  const sp = await searchParams;
+  const closed = sp.show === "done";
+  const sees = seesNames(u);
+  const editor = canDo(u.role, "editor");
+  const money = handlesMoney(u);
+  const list = await listEnquiries(!closed);
+  const pictures = sees ? Object.fromEntries(await Promise.all(list.map(async (e) => [e.id, await enquiryPictures(e.id)] as const))) : {};
+
+  return (
+    <>
+      <PageHead
+        title="Requests"
+        sub="Help asked for a person, from the website or typed in here. Ring back, decide, and pay the college or the hospital straight."
+      >
+        {editor && (
+          <Link href="/erp/requests/new" className={styles.btn}>
+            + Add a request
+          </Link>
+        )}
+      </PageHead>
+
+      {sp.new && <p className={styles.formDone}>Saved as request {requestNo(Number(sp.new))}.</p>}
+
+      {!sees && (
+        <p className={`${styles.banner} ${styles.note}`}>
+          The name and number on a request are seen only by {WHO_SEES}. Everyone else sees what the help is for.
+        </p>
+      )}
+
+      <nav className={styles.tabs} aria-label="Show">
+        <Link href="/erp/requests" aria-current={!closed ? "page" : undefined}>
+          Open
+        </Link>
+        <Link href="/erp/requests?show=done" aria-current={closed ? "page" : undefined}>
+          Paid and done
+        </Link>
+      </nav>
+
+      {list.length === 0 ? (
+        <Empty>{closed ? "Nothing paid or closed yet." : "No request is open. New ones from the website appear here, and the admins' phones are told."}</Empty>
+      ) : (
+        <div style={{ display: "grid", gap: 14 }}>
+          {list.map((e) => (
+            <article key={e.id} className={styles.card} id={`q${e.id}`}>
+              <p style={{ margin: 0 }}>
+                <b>{`${requestNo(e.id)} · ${KINDS[e.kind].en}`}</b>{" "}
+                <span className={chip(e.status)} style={{ marginLeft: 6 }}>
+                  {ENQUIRY_STATUS[e.status].en}
+                </span>
+                {e.place && <span className={styles.tag}>{e.place}</span>}
+                <span className={styles.tag}>{showWhen(e.created_at)}</span>
+                <span className={styles.tag}>{e.source === "website" ? "from the website" : `typed in by ${e.created_by_name ?? "the office"}`}</span>
+              </p>
+              <p style={{ margin: "6px 0 0" }}>
+                {sees ? (
+                  <>
+                    For {e.name} · <a href={`tel:+${e.phone}`}>{showPhone(e.phone)}</a>
+                  </>
+                ) : (
+                  <span className={styles.muted}>For whom: with {WHO_SEES}.</span>
+                )}
+                {e.by_name ? (
+                  <span className={styles.muted}>
+                    {" "}
+                    · written in by {sees ? e.by_name : "someone for them"}
+                    {sees && e.by_phone ? `, ${showPhone(e.by_phone)}` : ""}
+                  </span>
+                ) : (
+                  <span className={styles.muted}> · asked for themselves</span>
+                )}
+                {e.asked_before > 0 && <span className={styles.tag}>asked {e.asked_before} time{e.asked_before === 1 ? "" : "s"} before</span>}
+              </p>
+              <p style={{ margin: "10px 0 0", whiteSpace: "pre-line" }}>{e.details}</p>
+              {(e.pay_to || e.asked_paise) && (
+                <p style={{ margin: "10px 0 0" }}>
+                  {e.pay_to && (
+                    <>
+                      <b>To be paid:</b> {e.pay_to}
+                      {e.pay_account && <span className={styles.muted}>, a/c {e.pay_account}</span>}
+                      {e.pay_ifsc && <span className={styles.muted}> IFSC {e.pay_ifsc}</span>}
+                    </>
+                  )}
+                  {e.asked_paise && (
+                    <span className={styles.tag}>asked {inr(e.asked_paise)}</span>
+                  )}
+                </p>
+              )}
+              {sees && (pictures[e.id]?.length ?? 0) > 0 && (
+                <p style={{ margin: "10px 0 0", display: "flex", gap: 14, flexWrap: "wrap" }}>
+                  {pictures[e.id].map((id, i) => (
+                    <a key={id} className={styles.link} href={`/erp/file/${id}`} target="_blank" rel="noopener">
+                      Paper {i + 1} ↗
+                    </a>
+                  ))}
+                </p>
+              )}
+              {e.called_at && (
+                <p className={styles.muted} style={{ margin: "10px 0 0" }}>
+                  Rung back {showWhen(e.called_at)}
+                  {e.called_by_name ? ` by ${e.called_by_name}` : ""}
+                  {e.call_note ? `: ${e.call_note}` : ""}
+                </p>
+              )}
+              {e.decided_at && (
+                <p className={styles.muted} style={{ margin: "6px 0 0" }}>
+                  {e.status === "declined" ? "Not approved" : `Approved${e.approved_paise ? ` for ${inr(e.approved_paise)}` : ""}`} {showWhen(e.decided_at)}
+                  {e.decided_by_name ? ` by ${e.decided_by_name}` : ""}
+                  {e.decision_note ? `: ${e.decision_note}` : ""}
+                </p>
+              )}
+              {e.voucher && (
+                <p style={{ margin: "6px 0 0" }}>
+                  Paid {inr(e.voucher.amount_paise)}, voucher{" "}
+                  <Link className={styles.link} href={`/erp/money/out/${e.voucher.id}`}>
+                    {e.voucher.voucher_no}
+                  </Link>
+                </p>
+              )}
+              {e.status === "done" && (
+                <p className={styles.muted} style={{ margin: "6px 0 0" }}>
+                  Done {e.closed_at ? showWhen(e.closed_at) : ""}
+                  {e.closed_by_name ? ` by ${e.closed_by_name}` : ""}
+                  {e.close_note ? `: ${e.close_note}` : ""}
+                </p>
+              )}
+
+              {editor && e.status === "waiting" && (
+                <>
+                  <ErpForm action={rangBack.bind(null, e.id)} className={styles.form} resetOnDone>
+                    <Field label="Rang back: what was heard" hint="Optional" name="note" wide>
+                      <input name="note" maxLength={300} autoComplete="off" />
+                    </Field>
+                    <div className={styles.actions}>
+                      <Submit quiet>Rang back</Submit>
+                    </div>
+                  </ErpForm>
+                  <ErpForm action={decideRequest.bind(null, e.id)} className={styles.form}>
+                    <Chips
+                      name="decision"
+                      legend="The decision"
+                      options={[
+                        { value: "approve", en: "Approve", hi: "Manzoor" },
+                        { value: "decline", en: "Not approved", hi: "Na-manzoor" },
+                      ]}
+                    />
+                    <AmountInput name="approved" label="Amount approved" hint="What PSWS will pay" />
+                    <Field label="Note" hint="Why, in a line" name="note" wide>
+                      <input name="note" maxLength={300} autoComplete="off" />
+                    </Field>
+                    <div className={styles.actions}>
+                      <Submit>Decide</Submit>
+                    </div>
+                  </ErpForm>
+                </>
+              )}
+              {e.status === "approved" && (
+                <div className={styles.actions} style={{ marginTop: 12 }}>
+                  {money ? (
+                    <Link href={`/erp/money/out/new?enquiry=${e.id}`} className={styles.btn}>
+                      Pay {e.pay_to ? e.pay_to : "it"} →
+                    </Link>
+                  ) : (
+                    <span className={styles.muted}>Waiting for the Accountant to pay.</span>
+                  )}
+                </div>
+              )}
+              {editor && (e.status === "waiting" || e.status === "approved") && (
+                <ErpForm action={requestDone.bind(null, e.id)} className={styles.form}>
+                  <Field label="Done without a payment" hint="Helped another way, or nothing for PSWS to do" name="note" wide>
+                    <input name="note" maxLength={300} autoComplete="off" />
+                  </Field>
+                  <div className={styles.actions}>
+                    <Submit quiet>Done</Submit>
+                  </div>
+                </ErpForm>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

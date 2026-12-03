@@ -214,6 +214,7 @@ export function MoneyOutForm({
   works,
   submit,
   request,
+  enquiry = null,
   askReason = false,
   funds = null,
 }: {
@@ -224,6 +225,8 @@ export function MoneyOutForm({
   submit: string;
   /** when paying a request that was approved, its line is shown and kept */
   request?: { id: number; label: string } | null;
+  /** a request that stands on its own (Requests), being paid: kept with the payment */
+  enquiry?: { id: number; label: string } | null;
   /** changing a saved payment: the change goes to the approvers with a reason */
   askReason?: boolean;
   /** what is left in each fund, once starting balances are set */
@@ -246,6 +249,7 @@ export function MoneyOutForm({
   return (
     <ErpForm action={action}>
       {request && <input type="hidden" name="request_id" value={request.id} />}
+      {enquiry && <input type="hidden" name="enquiry_id" value={enquiry.id} />}
 
       <div className={styles.grid}>
         <Field label="Paid to" hint="Kisko diya: person, shop or contractor" name="paid_to" wide>
@@ -295,6 +299,7 @@ export function MoneyOutForm({
             {request && <input type="hidden" name="family_id" value={family} />}
           </Field>
           {request && <p className={`${styles.note} ${styles.wide}`}>Paying: {request.label}</p>}
+          {enquiry && <p className={`${styles.note} ${styles.wide}`}>Paying request {enquiry.label}</p>}
           {family === "new" && (
             <>
               <Field label="Name of the person helped" hint="Jinko madad mili" name="new_family_name">

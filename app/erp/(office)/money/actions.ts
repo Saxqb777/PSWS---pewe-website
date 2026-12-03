@@ -1,5 +1,7 @@
 "use server";
 
+import { getEnquiry } from "@/lib/erp/enquiry";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccountant } from "@/lib/erp/auth";
@@ -243,6 +245,12 @@ async function readMoneyOut(data: FormData): Promise<{
 
   const work_id = toId(data.get("work_id"));
   if (work_id && !(await getWork(work_id))) errors.work_id = "This work is not in the office any more.";
+  // a request that stands on its own: only one still open can be paid
+  let enquiry_id = toId(data.get("enquiry_id"));
+  if (enquiry_id) {
+    const q = await getEnquiry(enquiry_id);
+    if (!q || (q.status !== "approved" && q.status !== "waiting")) enquiry_id = null;
+  }
   if (!paid_to) errors.paid_to = "Who was the money given to? (Kisko diya?)";
 
   return {
@@ -263,6 +271,7 @@ async function readMoneyOut(data: FormData): Promise<{
       family_id,
       request_id,
       work_id,
+      enquiry_id,
       note: cleanLong(data.get("note"), 1000),
     },
   };
