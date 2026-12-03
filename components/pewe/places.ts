@@ -134,9 +134,9 @@ export const PLACES: Place[] = [
   {
     id: "busstop",
     coords: "17.5606° N · 73.2423° E",
-    tag: "ST bus stop",
+    tag: "Lal Pari bus stop",
     title: "Take me through Pewe",
-    meta: "The ST bus stop",
+    meta: "The Lal Pari bus stop",
     body: "",
     anchor: "busstop",
     anchorHeight: 6,
@@ -166,7 +166,7 @@ export const HOME_VIEW: PlaceView = { az: 318, el: 37, dist: 1650, lookHeight: 0
 export const TOUR_LINES = {
   arrive: "Pewe, on the Vashishti creek.",
   building: "The Community Building. Repaired and kept up by the Society since 2017.",
-  bus: "The red ST bus, into Pewe.",
+  bus: "The Lal Pari, the red ST bus, into Pewe.",
   haveli: "The Haveli, Pewe's oldest house.",
   water: "Water from the hill tanks, piped down to the lanes, since 2016.",
   roads: "Roads laid and mended, 2018 to 2024, and lights along the lanes.",
