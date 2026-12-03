@@ -276,11 +276,9 @@ export default function GivePage() {
                   Ask the office for the account details: <ContactLines contacts={contacts} text="Assalamu alaikum. Please send me PSWS's bank details." />.
                 </p>
               )}
-              {upi && (
-                <div style={{ margin: "18px 0 6px" }}>
-                  <UpiButtons upi={upi} links={upiLinks(upi)} btnClass={pewe.primary} quietClass={pewe.secondary} copyClass={p.copy} />
-                </div>
-              )}
+              <div style={{ margin: "18px 0 6px" }}>
+                <UpiButtons upi={upi} links={upi ? upiLinks(upi) : null} btnClass={pewe.primary} quietClass={pewe.secondary} copyClass={p.copy} />
+              </div>
               <p className={p.bankRule}>
                 <b>From an Indian bank account or UPI only.</b> PSWS cannot take money from a foreign bank account.
               </p>

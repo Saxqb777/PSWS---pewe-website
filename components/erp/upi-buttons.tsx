@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
- * One tap to pay PSWS from the phone: GPay, PhonePe, or any UPI app, with
- * the UPI ID beside them to copy. The ID comes from the server
- * (PSWS_UPI_ID), never from this code. On a computer the taps do nothing,
- * so the ID and Copy are always there too.
+ * One tap to pay PSWS from the phone. With the Society's UPI ID set
+ * (PSWS_UPI_ID, never in this code): GPay, PhonePe or any UPI app opens
+ * with PSWS filled in and only the amount to type. Without it: the buttons
+ * open GPay or PhonePe, and the person pays to the account shown above.
+ * On a computer the taps do nothing, so the ID and Copy are there too.
  */
 export function UpiButtons({
   upi,
@@ -14,48 +15,65 @@ export function UpiButtons({
   btnClass,
   quietClass,
   copyClass,
-  note = "On your phone these open the app with PSWS filled in. Type the amount there.",
 }: {
-  upi: string;
-  links: { gpay: string; phonepe: string; any: string };
+  upi: string | null;
+  links: { gpay: string; phonepe: string; any: string } | null;
   btnClass: string;
   quietClass: string;
   copyClass?: string;
-  note?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const [android, setAndroid] = useState(false);
+  useEffect(() => setAndroid(/android/i.test(navigator.userAgent)), []);
+  // just the app, nobody filled in: Android goes by the package (and to the Play Store without it), iPhone by the scheme
+  const open = {
+    gpay: android
+      ? "intent://pay#Intent;scheme=tez;package=com.google.android.apps.nbu.paisa.user;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.google.android.apps.nbu.paisa.user;end"
+      : "gpay://",
+    phonepe: android
+      ? "intent://pay#Intent;scheme=phonepe;package=com.phonepe.app;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.phonepe.app;end"
+      : "phonepe://",
+  };
   return (
     <div style={{ display: "grid", gap: 10 }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-        <a className={btnClass} href={links.gpay}>
-          Pay with GPay
+        <a className={btnClass} href={links ? links.gpay : open.gpay}>
+          {links ? "Pay with GPay" : "Open GPay"}
         </a>
-        <a className={btnClass} href={links.phonepe}>
-          Pay with PhonePe
+        <a className={btnClass} href={links ? links.phonepe : open.phonepe}>
+          {links ? "Pay with PhonePe" : "Open PhonePe"}
         </a>
-        <a className={quietClass} href={links.any}>
-          Any UPI app
-        </a>
+        {links && (
+          <a className={quietClass} href={links.any}>
+            Any UPI app
+          </a>
+        )}
       </div>
-      <p style={{ margin: 0, fontSize: 14 }}>
-        UPI ID: <b style={{ fontFamily: "var(--mono)" }}>{upi}</b>{" "}
-        <button
-          type="button"
-          className={copyClass}
-          onClick={() =>
-            navigator.clipboard?.writeText(upi).then(
-              () => {
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-              },
-              () => setCopied(false),
-            )
-          }
-        >
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </p>
-      <p style={{ margin: 0, fontSize: 13, opacity: 0.8 }}>{note}</p>
+      {upi ? (
+        <>
+          <p style={{ margin: 0, fontSize: 14 }}>
+            UPI ID: <b style={{ fontFamily: "var(--mono)" }}>{upi}</b>{" "}
+            <button
+              type="button"
+              className={copyClass}
+              onClick={() =>
+                navigator.clipboard?.writeText(upi).then(
+                  () => {
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  },
+                  () => setCopied(false),
+                )
+              }
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </p>
+          <p style={{ margin: 0, fontSize: 13, opacity: 0.8 }}>On your phone these open the app with PSWS filled in. Type the amount there.</p>
+        </>
+      ) : (
+        <p style={{ margin: 0, fontSize: 13, opacity: 0.8 }}>Opens the app on your phone. Pay to PSWS&rsquo;s account above, then send the screenshot on WhatsApp.</p>
+      )}
     </div>
   );
 }

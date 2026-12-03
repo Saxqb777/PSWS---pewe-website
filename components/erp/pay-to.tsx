@@ -26,12 +26,8 @@ export async function PayTo() {
               <details className={p.bankFold}>
                 <summary>Show PSWS bank details</summary>
                 {bank && <BankBox bank={bank} share={shareText(bank)} />}
-                {upi && (
-                  <>
-                    <p>{bank ? "Or from GPay or PhonePe, one tap:" : "Pay PSWS from your own GPay or PhonePe, one tap:"}</p>
-                    <UpiButtons upi={upi} links={upiLinks(upi)} btnClass={styles.btn} quietClass={styles.btnQuiet} copyClass={p.copy} />
-                  </>
-                )}
+                <p>{bank ? "Or from GPay or PhonePe:" : "Pay PSWS from your own GPay or PhonePe:"}</p>
+                <UpiButtons upi={upi} links={upi ? upiLinks(upi) : null} btnClass={styles.btn} quietClass={styles.btnQuiet} copyClass={p.copy} />
                 <p className={p.payRule}>PSWS never asks you to pay into a person&apos;s account.</p>
                 <p className={p.payRule}>
                   <b>Living abroad?</b> Give it to a PSWS member in India. They pay it in here and record it in your name.
