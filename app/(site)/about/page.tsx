@@ -1,10 +1,8 @@
 import { Seal } from "@/components/seal";
-import { PeweMap } from "@/components/site/pewe-map";
-import { NamazToday } from "@/components/site/namaz";
-import { ContactLines, WA_HELLO, smsLink, waLink } from "@/components/site/contact-links";
+import { ContactLines } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
 import { SOCIETY } from "@/lib/site";
-import { BUS_TIMES, COMMITTEE, THREE_HEADS } from "@/components/pewe/content";
+import { COMMITTEE, THREE_HEADS } from "@/components/pewe/content";
 import { STATEMENT } from "@/lib/record";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -217,23 +215,10 @@ export default function AboutPage() {
           <div>
             <p className={pewe.eyebrow}>Contact · Sampark</p>
             <h2 className={pewe.sectionTitle}>Where to find us.</h2>
-            {contacts.map((c) => (
-              <div key={c.tel} style={{ margin: "0 0 18px" }}>
-                <a className={pewe.bigPhone} href={c.tel}>
-                  {c.shown}
-                </a>
-                {c.wa && (
-                  <span style={{ display: "flex", gap: 10, marginTop: 10 }}>
-                    <a className={pewe.secondary} href={waLink(c.wa, WA_HELLO)} target="_blank" rel="noopener noreferrer">
-                      WhatsApp
-                    </a>
-                    <a className={pewe.secondary} href={smsLink(c.wa, WA_HELLO)}>
-                      SMS
-                    </a>
-                  </span>
-                )}
-              </div>
-            ))}
+            <p className={pewe.text}>
+              The office&rsquo;s numbers, WhatsApp, the map, namaz and the bus are all on one place:{" "}
+              <a href="/#today">Pewe today →</a>
+            </p>
             <dl className={pewe.facts}>
               <div>
                 <dt>Address</dt>
@@ -248,17 +233,6 @@ export default function AboutPage() {
                 </dd>
               </div>
             </dl>
-            <PeweMap />
-            <h3 className={pewe.subTitle}>By Lal Pari, the ST bus</h3>
-            <dl className={pewe.facts} style={{ marginTop: 12 }}>
-              {BUS_TIMES.map((b) => (
-                <div key={b.route}>
-                  <dt>{b.route}</dt>
-                  <dd>{b.times}</dd>
-                </div>
-              ))}
-            </dl>
-            <NamazToday />
           </div>
           <figure className={pewe.figure}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

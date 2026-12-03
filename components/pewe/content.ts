@@ -42,6 +42,27 @@ const LINE: Record<string, string> = {
 export const WORKS: Work[] = COMPLETED_WORKS.map((w) => ({ ...w, place: PLACE[w.id], line: LINE[w.id] ?? w.detail }));
 
 /** The Lal Pari, the red ST bus, as the office gave it on 30 Nov 2026. Buses via Pangari halt there for the night. */
+/** Every bus out of Pewe in a day, in order, so the page can say which one is next. */
+export const PEWE_DEPARTURES: { time: string; to: string }[] = [
+  { time: "7:10 am", to: "Guhagar" },
+  { time: "7:45 am", to: "Chiplun" },
+  { time: "10:10 am", to: "Guhagar" },
+  { time: "12:00 pm", to: "Guhagar via Pangari" },
+  { time: "2:15 pm", to: "Guhagar" },
+  { time: "5:00 pm", to: "Guhagar via Pangari" },
+  { time: "7:45 pm", to: "Pangari, the last bus" },
+];
+
+/** The next bus out of Pewe after this minute of the day (IST), or the first of the morning once the last has gone. */
+export function nextBus(minute: number): { time: string; to: string; tomorrow: boolean } {
+  const at = (t: string) => {
+    const m = /^(\d+):(\d+) (am|pm)$/.exec(t)!;
+    return ((Number(m[1]) % 12) + (m[3] === "pm" ? 12 : 0)) * 60 + Number(m[2]);
+  };
+  const next = PEWE_DEPARTURES.find((d) => at(d.time) > minute);
+  return next ? { ...next, tomorrow: false } : { ...PEWE_DEPARTURES[0], tomorrow: true };
+}
+
 export const BUS_TIMES: { route: string; times: string }[] = [
   { route: "Pewe → Chiplun", times: "7:45 am" },
   { route: "Chiplun → Pewe", times: "4:00 pm, reaches Pewe 6:00 pm, then on to Pangari" },

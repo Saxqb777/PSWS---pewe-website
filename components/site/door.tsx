@@ -1,6 +1,5 @@
 import { SiteBar } from "@/components/site/bar";
 import { SiteFooter } from "@/components/site/footer";
-import { officeContacts } from "@/lib/erp/contacts";
 import pewe from "@/components/pewe/pewe.module.css";
 import pg from "@/components/site/pages.module.css";
 import d from "./door.module.css";
@@ -30,7 +29,7 @@ export function Door({
 }) {
   return (
     <div className={`${pewe.site} ${d.door}`}>
-      <SiteBar contacts={officeContacts()} />
+      <SiteBar />
       <main>
         <section className={`${pewe.section} ${pg.head} ${d.head}`}>
           <div className={`${pg.headGrid} ${d.grid}`} lang={lang} dir={dir}>

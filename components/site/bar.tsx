@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { SOCIETY } from "@/lib/site";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "./pages.module.css";
-import { ContactLines, type Contact } from "./contact-links";
 
 /** The pages of the book, in order. The front page is the cover. */
 export const PAGES = [
@@ -17,13 +16,14 @@ export const PAGES = [
 ];
 
 const NAV = [
+  { href: "/#today", label: "Pewe today" },
+  { href: "/request", label: "Ask for help" },
+  { href: "/give", label: "Zakat & Donation" },
+  { href: "/#latest", label: "Notices" },
   { href: "/about", label: "Who we are" },
   { href: "/works", label: "Our work" },
   { href: "/accounts", label: "Accounts" },
   { href: "/members", label: "Members" },
-  { href: "/#notices", label: "Notices" },
-  { href: "/#contact", label: "Contact" },
-  { href: "https://www.inquilab.com/", label: "News · Inquilab ↗" },
 ];
 
 export function pageIndex(pathname: string): number {
@@ -31,7 +31,7 @@ export function pageIndex(pathname: string): number {
 }
 
 /** The same bar as the front page, pointing at the pages instead of the sections. */
-export function SiteBar({ contacts = [] }: { contacts?: Contact[] }) {
+export function SiteBar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const on = (href: string) => (pathname === href ? p.navOn : "");
@@ -54,7 +54,7 @@ export function SiteBar({ contacts = [] }: { contacts?: Contact[] }) {
               {n.label}
             </a>
           ))}
-          <a className={pewe.navMembers} href="/erp/login">
+          <a className={pewe.menuItem} href="/erp/login">
             Sign in
           </a>
         </nav>
@@ -86,20 +86,9 @@ export function SiteBar({ contacts = [] }: { contacts?: Contact[] }) {
               {n.label}
             </a>
           ))}
-          <a className={pewe.menuItem} href="/give" onClick={() => setOpen(false)}>
-            Zakat &amp; Donation
-          </a>
-          <a className={pewe.menuItem} href="/request" onClick={() => setOpen(false)}>
-            Ask for help
-          </a>
           <a className={pewe.menuItem} href="/erp/login">
             Sign in
           </a>
-          {contacts.map((c) => (
-            <span key={c.tel} className={`${pewe.menuItem} ${pewe.menuCall}`}>
-              <ContactLines contacts={[c]} />
-            </span>
-          ))}
         </nav>
       )}
 

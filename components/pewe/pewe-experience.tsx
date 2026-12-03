@@ -1,14 +1,14 @@
 "use client";
 
 import { PeweMap } from "@/components/site/pewe-map";
-import { minutesNowIST, minutesOf, namazTimes } from "@/lib/namaz";
+import { minutesNowIST, minutesOf, namazTimes, ramadan } from "@/lib/namaz";
 import { NamazToday } from "@/components/site/namaz";
 import { ContactLines, WA_HELLO, smsLink, waLink, type Contact } from "@/components/site/contact-links";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SOCIETY } from "@/lib/site";
 import type { PeweEngine, ClockInfo } from "./engine/engine";
 import { CARD_ORDER, PLACES, PLACE_BY_ID, type PlaceId } from "./places";
-import { BUS_TIMES, NOTICES, THREE_HEADS } from "./content";
+import { BUS_TIMES, NOTICES, THREE_HEADS, nextBus } from "./content";
 import { ToFill } from "./to-fill";
 import { Seal } from "@/components/seal";
 import styles from "./pewe.module.css";
@@ -27,12 +27,14 @@ function onSlowData() {
 
 /** The same five as every other page: nobody gets a different menu on the front page. */
 const NAV = [
+  { href: "#today", label: "Pewe today" },
+  { href: "/request", label: "Ask for help" },
+  { href: "/give", label: "Zakat & Donation" },
+  { href: "#latest", label: "Notices" },
   { href: "/about", label: "Who we are" },
   { href: "/works", label: "Our work" },
   { href: "/accounts", label: "Accounts" },
   { href: "/members", label: "Members" },
-  { href: "#contact", label: "Contact" },
-  { href: "https://www.inquilab.com/", label: "News · Inquilab ↗" },
 ] as const;
 
 const isPlace = (s: string | null | undefined): s is PlaceId => !!s && s in PLACE_BY_ID;
@@ -110,14 +112,20 @@ export function PeweExperience({
   const [tourP, setTourP] = useState(0);
   const [clock, setClock] = useState<ClockInfo | null>(null);
   const [timeOpen, setTimeOpen] = useState(false);
-  // the next namaz in Pewe, on the clock card; worked out here, refreshed each minute
-  const [nextNamaz, setNextNamaz] = useState<string | null>(null);
+  // today in Pewe, for the strip under the village and the clock card: worked out here, refreshed each minute
+  const [today, setToday] = useState<{ namaz: string; bus: string; ramadan: string } | null>(null);
   useEffect(() => {
     const tick = () => {
       const t = namazTimes();
       const minute = minutesNowIST();
       const next = (["Fajr", "Zuhr", "Asr", "Maghrib", "Isha"] as const).map((n) => [n, t[n.toLowerCase() as "fajr" | "zuhr" | "asr" | "maghrib" | "isha"]] as const).find(([, time]) => minutesOf(time) > minute);
-      setNextNamaz(next ? `${next[0]} ${next[1]}` : `Fajr ${t.fajr}`);
+      const bus = nextBus(minute);
+      const r = ramadan();
+      setToday({
+        namaz: next ? `${next[0]} ${next[1]}` : `Fajr ${t.fajr}`,
+        bus: `${bus.time} → ${bus.to.replace(", the last bus", "")}${bus.tomorrow ? ", tomorrow" : ""}`,
+        ramadan: r.day ? `Day ${r.day} · Iftar ${t.maghrib}` : r.daysToGo !== null ? `In ${r.daysToGo} days` : "",
+      });
     };
     tick();
     const id = setInterval(tick, 60000);
@@ -422,17 +430,9 @@ export function PeweExperience({
               {n.label}
             </a>
           ))}
-          <a className={styles.menuItem} href="/give" onClick={() => setMenuOpen(false)}>
-            Zakat &amp; Donation
-          </a>
           <a className={styles.menuItem} href="/erp/login">
             Sign in
           </a>
-          {contacts.map((c) => (
-            <span key={c.tel} className={`${styles.menuItem} ${styles.menuCall}`}>
-              <ContactLines contacts={[c]} />
-            </span>
-          ))}
         </nav>
       )}
 
@@ -469,7 +469,7 @@ export function PeweExperience({
                     .filter(Boolean)
                     .join(" · ") || "Konkan coast"}
                 </span>
-                {nextNamaz && <span className={styles.clockLine}>Next namaz · {nextNamaz}</span>}
+                {today && <span className={styles.clockLine}>Next namaz · {today.namaz}</span>}
                 <span className={styles.clockHint}>Change the hour</span>
               </button>
             )}
@@ -638,6 +638,36 @@ export function PeweExperience({
                   : "Drag to look around · Ctrl + scroll to zoom · click a name"}
               </p>
             )}
+            <nav className={styles.todayStrip} aria-label="Pewe today">
+              <a className={styles.todayPill} href="#today">
+                <b>{today?.namaz ?? "Namaz"}</b>
+                <span>next namaz</span>
+              </a>
+              <a className={styles.todayPill} href="#today">
+                <b>{today?.bus ?? "Lal Pari"}</b>
+                <span>next bus</span>
+              </a>
+              {clock?.tempC != null && (
+                <a className={styles.todayPill} href="#today">
+                  <b>{clock.tempC}°</b>
+                  <span>{clock.label || "Pewe now"}</span>
+                </a>
+              )}
+              {today?.ramadan && (
+                <a className={styles.todayPill} href="#today">
+                  <b>Ramadan</b>
+                  <span>{today.ramadan}</span>
+                </a>
+              )}
+              <a className={styles.todayPill} href="#today">
+                <b>Map</b>
+                <span>find Pewe</span>
+              </a>
+              <a className={styles.todayPill} href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
+                <b>News</b>
+                <span>Inquilab ↗</span>
+              </a>
+            </nav>
             {placesOpen && (
               <ul className={styles.placesList}>
                 {CARD_ORDER.map((id) => (
@@ -669,28 +699,86 @@ export function PeweExperience({
           </nav>
         </section>
 
-        {/* ------------------------------------------------ what we do */}
-        <section id="what" className={styles.section}>
+        {/* ------------------------------------------------ today */}
+        <section id="today" className={`${styles.section} ${styles.sectionAlt}`}>
           <div>
-            <p className={styles.eyebrow}>What the Society does · Hum kya karte hain</p>
-            <h2 className={styles.sectionTitle}>Three heads of work, one account book.</h2>
-            <p className={styles.text}>
-              The trust was set up for three things: to develop the village, to collect and distribute Zakat, and to
-              carry out welfare projects. Everything the Society does falls under one of them.
-            </p>
-            <ul className={styles.threeHeads}>
-              {THREE_HEADS.map((h) => (
-                <li key={h.key}>
-                  <a className={styles.threeHead} href={h.href}>
-                    <p className={styles.threeHeadHinglish}>{h.hinglish}</p>
-                    <h3 className={styles.threeHeadTitle}>{h.title}</h3>
-                    <p className={styles.threeHeadLine}>{h.line}</p>
-                    <p className={styles.threeHeadFigure}>{h.figure}</p>
-                    <p className={styles.threeHeadLabel}>{h.figureLabel}</p>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <p className={styles.eyebrow}>Pewe today · Aaj Pewe mein</p>
+            <h2 className={styles.sectionTitle}>Namaz, the bus, the map, the office.</h2>
+            <div className={styles.todayGrid}>
+              <div className={styles.todayCard}>
+                <NamazToday facts={styles.facts} title={styles.subTitle} />
+              </div>
+              <div className={styles.todayCard}>
+                <h3 className={styles.subTitle} style={{ marginTop: 36 }}>
+                  By Lal Pari, the ST bus
+                </h3>
+                {today && (
+                  <p style={{ margin: "6px 0 0", fontSize: 14, opacity: 0.75 }}>Next out of Pewe: {today.bus}</p>
+                )}
+                <dl className={styles.facts} style={{ marginTop: 12 }}>
+                  {BUS_TIMES.map((b) => (
+                    <div key={b.route}>
+                      <dt>{b.route}</dt>
+                      <dd>{b.times}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div className={styles.todayCard}>
+                <h3 className={styles.subTitle} style={{ marginTop: 36 }}>
+                  The office
+                </h3>
+                {contacts.map((c) => (
+                  <div key={c.tel} style={{ margin: "14px 0 0" }}>
+                    <a className={styles.bigPhone} href={c.tel}>
+                      {c.shown}
+                    </a>
+                    {c.wa && (
+                      <span style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                        <a className={styles.secondary} href={waLink(c.wa, WA_HELLO)} target="_blank" rel="noopener noreferrer">
+                          WhatsApp
+                        </a>
+                        <a className={styles.secondary} href={smsLink(c.wa, WA_HELLO)}>
+                          SMS
+                        </a>
+                      </span>
+                    )}
+                  </div>
+                ))}
+                <dl className={styles.facts} style={{ marginTop: 18 }}>
+                  <div>
+                    <dt>Address</dt>
+                    <dd>
+                      {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>News</dt>
+                    <dd>
+                      <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
+                        Inquilab, the daily ↗
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+              {draft && (
+                <ToFill
+                  title="Office details"
+                  asks={[
+                    "Office timings",
+                    "An email address, if the office has one",
+                    "The right PIN code: the old records say 415703, the bank statement says 415724",
+                  ]}
+                />
+              )}
+              </div>
+              <div className={styles.todayCard}>
+                <h3 className={styles.subTitle} style={{ marginTop: 36 }}>
+                  Pewe on the map
+                </h3>
+                <PeweMap />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -701,26 +789,28 @@ export function PeweExperience({
             <h2 className={styles.sectionTitle}>Three doors.</h2>
             <ul className={styles.doors}>
               <li>
+                <p className={styles.threeHeadHinglish}>Madad</p>
+                <h3 className={styles.doorTitle}>Ask for help</h3>
+                <p className={styles.doorLine}>
+                  For yourself or for someone else: a hospital bill, fees, a monthly stipend, a livelihood, an emergency. The
+                  office rings back.
+                </p>
+                <a className={styles.primary} href="/request">
+                  Ask for help
+                </a>
+              </li>
+              <li>
                 <p className={styles.threeHeadHinglish}>Dena</p>
                 <h3 className={styles.doorTitle}>Give</h3>
                 <p className={styles.doorLine}>
-                  Pay PSWS from your own bank or UPI, send the screenshot, and your numbered receipt comes on WhatsApp.
+                  Pay PSWS from your own bank, GPay or PhonePe, send the screenshot, and your numbered receipt comes on
+                  WhatsApp.
                 </p>
                 <a className={styles.primary} href="/give">
                   Zakat &amp; Donation
                 </a>
-                <a className={styles.doorMore} href="/request">
-                  Need help yourself? Ask PSWS →
-                </a>
-              </li>
-              <li>
-                <p className={styles.threeHeadHinglish}>Hisaab</p>
-                <h3 className={styles.doorTitle}>See the accounts</h3>
-                <p className={styles.doorLine}>
-                  Where the money goes, head by head, straight from the bank statement. Never a name.
-                </p>
-                <a className={styles.secondary} href="/accounts">
-                  The accounts
+                <a className={styles.doorMore} href="/accounts">
+                  Where the money goes →
                 </a>
               </li>
               <li>
@@ -773,76 +863,31 @@ export function PeweExperience({
           </div>
         </section>
 
-        {/* ------------------------------------------------ contact */}
-        <section id="contact" className={styles.section}>
-          <div className={styles.split}>
-            <div>
-              <p className={styles.eyebrow}>Contact · Sampark</p>
-              <h2 className={styles.sectionTitle}>Where to find us.</h2>
-              {contacts.map((c) => (
-                <div key={c.tel} style={{ margin: "0 0 18px" }}>
-                  <a className={styles.bigPhone} href={c.tel}>
-                    {c.shown}
+        {/* ------------------------------------------------ what we do */}
+        <section id="what" className={styles.section}>
+          <div>
+            <p className={styles.eyebrow}>What the Society does · Hum kya karte hain</p>
+            <h2 className={styles.sectionTitle}>Three heads of work, one account book.</h2>
+            <p className={styles.text}>
+              The trust was set up for three things: to develop the village, to collect and distribute Zakat, and to
+              carry out welfare projects. Everything the Society does falls under one of them.
+            </p>
+            <ul className={styles.threeHeads}>
+              {THREE_HEADS.map((h) => (
+                <li key={h.key}>
+                  <a className={styles.threeHead} href={h.href}>
+                    <p className={styles.threeHeadHinglish}>{h.hinglish}</p>
+                    <h3 className={styles.threeHeadTitle}>{h.title}</h3>
+                    <p className={styles.threeHeadLine}>{h.line}</p>
+                    <p className={styles.threeHeadFigure}>{h.figure}</p>
+                    <p className={styles.threeHeadLabel}>{h.figureLabel}</p>
                   </a>
-                  {c.wa && (
-                    <span style={{ display: "flex", gap: 10, marginTop: 10 }}>
-                      <a className={styles.secondary} href={waLink(c.wa, WA_HELLO)} target="_blank" rel="noopener noreferrer">
-                        WhatsApp
-                      </a>
-                      <a className={styles.secondary} href={smsLink(c.wa, WA_HELLO)}>
-                        SMS
-                      </a>
-                    </span>
-                  )}
-                </div>
+                </li>
               ))}
-              <dl className={styles.facts}>
-                <div>
-                  <dt>Address</dt>
-                  <dd>
-                    {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Members</dt>
-                  <dd>
-                    <a href="/erp">Members&rsquo; area →</a>
-                  </dd>
-                </div>
-              </dl>
-              <PeweMap />
-              <h3 className={styles.subTitle}>By Lal Pari, the ST bus</h3>
-              <dl className={styles.facts} style={{ marginTop: 12 }}>
-                {BUS_TIMES.map((b) => (
-                  <div key={b.route}>
-                    <dt>{b.route}</dt>
-                    <dd>{b.times}</dd>
-                  </div>
-                ))}
-              </dl>
-              <NamazToday facts={styles.facts} title={styles.subTitle} />
-              {draft && (
-                <ToFill
-                  title="Office details"
-                  asks={[
-                    "Office timings",
-                    "An email address, if the office has one",
-                    "The right PIN code: the old records say 415703, the bank statement says 415724",
-                  ]}
-                />
-              )}
-            </div>
-            <figure className={styles.figure}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/hero/hero-right.jpg"
-                alt="The side of the Community Building, with the forested hills of Pewe behind it"
-                loading="lazy"
-              />
-              <figcaption>The Community Building, with Pewe&rsquo;s hills behind it.</figcaption>
-            </figure>
+            </ul>
           </div>
         </section>
+
       </main>
 
       <footer className={styles.footer}>
@@ -871,30 +916,33 @@ export function PeweExperience({
           <nav className={styles.footerCols} aria-label="More">
             <div>
               <p className={styles.footerHead}>
-                The Society <span>Society</span>
+                Pewe today <span>Aaj Pewe mein</span>
               </p>
-              <a href="#about">Who we are</a>
-              <a href="#committee">The committee</a>
-              <a href="#accounts">Accounts</a>
-              <a href="#work">Our work</a>
+              <a href="#today">Namaz and the bus</a>
+              <a href="#today">The map and the office</a>
+              <a href="#latest">Notices</a>
+              <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
+                News · Inquilab ↗
+              </a>
             </div>
             <div>
               <p className={styles.footerHead}>
                 Take part <span>Saath dijiye</span>
               </p>
-              <a href="#zakat">Ask for help</a>
-              <a href="#give">Zakat &amp; Donation</a>
-              <a href="#notices">Notices</a>
-              <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
-                News · Inquilab ↗
-              </a>
-              <a href="#contact">Contact</a>
+              <a href="/request">Ask for help</a>
+              <a href="/give">Zakat &amp; Donation</a>
+              <a href="/give#how">Bank details and UPI</a>
+              <a href="/members">The members&rsquo; portal</a>
+              <a href="/erp/login">Sign in</a>
             </div>
             <div>
               <p className={styles.footerHead}>
-                Members <span>Members</span>
+                The Society <span>Society</span>
               </p>
-              <a href="/erp">Members&rsquo; area</a>
+              <a href="/about">Who we are</a>
+              <a href="/about#committee">The committee</a>
+              <a href="/works">Our work</a>
+              <a href="/accounts">Accounts</a>
               <a href="/minutes">Minutes</a>
             </div>
           </nav>

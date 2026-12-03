@@ -32,13 +32,14 @@ export function SiteFooter() {
         <nav className={pewe.footerCols} aria-label="More">
           <div>
             <p className={pewe.footerHead}>
-              The Society <span>Society</span>
+              Pewe today <span>Aaj Pewe mein</span>
             </p>
-            <a href="/">Pewe, the front page</a>
-            <a href="/about">Who we are</a>
-            <a href="/about#committee">The committee</a>
-            <a href="/works">Our work</a>
-            <a href="/accounts">Accounts</a>
+            <a href="/#today">Namaz and the bus</a>
+            <a href="/#today">The map and the office</a>
+            <a href="/#latest">Notices</a>
+            <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
+              News · Inquilab ↗
+            </a>
           </div>
           <div>
             <p className={pewe.footerHead}>
@@ -47,18 +48,18 @@ export function SiteFooter() {
             <a href="/request">Ask for help</a>
             <a href="/give">Zakat &amp; Donation</a>
             <a href="/give#how">Bank details and UPI</a>
-            <a href="/#latest">Notices</a>
-            <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
-              News · Inquilab ↗
-            </a>
-            <a href="/#contact">Contact</a>
+            <a href="/members">The members&rsquo; portal</a>
+            <a href="/erp/login">Sign in</a>
           </div>
           <div>
             <p className={pewe.footerHead}>
-              Members <span>Members</span>
+              The Society <span>Society</span>
             </p>
-            <a href="/members">The members&rsquo; portal</a>
-            <a href="/erp/login">Sign in</a>
+            <a href="/">Pewe, the front page</a>
+            <a href="/about">Who we are</a>
+            <a href="/about#committee">The committee</a>
+            <a href="/works">Our work</a>
+            <a href="/accounts">Accounts</a>
             <a href="/minutes">Minutes</a>
           </div>
         </nav>
