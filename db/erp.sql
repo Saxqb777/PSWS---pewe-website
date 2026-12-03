@@ -597,3 +597,10 @@ ALTER TABLE erp_money_in ADD COLUMN IF NOT EXISTS state text;
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS lang    text;
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS told_at timestamptz;
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS told_by integer REFERENCES erp_user(id);
+-- small settings the office keeps: the jamaat times at the village, by name (namaz_fajr, namaz_zuhr, ...)
+CREATE TABLE IF NOT EXISTS erp_setting (
+  key        text PRIMARY KEY,
+  value      text,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by integer REFERENCES erp_user(id)
+);

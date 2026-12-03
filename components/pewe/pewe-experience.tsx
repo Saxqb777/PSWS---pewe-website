@@ -1,7 +1,7 @@
 "use client";
 
 import { PeweMap } from "@/components/site/pewe-map";
-import { minutesNowIST, minutesOf, namazTimes, ramadan } from "@/lib/namaz";
+import { NO_JAMAAT, minutesNowIST, namazTimes, nextOfFive, ramadan, type Jamaat } from "@/lib/namaz";
 import { NamazToday } from "@/components/site/namaz";
 import { ContactLines, WA_HELLO, smsLink, waLink, type Contact } from "@/components/site/contact-links";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -88,11 +88,14 @@ export function PeweExperience({
   initialPlace = null,
   draft = false,
   contacts = [],
+  jamaat = NO_JAMAAT,
 }: {
   initialPlace?: PlaceId | null;
   draft?: boolean;
   /** the office's numbers, from the server */
   contacts?: Contact[];
+  /** the jamaat times the office keeps, from the server */
+  jamaat?: Jamaat;
 }) {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -118,11 +121,11 @@ export function PeweExperience({
     const tick = () => {
       const t = namazTimes();
       const minute = minutesNowIST();
-      const next = (["Fajr", "Zuhr", "Asr", "Maghrib", "Isha"] as const).map((n) => [n, t[n.toLowerCase() as "fajr" | "zuhr" | "asr" | "maghrib" | "isha"]] as const).find(([, time]) => minutesOf(time) > minute);
+      const next = nextOfFive(t, jamaat, minute);
       const bus = nextBus(minute);
       const r = ramadan();
       setToday({
-        namaz: next ? `${next[0]} ${next[1]}` : `Fajr ${t.fajr}`,
+        namaz: `${next.name} ${next.at}`,
         bus: `${bus.time} → ${bus.to.replace(", the last bus", "")}${bus.tomorrow ? ", tomorrow" : ""}`,
         ramadan: r.day ? `Day ${r.day} · Iftar ${t.maghrib}` : r.daysToGo !== null ? `In ${r.daysToGo} days` : "",
       });
@@ -130,7 +133,7 @@ export function PeweExperience({
     tick();
     const id = setInterval(tick, 60000);
     return () => clearInterval(id);
-  }, []);
+  }, [jamaat]);
   const [minutes, setMinutes] = useState<number | null>(null);
   const [coarse, setCoarse] = useState(false);
 
@@ -706,7 +709,7 @@ export function PeweExperience({
             <h2 className={styles.sectionTitle}>Namaz, the bus, the map, the office.</h2>
             <div className={styles.todayGrid}>
               <div className={styles.todayCard}>
-                <NamazToday facts={styles.facts} title={styles.subTitle} />
+                <NamazToday facts={styles.facts} title={styles.subTitle} jamaat={jamaat} />
               </div>
               <div className={styles.todayCard}>
                 <h3 className={styles.subTitle} style={{ marginTop: 36 }}>

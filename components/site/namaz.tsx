@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { minutesNowIST, minutesOf, namazTimes, ramadan, type NamazTimes, type Ramadan } from "@/lib/namaz";
+import { NO_JAMAAT, minutesNowIST, minutesOf, namazTimes, ramadan, todaysFive, type Jamaat, type NamazTimes, type Ramadan } from "@/lib/namaz";
 import pewe from "@/components/pewe/pewe.module.css";
 
 /**
@@ -10,7 +10,7 @@ import pewe from "@/components/pewe/pewe.module.css";
  * Iftar. Worked out on the phone from the sun, so it is right every day,
  * and it refreshes itself every minute.
  */
-export function NamazToday({ facts = pewe.facts, title = pewe.subTitle }: { facts?: string; title?: string }) {
+export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat = NO_JAMAAT }: { facts?: string; title?: string; jamaat?: Jamaat }) {
   const [now, setNow] = useState<{ t: NamazTimes; r: Ramadan; minute: number } | null>(null);
   useEffect(() => {
     const tick = () => setNow({ t: namazTimes(), r: ramadan(), minute: minutesNowIST() });
@@ -20,16 +20,10 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle }: { fact
   }, []);
   if (!now) return null;
   const { t, r, minute } = now;
-  const rows: [string, string][] = [
-    ["Fajr", t.fajr],
-    ["Sunrise", t.sunrise],
-    ["Zuhr", t.zuhr],
-    ["Asr", `${t.asr} · Shafi ${t.asrShafi}`],
-    ["Maghrib", t.maghrib],
-    ["Isha", t.isha],
-  ];
-  // the next one today, so the eye finds it
-  const next = rows.find(([name, time]) => name !== "Sunrise" && minutesOf(time) > minute)?.[0] ?? null;
+  const five = todaysFive(t, jamaat);
+  // the next one today, by the time the village stands, so the eye finds it
+  const next = five.find((x) => minutesOf(x.at) > minute)?.name ?? null;
+  const anyJamaat = five.some((x) => x.jamaat);
   const left = (to: string) => {
     const d = minutesOf(to) - minute;
     if (d <= 0) return null;
@@ -40,14 +34,36 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle }: { fact
       <h3 className={title} style={{ marginTop: 36 }}>
         Namaz today in Pewe
       </h3>
-      <p style={{ margin: "6px 0 0", fontSize: 14, opacity: 0.75 }}>{r.hijri}</p>
+      <p style={{ margin: "6px 0 0", fontSize: 14, opacity: 0.75 }}>
+        {r.hijri}
+        {anyJamaat ? " · jamaat as the board says, start as the sun says" : ""}
+      </p>
       <dl className={facts} style={{ marginTop: 12 }}>
-        {rows.map(([name, time]) => (
-          <div key={name}>
-            <dt>{name}{name === next ? " · next" : ""}</dt>
-            <dd style={name === next ? { fontWeight: 600 } : undefined}>{time}</dd>
+        {five.map((x) => (
+          <div key={x.name}>
+            <dt>
+              {x.name}
+              {x.name === next ? " · next" : ""}
+            </dt>
+            <dd style={x.name === next ? { fontWeight: 600 } : undefined}>
+              {x.at}
+              {x.jamaat && <span style={{ opacity: 0.7, fontWeight: 400 }}> · starts {x.starts}</span>}
+              {x.name === "Asr" && <span style={{ opacity: 0.7, fontWeight: 400 }}> · Shafi {t.asrShafi}</span>}
+            </dd>
+            {x.name === "Fajr" && (
+              <>
+                <dt style={{ marginTop: 8 }}>Sunrise</dt>
+                <dd>{t.sunrise}</dd>
+              </>
+            )}
           </div>
         ))}
+        {jamaat.jumuah && (
+          <div>
+            <dt>Jumu&rsquo;ah</dt>
+            <dd>{jamaat.jumuah}</dd>
+          </div>
+        )}
         {r.day ? (
           <>
             <div>

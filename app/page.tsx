@@ -5,6 +5,7 @@ import { PREVIEW_COOKIE, expectedPreviewDigest, isPublicLaunch } from "@/lib/pre
 import { SOCIETY } from "@/lib/site";
 import { PeweExperience } from "@/components/pewe/pewe-experience";
 import { officeContacts } from "@/lib/erp/contacts";
+import { jamaatTimes } from "@/lib/erp/jamaat";
 import { Holding } from "@/components/pewe/holding";
 import { PLACE_BY_ID, type PlaceId } from "@/components/pewe/places";
 
@@ -92,7 +93,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <>
       {isPublicLaunch() && <Structured />}
       {/* until launch, the page also lists what the office still has to fill in */}
-      <PeweExperience initialPlace={initial} draft={!isPublicLaunch()} contacts={officeContacts()} />
+      <PeweExperience initialPlace={initial} draft={!isPublicLaunch()} contacts={officeContacts()} jamaat={await jamaatTimes()} />
     </>
   );
 }

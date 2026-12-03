@@ -147,3 +147,29 @@ export function minutesOf(t: string): number {
   const h = (Number(m[1]) % 12) + (m[3] === "pm" ? 12 : 0);
   return h * 60 + Number(m[2]);
 }
+
+/* ------------------------------------------------------------------ the jamaat, as the board says */
+
+export const JAMAAT_NAMES = ["fajr", "zuhr", "asr", "maghrib", "isha", "jumuah"] as const;
+export type JamaatName = (typeof JAMAAT_NAMES)[number];
+/** The jamaat times the office keeps, "5:55 am"; null means "as the sun says". */
+export type Jamaat = Record<JamaatName, string | null>;
+export const NO_JAMAAT: Jamaat = { fajr: null, zuhr: null, asr: null, maghrib: null, isha: null, jumuah: null };
+
+/** The five of the day with the time the village actually stands: the jamaat where the board gives one, else the start. */
+export function todaysFive(t: NamazTimes, j: Jamaat = NO_JAMAAT): { name: string; at: string; starts: string; jamaat: boolean }[] {
+  const five = [
+    ["Fajr", "fajr", t.fajr],
+    ["Zuhr", "zuhr", t.zuhr],
+    ["Asr", "asr", t.asr],
+    ["Maghrib", "maghrib", t.maghrib],
+    ["Isha", "isha", t.isha],
+  ] as const;
+  return five.map(([name, key, starts]) => ({ name, at: j[key] ?? starts, starts, jamaat: !!j[key] }));
+}
+
+/** The next of the five after this minute, or Fajr for tomorrow. */
+export function nextOfFive(t: NamazTimes, j: Jamaat = NO_JAMAAT, minute = minutesNowIST()): { name: string; at: string } {
+  const five = todaysFive(t, j);
+  return five.find((x) => minutesOf(x.at) > minute) ?? five[0];
+}
