@@ -62,8 +62,9 @@ function asrAltitude(dayOfYear: number, n: number): number {
   return deg(Math.atan(1 / (n + Math.tan(rad(noonZenith)))));
 }
 
+/** Minutes after midnight as "5:35 am". The timetable's own rounding: a time is cut to the minute, not rounded up. */
 const clock = (minutes: number) => {
-  const m = Math.round(minutes);
+  const m = Math.floor(minutes + 1e-6);
   const h = Math.floor(m / 60) % 24;
   const mm = m % 60;
   const h12 = h % 12 === 0 ? 12 : h % 12;
@@ -82,7 +83,8 @@ export function namazTimes(dayOfYear = dayOfYearIST()): NamazTimes {
   return {
     fajr: clock(timeAt(dayOfYear, -18, false)),
     sunrise: clock(timeAt(dayOfYear, -0.833, false)),
-    zuhr: clock(solarNoon(dayOfYear)),
+    // Zuhr once the sun has passed its height: the next whole minute after noon
+    zuhr: clock(Math.ceil(solarNoon(dayOfYear) - 1e-6)),
     asr: clock(timeAt(dayOfYear, asrAltitude(dayOfYear, 2), true)),
     asrShafi: clock(timeAt(dayOfYear, asrAltitude(dayOfYear, 1), true)),
     maghrib: clock(timeAt(dayOfYear, -0.833, true) + 3),

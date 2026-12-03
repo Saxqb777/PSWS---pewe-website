@@ -44,7 +44,7 @@ export const WORKS: Work[] = COMPLETED_WORKS.map((w) => ({ ...w, place: PLACE[w.
 /** The Lal Pari, the red ST bus, as the office gave it on 30 Nov 2026. Buses via Pangari halt there for the night. */
 export const BUS_TIMES: { route: string; times: string }[] = [
   { route: "Pewe → Chiplun", times: "7:45 am" },
-  { route: "Chiplun → Pewe", times: "4:00 pm, reaches Pewe 6:30 pm, then on to Pangari" },
+  { route: "Chiplun → Pewe", times: "4:00 pm, reaches Pewe 6:00 pm, then on to Pangari" },
   { route: "Pewe → Tali / Guhagar", times: "7:10 am · 10:10 am · 12:00 pm via Pangari · 2:15 pm · 5:00 pm via Pangari" },
   { route: "Guhagar → Pewe", times: "9:00 am · 11:00 am · 1:00 pm · 4:00 pm · 6:30 pm, night halt at Pangari" },
   { route: "Pewe → Pangari", times: "7:45 pm, the last bus, halts there" },
