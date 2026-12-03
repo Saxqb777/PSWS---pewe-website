@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { SOCIETY } from "@/lib/site";
 import { LANGS, LANG_NAMES, RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
 import { Door } from "@/components/site/door";
 import { RequestForm } from "@/components/site/request-form";
+import { ContactLines } from "@/components/site/contact-links";
+import { officeContacts } from "@/lib/erp/contacts";
 import pewe from "@/components/pewe/pewe.module.css";
 import d from "@/components/site/door.module.css";
 
@@ -21,6 +22,8 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
   const sent = sp.sent === "1";
   const lang: Lang = isLang(sp.lang) ? sp.lang : "en";
   const t = TEXT[lang];
+  const contacts = officeContacts();
+  const hello = "Assalamu alaikum. I want to ask PSWS for help.";
   const langs = (
     <nav className={d.langs} aria-label="Language">
       {LANGS.map((l) => (
@@ -48,7 +51,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
               <b>{t.received}</b> {t.receivedLine}
             </p>
             <p className={d.small}>
-              {t.urgent} <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>.
+              {t.urgent} <ContactLines contacts={contacts} text={hello} />
             </p>
             <p className={d.small}>
               <a href={`/request?lang=${lang}`}>{t.another}</a> · <a href="/">{t.back}</a>
@@ -82,7 +85,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
         </div>
       </dl>
       <p className={d.small}>
-        {t.orCall} <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>.
+        {t.orCall} <ContactLines contacts={contacts} text={hello} />
       </p>
     </Door>
   );

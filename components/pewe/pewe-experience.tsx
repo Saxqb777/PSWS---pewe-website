@@ -1,5 +1,8 @@
 "use client";
 
+import { minutesNowIST, minutesOf, namazTimes } from "@/lib/namaz";
+import { NamazToday } from "@/components/site/namaz";
+import { ContactLines, WA_HELLO, smsLink, waLink, type Contact } from "@/components/site/contact-links";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SOCIETY } from "@/lib/site";
 import type { PeweEngine, ClockInfo } from "./engine/engine";
@@ -80,9 +83,12 @@ const fmt = (m: number) => {
 export function PeweExperience({
   initialPlace = null,
   draft = false,
+  contacts = [],
 }: {
   initialPlace?: PlaceId | null;
   draft?: boolean;
+  /** the office's numbers, from the server */
+  contacts?: Contact[];
 }) {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -102,6 +108,19 @@ export function PeweExperience({
   const [tourP, setTourP] = useState(0);
   const [clock, setClock] = useState<ClockInfo | null>(null);
   const [timeOpen, setTimeOpen] = useState(false);
+  // the next namaz in Pewe, on the clock card; worked out here, refreshed each minute
+  const [nextNamaz, setNextNamaz] = useState<string | null>(null);
+  useEffect(() => {
+    const tick = () => {
+      const t = namazTimes();
+      const minute = minutesNowIST();
+      const next = (["Fajr", "Zuhr", "Asr", "Maghrib", "Isha"] as const).map((n) => [n, t[n.toLowerCase() as "fajr" | "zuhr" | "asr" | "maghrib" | "isha"]] as const).find(([, time]) => minutesOf(time) > minute);
+      setNextNamaz(next ? `${next[0]} ${next[1]}` : `Fajr ${t.fajr}`);
+    };
+    tick();
+    const id = setInterval(tick, 60000);
+    return () => clearInterval(id);
+  }, []);
   const [minutes, setMinutes] = useState<number | null>(null);
   const [coarse, setCoarse] = useState(false);
 
@@ -400,9 +419,11 @@ export function PeweExperience({
           <a className={styles.menuItem} href="/erp/login">
             Sign in
           </a>
-          <a className={`${styles.menuItem} ${styles.menuCall}`} href={SOCIETY.phoneHref}>
-            Call the office · {SOCIETY.phone}
-          </a>
+          {contacts.map((c) => (
+            <span key={c.tel} className={`${styles.menuItem} ${styles.menuCall}`}>
+              <ContactLines contacts={[c]} />
+            </span>
+          ))}
         </nav>
       )}
 
@@ -439,6 +460,7 @@ export function PeweExperience({
                     .filter(Boolean)
                     .join(" · ") || "Konkan coast"}
                 </span>
+                {nextNamaz && <span className={styles.clockLine}>Next namaz · {nextNamaz}</span>}
                 <span className={styles.clockHint}>Change the hour</span>
               </button>
             )}
@@ -748,9 +770,23 @@ export function PeweExperience({
             <div>
               <p className={styles.eyebrow}>Contact · Sampark</p>
               <h2 className={styles.sectionTitle}>Where to find us.</h2>
-              <a className={styles.bigPhone} href={SOCIETY.phoneHref}>
-                {SOCIETY.phone}
-              </a>
+              {contacts.map((c) => (
+                <div key={c.tel} style={{ margin: "0 0 18px" }}>
+                  <a className={styles.bigPhone} href={c.tel}>
+                    {c.shown}
+                  </a>
+                  {c.wa && (
+                    <span style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                      <a className={styles.secondary} href={waLink(c.wa, WA_HELLO)} target="_blank" rel="noopener noreferrer">
+                        WhatsApp
+                      </a>
+                      <a className={styles.secondary} href={smsLink(c.wa, WA_HELLO)}>
+                        SMS
+                      </a>
+                    </span>
+                  )}
+                </div>
+              ))}
               <dl className={styles.facts}>
                 <div>
                   <dt>Address</dt>
@@ -774,6 +810,7 @@ export function PeweExperience({
                   </div>
                 ))}
               </dl>
+              <NamazToday facts={styles.facts} title={styles.subTitle} />
               {draft && (
                 <ToFill
                   title="Office details"
@@ -814,7 +851,7 @@ export function PeweExperience({
             <p className={styles.footerSmall}>
               {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
               <br />
-              <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>
+              <ContactLines contacts={contacts} />
             </p>
             <p className={styles.footerSmall}>
               Public Trust Reg. {SOCIETY.registrationNo} · Society Reg. {SOCIETY.societyRegNo} · Est.{" "}

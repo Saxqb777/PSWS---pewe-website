@@ -37,7 +37,7 @@ export function RequestForm({ lang }: { lang: Lang }) {
         <input name="name" autoComplete={me ? "name" : "off"} maxLength={80} />
       </Field>
       <Field label={me ? t.yourMobile : t.theirMobile} hint={me ? t.ringsThis : t.optional} name="phone">
-        <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} placeholder="98123 45678" />
+        <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} />
       </Field>
       <PlaceField t={t} me={me} />
       {!me && (
@@ -46,7 +46,7 @@ export function RequestForm({ lang }: { lang: Lang }) {
             <input name="by_name" autoComplete="name" maxLength={80} />
           </Field>
           <Field label={t.yourMobile} hint={t.ringsYou} name="by_phone">
-            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="98123 45678" />
+            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="tel" />
           </Field>
         </>
       )}
@@ -150,7 +150,6 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
               name="place"
               autoComplete="off"
               maxLength={120}
-              placeholder={india ? "Kasba, Sangmeshwar, Ratnagiri" : ""}
               style={{ flex: "1 1 auto", minWidth: 0 }}
             />
           )}
@@ -170,7 +169,7 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
         {/* what the list gave goes as the place; "Other" opens the box instead */}
         {fromList && pick !== "other" && <input type="hidden" name="place" value={pick} />}
         {fromList && pick === "other" && (
-          <input name="place" autoComplete="off" maxLength={120} placeholder="Kasba, Sangmeshwar, Ratnagiri" style={{ marginTop: 8 }} autoFocus />
+          <input name="place" autoComplete="off" maxLength={120} style={{ marginTop: 8 }} autoFocus />
         )}
       </Field>
     </>
@@ -188,7 +187,7 @@ export function PayTo({
   return (
     <>
       <Field label={t.payTo} hint={t.payToHint} name="pay_to" wide>
-        <input name="pay_to" autoComplete="off" maxLength={120} defaultValue={initial?.pay_to ?? ""} placeholder="Chhatrapati Shivaji Maharaj University" />
+        <input name="pay_to" autoComplete="off" maxLength={120} defaultValue={initial?.pay_to ?? ""} />
       </Field>
       <Field label={t.account} hint={t.accountHint} name="pay_account">
         <input name="pay_account" inputMode="numeric" autoComplete="off" maxLength={24} defaultValue={initial?.pay_account ?? ""} />
@@ -200,7 +199,7 @@ export function PayTo({
   );
 }
 
-/** Up to three papers, a photo or a PDF each: the fee letter or hospital bill, the 7/12 extract, Aadhaar. */
+/** Up to three papers, a photo or a PDF each: the fee letter or hospital bill, Aadhaar, a prescription. */
 export function Papers({ t = TEXT.en }: { t?: RequestText }) {
   const [shown, setShown] = useState(1);
   const words = { add: t.addFile, another: t.chooseAnother, remove: t.remove, readying: t.readying, bad: t.eFile, big: t.eBig };

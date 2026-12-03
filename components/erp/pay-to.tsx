@@ -1,8 +1,10 @@
 import { isDemo } from "@/lib/erp/auth";
 import { readerOn } from "@/lib/erp/screenshot";
 import { BankBox } from "./bank-box";
-import { bankDetails, shareText, upiId } from "@/lib/erp/bank";
+import { bankDetails, shareText, upiId, upiLinks } from "@/lib/erp/bank";
+import { UpiButtons } from "./upi-buttons";
 import p from "./portal.module.css";
+import styles from "./erp.module.css";
 
 export async function PayTo() {
   const upi = upiId();
@@ -26,8 +28,8 @@ export async function PayTo() {
                 {bank && <BankBox bank={bank} share={shareText(bank)} />}
                 {upi && (
                   <>
-                    <p>{bank ? "Or from GPay or PhonePe:" : "Pay PSWS from your own GPay or PhonePe:"}</p>
-                    <p className={p.payId}>{upi}</p>
+                    <p>{bank ? "Or from GPay or PhonePe, one tap:" : "Pay PSWS from your own GPay or PhonePe, one tap:"}</p>
+                    <UpiButtons upi={upi} links={upiLinks(upi)} btnClass={styles.btn} quietClass={styles.btnQuiet} copyClass={p.copy} />
                   </>
                 )}
                 <p className={p.payRule}>PSWS never asks you to pay into a person&apos;s account.</p>

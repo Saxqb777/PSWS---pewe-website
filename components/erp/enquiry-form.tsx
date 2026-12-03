@@ -23,7 +23,7 @@ export function EnquiryForm() {
         <input name="name" autoComplete="off" maxLength={80} />
       </Field>
       <Field label="Their mobile" hint={me ? "The office rings this number" : "Optional"} name="phone">
-        <input name="phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="98123 45678" />
+        <input name="phone" type="tel" inputMode="numeric" autoComplete="off" />
       </Field>
       <PlaceField me={me} />
       {!me && (
@@ -32,7 +32,7 @@ export function EnquiryForm() {
             <input name="by_name" autoComplete="off" maxLength={80} />
           </Field>
           <Field label="Their mobile" hint="The office rings this number" name="by_phone">
-            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="98123 45678" />
+            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="off" />
           </Field>
         </>
       )}

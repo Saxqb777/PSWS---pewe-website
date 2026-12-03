@@ -1,5 +1,7 @@
 import { SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
+import { ContactLines } from "@/components/site/contact-links";
+import { officeContacts } from "@/lib/erp/contacts";
 import pewe from "@/components/pewe/pewe.module.css";
 
 /** The front page's footer, pointing at the pages. */
@@ -21,7 +23,7 @@ export function SiteFooter() {
           <p className={pewe.footerSmall}>
             {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
             <br />
-            <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>
+            <ContactLines contacts={officeContacts()} />
           </p>
           <p className={pewe.footerSmall}>
             Public Trust Reg. {SOCIETY.registrationNo} · Society Reg. {SOCIETY.societyRegNo} · Est. {SOCIETY.foundedYear}

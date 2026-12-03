@@ -1,8 +1,11 @@
 import { SOCIETY } from "@/lib/site";
+import { ContactLines } from "@/components/site/contact-links";
+import { officeContacts } from "@/lib/erp/contacts";
+import { UpiButtons } from "@/components/erp/upi-buttons";
 import { IMPACT, STATEMENT } from "@/lib/record";
 import { WORKS, ZAKAT_HEADS } from "@/components/pewe/content";
 import { SLAB_ROWS, NOT_COVERED } from "@/lib/erp/zakat";
-import { bankDetails, officeWhatsApp, upiId, whatsAppHref } from "@/lib/erp/bank";
+import { bankDetails, officeWhatsApp, upiId, upiLinks, whatsAppHref } from "@/lib/erp/bank";
 import { Receipt } from "@/components/site/receipt";
 import { Copy } from "@/components/site/copy";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -45,6 +48,7 @@ export default function GivePage() {
   const bank = bankDetails();
   const upi = upiId();
   const wa = officeWhatsApp();
+  const contacts = officeContacts();
   const waText = `Assalamu alaikum. I have sent a contribution to PSWS. Here is the screenshot. Name: ____  For: Zakat / Donation / Village Work`;
 
   return (
@@ -141,9 +145,16 @@ export default function GivePage() {
                 </span>
               </li>
             </ol>
-            <a className={pewe.primary} href={SOCIETY.phoneHref} style={{ marginTop: 28 }}>
-              Ask the office for help · {SOCIETY.phone}
-            </a>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
+              <a className={pewe.primary} href="/request">
+                Ask for help
+              </a>
+              {contacts[0]?.wa && (
+                <a className={pewe.secondary} href={whatsAppHref(contacts[0].wa, "Assalamu alaikum. I want to ask PSWS for help.")} target="_blank" rel="noopener noreferrer">
+                  WhatsApp the office
+                </a>
+              )}
+            </div>
           </div>
           <div>
             <ul className={pewe.heads} style={{ marginTop: 0 }}>
@@ -262,9 +273,13 @@ export default function GivePage() {
                 </dl>
               ) : (
                 <p className={p.bankAsk}>
-                  Ask the office for the account details on WhatsApp or by phone at{" "}
-                  <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>.
+                  Ask the office for the account details: <ContactLines contacts={contacts} text="Assalamu alaikum. Please send me PSWS's bank details." />.
                 </p>
+              )}
+              {upi && (
+                <div style={{ margin: "18px 0 6px" }}>
+                  <UpiButtons upi={upi} links={upiLinks(upi)} btnClass={pewe.primary} quietClass={pewe.secondary} copyClass={p.copy} />
+                </div>
               )}
               <p className={p.bankRule}>
                 <b>From an Indian bank account or UPI only.</b> PSWS cannot take money from a foreign bank account.

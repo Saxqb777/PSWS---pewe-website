@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { SOCIETY } from "@/lib/site";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "./pages.module.css";
+import { ContactLines, type Contact } from "./contact-links";
 
 /** The pages of the book, in order. The front page is the cover. */
 export const PAGES = [
@@ -29,7 +30,7 @@ export function pageIndex(pathname: string): number {
 }
 
 /** The same bar as the front page, pointing at the pages instead of the sections. */
-export function SiteBar() {
+export function SiteBar({ contacts = [] }: { contacts?: Contact[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const on = (href: string) => (pathname === href ? p.navOn : "");
@@ -86,9 +87,11 @@ export function SiteBar() {
           <a className={pewe.menuItem} href="/erp/login">
             Sign in
           </a>
-          <a className={`${pewe.menuItem} ${pewe.menuCall}`} href={SOCIETY.phoneHref}>
-            Call the office · {SOCIETY.phone}
-          </a>
+          {contacts.map((c) => (
+            <span key={c.tel} className={`${pewe.menuItem} ${pewe.menuCall}`}>
+              <ContactLines contacts={[c]} />
+            </span>
+          ))}
         </nav>
       )}
 

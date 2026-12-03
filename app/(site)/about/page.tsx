@@ -1,4 +1,7 @@
 import { Seal } from "@/components/seal";
+import { NamazToday } from "@/components/site/namaz";
+import { ContactLines, WA_HELLO, smsLink, waLink } from "@/components/site/contact-links";
+import { officeContacts } from "@/lib/erp/contacts";
 import { SOCIETY } from "@/lib/site";
 import { BUS_TIMES, COMMITTEE, THREE_HEADS } from "@/components/pewe/content";
 import { STATEMENT } from "@/lib/record";
@@ -38,6 +41,7 @@ const RULES = [
 ];
 
 export default function AboutPage() {
+  const contacts = officeContacts();
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
@@ -99,7 +103,7 @@ export default function AboutPage() {
               <div>
                 <dt>Office</dt>
                 <dd>
-                  <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>
+                  <ContactLines contacts={contacts} />
                 </dd>
               </div>
               <div>
@@ -212,9 +216,23 @@ export default function AboutPage() {
           <div>
             <p className={pewe.eyebrow}>Contact · Sampark</p>
             <h2 className={pewe.sectionTitle}>Where to find us.</h2>
-            <a className={pewe.bigPhone} href={SOCIETY.phoneHref}>
-              {SOCIETY.phone}
-            </a>
+            {contacts.map((c) => (
+              <div key={c.tel} style={{ margin: "0 0 18px" }}>
+                <a className={pewe.bigPhone} href={c.tel}>
+                  {c.shown}
+                </a>
+                {c.wa && (
+                  <span style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                    <a className={pewe.secondary} href={waLink(c.wa, WA_HELLO)} target="_blank" rel="noopener noreferrer">
+                      WhatsApp
+                    </a>
+                    <a className={pewe.secondary} href={smsLink(c.wa, WA_HELLO)}>
+                      SMS
+                    </a>
+                  </span>
+                )}
+              </div>
+            ))}
             <dl className={pewe.facts}>
               <div>
                 <dt>Address</dt>
@@ -238,6 +256,7 @@ export default function AboutPage() {
                 </div>
               ))}
             </dl>
+            <NamazToday />
           </div>
           <figure className={pewe.figure}>
             {/* eslint-disable-next-line @next/next/no-img-element */}

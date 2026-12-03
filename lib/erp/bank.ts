@@ -24,6 +24,16 @@ export function bankDetails(): BankDetails | null {
 
 export const upiId = () => process.env.PSWS_UPI_ID?.trim() || null;
 
+/**
+ * One-tap links to pay PSWS's UPI ID: GPay and PhonePe by their own schemes,
+ * and the plain upi:// link that any UPI app answers. No amount: the giver
+ * types it in the app. The payee name is the Society's.
+ */
+export function upiLinks(upi: string): { gpay: string; phonepe: string; any: string } {
+  const q = new URLSearchParams({ pa: upi, pn: "Pewe Social Welfare Society", cu: "INR", tn: "PSWS" }).toString();
+  return { gpay: `tez://upi/pay?${q}`, phonepe: `phonepe://pay?${q}`, any: `upi://pay?${q}` };
+}
+
 /** The details as the committee sends them on WhatsApp. */
 export function shareText(b: BankDetails): string {
   return [
