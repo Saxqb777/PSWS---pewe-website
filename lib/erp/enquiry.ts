@@ -28,7 +28,8 @@ export const OPEN_STATUSES: EnquiryStatus[] = ["waiting", "approved"];
 
 export interface EnquiryFields {
   name: string;
-  phone: string;
+  /** the person's own mobile; optional when someone else wrote in for them */
+  phone: string | null;
   place: string | null;
   by_name: string | null;
   by_phone: string | null;
@@ -68,10 +69,13 @@ export interface Enquiry extends EnquiryFields {
 /** The address, hashed: enough to slow a flood down, never enough to say who. */
 export const ipHash = (ip: string | null) => (ip ? createHash("sha256").update(ip).digest("hex").slice(0, 32) : null);
 
+/** The number the office rings: the person's own, or the writer's. */
+export const ringNumber = (e: { phone: string | null; by_phone: string | null }) => e.phone ?? e.by_phone;
+
 /** Three from one number, or twelve from one address, in a day: the office has heard. */
-export async function tooMany(phone: string, ip: string | null): Promise<boolean> {
+export async function tooMany(phone: string | null, ip: string | null): Promise<boolean> {
   const rows = await db()`
-    SELECT count(*) FILTER (WHERE phone = ${phone}) AS by_phone,
+    SELECT count(*) FILTER (WHERE ${phone}::text IS NOT NULL AND (phone = ${phone} OR by_phone = ${phone})) AS by_phone,
            count(*) FILTER (WHERE ${ip}::text IS NOT NULL AND ip_hash = ${ip}) AS by_ip
     FROM erp_enquiry WHERE created_at > now() - interval '1 day' AND source = 'website'`;
   return num(rows[0].by_phone) >= 3 || num(rows[0].by_ip) >= 12;
@@ -113,7 +117,7 @@ const SELECT = `
          e.asked_paise, e.approved_paise, e.status, e.source, e.created_at, e.called_at, e.call_note, e.decided_at,
          e.decision_note, e.closed_at, e.close_note,
          cu.name AS created_by_name, ku.name AS called_by_name, du.name AS decided_by_name, xu.name AS closed_by_name,
-         (SELECT count(*) FROM erp_enquiry o WHERE o.phone = e.phone AND o.id <> e.id) AS asked_before,
+         (SELECT count(*) FROM erp_enquiry o WHERE o.id <> e.id AND coalesce(o.phone, o.by_phone) = coalesce(e.phone, e.by_phone)) AS asked_before,
          (SELECT count(*) FROM erp_file f WHERE f.enquiry_id = e.id AND f.removed_at IS NULL) AS photos,
          (SELECT json_build_object('id', m.id, 'voucher_no', m.voucher_no, 'amount_paise', m.amount_paise)
             FROM erp_money_out m WHERE m.enquiry_id = e.id AND m.cancelled_at IS NULL ORDER BY m.id DESC LIMIT 1) AS voucher

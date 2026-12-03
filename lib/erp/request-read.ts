@@ -11,13 +11,16 @@ export async function readRequest(data: FormData, office = false): Promise<{ f: 
   const errors: Record<string, string> = {};
   const name = clean(data.get("name"), 80);
   if (!name) errors.name = forElse ? "Their name, please." : "Your name, please. (Aapka naam)";
+  // the number the office rings: the person's own, or, written in for someone else, the writer's
   const phone = normalPhone(data.get("phone"));
-  if (!phone) errors.phone = "A mobile number the office can ring, e.g. 98123 45678.";
+  if (!forElse && !phone) errors.phone = "A mobile number the office can ring, e.g. 98123 45678.";
+  if (forElse && String(data.get("phone") ?? "").trim() && !phone) errors.phone = "That does not look like a mobile number.";
   const place = clean(data.get("place"), 120);
   if (!place) errors.place = "Village, taluka and district. (Gaon, taluka, zilla)";
   const by_name = forElse ? clean(data.get("by_name"), 80) : null;
   if (forElse && !by_name) errors.by_name = office ? "Who wrote in or came?" : "Your own name, so the office knows who wrote in.";
   const by_phone = forElse ? normalPhone(data.get("by_phone")) : null;
+  if (forElse && !by_phone) errors.by_phone = "Your mobile, so the office can ring you. (Aapka number)";
   const kind = data.get("kind");
   if (!isKey(KINDS, kind)) errors.kind = "Pick what the help is for. (Kis cheez ke liye?)";
   const details = cleanLong(data.get("details"), 2000);
@@ -36,7 +39,7 @@ export async function readRequest(data: FormData, office = false): Promise<{ f: 
   return {
     f: {
       name: name ?? "",
-      phone: phone ?? "",
+      phone,
       place,
       by_name,
       by_phone,

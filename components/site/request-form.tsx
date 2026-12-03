@@ -27,7 +27,7 @@ export function RequestForm() {
       <Field label={me ? "Your name" : "Their name"} name="name" wide>
         <input name="name" autoComplete={me ? "name" : "off"} maxLength={80} />
       </Field>
-      <Field label={me ? "Your mobile" : "Their mobile"} hint="The office rings this number" name="phone">
+      <Field label={me ? "Your mobile" : "Their mobile"} hint={me ? "The office rings this number" : "Optional"} name="phone">
         <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} placeholder="98123 45678" />
       </Field>
       <PlaceField />
@@ -36,8 +36,8 @@ export function RequestForm() {
           <Field label="Your name" hint="Who is writing in" name="by_name">
             <input name="by_name" autoComplete="name" maxLength={80} />
           </Field>
-          <Field label="Your mobile" hint="Optional" name="by_phone">
-            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="tel" />
+          <Field label="Your mobile" hint="The office rings you" name="by_phone">
+            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="98123 45678" />
           </Field>
         </>
       )}

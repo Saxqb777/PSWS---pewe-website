@@ -22,7 +22,7 @@ export function EnquiryForm() {
       <Field label="Name of the person needing help" hint="Jinke liye madad" name="name" wide>
         <input name="name" autoComplete="off" maxLength={80} />
       </Field>
-      <Field label="Their mobile" hint="The office rings this number" name="phone">
+      <Field label="Their mobile" hint={me ? "The office rings this number" : "Optional"} name="phone">
         <input name="phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="98123 45678" />
       </Field>
       <PlaceField />
@@ -31,8 +31,8 @@ export function EnquiryForm() {
           <Field label="Who wrote in or came" hint="The mediator" name="by_name">
             <input name="by_name" autoComplete="off" maxLength={80} />
           </Field>
-          <Field label="Their mobile" hint="Optional" name="by_phone">
-            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="off" />
+          <Field label="Their mobile" hint="The office rings this number" name="by_phone">
+            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="98123 45678" />
           </Field>
         </>
       )}

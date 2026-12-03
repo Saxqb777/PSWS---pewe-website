@@ -19,7 +19,7 @@ export async function sendRequest(_: FormState, data: FormData): Promise<FormSta
   if (Object.keys(errors).length) return { errors };
 
   const ip = ipHash((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null);
-  if (await tooMany(f.phone, ip))
+  if (await tooMany(f.phone ?? f.by_phone, ip))
     return { error: "The office already has your request from today and will ring you. (Aaj ka request pahunch gaya hai.)" };
 
   const id = await addEnquiry(f, ip);

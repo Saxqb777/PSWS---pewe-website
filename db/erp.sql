@@ -584,3 +584,5 @@ ALTER TABLE erp_file ADD COLUMN IF NOT EXISTS enquiry_id bigint REFERENCES erp_e
 CREATE INDEX IF NOT EXISTS erp_file_enquiry ON erp_file (enquiry_id) WHERE enquiry_id IS NOT NULL AND removed_at IS NULL;
 -- the payment that settled a request
 ALTER TABLE erp_money_out ADD COLUMN IF NOT EXISTS enquiry_id bigint REFERENCES erp_enquiry(id);
+-- written in for someone else, the person's own number may be missing: the writer's is the one rung
+ALTER TABLE erp_enquiry ALTER COLUMN phone DROP NOT NULL;

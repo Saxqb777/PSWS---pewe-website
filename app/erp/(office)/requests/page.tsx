@@ -73,7 +73,13 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               <p style={{ margin: "6px 0 0" }}>
                 {sees ? (
                   <>
-                    For {e.name} · <a href={`tel:+${e.phone}`}>{showPhone(e.phone)}</a>
+                    For {e.name}
+                    {e.phone && (
+                      <>
+                        {" "}
+                        · <a href={`tel:+${e.phone}`}>{showPhone(e.phone)}</a>
+                      </>
+                    )}
                   </>
                 ) : (
                   <span className={styles.muted}>For whom: with {WHO_SEES}.</span>
@@ -82,7 +88,12 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                   <span className={styles.muted}>
                     {" "}
                     · written in by {sees ? e.by_name : "someone for them"}
-                    {sees && e.by_phone ? `, ${showPhone(e.by_phone)}` : ""}
+                    {sees && e.by_phone && (
+                      <>
+                        , <a href={`tel:+${e.by_phone}`}>{showPhone(e.by_phone)}</a>
+                        {!e.phone && " (ring this one)"}
+                      </>
+                    )}
                   </span>
                 ) : (
                   <span className={styles.muted}> · asked for themselves</span>
