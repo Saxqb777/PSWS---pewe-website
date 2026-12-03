@@ -23,6 +23,7 @@ const NAV = [
   { href: "/members", label: "Members" },
   { href: "/#notices", label: "Notices" },
   { href: "/#contact", label: "Contact" },
+  { href: "https://www.inquilab.com/", label: "News · Inquilab ↗" },
 ];
 
 export function pageIndex(pathname: string): number {
@@ -74,7 +75,14 @@ export function SiteBar({ contacts = [] }: { contacts?: Contact[] }) {
             Home
           </a>
           {NAV.map((n) => (
-            <a key={n.href} className={pewe.menuItem} href={n.href} onClick={() => setOpen(false)}>
+            <a
+              key={n.href}
+              className={pewe.menuItem}
+              href={n.href}
+              onClick={() => setOpen(false)}
+              target={n.href.startsWith("http") ? "_blank" : undefined}
+              rel={n.href.startsWith("http") ? "noopener noreferrer" : undefined}
+            >
               {n.label}
             </a>
           ))}

@@ -48,6 +48,9 @@ export function SiteFooter() {
             <a href="/give">Zakat &amp; Donation</a>
             <a href="/give#how">Bank details and UPI</a>
             <a href="/#latest">Notices</a>
+            <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
+              News · Inquilab ↗
+            </a>
             <a href="/#contact">Contact</a>
           </div>
           <div>

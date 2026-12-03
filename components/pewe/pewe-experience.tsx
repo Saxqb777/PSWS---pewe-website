@@ -31,6 +31,7 @@ const NAV = [
   { href: "/accounts", label: "Accounts" },
   { href: "/members", label: "Members" },
   { href: "#contact", label: "Contact" },
+  { href: "https://www.inquilab.com/", label: "News · Inquilab ↗" },
 ] as const;
 
 const isPlace = (s: string | null | undefined): s is PlaceId => !!s && s in PLACE_BY_ID;
@@ -409,7 +410,14 @@ export function PeweExperience({
       {menuOpen && (
         <nav className={styles.menu} aria-label="Pages">
           {NAV.map((n) => (
-            <a key={n.href} className={styles.menuItem} href={n.href} onClick={() => setMenuOpen(false)}>
+            <a
+              key={n.href}
+              className={styles.menuItem}
+              href={n.href}
+              onClick={() => setMenuOpen(false)}
+              target={n.href.startsWith("http") ? "_blank" : undefined}
+              rel={n.href.startsWith("http") ? "noopener noreferrer" : undefined}
+            >
               {n.label}
             </a>
           ))}
@@ -875,6 +883,9 @@ export function PeweExperience({
               <a href="#zakat">Ask for help</a>
               <a href="#give">Zakat &amp; Donation</a>
               <a href="#notices">Notices</a>
+              <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
+                News · Inquilab ↗
+              </a>
               <a href="#contact">Contact</a>
             </div>
             <div>
