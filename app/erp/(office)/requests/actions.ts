@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/erp/auth";
-import { addEnquiry, closeEnquiry, decideEnquiry, noteCall } from "@/lib/erp/enquiry";
+import { addEnquiry, closeEnquiry, decideEnquiry, markTold, noteCall } from "@/lib/erp/enquiry";
 import { clean, toPaise } from "@/lib/erp/labels";
 import { toId } from "@/lib/erp/form-state";
 import type { FormState } from "@/lib/erp/form-state";
@@ -49,6 +49,15 @@ export async function decideRequest(id: number, _: FormState, data: FormData): P
   if (problem) return { error: problem };
   fresh();
   return { done: approve ? "Approved." : "Noted." };
+}
+
+export async function toldRequest(id: number): Promise<FormState> {
+  const u = await requireUser("editor");
+  const theId = toId(String(id));
+  if (!theId) return { error: "Which request?" };
+  await markTold(u, theId);
+  fresh();
+  return { done: "Noted." };
 }
 
 export async function requestDone(id: number, _: FormState, data: FormData): Promise<FormState> {

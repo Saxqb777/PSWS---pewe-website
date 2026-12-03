@@ -593,3 +593,7 @@ ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_mime_check;
 ALTER TABLE erp_file ADD CONSTRAINT erp_file_mime_check CHECK (mime IN ('image/jpeg', 'image/png', 'image/webp', 'application/pdf'));
 -- where the giver lives, finer than the country: the emirate, state or province
 ALTER TABLE erp_money_in ADD COLUMN IF NOT EXISTS state text;
+-- the language a request came in, and when the person was told the decision
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS lang    text;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS told_at timestamptz;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS told_by integer REFERENCES erp_user(id);

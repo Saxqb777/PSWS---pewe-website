@@ -1,4 +1,6 @@
-import { SOCIETY } from "@/lib/site";
+import { SALAM, SOCIETY } from "@/lib/site";
+
+export { SALAM };
 
 /**
  * The office's numbers, each to call or to WhatsApp. The numbers come from
@@ -16,9 +18,6 @@ export interface Contact {
 
 /** A WhatsApp chat with this number, with the message typed in. */
 export const waLink = (digits: string, text?: string) => `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
-
-/** The salam every message to the office opens with, as it is written. */
-export const SALAM = "السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ";
 
 /** The usual opening, for a chat with the office. */
 export const WA_HELLO = `${SALAM}\n\nI am writing to the ${SOCIETY.shortName} office.`;

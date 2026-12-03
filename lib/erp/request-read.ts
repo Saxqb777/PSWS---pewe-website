@@ -61,6 +61,7 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
       pay_account,
       pay_ifsc,
       asked_paise,
+      lang,
     },
     errors,
   };

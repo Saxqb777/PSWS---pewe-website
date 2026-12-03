@@ -47,3 +47,6 @@ export const SOCIETY = {
 
 /** The financial year the public pages speak of. */
 export const FISCAL_YEAR = "2026–27";
+
+/** The salam every message from the office opens with, as it is written. */
+export const SALAM = "السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ";

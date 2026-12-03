@@ -1,6 +1,6 @@
-import { SOCIETY } from "@/lib/site";
+import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
+import { officeContacts } from "@/lib/erp/contacts";
 import { SALAM } from "@/components/site/contact-links";
-import { officeWhatsApp, whatsAppHref } from "@/lib/erp/bank";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 
@@ -41,7 +41,7 @@ const EXAMPLE = [
 ];
 
 export default function MembersPage() {
-  const wa = officeWhatsApp();
+  const contacts = officeContacts();
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
@@ -142,23 +142,13 @@ export default function MembersPage() {
                 checks and sends your link.
               </p>
               <div className={p.plateActions}>
-                {wa ? (
-                  <a
-                    className={pewe.secondary}
-                    href={whatsAppHref(
-                      wa,
-                      `${SALAM}\n\nI would like to join the PSWS members' portal. Name: ____  House in Pewe: ____  Mobile: ____`,
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Message the office on WhatsApp
-                  </a>
-                ) : (
-                  <a className={pewe.secondary} href={SOCIETY.phoneHref}>
-                    Call the office · {SOCIETY.phone}
-                  </a>
-                )}
+                <WhatsAppChooser
+                  contacts={contacts}
+                  label="Message the office on WhatsApp"
+                  text={`${SALAM}\n\nI would like to join the PSWS members' portal. Name: ____  House in Pewe: ____  Mobile: ____`}
+                  className={pewe.secondary}
+                  itemClass={pewe.secondary}
+                />
               </div>
             </div>
           </div>

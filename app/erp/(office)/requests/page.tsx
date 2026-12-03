@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
-import { ENQUIRY_STATUS, listEnquiries, requestNo, whereText, type Enquiry } from "@/lib/erp/enquiry";
+import { ENQUIRY_STATUS, listEnquiries, requestNo, ringNumber, whereText, type Enquiry } from "@/lib/erp/enquiry";
+import { smsLink, waLink } from "@/components/site/contact-links";
+import { toldMessage } from "@/lib/request-text";
 import { enquiryPictures } from "@/lib/erp/files";
 import { KINDS, canDo, handlesMoney, inr, showPhone, showWhen } from "@/lib/erp/labels";
 import { WHO_SEES, seesNames } from "@/lib/erp/privacy";
 import { AmountInput, Chips, ErpForm, Field, Submit } from "@/components/erp/form";
 import { Empty, PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { decideRequest, rangBack, requestDone } from "./actions";
+import { decideRequest, rangBack, requestDone, toldRequest } from "./actions";
 
 export const metadata = { title: "Requests" };
 
@@ -137,6 +139,32 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                   {e.decided_by_name ? ` by ${e.decided_by_name}` : ""}
                   {e.decision_note ? `: ${e.decision_note}` : ""}
                 </p>
+              )}
+              {sees && e.decided_at && (e.status === "declined" || e.status === "approved" || e.status === "paid") && ringNumber(e) && (
+                <div style={{ margin: "8px 0 0" }}>
+                  <b>Tell them</b>
+                  <span className={styles.muted}> ({e.status === "declined" ? "it is a no, kindly" : "it is approved"}, in the language they wrote in):</span>{" "}
+                  <a className={styles.link} href={waLink(ringNumber(e)!, toldMessage(e.lang ?? "en", e.status !== "declined", requestNo(e.id), e.kind))} target="_blank" rel="noopener">
+                    WhatsApp
+                  </a>
+                  {" · "}
+                  <a className={styles.link} href={smsLink(ringNumber(e)!, toldMessage(e.lang ?? "en", e.status !== "declined", requestNo(e.id), e.kind))}>
+                    SMS
+                  </a>
+                  {e.told_at ? (
+                    <span className={styles.muted}>
+                      {" "}· told {showWhen(e.told_at)}{e.told_by_name ? ` by ${e.told_by_name}` : ""}
+                    </span>
+                  ) : (
+                    editor && (
+                      <ErpForm action={toldRequest.bind(null, e.id)} className={styles.form}>
+                        <div className={styles.actions}>
+                          <Submit quiet>Mark as told</Submit>
+                        </div>
+                      </ErpForm>
+                    )
+                  )}
+                </div>
               )}
               {e.voucher && (
                 <p style={{ margin: "6px 0 0" }}>

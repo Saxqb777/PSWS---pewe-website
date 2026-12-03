@@ -5,6 +5,8 @@
  * every word from here. Urdu runs right to left.
  */
 
+import { SALAM } from "@/lib/site";
+
 export const LANGS = ["en", "hn", "hi", "mr", "ur"] as const;
 export type Lang = (typeof LANGS)[number];
 export const isLang = (x: unknown): x is Lang => typeof x === "string" && (LANGS as readonly string[]).includes(x);
@@ -92,6 +94,10 @@ const en = {
   eMany: "The office already has your request from today and will ring you.",
   eCountry: "Pick the country from the list.",
   other: "Other, type it",
+  f0h: "Who it is for",
+  f0: "Pewe's people come first. Every request is taken in and read by the Zakat committee all the same.",
+  toldYes: "This is the PSWS office, Pewe, about your request {no} ({kind}). The Zakat committee has approved it. The office will ring you about what happens next.",
+  toldNo: "This is the PSWS office, Pewe, about your request {no} ({kind}). The Zakat committee has read it with care, and PSWS is not able to help with this one. You are welcome to write to us again if things change.",
 };
 
 export type RequestText = typeof en;
@@ -177,6 +183,10 @@ const hn: RequestText = {
   eMany: "Aaj ki aapki request office ke paas pahunch gayi hai; office phone karega.",
   eCountry: "List se desh chuniye.",
   other: "Aur koi, likhiye",
+  f0h: "Kiske liye",
+  f0: "Pewe ke log pehle. Phir bhi har request li jaati hai aur Zakat committee use padhti hai.",
+  toldYes: "Yeh PSWS office, Pewe hai, aapki request {no} ({kind}) ke baare mein. Zakat committee ne use manzoor kar liya hai. Aage kya hoga, office aapko phone karke batayega.",
+  toldNo: "Yeh PSWS office, Pewe hai, aapki request {no} ({kind}) ke baare mein. Zakat committee ne use dhyaan se padha hai, aur is baar PSWS madad nahi kar paa raha. Haalat badlein to aap phir se likh sakte hain.",
 };
 
 const hi: RequestText = {
@@ -260,6 +270,10 @@ const hi: RequestText = {
   eMany: "आज की आपकी दरख़्वास्त दफ़्तर के पास पहुँच गई है; दफ़्तर फ़ोन करेगा।",
   eCountry: "सूची से देश चुनिए।",
   other: "और कोई, लिखिए",
+  f0h: "किसके लिए",
+  f0: "पेवे के लोग पहले। फिर भी हर दरख़्वास्त ली जाती है और ज़कात कमेटी उसे पढ़ती है।",
+  toldYes: "यह PSWS दफ़्तर, पेवे है, आपकी दरख़्वास्त {no} ({kind}) के बारे में। ज़कात कमेटी ने उसे मंज़ूर कर लिया है। आगे क्या होगा, दफ़्तर आपको फ़ोन करके बताएगा।",
+  toldNo: "यह PSWS दफ़्तर, पेवे है, आपकी दरख़्वास्त {no} ({kind}) के बारे में। ज़कात कमेटी ने उसे ध्यान से पढ़ा है, और इस बार PSWS मदद नहीं कर पा रहा। हालात बदलें तो आप फिर से लिख सकते हैं।",
 };
 
 const mr: RequestText = {
@@ -343,6 +357,10 @@ const mr: RequestText = {
   eMany: "आजची तुमची विनंती कार्यालयाकडे पोहोचली आहे; कार्यालय फोन करेल.",
   eCountry: "यादीतून देश निवडा.",
   other: "इतर, लिहा",
+  f0h: "कोणासाठी",
+  f0: "पेवेचे लोक आधी. तरीही प्रत्येक विनंती घेतली जाते आणि झकात समिती ती वाचते.",
+  toldYes: "हे PSWS कार्यालय, पेवे, तुमच्या विनंती {no} ({kind}) बद्दल. झकात समितीने ती मंजूर केली आहे. पुढे काय, ते कार्यालय तुम्हाला फोन करून सांगेल.",
+  toldNo: "हे PSWS कार्यालय, पेवे, तुमच्या विनंती {no} ({kind}) बद्दल. झकात समितीने ती काळजीपूर्वक वाचली आहे, आणि या वेळी PSWS मदत करू शकत नाही. परिस्थिती बदलली तर तुम्ही पुन्हा लिहू शकता.",
 };
 
 const ur: RequestText = {
@@ -426,6 +444,17 @@ const ur: RequestText = {
   eMany: "آج کی آپ کی درخواست دفتر کے پاس پہنچ گئی ہے؛ دفتر فون کرے گا۔",
   eCountry: "فہرست سے ملک چنیے۔",
   other: "اور کوئی، لکھیے",
+  f0h: "کس کے لیے",
+  f0: "پیوے کے لوگ پہلے۔ پھر بھی ہر درخواست لی جاتی ہے اور زکوٰۃ کمیٹی اسے پڑھتی ہے۔",
+  toldYes: "یہ PSWS دفتر، پیوے ہے، آپ کی درخواست {no} ({kind}) کے بارے میں۔ زکوٰۃ کمیٹی نے اسے منظور کر لیا ہے۔ آگے کیا ہوگا، دفتر آپ کو فون کر کے بتائے گا۔",
+  toldNo: "یہ PSWS دفتر، پیوے ہے، آپ کی درخواست {no} ({kind}) کے بارے میں۔ زکوٰۃ کمیٹی نے اسے غور سے پڑھا ہے، اور اس بار PSWS مدد نہیں کر پا رہا۔ حالات بدلیں تو آپ پھر سے لکھ سکتے ہیں۔",
 };
 
 export const TEXT: Record<Lang, RequestText> = { en, hn, hi, mr, ur };
+
+/** What the office sends the person once the committee has decided, in the language they wrote in, opening with the salam. */
+export function toldMessage(lang: Lang, yes: boolean, no: string, kind: keyof RequestText["kinds"]): string {
+  const t = TEXT[lang];
+  const line = (yes ? t.toldYes : t.toldNo).replace("{no}", no).replace("{kind}", t.kinds[kind]);
+  return `${SALAM}\n\n${line}\n\nPSWS`;
+}

@@ -1,5 +1,6 @@
 import { SOCIETY } from "@/lib/site";
 import { ContactLines, SALAM } from "@/components/site/contact-links";
+import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { officeContacts } from "@/lib/erp/contacts";
 import { UpiButtons } from "@/components/erp/upi-buttons";
 import { IMPACT, STATEMENT } from "@/lib/record";
@@ -149,11 +150,7 @@ export default function GivePage() {
               <a className={pewe.primary} href="/request">
                 Ask for help
               </a>
-              {contacts[0]?.wa && (
-                <a className={pewe.secondary} href={whatsAppHref(contacts[0].wa, `${SALAM}\n\nI want to ask PSWS for help.`)} target="_blank" rel="noopener noreferrer">
-                  WhatsApp the office
-                </a>
-              )}
+              <WhatsAppChooser contacts={contacts} text={`${SALAM}\n\nI want to ask PSWS for help.`} className={pewe.secondary} itemClass={pewe.secondary} />
             </div>
           </div>
           <div>

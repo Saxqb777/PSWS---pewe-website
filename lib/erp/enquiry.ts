@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { db, logChange, num } from "./db";
 import type { User } from "./auth";
 import { KINDS, inr, type Kind } from "./labels";
+import type { Lang } from "@/lib/request-text";
 import { tellAdmins } from "./push";
 
 /**
@@ -43,6 +44,8 @@ export interface EnquiryFields {
   pay_account: string | null;
   pay_ifsc: string | null;
   asked_paise: number | null;
+  /** the language the page was in, so the office answers in it */
+  lang: Lang | null;
 }
 
 export interface Enquiry extends EnquiryFields {
@@ -61,6 +64,9 @@ export interface Enquiry extends EnquiryFields {
   closed_at: string | null;
   closed_by_name: string | null;
   close_note: string | null;
+  /** when the person was told the decision, and by whom */
+  told_at: string | null;
+  told_by_name: string | null;
   /** the payment that settled it */
   voucher: { id: number; voucher_no: string; amount_paise: number } | null;
   /** other requests from the same mobile */
@@ -97,9 +103,9 @@ export async function addEnquiry(
   const createdBy = by.source === "office" ? by.user.id : null;
   const rows = await db()`
     INSERT INTO erp_enquiry (name, phone, country, state, place, by_name, by_phone, kind, details, pay_to, pay_account, pay_ifsc,
-                             asked_paise, ip_hash, source, created_by)
+                             asked_paise, lang, ip_hash, source, created_by)
     VALUES (${f.name}, ${f.phone}, ${f.country}, ${f.state}, ${f.place}, ${f.by_name}, ${f.by_phone}, ${f.kind}, ${f.details}, ${f.pay_to},
-            ${f.pay_account}, ${f.pay_ifsc}, ${f.asked_paise}, ${ip}, ${by.source}, ${createdBy})
+            ${f.pay_account}, ${f.pay_ifsc}, ${f.asked_paise}, ${f.lang}, ${ip}, ${by.source}, ${createdBy})
     RETURNING id`;
   const id = num(rows[0].id);
   if (by.source === "office") {
@@ -122,8 +128,9 @@ export const requestNo = (id: number) => `Q-${String(id).padStart(4, "0")}`;
 const SELECT = `
   SELECT e.id, e.name, e.phone, e.country, e.state, e.place, e.by_name, e.by_phone, e.kind, e.details, e.pay_to, e.pay_account, e.pay_ifsc,
          e.asked_paise, e.approved_paise, e.status, e.source, e.created_at, e.called_at, e.call_note, e.decided_at,
-         e.decision_note, e.closed_at, e.close_note,
+         e.decision_note, e.closed_at, e.close_note, e.lang, e.told_at,
          cu.name AS created_by_name, ku.name AS called_by_name, du.name AS decided_by_name, xu.name AS closed_by_name,
+         tu.name AS told_by_name,
          (SELECT count(*) FROM erp_enquiry o WHERE o.id <> e.id AND coalesce(o.phone, o.by_phone) = coalesce(e.phone, e.by_phone)) AS asked_before,
          (SELECT count(*) FROM erp_file f WHERE f.enquiry_id = e.id AND f.removed_at IS NULL) AS photos,
          (SELECT json_build_object('id', m.id, 'voucher_no', m.voucher_no, 'amount_paise', m.amount_paise)
@@ -132,7 +139,8 @@ const SELECT = `
   LEFT JOIN erp_user cu ON cu.id = e.created_by
   LEFT JOIN erp_user ku ON ku.id = e.called_by
   LEFT JOIN erp_user du ON du.id = e.decided_by
-  LEFT JOIN erp_user xu ON xu.id = e.closed_by`;
+  LEFT JOIN erp_user xu ON xu.id = e.closed_by
+  LEFT JOIN erp_user tu ON tu.id = e.told_by`;
 
 const asEnquiry = (r: Record<string, unknown>) =>
   ({
@@ -188,6 +196,12 @@ export async function decideEnquiry(
   await logChange(u.id, "decided", "enquiry", id,
     `Request ${requestNo(id)} (${KINDS[String(rows[0].kind) as Kind].en}) ${d.approve ? `approved${d.approved_paise ? ` for ${inr(d.approved_paise)}` : ""}` : "not approved"}${d.note ? `: ${d.note}` : ""}`);
   return null;
+}
+
+/** The person has been told the decision, on WhatsApp, by SMS or by phone. */
+export async function markTold(u: User, id: number) {
+  const rows = await db()`UPDATE erp_enquiry SET told_at = now(), told_by = ${u.id} WHERE id = ${id} AND decided_at IS NOT NULL RETURNING status`;
+  if (rows[0]) await logChange(u.id, "changed", "enquiry", id, `Request ${requestNo(id)}: the person was told it is ${rows[0].status === "declined" ? "a no" : "approved"}`);
 }
 
 /** The payment is saved: the request is paid, and closes. */
