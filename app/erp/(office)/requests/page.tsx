@@ -60,15 +60,15 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
       ) : (
         <div style={{ display: "grid", gap: 14 }}>
           {list.map((e) => (
-            <article key={e.id} className={styles.card} id={`q${e.id}`}>
+            <article key={e.id} className={styles.card} id={`q${e.id}`} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
               <p style={{ margin: 0 }}>
                 <b>{`${requestNo(e.id)} · ${KINDS[e.kind].en}`}</b>{" "}
                 <span className={chip(e.status)} style={{ marginLeft: 6 }}>
                   {ENQUIRY_STATUS[e.status].en}
                 </span>
-                {e.place && <span className={styles.tag}>{e.place}</span>}
-                <span className={styles.tag}>{showWhen(e.created_at)}</span>
-                <span className={styles.tag}>{e.source === "website" ? "from the website" : `typed in by ${e.created_by_name ?? "the office"}`}</span>
+                {e.place && <span className={styles.tag} style={{ whiteSpace: "normal" }}>{e.place}</span>}
+                <span className={styles.tag} style={{ whiteSpace: "normal" }}>{showWhen(e.created_at)}</span>
+                <span className={styles.tag} style={{ whiteSpace: "normal" }}>{e.source === "website" ? "from the website" : `typed in by ${e.created_by_name ?? "the office"}`}</span>
               </p>
               <p style={{ margin: "6px 0 0" }}>
                 {sees ? (
