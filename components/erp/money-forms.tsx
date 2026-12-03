@@ -55,6 +55,7 @@ export interface MoneyInInitial {
   bank_name?: string | null;
   reference?: string | null;
   country?: string | null;
+  state?: string | null;
   currency?: string | null;
   sent_amount?: number | null;
   note?: string | null;
@@ -118,7 +119,7 @@ export function MoneyInForm({
         initial={initial}
       />
       <div className={styles.grid}>
-        <CountryField initial={initial.country} label="Where the giver lives" hint="Kis desh mein" />
+        <CountryField initial={initial.country} initialState={initial.state} label="Where the giver lives" hint="Kis desh mein" />
         <Field label="Their place" hint="Gaon ya shehar, if you know" name="from_place">
           <input name="from_place" list="places" autoComplete="off" defaultValue={initial.from_place ?? ""} />
           <datalist id="places">

@@ -58,11 +58,21 @@ export interface WorldCity {
   position: THREE.Vector3;
 }
 
+/** A land's name written across the sheet, as a survey sheet does: no marker, no arc. */
+export interface WorldRegion {
+  id: string;
+  name: string;
+  position: THREE.Vector3;
+  /** Metres: the name shows once the camera is further out than this, so it never crowds the Gulf's cities. */
+  near: number;
+}
+
 export interface WorldHandle {
   group: THREE.Group;
   /** Pewe marker position. */
   pewe: THREE.Vector3;
   cities: WorldCity[];
+  regions: WorldRegion[];
   /** A good look-at point that frames Pewe + all cities (on y = 0). */
   center: THREE.Vector3;
   /** Metres: radius of the circle around `center` (on y = 0) holding Pewe + all cities, plus 6%. */
@@ -106,6 +116,22 @@ export const WORLD_ARC_TIMING: Record<WorldCityId, readonly [number, number]> = 
 export const WORLD_NEAR_DONE = 0.6;
 
 const PEWE = { lat: 17.558976159379238, lng: 73.24268669549738 };
+
+/**
+ * The lands on the sheet, named where there is room and clear of the cities'
+ * tags (a tag sits above its marker, so a land's name goes south of one):
+ * India north-east of Pewe, Arabia over the Empty Quarter, Africa across the
+ * Sahara, the UK above Scotland (London's tag takes the islands), America
+ * over the Carolinas.
+ */
+const REGION_TABLE: ReadonlyArray<{ id: string; name: string; lat: number; lng: number; near: number }> = [
+  { id: "india", name: "India", lat: 25.0, lng: 80.5, near: 1.6e6 },
+  { id: "arabia", name: "Arabia", lat: 18.5, lng: 49.5, near: 2.2e6 },
+  { id: "africa", name: "Africa", lat: 12.0, lng: 18.0, near: 2.2e6 },
+  { id: "europe", name: "Europe", lat: 50.0, lng: 15.0, near: 9e6 },
+  { id: "uk", name: "United Kingdom", lat: 59.8, lng: -3.5, near: 2.2e6 },
+  { id: "america", name: "America", lat: 35.0, lng: -79.0, near: 9e6 },
+];
 
 const NEAR_LABEL = 1e12; // always named
 const CLUSTER_LABEL = 9e6; // named while the camera is within 9,000 km: the Gulf sheet, not the far sheet
@@ -517,6 +543,12 @@ export function buildWorld(data: WorldData, origin: { lat: number; lng: number }
     ...c,
     position: new THREE.Vector3(projX(c.lng), 0, projZ(c.lat)),
   }));
+  const regions: WorldRegion[] = REGION_TABLE.map((r) => ({
+    id: r.id,
+    name: r.name,
+    near: r.near,
+    position: new THREE.Vector3(projX(r.lng), 0, projZ(r.lat)),
+  }));
 
   // Framing: centre of the bbox of Pewe + cities, and the circle around it; once for the Gulf sheet, once for all.
   const frameOf = (pts: THREE.Vector3[]) => {
@@ -706,6 +738,7 @@ export function buildWorld(data: WorldData, origin: { lat: number; lng: number }
     group,
     pewe,
     cities,
+    regions,
     center,
     radius,
     near,

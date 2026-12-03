@@ -276,6 +276,8 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: EngineOption
     scene.add(world.group);
     labels.add("world-pewe", "city", "Pewe", world.pewe.clone().setY(0));
     for (const c of world.cities) labels.add(`city-${c.id}`, "city", c.name, c.position.clone(), { far: c.labelFar });
+    // the lands' names, faint and letterspaced, once the camera is far enough out that they do not crowd the cities
+    for (const r of world.regions) labels.add(`region-${r.id}`, "region", r.name, r.position.clone(), { near: r.near, priority: 100 + world.regions.indexOf(r) });
     return world;
   }
   const landObjects = () => [terrain.inner, terrain.outer, water.mesh, village.group, landmarks?.group, rain.object].filter(Boolean) as THREE.Object3D[];

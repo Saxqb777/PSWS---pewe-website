@@ -41,7 +41,7 @@ const LINE: Record<string, string> = {
 
 export const WORKS: Work[] = COMPLETED_WORKS.map((w) => ({ ...w, place: PLACE[w.id], line: LINE[w.id] ?? w.detail }));
 
-/** The ST bus, as the office gave it on 30 Nov 2026. Buses via Pangari halt there for the night. */
+/** The Lal Pari, the red ST bus, as the office gave it on 30 Nov 2026. Buses via Pangari halt there for the night. */
 export const BUS_TIMES: { route: string; times: string }[] = [
   { route: "Pewe → Chiplun", times: "7:45 am" },
   { route: "Chiplun → Pewe", times: "4:00 pm, reaches Pewe 6:30 pm, then on to Pangari" },
@@ -104,7 +104,7 @@ export const THREE_HEADS = [
     hinglish: "Zakat aur madad",
     line: "Collected from Pewe's people at home and abroad, and given under five heads: medical, monthly stipends, education, livelihood and emergencies.",
     figure: `${IMPACT.families} families`,
-    figureLabel: `on monthly aid, and ${IMPACT.students} students' fees paid, in ${IMPACT.year}`,
+    figureLabel: `on monthly aid, and ${IMPACT.students} students' school and college fees paid, in ${IMPACT.year}`,
     href: "#zakat",
   },
   {
@@ -113,7 +113,7 @@ export const THREE_HEADS = [
     hinglish: "Madad ke kaam",
     line: "Standing behind any household in the village that needs help in a hurry.",
     figure: `${IMPACT.patients} patients`,
-    figureLabel: `treated in ${IMPACT.year}, the bill paid straight to the hospital; housing and livelihood help besides`,
+    figureLabel: `treated in ${IMPACT.year}, the bill paid straight to the hospital; ${IMPACT.patientsEver} since the Society began`,
     href: "#accounts",
   },
 ];

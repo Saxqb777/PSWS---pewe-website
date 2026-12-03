@@ -25,7 +25,7 @@ export function EnquiryForm() {
       <Field label="Their mobile" hint={me ? "The office rings this number" : "Optional"} name="phone">
         <input name="phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="98123 45678" />
       </Field>
-      <PlaceField />
+      <PlaceField me={me} />
       {!me && (
         <>
           <Field label="Who wrote in or came" hint="The mediator" name="by_name">

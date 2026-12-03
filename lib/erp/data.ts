@@ -59,6 +59,8 @@ export interface MoneyIn {
   reference: string | null;
   /** empty: India and rupees */
   country: string | null;
+  /** the emirate or state abroad, when said */
+  state: string | null;
   currency: string | null;
   sent_amount: number | null;
   /** a member's collection: the people it came from, by name */
@@ -86,6 +88,7 @@ export interface MoneyInFields {
   bank_name?: string | null;
   reference: string | null;
   country?: string | null;
+  state?: string | null;
   currency?: string | null;
   sent_amount?: number | null;
   note: string | null;
@@ -101,9 +104,10 @@ export interface MoneyInFields {
   name_hidden?: boolean;
 }
 
-const inSummary = (no: string, f: MoneyInFields) =>
-  `Receipt ${no}: ${inr(f.amount_paise)} from ${f.from_name}, ${labelOf(HEADS, f.head, f.head_other)}, ${howPaid(f.method, f.method_other, f.bank_name)}` +
-  (fromAbroad(f.country ?? null, f.currency ?? null, f.sent_amount ?? null) ? ` (${fromAbroad(f.country ?? null, f.currency ?? null, f.sent_amount ?? null)})` : "");
+const inSummary = (no: string, f: MoneyInFields) => {
+  const abroad = fromAbroad(f.country ?? null, f.currency ?? null, f.sent_amount ?? null, f.state ?? null);
+  return `Receipt ${no}: ${inr(f.amount_paise)} from ${f.from_name}, ${labelOf(HEADS, f.head, f.head_other)}, ${howPaid(f.method, f.method_other, f.bank_name)}` + (abroad ? ` (${abroad})` : "");
+};
 
 export async function addMoneyIn(u: User, f: MoneyInFields): Promise<{ id: number; receipt_no: string }> {
   const fy = fyOf(f.on_date);
@@ -116,11 +120,11 @@ export async function addMoneyIn(u: User, f: MoneyInFields): Promise<{ id: numbe
     )
     INSERT INTO erp_money_in
       (receipt_no, fy, on_date, from_name, from_phone, from_place, amount_paise, head, head_other, method, method_other,
-       bank_name, reference, country, currency, sent_amount, note,
+       bank_name, reference, country, state, currency, sent_amount, note,
        member_id, ask_id, collected_by, people, givers_note, givers, givers_hidden, name_hidden, created_by)
     SELECT 'R/' || ${fy} || '/' || lpad(n.last_no::text, 4, '0'), ${fy}, ${f.on_date}, ${f.from_name}, ${f.from_phone},
            ${f.from_place}, ${f.amount_paise}, ${f.head}, ${f.head_other}, ${f.method}, ${f.method_other ?? null},
-           ${f.bank_name ?? null}, ${f.reference}, ${f.country ?? null}, ${f.currency ?? null}, ${f.sent_amount ?? null}, ${f.note},
+           ${f.bank_name ?? null}, ${f.reference}, ${f.country ?? null}, ${f.state ?? null}, ${f.currency ?? null}, ${f.sent_amount ?? null}, ${f.note},
            ${f.member_id ?? null}, ${f.ask_id ?? null}, ${f.collected_by ?? null}, ${f.people ?? null},
            ${f.givers_note ?? null}, ${givers}, ${f.givers_hidden ?? false}, ${f.name_hidden ?? false}, ${u.id}
     FROM n
@@ -135,7 +139,7 @@ export async function updateMoneyIn(u: User, id: number, f: MoneyInFields) {
     UPDATE erp_money_in SET on_date = ${f.on_date}, from_name = ${f.from_name}, from_phone = ${f.from_phone},
       from_place = ${f.from_place}, amount_paise = ${f.amount_paise}, head = ${f.head}, head_other = ${f.head_other},
       method = ${f.method}, method_other = ${f.method_other ?? null}, bank_name = ${f.bank_name ?? null},
-      country = ${f.country ?? null}, currency = ${f.currency ?? null}, sent_amount = ${f.sent_amount ?? null},
+      country = ${f.country ?? null}, state = ${f.state ?? null}, currency = ${f.currency ?? null}, sent_amount = ${f.sent_amount ?? null},
       reference = ${f.reference}, note = ${f.note}, updated_at = now(), updated_by = ${u.id}
     WHERE id = ${id} AND cancelled_at IS NULL
     RETURNING receipt_no`;
@@ -154,7 +158,7 @@ export async function cancelMoneyIn(u: User, id: number, reason: string) {
 export async function getMoneyIn(id: number): Promise<MoneyIn | null> {
   const rows = await db()`
     SELECT m.id, m.receipt_no, m.fy, to_char(m.on_date, 'YYYY-MM-DD') AS on_date, m.from_name, m.from_phone, m.from_place,
-           m.amount_paise, m.head, m.head_other, m.method, m.method_other, m.bank_name, m.reference, m.country, m.currency,
+           m.amount_paise, m.head, m.head_other, m.method, m.method_other, m.bank_name, m.reference, m.country, m.state, m.currency,
            m.sent_amount, m.givers, m.givers_hidden, m.note, m.cancelled_at, m.cancel_reason, m.created_at,
            CASE WHEN u.phone = 'owner' THEN 'Office' ELSE u.name END AS created_by_name, c.name AS collected_by_name
     FROM erp_money_in m LEFT JOIN erp_user u ON u.id = m.created_by LEFT JOIN erp_user c ON c.id = m.collected_by
@@ -1162,7 +1166,7 @@ export async function sheet(kind: string, fy: string, month: string | null, sees
     case "money-in": {
       const rows = await db()`
         SELECT receipt_no, to_char(on_date, 'YYYY-MM-DD') AS d, from_name, from_place, from_phone, amount_paise, head, head_other, method,
-               method_other, bank_name, country, currency, sent_amount, givers,
+               method_other, bank_name, country, state, currency, sent_amount, givers,
                reference, note, CASE WHEN u.phone = 'owner' THEN 'Office' ELSE u.name END AS entered_by, cancelled_at IS NOT NULL AS cancelled, cancel_reason
         FROM erp_money_in i LEFT JOIN erp_user u ON u.id = i.created_by
         WHERE fy = ${fy} AND (${m}::text IS NULL OR to_char(on_date, 'YYYY-MM') = ${m}) ORDER BY on_date, receipt_no`;
@@ -1172,7 +1176,7 @@ export async function sheet(kind: string, fy: string, month: string | null, sees
         rows: rows.map((r) => [r.receipt_no, r.d, r.from_name, r.from_place, csvPhone(r.from_phone), rupees(r.cancelled ? 0 : r.amount_paise),
           labelOf(HEADS, r.head as string, r.head_other as string | null),
           howPaid(r.method as Method, r.method_other as string | null, r.bank_name as string | null), r.reference,
-          fromAbroad(r.country as string | null, r.currency as string | null, r.sent_amount as string | null) || null,
+          fromAbroad(r.country as string | null, r.currency as string | null, r.sent_amount as string | null, r.state as string | null) || null,
           ((r.givers as string[] | null) ?? []).join(", ") || null, r.note, r.entered_by,
           r.cancelled ? "Yes" : "", r.cancel_reason, r.cancelled ? rupees(r.amount_paise) : null]),
       };

@@ -3,9 +3,10 @@ import { db, logChange, num } from "./db";
 import type { User } from "./auth";
 
 /**
- * Pictures: a member's payment screenshot, and photos on an ask. They are
- * kept in the database and only ever served to someone signed in who may see
- * them (lib/erp/files read by app/erp/file/[id]), never at a public address.
+ * Pictures and papers: a member's payment screenshot, photos on an ask, and
+ * the papers sent with a request (a photo or a PDF). They are kept in the
+ * database and only ever served to someone signed in who may see them
+ * (lib/erp/files read by app/erp/file/[id]), never at a public address.
  */
 
 export type FileKind = "proof" | "ask_photo" | "enquiry";
@@ -14,19 +15,24 @@ const TYPES: Record<string, (b: Buffer) => boolean> = {
   "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
   "image/png": (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
   "image/webp": (b) => b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP",
+  "application/pdf": (b) => b.subarray(0, 5).toString("ascii") === "%PDF-",
 };
 
-/** The phone shrinks a picture before sending it; this is the most the office keeps of one. */
+/** The phone shrinks a picture before sending it; this is the most the office keeps of one. A PDF may be bigger. */
 const MOST = 3 * 1024 * 1024;
+const MOST_PDF = 10 * 1024 * 1024;
 
 /** A picture from a form, checked: its bytes and what it is. Null when none was chosen. */
-export async function pictureBytes(file: FormDataEntryValue | null): Promise<{ bytes: Buffer; mime: string } | { error: string } | null> {
+export async function pictureBytes(
+  file: FormDataEntryValue | null,
+  { papers = false }: { papers?: boolean } = {},
+): Promise<{ bytes: Buffer; mime: string } | { error: string } | null> {
   if (!file || typeof file === "string" || file.size === 0) return null;
-  if (file.size > MOST) return { error: "This picture is too big. A screenshot is enough." };
+  if (file.size > (papers ? MOST_PDF : MOST)) return { error: papers ? "This file is too big (10 MB at most)." : "This picture is too big. A screenshot is enough." };
   const bytes = Buffer.from(await file.arrayBuffer());
   // what the file is, from its first bytes, not from its name
   const mime = Object.keys(TYPES).find((t) => TYPES[t](bytes));
-  if (!mime) return { error: "Choose a photo or a screenshot (JPG or PNG)." };
+  if (!mime || (mime === "application/pdf" && !papers)) return { error: papers ? "Choose a photo or a PDF." : "Choose a photo or a screenshot (JPG or PNG)." };
   return { bytes, mime };
 }
 
@@ -47,7 +53,7 @@ export async function keepPicture(
   uploadedBy: number | null,
   { askId = null, caption = null, enquiryId = null }: { askId?: number | null; caption?: string | null; enquiryId?: number | null } = {},
 ): Promise<{ id: number } | { error: string } | null> {
-  const pic = await pictureBytes(file);
+  const pic = await pictureBytes(file, { papers: kind === "enquiry" });
   if (!pic || "error" in pic) return pic;
   const { bytes, mime } = pic;
   const rows = await db()`
@@ -56,10 +62,10 @@ export async function keepPicture(
   return { id: num(rows[0].id) };
 }
 
-/** The papers sent with a request, oldest first. */
-export async function enquiryPictures(enquiryId: number): Promise<number[]> {
-  const rows = await db()`SELECT id FROM erp_file WHERE enquiry_id = ${enquiryId} AND removed_at IS NULL ORDER BY id`;
-  return rows.map((r) => num(r.id));
+/** The papers sent with a request, oldest first: each one's id and whether it is a PDF. */
+export async function enquiryPictures(enquiryId: number): Promise<{ id: number; pdf: boolean }[]> {
+  const rows = await db()`SELECT id, mime FROM erp_file WHERE enquiry_id = ${enquiryId} AND removed_at IS NULL ORDER BY id`;
+  return rows.map((r) => ({ id: num(r.id), pdf: r.mime === "application/pdf" }));
 }
 
 export interface StoredFile {

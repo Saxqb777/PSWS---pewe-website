@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BANKS, CURRENCIES, OTHER_COUNTRIES, TOP_COUNTRIES, isCountry, type Method } from "@/lib/erp/labels";
+import { STATES } from "@/lib/states";
 import { AmountInput, ChoiceWithOther, Field, type Choice } from "./form";
 import styles from "./erp.module.css";
 
@@ -174,39 +175,70 @@ export function AmountBox({
 /**
  * Where the giver lives. The money itself always comes from an Indian account
  * or UPI; someone abroad gives it to a member in India, who pays it in. Picked
- * from a list: where PSWS people are first, then every country A to Z.
+ * from a list: where PSWS people are first, then every country A to Z. Abroad,
+ * a second list follows for the emirate, state or province (the UAE, Saudi,
+ * the Gulf, the UK, the US), or a box to type it.
  */
 export function CountryField({
   initial,
+  initialState,
   label = "Where do you live?",
   hint = "Kis desh mein rehte hain",
 }: {
   initial?: string | null;
+  initialState?: string | null;
   label?: string;
   hint?: string;
 }) {
-  const now = initial ?? "India";
+  const [country, setCountry] = useState(initial ?? "India");
+  const [state, setState] = useState(initialState ?? "");
+  const list = STATES[country];
   return (
-    <Field label={label} hint={hint} name="country">
-      <select name="country" defaultValue={now}>
-        {/* a country saved before the list, kept so a change does not lose it */}
-        {!isCountry(now) && <option value={now}>{now}</option>}
-        <optgroup label="Where PSWS people are">
-          {TOP_COUNTRIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </optgroup>
-        <optgroup label="All countries">
-          {OTHER_COUNTRIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </optgroup>
-      </select>
-    </Field>
+    <>
+      <Field label={label} hint={hint} name="country">
+        <select
+          name="country"
+          value={country}
+          onChange={(e) => {
+            setCountry(e.target.value);
+            setState("");
+          }}
+        >
+          {/* a country saved before the list, kept so a change does not lose it */}
+          {!isCountry(country) && <option value={country}>{country}</option>}
+          <optgroup label="Where PSWS people are">
+            {TOP_COUNTRIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="All countries">
+            {OTHER_COUNTRIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      </Field>
+      {country !== "India" && (
+        <Field label={list ? (country === "United Arab Emirates" ? "Which emirate" : "Which state") : "State or region"} hint="Optional" name="state">
+          {list ? (
+            <select name="state" value={state} onChange={(e) => setState(e.target.value)}>
+              <option value="">—</option>
+              {list.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input name="state" value={state} onChange={(e) => setState(e.target.value)} autoComplete="off" maxLength={60} />
+          )}
+        </Field>
+      )}
+    </>
   );
 }
 

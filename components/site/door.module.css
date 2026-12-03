@@ -237,3 +237,23 @@
     margin-bottom: 16px;
   }
 }
+
+/* the request page's languages: a short row above the words */
+.langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 18px;
+  font-size: 15px;
+}
+.langs a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+}
+.langs a[aria-current] {
+  border-bottom-color: var(--laterite);
+  color: var(--laterite);
+  font-weight: 500;
+}

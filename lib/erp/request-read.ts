@@ -1,36 +1,46 @@
 import "server-only";
 import type { EnquiryFields } from "./enquiry";
 import { keepPicture } from "./files";
-import { KINDS, clean, cleanLong, isKey, normalPhone, toPaise } from "./labels";
+import { KINDS, clean, cleanLong, isCountry, isKey, normalPhone, toPaise } from "./labels";
+import { normalState } from "@/lib/states";
+import { TEXT, type Lang } from "@/lib/request-text";
 
 /** Reading a request from a form, and keeping its papers: shared by the website's and the office's actions. */
 
-/** The boxes a request is made of, read from a form: the website's and the office's alike. */
-export async function readRequest(data: FormData, office = false): Promise<{ f: EnquiryFields; errors: Record<string, string> }> {
+/**
+ * The boxes a request is made of, read from a form: the website's and the
+ * office's alike. What is wrong is said in the page's language.
+ */
+export async function readRequest(data: FormData, office = false, lang: Lang = "en"): Promise<{ f: EnquiryFields; errors: Record<string, string> }> {
+  const t = TEXT[lang];
   const forElse = data.get("who") === "else";
   const errors: Record<string, string> = {};
   const name = clean(data.get("name"), 80);
-  if (!name) errors.name = forElse ? "Their name, please." : "Your name, please. (Aapka naam)";
+  if (!name) errors.name = forElse ? t.eName : t.eNameMe;
   // the number the office rings: the person's own, or, written in for someone else, the writer's
   const phone = normalPhone(data.get("phone"));
-  if (!forElse && !phone) errors.phone = "A mobile number the office can ring, e.g. 98123 45678.";
-  if (forElse && String(data.get("phone") ?? "").trim() && !phone) errors.phone = "That does not look like a mobile number.";
+  if (!forElse && !phone) errors.phone = t.ePhone;
+  if (forElse && String(data.get("phone") ?? "").trim() && !phone) errors.phone = t.ePhoneBad;
+  // where they live, all of it optional: the country from the list, its state, the village or town
+  const picked = clean(data.get("country"), 60);
+  if (picked && !isCountry(picked)) errors.country = t.eCountry;
+  const country = picked && isCountry(picked) ? picked : null;
+  const state = normalState(country, data.get("state"));
   const place = clean(data.get("place"), 120);
-  if (!place) errors.place = "Village, taluka and district. (Gaon, taluka, zilla)";
   const by_name = forElse ? clean(data.get("by_name"), 80) : null;
-  if (forElse && !by_name) errors.by_name = office ? "Who wrote in or came?" : "Your own name, so the office knows who wrote in.";
+  if (forElse && !by_name) errors.by_name = office ? "Who wrote in or came?" : t.eByName;
   const by_phone = forElse ? normalPhone(data.get("by_phone")) : null;
-  if (forElse && !by_phone) errors.by_phone = "Your mobile, so the office can ring you. (Aapka number)";
+  if (forElse && !by_phone) errors.by_phone = t.eByPhone;
   const kind = data.get("kind");
-  if (!isKey(KINDS, kind)) errors.kind = "Pick what the help is for. (Kis cheez ke liye?)";
+  if (!isKey(KINDS, kind)) errors.kind = t.eKind;
   const details = cleanLong(data.get("details"), 2000);
-  if (!details || details.length < 10) errors.details = "A few lines: what happened, and what is needed.";
+  if (!details || details.length < 10) errors.details = t.eDetails;
   const pay_to = clean(data.get("pay_to"), 120);
   const pay_account = clean(data.get("pay_account"), 24)?.replace(/\s+/g, "") ?? null;
-  if (pay_account && !/^\d{6,20}$/.test(pay_account)) errors.pay_account = "The account number, digits only, as printed on the letter.";
+  if (pay_account && !/^\d{6,20}$/.test(pay_account)) errors.pay_account = t.eAccount;
   const pay_ifsc = clean(data.get("pay_ifsc"), 11)?.toUpperCase() ?? null;
-  if (pay_ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(pay_ifsc)) errors.pay_ifsc = "An IFSC is 11 characters, e.g. UTIB0001523.";
-  if ((pay_account || pay_ifsc) && !pay_to) errors.pay_to = "Whose account is this? The college, the hospital…";
+  if (pay_ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(pay_ifsc)) errors.pay_ifsc = t.eIfsc;
+  if ((pay_account || pay_ifsc) && !pay_to) errors.pay_to = t.ePayTo;
   let asked_paise: number | null = null;
   if (office) {
     asked_paise = toPaise(data.get("asked"));
@@ -40,6 +50,8 @@ export async function readRequest(data: FormData, office = false): Promise<{ f: 
     f: {
       name: name ?? "",
       phone,
+      country,
+      state,
       place,
       by_name,
       by_phone,
@@ -54,7 +66,10 @@ export async function readRequest(data: FormData, office = false): Promise<{ f: 
   };
 }
 
-/** Up to three papers with a request: checked and kept against it. The first problem stops the lot. */
+/** The most a paper may be: a photo is shrunk on the phone, a PDF comes as it is. */
+export const MOST_PAPER = 10 * 1024 * 1024;
+
+/** Up to three papers with a request, a photo or a PDF each: checked and kept against it. The first problem stops the lot. */
 export async function keepPapers(data: FormData, enquiryId: number, uploadedBy: number | null): Promise<string | null> {
   for (const box of ["photo1", "photo2", "photo3"]) {
     const r = await keepPicture(data.get(box), "enquiry", uploadedBy, { enquiryId });
@@ -62,4 +77,3 @@ export async function keepPapers(data: FormData, enquiryId: number, uploadedBy: 
   }
   return null;
 }
-

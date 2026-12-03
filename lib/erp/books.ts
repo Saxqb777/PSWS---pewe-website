@@ -723,7 +723,7 @@ export function moneyInChanges(m: MoneyIn, f: MoneyInFields): string | null {
     ["For", labelOf(HEADS, m.head, m.head_other), labelOf(HEADS, f.head, f.head_other)],
     ["How", howPaid(m.method, m.method_other, m.bank_name), howPaid(f.method, f.method_other, f.bank_name)],
     ["Number", m.reference ?? "", f.reference ?? ""],
-    ["Sent from", fromAbroad(m.country, m.currency, m.sent_amount), fromAbroad(f.country ?? null, f.currency ?? null, f.sent_amount ?? null)],
+    ["Sent from", fromAbroad(m.country, m.currency, m.sent_amount, m.state), fromAbroad(f.country ?? null, f.currency ?? null, f.sent_amount ?? null, f.state ?? null)],
     ["Place", m.from_place ?? "", f.from_place ?? ""],
     ["Mobile", showPhone(m.from_phone), showPhone(f.from_phone)],
     ["Note", m.note ?? "", f.note ?? ""],

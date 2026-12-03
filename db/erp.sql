@@ -586,3 +586,10 @@ CREATE INDEX IF NOT EXISTS erp_file_enquiry ON erp_file (enquiry_id) WHERE enqui
 ALTER TABLE erp_money_out ADD COLUMN IF NOT EXISTS enquiry_id bigint REFERENCES erp_enquiry(id);
 -- written in for someone else, the person's own number may be missing: the writer's is the one rung
 ALTER TABLE erp_enquiry ALTER COLUMN phone DROP NOT NULL;
+-- where the person is: country and state, with the village or town; a PDF may come as a paper
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS country text;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS state   text;
+ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_mime_check;
+ALTER TABLE erp_file ADD CONSTRAINT erp_file_mime_check CHECK (mime IN ('image/jpeg', 'image/png', 'image/webp', 'application/pdf'));
+-- where the giver lives, finer than the country: the emirate, state or province
+ALTER TABLE erp_money_in ADD COLUMN IF NOT EXISTS state text;

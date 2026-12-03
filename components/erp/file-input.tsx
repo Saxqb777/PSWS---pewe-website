@@ -1,0 +1,113 @@
+"use client";
+
+import { useRef, useState } from "react";
+import styles from "./erp.module.css";
+import { useFieldError } from "./form";
+
+/**
+ * A paper from the phone: a photo, which is made small before it is sent,
+ * or a PDF, which goes as it is. The words come from the page, so the box
+ * reads in the page's language.
+ */
+export function FileInput({
+  name,
+  label,
+  hint,
+  words,
+  onPicked,
+}: {
+  name: string;
+  label: string;
+  hint: string;
+  words: { add: string; another: string; remove: string; readying: string; bad: string; big: string };
+  onPicked?: (file: File | null) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const serverProblem = useFieldError(name);
+  const [preview, setPreview] = useState<{ url: string | null; name: string } | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const clear = () => {
+    if (input.current) input.current.value = "";
+    if (preview?.url) URL.revokeObjectURL(preview.url);
+    setPreview(null);
+    onPicked?.(null);
+  };
+
+  return (
+    <div className={styles.field}>
+      <span className={styles.label}>
+        {label}
+        <span className={styles.hint}>{hint}</span>
+      </span>
+      {preview && (
+        <span className={styles.picPreview}>
+          {preview.url ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a picture on this phone, not yet sent
+            <img src={preview.url} alt="" />
+          ) : (
+            <span style={{ display: "inline-block", padding: "10px 12px", border: "1px solid currentColor", borderRadius: 4, fontSize: 14 }}>
+              PDF · {preview.name}
+            </span>
+          )}
+          <button type="button" className={styles.textBtn} onClick={clear}>
+            {words.remove}
+          </button>
+        </span>
+      )}
+      <label className={styles.picPick} aria-busy={busy}>
+        <input
+          ref={input}
+          name={name}
+          type="file"
+          accept="image/*,application/pdf"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            setProblem(null);
+            if (!file) return clear();
+            const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+            if (!isPdf && !file.type.startsWith("image/")) {
+              setProblem(words.bad);
+              return clear();
+            }
+            if (file.size > 10 * 1024 * 1024) {
+              setProblem(words.big);
+              return clear();
+            }
+            setBusy(true);
+            const ready = isPdf ? file : await shrink(file).catch(() => file);
+            if (input.current && ready !== file) {
+              const box = new DataTransfer();
+              box.items.add(ready);
+              input.current.files = box.files;
+            }
+            if (preview?.url) URL.revokeObjectURL(preview.url);
+            setPreview({ url: isPdf ? null : URL.createObjectURL(ready), name: file.name });
+            setBusy(false);
+            onPicked?.(ready);
+          }}
+        />
+        <span>{busy ? words.readying : preview ? words.another : words.add}</span>
+      </label>
+      {(problem ?? serverProblem) && <span className={styles.err}>{problem ?? serverProblem}</span>}
+    </div>
+  );
+}
+
+/** At most 1600 pixels on the long side, as a JPEG: a photo of a letter stays readable and goes quickly. */
+async function shrink(file: File): Promise<File> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  if (scale === 1 && file.size < 600_000 && /^image\/(jpeg|png)$/.test(file.type)) return file;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return file;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.82));
+  return blob ? new File([blob], "picture.jpg", { type: "image/jpeg" }) : file;
+}

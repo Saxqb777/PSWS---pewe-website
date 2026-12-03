@@ -10,7 +10,7 @@ import styles from "./erp.module.css";
  */
 
 /** Where the giver lives, when not India. */
-const livesIn = (m: MoneyIn) => (m.country && m.country !== "India" ? m.country : "");
+const livesIn = (m: MoneyIn) => (m.country && m.country !== "India" ? `${m.state ? `${m.state}, ` : ""}${m.country}` : "");
 
 /** An amount sent in another currency, from before the portal took rupees only. */
 const sentAs = (m: MoneyIn) => (m.currency && m.currency !== "INR" ? foreign(m.sent_amount, m.currency) : "");

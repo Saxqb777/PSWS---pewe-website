@@ -21,6 +21,7 @@ export function ErpForm({
   confirm,
   className,
   resetOnDone = false,
+  checkText = "Please check the boxes marked in red. (Laal wale box dekhiye.)",
 }: {
   action: Action;
   children: React.ReactNode;
@@ -29,6 +30,8 @@ export function ErpForm({
   className?: string;
   /** empty the boxes after it worked, for forms that stay on the page */
   resetOnDone?: boolean;
+  /** the line at the top when boxes are marked, in the page's language */
+  checkText?: string;
 }) {
   const [state, dispatch, pending] = useActionState(action, null);
   const [seen, setSeen] = useState<FormState>(null);
@@ -57,7 +60,7 @@ export function ErpForm({
       )}
       {state?.errors && Object.keys(state.errors).length > 0 && !state.error && (
         <p role="alert" className={styles.formError}>
-          Please check the boxes marked in red. (Laal wale box dekhiye.)
+          {checkText}
         </p>
       )}
       {state?.done && (
@@ -271,18 +274,21 @@ export function Submit({
   value,
   quiet = false,
   danger = false,
+  busy = "Saving…",
 }: {
   children: React.ReactNode;
   name?: string;
   value?: string;
   quiet?: boolean;
   danger?: boolean;
+  /** what the button says while the form is on its way, in the page's language */
+  busy?: React.ReactNode;
 }) {
   const { pending } = useContext(FormCtx);
   const cls = danger ? styles.btnDanger : quiet ? styles.btnQuiet : styles.btn;
   return (
     <button type="submit" className={cls} name={name} value={value} disabled={pending} aria-busy={pending}>
-      {pending ? "Saving…" : children}
+      {pending ? busy : children}
     </button>
   );
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { CURRENCIES, clean, isCountry, type Method } from "./labels";
+import { normalState } from "@/lib/states";
 
 /**
  * The fuller details of how money came or went, read the same way from a
@@ -13,6 +14,8 @@ export interface MoneyDetail {
   bank_name: string | null;
   /** empty: India */
   country: string | null;
+  /** the emirate, state or province, when the giver is abroad and said */
+  state: string | null;
   /** empty: rupees */
   currency: string | null;
   /** the amount in that currency */
@@ -36,17 +39,18 @@ export function readDetail(
   const method_other = method === "other" ? clean(data.get("method_other"), 120) : null;
   if (method === "other" && !method_other) errors.method_other = "Say how it was paid. (Kaise?)";
   const bank_name = method === "bank" ? clean(data.get("bank_name"), 80) : null;
-  if (!abroad) return { method_other, bank_name, country: null, currency: null, sent_amount: null };
+  if (!abroad) return { method_other, bank_name, country: null, state: null, currency: null, sent_amount: null };
 
   const picked = clean(data.get("country"), 60);
   if (picked && !isCountry(picked)) errors.country = "Pick the country from the list.";
   const country = picked && picked !== "India" && isCountry(picked) ? picked : null;
+  const state = country ? normalState(country, data.get("state")) : null;
   const code = String(data.get("currency") ?? "INR").trim().toUpperCase();
   if (!(code in CURRENCIES)) errors.currency = "Pick the currency.";
   const currency = code !== "INR" && code in CURRENCIES ? code : null;
   const sent_amount = currency ? toAmount(data.get("sent_amount")) : null;
   if (currency && !sent_amount) errors.sent_amount = `How much, in ${currency}? Numbers only, e.g. 500.`;
-  return { method_other, bank_name, country, currency, sent_amount };
+  return { method_other, bank_name, country, state, currency, sent_amount };
 }
 
 export interface Givers {

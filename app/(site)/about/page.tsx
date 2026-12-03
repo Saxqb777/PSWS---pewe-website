@@ -229,7 +229,7 @@ export default function AboutPage() {
                 </dd>
               </div>
             </dl>
-            <h3 className={pewe.subTitle}>By ST bus</h3>
+            <h3 className={pewe.subTitle}>By Lal Pari, the ST bus</h3>
             <dl className={pewe.facts} style={{ marginTop: 12 }}>
               {BUS_TIMES.map((b) => (
                 <div key={b.route}>

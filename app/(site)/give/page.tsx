@@ -18,7 +18,7 @@ const FUNDS = [
     hinglish: "Zakat",
     line: "Collected every year in Ramadan from Pewe's people at home and abroad, and given to families in the village who qualify: medical bills, school and college fees, monthly help, a livelihood, an emergency.",
     figure: `${IMPACT.families} families`,
-    label: `on monthly aid in ${IMPACT.year}, paid to their own bank account, and ${IMPACT.students} students' fees`,
+    label: `on monthly aid in ${IMPACT.year}, paid to their own bank account, and ${IMPACT.students} students' school and college fees`,
     href: "#zakat",
   },
   {

@@ -14,7 +14,12 @@ export function Door({
   title,
   children,
   plate,
+  lang,
+  dir,
 }: {
+  /** the page's language and writing direction, when not the site's English */
+  lang?: string;
+  dir?: "ltr" | "rtl";
   eyebrow: string;
   title: React.ReactNode;
   /** what the page says, beside the plate */
@@ -27,7 +32,7 @@ export function Door({
       <SiteBar />
       <main>
         <section className={`${pewe.section} ${pg.head} ${d.head}`}>
-          <div className={`${pg.headGrid} ${d.grid}`}>
+          <div className={`${pg.headGrid} ${d.grid}`} lang={lang} dir={dir}>
             <div className={d.titleBlock}>
               <p className={pewe.eyebrow}>{eyebrow}</p>
               <h1 className={pg.title}>{title}</h1>

@@ -139,8 +139,10 @@ export const COMPLETED_WORKS: CompletedWork[] = [
 export const IMPACT = {
   year: "2025–26",
   families: "51+",
-  students: "40+",
+  students: "50+",
   patients: "12+",
+  /** since the Society began, as the committee says it */
+  patientsEver: "100+",
   source: "the Society's impact summary, 2025–26",
 };
 

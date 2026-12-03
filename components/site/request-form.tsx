@@ -1,52 +1,61 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { KINDS } from "@/lib/erp/labels";
+import { KINDS, OTHER_COUNTRIES, TOP_COUNTRIES } from "@/lib/erp/labels";
+import { STATES } from "@/lib/states";
+import { TEXT, type Lang, type RequestText } from "@/lib/request-text";
 import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
-import { PictureInput } from "@/components/erp/picture-input";
+import { FileInput } from "@/components/erp/file-input";
 import d from "@/components/site/door.module.css";
 import { sendRequest } from "@/app/request/actions";
 
-const KIND_OPTIONS = Object.entries(KINDS).map(([value, l]) => ({ value, en: l.en, hi: l.hi }));
-const WHO = [
-  { value: "me", en: "Myself", hi: "Mere liye" },
-  { value: "else", en: "Someone else", hi: "Kisi aur ke liye" },
-];
-
 /**
  * The request for help: who, a number to ring, where, what for, a few
- * lines, who is to be paid, and the papers. The same boxes the office
- * fills when a request comes on WhatsApp (components/erp/enquiry-form).
+ * lines, who is to be paid, and the papers. Every word comes from the
+ * page's language (lib/request-text). The same boxes the office fills when
+ * a request comes on WhatsApp (components/erp/enquiry-form).
  */
-export function RequestForm() {
+export function RequestForm({ lang }: { lang: Lang }) {
+  const t = TEXT[lang];
   const [who, setWho] = useState("me");
   const me = who === "me";
+  const kinds = (Object.keys(KINDS) as (keyof typeof KINDS)[]).map((value) => ({ value, en: t.kinds[value] }));
   return (
-    <ErpForm action={sendRequest} className={d.form}>
-      <Chips name="who" legend="Who needs the help?" options={WHO} value={who} onChange={setWho} />
-      <Field label={me ? "Your name" : "Their name"} name="name" wide>
+    <ErpForm action={sendRequest} className={d.form} checkText={t.eCheck}>
+      <input type="hidden" name="lang" value={lang} />
+      <Chips
+        name="who"
+        legend={t.who}
+        options={[
+          { value: "me", en: t.me, hi: t.meHi },
+          { value: "else", en: t.else, hi: t.elseHi },
+        ]}
+        value={who}
+        onChange={setWho}
+      />
+      <Field label={me ? t.yourName : t.theirName} name="name" wide>
         <input name="name" autoComplete={me ? "name" : "off"} maxLength={80} />
       </Field>
-      <Field label={me ? "Your mobile" : "Their mobile"} hint={me ? "The office rings this number" : "Optional"} name="phone">
+      <Field label={me ? t.yourMobile : t.theirMobile} hint={me ? t.ringsThis : t.optional} name="phone">
         <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} placeholder="98123 45678" />
       </Field>
-      <PlaceField />
+      <PlaceField t={t} me={me} />
       {!me && (
         <>
-          <Field label="Your name" hint="Who is writing in" name="by_name">
+          <Field label={t.yourName} hint={t.whoWrites} name="by_name">
             <input name="by_name" autoComplete="name" maxLength={80} />
           </Field>
-          <Field label="Your mobile" hint="The office rings you" name="by_phone">
+          <Field label={t.yourMobile} hint={t.ringsYou} name="by_phone">
             <input name="by_phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="98123 45678" />
           </Field>
         </>
       )}
-      <Chips name="kind" legend="What is the help for?" hint="Kis cheez ke liye" options={KIND_OPTIONS} />
-      <Field label="What happened, and what is needed" hint="A few lines are enough. (Kya hua, kya chahiye)" name="details" wide>
+      <Chips name="kind" legend={t.kind} options={kinds} />
+      <Field label={t.what} hint={t.whatHint} name="details" wide>
         <textarea name="details" rows={5} maxLength={2000} />
       </Field>
-      <PayTo />
-      <Papers />
+      <PayTo t={t} />
+      <Papers t={t} />
       {/* a box no person sees; a machine that fills it is quietly ignored */}
       <input
         type="text"
@@ -56,62 +65,123 @@ export function RequestForm() {
         aria-hidden="true"
         style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
       />
-      <Submit>Send to the office</Submit>
+      <Submit busy={t.sending}>{t.send}</Submit>
     </ErpForm>
   );
 }
 
-/** Village, taluka, district, typed in; one tap fills Pewe. */
-export function PlaceField({ defaultValue = "" }: { defaultValue?: string }) {
-  const ref = useRef<HTMLInputElement>(null);
+/**
+ * Where they live, all of it optional: the country from a list, then its
+ * state or emirate from a list where there is one (India, the Gulf, the UK,
+ * the US) or typed, then the village or town. One tap fills Pewe.
+ */
+export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: boolean }) {
+  const [country, setCountry] = useState("India");
+  const [state, setState] = useState("");
+  const place = useRef<HTMLInputElement>(null);
+  const list = STATES[country];
+  const india = country === "India";
   return (
-    <Field label="Where" hint="Village, taluka, district" name="place" wide>
-      <span style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
-        <input ref={ref} name="place" autoComplete="off" maxLength={120} defaultValue={defaultValue} placeholder="Kasba, Sangmeshwar, Ratnagiri" style={{ flex: "1 1 auto", minWidth: 0 }} />
-        <button
-          type="button"
-          onClick={() => {
-            if (ref.current) {
-              ref.current.value = "Pewe, Guhagar, Ratnagiri";
-              ref.current.focus();
-            }
+    <>
+      <Field label={me ? t.whereMe : t.where} hint={t.optional} name="country">
+        <select
+          name="country"
+          value={country}
+          onChange={(e) => {
+            setCountry(e.target.value);
+            setState("");
           }}
-          style={{ flex: "0 0 auto", padding: "0 14px", font: "inherit", fontSize: 15, fontWeight: 500, cursor: "pointer" }}
         >
-          Pewe
-        </button>
-      </span>
-    </Field>
+          {TOP_COUNTRIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+          <option disabled>──────</option>
+          {OTHER_COUNTRIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label={list ? t.state : t.stateFree} hint={t.optional} name="state">
+        {list ? (
+          <select name="state" value={state} onChange={(e) => setState(e.target.value)}>
+            <option value="">—</option>
+            {list.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input name="state" value={state} onChange={(e) => setState(e.target.value)} autoComplete="off" maxLength={60} />
+        )}
+      </Field>
+      <Field label={t.place} hint={india ? t.placeIndia : t.optional} name="place" wide>
+        <span style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+          <input
+            ref={place}
+            name="place"
+            autoComplete="off"
+            maxLength={120}
+            placeholder={india ? "Kasba, Sangmeshwar, Ratnagiri" : ""}
+            style={{ flex: "1 1 auto", minWidth: 0 }}
+          />
+          {india && (
+            <button
+              type="button"
+              onClick={() => {
+                setState("Maharashtra");
+                if (place.current) {
+                  place.current.value = "Pewe, Guhagar, Ratnagiri";
+                  place.current.focus();
+                }
+              }}
+              style={{ flex: "0 0 auto", padding: "0 14px", font: "inherit", fontSize: 15, fontWeight: 500, cursor: "pointer" }}
+            >
+              {t.pewe}
+            </button>
+          )}
+        </span>
+      </Field>
+    </>
   );
 }
 
 /** Who is to be paid: the money never goes to the person, so the letter's payee goes on the request. */
-export function PayTo({ initial }: { initial?: { pay_to?: string | null; pay_account?: string | null; pay_ifsc?: string | null } }) {
+export function PayTo({
+  t = TEXT.en,
+  initial,
+}: {
+  t?: RequestText;
+  initial?: { pay_to?: string | null; pay_account?: string | null; pay_ifsc?: string | null };
+}) {
   return (
     <>
-      <Field label="Who is to be paid" hint="The college, school or hospital, as on the letter or bill. Optional" name="pay_to" wide>
+      <Field label={t.payTo} hint={t.payToHint} name="pay_to" wide>
         <input name="pay_to" autoComplete="off" maxLength={120} defaultValue={initial?.pay_to ?? ""} placeholder="Chhatrapati Shivaji Maharaj University" />
       </Field>
-      <Field label="Its account number" hint="As printed on the letter" name="pay_account">
+      <Field label={t.account} hint={t.accountHint} name="pay_account">
         <input name="pay_account" inputMode="numeric" autoComplete="off" maxLength={24} defaultValue={initial?.pay_account ?? ""} />
       </Field>
-      <Field label="IFSC" hint="11 characters" name="pay_ifsc">
+      <Field label={t.ifsc} hint={t.ifscHint} name="pay_ifsc">
         <input name="pay_ifsc" autoComplete="off" maxLength={11} defaultValue={initial?.pay_ifsc ?? ""} style={{ textTransform: "uppercase" }} />
       </Field>
     </>
   );
 }
 
-/** Up to three papers: the fee letter or hospital bill, the 7/12 extract, Aadhaar. */
-export function Papers() {
+/** Up to three papers, a photo or a PDF each: the fee letter or hospital bill, the 7/12 extract, Aadhaar. */
+export function Papers({ t = TEXT.en }: { t?: RequestText }) {
   const [shown, setShown] = useState(1);
+  const words = { add: t.addFile, another: t.chooseAnother, remove: t.remove, readying: t.readying, bad: t.eFile, big: t.eBig };
   return (
     <>
-      <PictureInput name="photo1" label="The paper" hint="The fee letter, hospital bill or estimate. A photo from the phone is enough." add="Add a photo" onPicked={(f) => f && setShown((n) => Math.max(n, 2))} />
-      {shown >= 2 && (
-        <PictureInput name="photo2" label="Another paper" hint="The 7/12 extract, Aadhaar, a prescription." add="Add a photo" onPicked={(f) => f && setShown((n) => Math.max(n, 3))} />
-      )}
-      {shown >= 3 && <PictureInput name="photo3" label="One more" hint="If there is one." add="Add a photo" />}
+      <FileInput name="photo1" label={t.paper} hint={t.paperHint} words={words} onPicked={(f) => f && setShown((n) => Math.max(n, 2))} />
+      {shown >= 2 && <FileInput name="photo2" label={t.paper2} hint={t.paper2Hint} words={words} onPicked={(f) => f && setShown((n) => Math.max(n, 3))} />}
+      {shown >= 3 && <FileInput name="photo3" label={t.paper3} hint={t.paper3Hint} words={words} />}
     </>
   );
 }

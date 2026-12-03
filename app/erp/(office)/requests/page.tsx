@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
-import { ENQUIRY_STATUS, listEnquiries, requestNo, type Enquiry } from "@/lib/erp/enquiry";
+import { ENQUIRY_STATUS, listEnquiries, requestNo, whereText, type Enquiry } from "@/lib/erp/enquiry";
 import { enquiryPictures } from "@/lib/erp/files";
 import { KINDS, canDo, handlesMoney, inr, showPhone, showWhen } from "@/lib/erp/labels";
 import { WHO_SEES, seesNames } from "@/lib/erp/privacy";
@@ -66,7 +66,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 <span className={chip(e.status)} style={{ marginLeft: 6 }}>
                   {ENQUIRY_STATUS[e.status].en}
                 </span>
-                {e.place && <span className={styles.tag} style={{ whiteSpace: "normal" }}>{e.place}</span>}
+                {whereText(e) && <span className={styles.tag} style={{ whiteSpace: "normal" }}>{whereText(e)}</span>}
                 <span className={styles.tag} style={{ whiteSpace: "normal" }}>{showWhen(e.created_at)}</span>
                 <span className={styles.tag} style={{ whiteSpace: "normal" }}>{e.source === "website" ? "from the website" : `typed in by ${e.created_by_name ?? "the office"}`}</span>
               </p>
@@ -117,9 +117,9 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               )}
               {sees && (pictures[e.id]?.length ?? 0) > 0 && (
                 <p style={{ margin: "10px 0 0", display: "flex", gap: 14, flexWrap: "wrap" }}>
-                  {pictures[e.id].map((id, i) => (
-                    <a key={id} className={styles.link} href={`/erp/file/${id}`} target="_blank" rel="noopener">
-                      Paper {i + 1} ↗
+                  {pictures[e.id].map((p, i) => (
+                    <a key={p.id} className={styles.link} href={`/erp/file/${p.id}`} target="_blank" rel="noopener">
+                      Paper {i + 1}{p.pdf ? " (PDF)" : ""} ↗
                     </a>
                   ))}
                 </p>

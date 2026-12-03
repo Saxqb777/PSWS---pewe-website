@@ -98,11 +98,10 @@ export function foreign(amount: number | string | null, currency: string | null)
   return `${currency} ${n.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
-/** Where it came from, as one line, or "" when it was rupees from India. */
-export function fromAbroad(country: string | null, currency: string | null, sent: number | string | null): string {
-  return [currency && currency !== "INR" ? foreign(sent, currency) : "", country && country !== "India" ? `from ${country}` : ""]
-    .filter(Boolean)
-    .join(" ");
+/** Where it came from, as one line ("AED 500 from Dubai, United Arab Emirates"), or "" when it was rupees from India. */
+export function fromAbroad(country: string | null, currency: string | null, sent: number | string | null, state: string | null = null): string {
+  const where = country && country !== "India" ? `from ${state ? `${state}, ` : ""}${country}` : "";
+  return [currency && currency !== "INR" ? foreign(sent, currency) : "", where].filter(Boolean).join(" ");
 }
 
 /**

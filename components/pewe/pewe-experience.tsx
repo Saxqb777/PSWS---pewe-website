@@ -229,6 +229,7 @@ export function PeweExperience({
             major: styles.major,
             minor: styles.minor,
             city: styles.city,
+            region: styles.region,
             active: styles.active,
             tag: styles.tag,
             stem: styles.stem,
@@ -764,7 +765,7 @@ export function PeweExperience({
                   </dd>
                 </div>
               </dl>
-              <h3 className={styles.subTitle}>By ST bus</h3>
+              <h3 className={styles.subTitle}>By Lal Pari, the ST bus</h3>
               <dl className={styles.facts} style={{ marginTop: 12 }}>
                 {BUS_TIMES.map((b) => (
                   <div key={b.route}>

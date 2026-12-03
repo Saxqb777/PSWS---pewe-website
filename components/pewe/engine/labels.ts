@@ -6,13 +6,15 @@ import type { Ground } from "./data";
  * a museum model. They are real buttons, positioned every frame, and they
  * hide behind hills.
  */
-export type LabelKind = "major" | "minor" | "city";
+/** major: a place in the village, a button. minor: a field or a hill. city: on the world sheet. region: a land's name across the sheet. */
+export type LabelKind = "major" | "minor" | "city" | "region";
 
 export interface LabelClasses {
   root: string;
   major: string;
   minor: string;
   city: string;
+  region: string;
   active: string;
   tag: string;
   stem: string;
@@ -118,11 +120,12 @@ export class Labels {
     const ordered = activeId ? [...this.list].sort((a, b) => (a.id === activeId ? -1 : b.id === activeId ? 1 : a.priority - b.priority)) : this.list;
     for (const l of ordered) {
       let want = this.enabled;
-      if (l.kind === "city" ? !this.worldMode : this.worldMode) want = false;
+      const onSheet = l.kind === "city" || l.kind === "region";
+      if (onSheet ? !this.worldMode : this.worldMode) want = false;
       // with a place open, its own tag is the only button on the map
       if (activeId && l.kind === "major" && l.id !== activeId) want = false;
       const dist = camPos.distanceTo(l.world);
-      const reach = l.kind === "city" ? l.far : Math.min(l.far, Math.max(420, focusDist * 3.4));
+      const reach = onSheet ? l.far : Math.min(l.far, Math.max(420, focusDist * 3.4));
       if (dist > reach || dist < l.near) want = false;
       let x = 0;
       let y = 0;
@@ -133,7 +136,7 @@ export class Labels {
         y = (-v.y * 0.5 + 0.5) * height;
         if (x < -80 || x > width + 80 || y < -40 || y > height + 120) want = false;
       }
-      if (want && l.kind !== "city") {
+      if (want && !onSheet) {
         // occlusion is cheap but not free: refresh a few labels per frame
         if ((this.frame + l.id.length) % 4 === 0 || !this.occluded.has(l.id)) {
           this.occluded.set(l.id, this.isOccluded(camPos, l.world));

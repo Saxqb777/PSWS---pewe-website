@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SOCIETY } from "@/lib/site";
+import { LANGS, LANG_NAMES, RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
 import { Door } from "@/components/site/door";
 import { RequestForm } from "@/components/site/request-form";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -11,65 +12,77 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The request page: anyone in the village asks the office for help, with no login. */
-export default async function RequestPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
-  const sent = (await searchParams).sent === "1";
+/** The language tag the browser is told, so it picks its fonts and spelling right. */
+const HTML_LANG: Record<Lang, string> = { en: "en", hn: "hi-Latn", hi: "hi", mr: "mr", ur: "ur" };
+
+/** The request page: anyone in the village asks the office for help, with no login, in the language they read. */
+export default async function RequestPage({ searchParams }: { searchParams: Promise<{ sent?: string; lang?: string }> }) {
+  const sp = await searchParams;
+  const sent = sp.sent === "1";
+  const lang: Lang = isLang(sp.lang) ? sp.lang : "en";
+  const t = TEXT[lang];
+  const langs = (
+    <nav className={d.langs} aria-label="Language">
+      {LANGS.map((l) => (
+        <a key={l} href={`/request?lang=${l}`} lang={HTML_LANG[l]} aria-current={l === lang ? "page" : undefined}>
+          {LANG_NAMES[l]}
+        </a>
+      ))}
+    </nav>
+  );
   return (
     <Door
-      eyebrow="Ask for help · Madad ke liye likhiye"
+      lang={HTML_LANG[lang]}
+      dir={RTL[lang] ? "rtl" : undefined}
+      eyebrow={t.eyebrow}
       title={
         <>
-          Tell the office <em>what you need.</em>
+          {t.title} <em>{t.titleEm}</em>
         </>
       }
       plate={
         sent ? (
           <div>
+            {langs}
             <p className={d.banner}>
-              <b>Received.</b> The office will ring you within a few days. Nothing you wrote is shown anywhere.
+              <b>{t.received}</b> {t.receivedLine}
             </p>
             <p className={d.small}>
-              Urgent? Call the office: <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>.
+              {t.urgent} <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>.
             </p>
             <p className={d.small}>
-              <a href="/request">Write another request</a> · <a href="/">Back to the front page</a>
+              <a href={`/request?lang=${lang}`}>{t.another}</a> · <a href="/">{t.back}</a>
             </p>
           </div>
         ) : (
-          <RequestForm />
+          <>
+            {langs}
+            <RequestForm lang={lang} />
+          </>
         )
       }
     >
-      <p className={pewe.text}>
-        Anyone can write in: for yourself, or for someone who cannot. No login, no form to collect. The office rings
-        back.
-      </p>
+      <p className={pewe.text}>{t.lead}</p>
       <dl className={pewe.facts}>
         <div>
-          <dt>Helps with</dt>
-          <dd>
-            A hospital bill, school or college fees, a monthly stipend for a household with no earner, a start to earn
-            a living, or a sudden blow.
-          </dd>
+          <dt>{t.f1h}</dt>
+          <dd>{t.f1}</dd>
         </div>
         <div>
-          <dt>What happens next</dt>
-          <dd>
-            The office rings the number you give and asks what it needs to; the Zakat committee decides. The money
-            goes straight to the hospital, the college or the school, never into anyone&rsquo;s hand.
-          </dd>
+          <dt>{t.f2h}</dt>
+          <dd>{t.f2}</dd>
         </div>
         <div>
-          <dt>Papers that help</dt>
-          <dd>The fee letter or the hospital bill, the 7/12 extract, Aadhaar. A photo of each from the phone.</dd>
+          <dt>{t.f3h}</dt>
+          <dd>{t.f3}</dd>
         </div>
         <div>
-          <dt>Who sees this</dt>
-          <dd>Only the office. No name, no story and no amount is ever put on the website.</dd>
+          <dt>{t.f4h}</dt>
+          <dd>{t.f4}</dd>
         </div>
       </dl>
       <p className={d.small}>
-        Or call the office: <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>.
+        {t.orCall} <a href={SOCIETY.phoneHref}>{SOCIETY.phone}</a>.
       </p>
     </Door>
   );

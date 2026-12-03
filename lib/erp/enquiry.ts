@@ -30,6 +30,9 @@ export interface EnquiryFields {
   name: string;
   /** the person's own mobile; optional when someone else wrote in for them */
   phone: string | null;
+  /** where they live: the country (null: not said), its state or emirate, and the village or town */
+  country: string | null;
+  state: string | null;
   place: string | null;
   by_name: string | null;
   by_phone: string | null;
@@ -69,6 +72,10 @@ export interface Enquiry extends EnquiryFields {
 /** The address, hashed: enough to slow a flood down, never enough to say who. */
 export const ipHash = (ip: string | null) => (ip ? createHash("sha256").update(ip).digest("hex").slice(0, 32) : null);
 
+/** Where they live, as one line: "Kasba, Sangmeshwar, Ratnagiri, Maharashtra" or "Deira, Dubai, United Arab Emirates". India is not written. */
+export const whereText = (e: { country: string | null; state: string | null; place: string | null }) =>
+  [e.place, e.state, e.country && e.country !== "India" ? e.country : null].filter(Boolean).join(", ") || null;
+
 /** The number the office rings: the person's own, or the writer's. */
 export const ringNumber = (e: { phone: string | null; by_phone: string | null }) => e.phone ?? e.by_phone;
 
@@ -89,10 +96,10 @@ export async function addEnquiry(
 ): Promise<number> {
   const createdBy = by.source === "office" ? by.user.id : null;
   const rows = await db()`
-    INSERT INTO erp_enquiry (name, phone, place, by_name, by_phone, kind, details, pay_to, pay_account, pay_ifsc, asked_paise,
-                             ip_hash, source, created_by)
-    VALUES (${f.name}, ${f.phone}, ${f.place}, ${f.by_name}, ${f.by_phone}, ${f.kind}, ${f.details}, ${f.pay_to}, ${f.pay_account},
-            ${f.pay_ifsc}, ${f.asked_paise}, ${ip}, ${by.source}, ${createdBy})
+    INSERT INTO erp_enquiry (name, phone, country, state, place, by_name, by_phone, kind, details, pay_to, pay_account, pay_ifsc,
+                             asked_paise, ip_hash, source, created_by)
+    VALUES (${f.name}, ${f.phone}, ${f.country}, ${f.state}, ${f.place}, ${f.by_name}, ${f.by_phone}, ${f.kind}, ${f.details}, ${f.pay_to},
+            ${f.pay_account}, ${f.pay_ifsc}, ${f.asked_paise}, ${ip}, ${by.source}, ${createdBy})
     RETURNING id`;
   const id = num(rows[0].id);
   if (by.source === "office") {
@@ -101,7 +108,7 @@ export async function addEnquiry(
     // the admins' phones: what kind, from where, never a name
     tellAdmins({
       title: "A request for help from the website",
-      body: `${KINDS[f.kind].en}${f.place ? `, from ${f.place}` : ""}. Someone to ring back.`,
+      body: `${KINDS[f.kind].en}${whereText(f) ? `, from ${whereText(f)}` : ""}. Someone to ring back.`,
       url: "/erp/requests",
       tag: `enquiry-${id}`,
     });
@@ -113,7 +120,7 @@ export async function addEnquiry(
 export const requestNo = (id: number) => `Q-${String(id).padStart(4, "0")}`;
 
 const SELECT = `
-  SELECT e.id, e.name, e.phone, e.place, e.by_name, e.by_phone, e.kind, e.details, e.pay_to, e.pay_account, e.pay_ifsc,
+  SELECT e.id, e.name, e.phone, e.country, e.state, e.place, e.by_name, e.by_phone, e.kind, e.details, e.pay_to, e.pay_account, e.pay_ifsc,
          e.asked_paise, e.approved_paise, e.status, e.source, e.created_at, e.called_at, e.call_note, e.decided_at,
          e.decision_note, e.closed_at, e.close_note,
          cu.name AS created_by_name, ku.name AS called_by_name, du.name AS decided_by_name, xu.name AS closed_by_name,
