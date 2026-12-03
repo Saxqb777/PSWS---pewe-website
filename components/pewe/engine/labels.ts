@@ -150,7 +150,8 @@ export class Labels {
           l.h = l.el.offsetHeight || 40;
         }
         const r: [number, number, number, number] = [x - l.w / 2 - 4, y - l.h - 2, x + l.w / 2 + 4, y];
-        if (taken.some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])) want = false;
+        // a land's name is placed by hand, faint and under everything: it does not fight the tags for space
+        if (l.kind !== "region" && taken.some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])) want = false;
         else taken.push(r);
       }
       const target = want ? 1 : 0;

@@ -129,8 +129,8 @@ const REGION_TABLE: ReadonlyArray<{ id: string; name: string; lat: number; lng: 
   { id: "arabia", name: "Arabia", lat: 18.5, lng: 49.5, near: 2.2e6 },
   { id: "africa", name: "Africa", lat: 12.0, lng: 18.0, near: 2.2e6 },
   { id: "europe", name: "Europe", lat: 50.0, lng: 15.0, near: 9e6 },
-  { id: "uk", name: "United Kingdom", lat: 59.8, lng: -3.5, near: 2.2e6 },
-  { id: "america", name: "America", lat: 35.0, lng: -79.0, near: 9e6 },
+  { id: "uk", name: "United Kingdom", lat: 58.6, lng: -3.8, near: 2.2e6 },
+  { id: "america", name: "America", lat: 35.5, lng: -76.5, near: 9e6 },
 ];
 
 const NEAR_LABEL = 1e12; // always named
