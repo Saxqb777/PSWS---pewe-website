@@ -1,5 +1,6 @@
 "use client";
 
+import { PeweMap } from "@/components/site/pewe-map";
 import { minutesNowIST, minutesOf, namazTimes } from "@/lib/namaz";
 import { NamazToday } from "@/components/site/namaz";
 import { ContactLines, WA_HELLO, smsLink, waLink, type Contact } from "@/components/site/contact-links";
@@ -809,6 +810,7 @@ export function PeweExperience({
                   </dd>
                 </div>
               </dl>
+              <PeweMap />
               <h3 className={styles.subTitle}>By Lal Pari, the ST bus</h3>
               <dl className={styles.facts} style={{ marginTop: 12 }}>
                 {BUS_TIMES.map((b) => (

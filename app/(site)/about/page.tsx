@@ -1,4 +1,5 @@
 import { Seal } from "@/components/seal";
+import { PeweMap } from "@/components/site/pewe-map";
 import { NamazToday } from "@/components/site/namaz";
 import { ContactLines, WA_HELLO, smsLink, waLink } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -247,6 +248,7 @@ export default function AboutPage() {
                 </dd>
               </div>
             </dl>
+            <PeweMap />
             <h3 className={pewe.subTitle}>By Lal Pari, the ST bus</h3>
             <dl className={pewe.facts} style={{ marginTop: 12 }}>
               {BUS_TIMES.map((b) => (
