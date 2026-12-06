@@ -2,12 +2,27 @@ import { EMERGENCY, SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import { ContactLines } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
+import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
+import { BAR_WORDS, NAV_GROUPS, PLACES_NAV, type Place } from "@/lib/nav";
+import { NUMBERS } from "@/lib/i18n/numbers";
 import pewe from "@/components/pewe/pewe.module.css";
+import f from "./footer.module.css";
 
-/** The front page's footer, pointing at the pages. */
-export function SiteFooter() {
+const WORDS: Record<Lang, { office: string; reg: string }> = {
+  en: { office: "PSWS office", reg: "Public Trust Reg." },
+  hn: { office: "PSWS office", reg: "Public Trust Reg." },
+  hi: { office: "PSWS दफ़्तर", reg: "पब्लिक ट्रस्ट रजि." },
+  mr: { office: "PSWS कार्यालय", reg: "सार्वजनिक न्यास नों." },
+  ur: { office: "PSWS دفتر", reg: "پبلک ٹرسٹ رجسٹریشن" },
+};
+
+/** Every page's footer: the emergency numbers to call, the office, and the same three groups as the menu. */
+export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
+  const t = BAR_WORDS[lang];
+  const w = WORDS[lang];
+  const sos = NUMBERS[lang].sos;
   return (
-    <footer className={pewe.footer}>
+    <footer className={pewe.footer} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <div className={pewe.footerInner}>
         <div>
           <div className={pewe.footerId}>
@@ -20,59 +35,46 @@ export function SiteFooter() {
               </p>
             </div>
           </div>
-          <p className={pewe.footerSmall}>
-            {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
-            <br />
-            <ContactLines contacts={officeContacts()} />
-          </p>
-          <p className={pewe.footerSmall}>
-            <b>Emergency:</b>{" "}
-            {EMERGENCY.map((x, i) => (
-              <span key={x.number}>
-                {i > 0 && " · "}
-                {x.name} <a href={`tel:${x.number}`}>{x.number}</a>
-              </span>
+          <p className={f.head}>{t.emergency}</p>
+          <div className={f.sos}>
+            {EMERGENCY.map((x) => (
+              <a key={x.number} href={`tel:${x.number}`}>
+                <b>{x.number}</b> {sos[x.number] ?? x.name}
+              </a>
             ))}
+          </div>
+          <p className={f.head}>{w.office}</p>
+          <p className={pewe.footerSmall}>
+            <ContactLines contacts={officeContacts()} />
+            <br />
+            {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
           </p>
           <p className={pewe.footerSmall}>
-            Public Trust Reg. {SOCIETY.registrationNo} · Society Reg. {SOCIETY.societyRegNo} · Est. {SOCIETY.foundedYear}
+            {w.reg} {SOCIETY.registrationNo} · Society Reg. {SOCIETY.societyRegNo} · Est. {SOCIETY.foundedYear}
           </p>
         </div>
         <nav className={pewe.footerCols} aria-label="More">
+          {NAV_GROUPS.map((g) => (
+            <div key={g.id}>
+              <p className={pewe.footerHead}>
+                {g.name[lang]} {lang === "en" && <span>{g.line}</span>}
+              </p>
+              {g.places.map((k) => {
+                const x: Place = PLACES_NAV[k];
+                return (
+                  <a key={k} href={x.href}>
+                    {x.name[lang]}
+                  </a>
+                );
+              })}
+            </div>
+          ))}
           <div>
-            <p className={pewe.footerHead}>
-              Pewe today <span>Aaj Pewe mein</span>
-            </p>
-            <a href="/#today">Namaz and the bus</a>
-            <a href="/#today">The map and the office</a>
-            <a href="/#latest">Notices</a>
-            <a href="/board">The Pewe board</a>
-            <a href="/board/send">Send a post</a>
-            <a href="/news">News and the papers</a>
-            <a href="/calendar">Calendar and holidays</a>
-            <a href="/rates">Rates: money, gold, fuel</a>
-            <a href="/cricket">Cricket</a>
-          </div>
-          <div>
-            <p className={pewe.footerHead}>
-              Take part <span>Saath dijiye</span>
-            </p>
-            <a href="/request">Ask for help</a>
-            <a href="/give">Zakat &amp; Donation</a>
-            <a href="/give#how">Bank details and UPI</a>
-            <a href="/members">The members&rsquo; portal</a>
-            <a href="/erp/login">Sign in</a>
-          </div>
-          <div>
-            <p className={pewe.footerHead}>
-              The Society <span>Society</span>
-            </p>
-            <a href="/">Pewe, the front page</a>
-            <a href="/about">Who we are</a>
+            <p className={pewe.footerHead}>{t.signIn}</p>
+            <a href="/">{t.home}</a>
             <a href="/about#committee">The committee</a>
-            <a href="/works">Our work</a>
-            <a href="/accounts">Accounts</a>
             <a href="/minutes">Minutes</a>
+            <a href="/erp/login">{t.signIn}</a>
           </div>
         </nav>
       </div>

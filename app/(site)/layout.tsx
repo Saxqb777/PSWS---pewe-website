@@ -1,15 +1,18 @@
 import pewe from "@/components/pewe/pewe.module.css";
-import { SiteBar, PageTurn } from "@/components/site/bar";
+import { SiteBar, PageTurn, BottomSpace } from "@/components/site/bar";
 import { SiteFooter } from "@/components/site/footer";
+import { pageLang } from "@/lib/lang-server";
 
-/** The pages of the book share the front page's paper, bar and footer. */
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+/** The pages share the front page's paper, bars and footer, in the reader's language. */
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const lang = await pageLang();
   return (
     <div className={pewe.site}>
-      <SiteBar />
+      <SiteBar lang={lang} />
       <main>{children}</main>
       <PageTurn />
-      <SiteFooter />
+      <SiteFooter lang={lang} />
+      <BottomSpace />
     </div>
   );
 }

@@ -1,0 +1,65 @@
+import type { Lang } from "@/lib/lang";
+
+/**
+ * Every place on the site, with one name each, in five languages. The top
+ * bar, the bottom bar on phones, the menu and the footer all read from here,
+ * so they never drift apart. In English a Hinglish line goes under the name.
+ */
+
+type Words = Record<Lang, string>;
+
+export interface Place {
+  id: string;
+  href: string;
+  name: Words;
+  /** the Hinglish line under the English name */
+  line?: string;
+}
+
+const w = (en: string, hn: string, hi: string, mr: string, ur: string): Words => ({ en, hn, hi, mr, ur });
+
+export const PLACES_NAV = {
+  home: { id: "home", href: "/", name: w("Home", "Home", "होम", "मुख्यपान", "ہوم") },
+  board: { id: "board", href: "/board", name: w("Notice board", "Notice board", "सूचना पट", "सूचना फलक", "نوٹس بورڈ"), line: "Elaan aur khabar" },
+  numbers: { id: "numbers", href: "/numbers", name: w("Pewe numbers", "Pewe ke number", "पेवे के नंबर", "पेवेचे नंबर", "پیوے کے نمبر"), line: "Zaroori number" },
+  request: { id: "request", href: "/request", name: w("Ask for help", "Madad maangiye", "मदद माँगिए", "मदत मागा", "مدد مانگیں"), line: "Madad maangiye" },
+  give: { id: "give", href: "/give", name: w("Donate", "Daan kijiye", "दान कीजिए", "दान करा", "عطیہ دیں"), line: "Zakat, atiya" },
+  namaz: { id: "namaz", href: "/namaz", name: w("Namaz times", "Namaz ka waqt", "नमाज़ का वक़्त", "नमाजच्या वेळा", "نماز کے اوقات"), line: "Namaz ka waqt" },
+  bus: { id: "bus", href: "/bus", name: w("Bus timings", "ST bus ka time", "एसटी बस का समय", "एसटी बसच्या वेळा", "ایس ٹی بس کا وقت"), line: "ST bus ka time" },
+  rates: { id: "rates", href: "/rates", name: w("Rates", "Aaj ka bhaav", "आज के भाव", "आजचे भाव", "آج کے بھاؤ"), line: "Dirham, sona, petrol" },
+  holidays: { id: "holidays", href: "/calendar", name: w("Holidays", "Chhuttiyan", "छुट्टियाँ", "सुट्ट्या", "چھٹیاں"), line: "Chhuttiyan, Ramzan" },
+  cricket: { id: "cricket", href: "/cricket", name: w("Cricket", "Cricket", "क्रिकेट", "क्रिकेट", "کرکٹ"), line: "Aaj ke match" },
+  news: { id: "news", href: "/news", name: w("News", "Khabar", "ख़बरें", "बातम्या", "خبریں"), line: "Khabar" },
+  marriages: { id: "marriages", href: "/board/marriages", name: w("Marriage dates", "Shaadi ki tareekhen", "शादी की तारीख़ें", "लग्नाच्या तारखा", "شادی کی تاریخیں"), line: "Shaadi ki tareekhen" },
+  send: { id: "send", href: "/board/send", name: w("Put up a post", "Post daaliye", "पोस्ट डालिए", "पोस्ट टाका", "پوسٹ ڈالیں"), line: "Post daaliye" },
+  about: { id: "about", href: "/about", name: w("About us", "Hum kaun hain", "हम कौन हैं", "आमच्याबद्दल", "ہم کون ہیں"), line: "Hum kaun hain" },
+  works: { id: "works", href: "/works", name: w("Our work", "Gaon ke kaam", "गाँव के काम", "गावची कामे", "گاؤں کے کام"), line: "Gaon ke kaam" },
+  accounts: { id: "accounts", href: "/accounts", name: w("Accounts", "Hisaab", "हिसाब", "हिशोब", "حساب"), line: "Hisaab" },
+  members: { id: "members", href: "/members", name: w("Members sign in", "Member login", "सदस्य लॉगिन", "सदस्य लॉगिन", "ممبر لاگ ان"), line: "Member login" },
+  village: { id: "village", href: "/village", name: w("3D village", "Pewe 3D mein", "पेवे 3D में", "पेवे 3D मध्ये", "پیوے 3D میں"), line: "Pewe 3D mein" },
+} satisfies Record<string, Place>;
+
+export type PlaceKey = keyof typeof PLACES_NAV;
+
+/** The menu and the footer: three groups. */
+export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
+  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "bus", "numbers", "rates", "holidays", "cricket"] },
+  { id: "pewe", name: w("Pewe news", "Gaon ki khabar", "गाँव की ख़बर", "गावच्या बातम्या", "گاؤں کی خبر"), line: "Gaon ki khabar", places: ["board", "marriages", "send", "news"] },
+  { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "about", "works", "accounts", "members", "village"] },
+];
+
+/** The top bar on a wide screen, between the name and the two buttons; the narrower bar keeps the first ones. */
+export const DESKTOP_BAR: PlaceKey[] = ["board", "numbers", "namaz", "bus", "rates", "holidays", "news"];
+export const DESKTOP_BAR_NARROW: PlaceKey[] = ["board", "numbers", "news"];
+
+/** The words of the bars themselves. */
+export const BAR_WORDS: Record<Lang, { menu: string; close: string; emergency: string; board: string; numbers: string; help: string; home: string; signIn: string }> = {
+  en: { menu: "Menu", close: "Close", emergency: "Emergency", board: "Board", numbers: "Numbers", help: "Ask for help", home: "Home", signIn: "Office sign in" },
+  hn: { menu: "Menu", close: "Band", emergency: "Emergency", board: "Board", numbers: "Number", help: "Madad", home: "Home", signIn: "Office login" },
+  hi: { menu: "मेन्यू", close: "बंद", emergency: "आपातकाल", board: "बोर्ड", numbers: "नंबर", help: "मदद", home: "होम", signIn: "दफ़्तर लॉगिन" },
+  mr: { menu: "मेनू", close: "बंद", emergency: "आणीबाणी", board: "फलक", numbers: "नंबर", help: "मदत", home: "मुख्यपान", signIn: "कार्यालय लॉगिन" },
+  ur: { menu: "مینو", close: "بند", emergency: "ایمرجنسی", board: "بورڈ", numbers: "نمبر", help: "مدد", home: "ہوم", signIn: "دفتر لاگ ان" },
+};
+
+/** Is this link the page being read (a section of it counts). */
+export const isHere = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));

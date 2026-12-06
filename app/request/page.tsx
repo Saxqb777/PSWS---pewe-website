@@ -41,6 +41,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
   );
   return (
     <Door
+      navLang={lang}
       lang={HTML_LANG[lang]}
       dir={RTL[lang] ? "rtl" : undefined}
       eyebrow={t.eyebrow}

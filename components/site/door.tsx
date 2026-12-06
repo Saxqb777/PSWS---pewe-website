@@ -1,4 +1,6 @@
-import { SiteBar } from "@/components/site/bar";
+import { BottomSpace, SiteBar } from "@/components/site/bar";
+import { pageLang } from "@/lib/lang-server";
+import type { Lang } from "@/lib/lang";
 import { SiteFooter } from "@/components/site/footer";
 import pewe from "@/components/pewe/pewe.module.css";
 import pg from "@/components/site/pages.module.css";
@@ -9,13 +11,14 @@ import d from "./door.module.css";
  * look: the same bar, head and footer as the pages, with the form on a
  * plate at the right. On a phone the plate drops under the words.
  */
-export function Door({
+export async function Door({
   eyebrow,
   title,
   children,
   plate,
   lang,
   dir,
+  navLang,
 }: {
   /** the page's language and writing direction, when not the site's English */
   lang?: string;
@@ -26,10 +29,13 @@ export function Door({
   children?: React.ReactNode;
   /** the form, on the plate */
   plate: React.ReactNode;
+  /** the bars' language: the page's own, else the reader's last choice */
+  navLang?: Lang;
 }) {
+  const bars = navLang ?? (await pageLang());
   return (
     <div className={`${pewe.site} ${d.door}`}>
-      <SiteBar />
+      <SiteBar lang={bars} />
       <main>
         <section className={`${pewe.section} ${pg.head} ${d.head}`}>
           <div className={`${pg.headGrid} ${d.grid}`} lang={lang} dir={dir}>
@@ -42,7 +48,8 @@ export function Door({
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter lang={bars} />
+      <BottomSpace />
     </div>
   );
 }

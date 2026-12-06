@@ -53,7 +53,7 @@ export function digestsMatch(a: string, b: string): boolean {
 export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
   // the public website
-  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/numbers", "/calendar", "/rates", "/cricket"].includes(pathname)) return true;
+  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket"].includes(pathname)) return true;
   // a photo or a PDF on a post that is up on the board; the route itself checks the post is up
   if (pathname.startsWith("/board/file/")) return true;
   if (pathname === "/enter" || pathname === "/api/enter") return true;

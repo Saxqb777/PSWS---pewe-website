@@ -1,0 +1,33 @@
+/* The footer's emergency row: three numbers to tap and call. */
+
+.head {
+  margin: 22px 0 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.sos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 15px;
+  color: var(--paper);
+  background: var(--laterite);
+  text-decoration: none;
+}
+
+.sos b {
+  font-family: var(--mono);
+  font-size: 18px;
+}

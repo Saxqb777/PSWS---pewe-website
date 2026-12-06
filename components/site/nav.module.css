@@ -1,0 +1,419 @@
+/*
+ * The bars of every page. Phone first: Pewe and Donate at the top, the five
+ * daily things in a bar fixed at the bottom. From 900px the top bar carries
+ * the places, the Menu, Ask for help and Donate; the bottom bar goes.
+ */
+
+/* ------------------------------------------------------------- top bar */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 56px;
+  display: flex;
+  align-items: stretch;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  margin-inline-end: auto;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brandName {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.brandSub {
+  display: none;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.links {
+  display: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  border-inline-start: 1px solid var(--rule);
+}
+
+.link:hover {
+  background: var(--paper-2);
+}
+
+/* the page being read: a laterite line under it */
+.linkOn {
+  box-shadow: inset 0 -4px 0 var(--laterite);
+}
+
+.menuButton,
+.help {
+  display: none;
+}
+
+.menuButton {
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 0;
+  border-inline-start: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.help,
+.donate {
+  align-items: center;
+  padding: 0 18px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--paper);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.help {
+  background: var(--ink);
+  border-inline-start: 1px solid var(--ink);
+}
+
+.donate {
+  display: flex;
+  background: var(--laterite);
+}
+
+.help:hover {
+  background: var(--laterite);
+}
+
+.donate:hover {
+  background: var(--ink);
+}
+
+@media (min-width: 900px) {
+  .top {
+    height: var(--bar);
+  }
+
+  .brand {
+    padding: 0 22px;
+    margin-inline-end: 0;
+    border-inline-end: 1px solid var(--ink);
+  }
+
+  .brandName {
+    font-size: 32px;
+  }
+
+  .links {
+    display: flex;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .link {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+
+  .menuButton,
+  .help {
+    display: flex;
+  }
+
+  .donate {
+    padding: 0 22px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .wideOnly {
+    display: flex;
+  }
+}
+
+@media (min-width: 1700px) {
+  .brandSub {
+    display: inline;
+  }
+}
+
+/* ---------------------------------------------------------------- menu */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(24, 32, 29, 0.45);
+}
+
+.sheet {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  z-index: 45;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 22px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+
+@media (min-width: 900px) {
+  .sheet {
+    top: var(--bar);
+    left: auto;
+    bottom: auto;
+    width: min(620px, 100vw);
+    max-height: calc(100dvh - var(--bar));
+    padding: 18px 22px 24px;
+    border-inline-start: 1px solid var(--ink);
+  }
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheetTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.sheetClose {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
+.groupName {
+  margin: 20px 0 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.groupName span {
+  color: var(--ink-3);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.sos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.sos a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  color: var(--paper);
+  background: var(--laterite);
+  text-decoration: none;
+}
+
+.sos b {
+  font-family: var(--mono);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.sos span {
+  font-size: 13px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 60px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--ink);
+  text-decoration: none;
+}
+
+.tile b {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tile span {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.tile:hover {
+  background: var(--paper);
+}
+
+.tileOn {
+  box-shadow: inset 4px 0 0 var(--laterite);
+}
+
+.tileHelp {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.tileGive {
+  color: var(--paper);
+  background: var(--laterite);
+  border-color: var(--laterite);
+}
+
+.tileHelp span,
+.tileGive span {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.tileHelp:hover,
+.tileGive:hover {
+  background: var(--ink-2);
+}
+
+.sheetFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.sheetFoot a {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------- bottom bar */
+.bottomSpace {
+  height: calc(64px + env(safe-area-inset-bottom));
+}
+
+.bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 46;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.45fr 1fr 1fr;
+  height: calc(64px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 1px solid var(--ink);
+}
+
+.bottom a,
+.bottom button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 2px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bottom span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the page being read: a laterite line on top */
+.bottomOn {
+  box-shadow: inset 0 3px 0 var(--laterite);
+}
+
+/* Ask for help: the one filled button, in the middle */
+.bottom .bottomHelp {
+  margin: 6px 0;
+  font-size: 12.5px;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+@media (min-width: 900px) {
+  .bottom,
+  .bottomSpace {
+    display: none;
+  }
+}
+
+@media print {
+  .bottom,
+  .bottomSpace,
+  .top {
+    display: none;
+  }
+}

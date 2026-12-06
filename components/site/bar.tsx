@@ -1,107 +1,204 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { SOCIETY } from "@/lib/site";
-import pewe from "@/components/pewe/pewe.module.css";
+import { EMERGENCY, SOCIETY } from "@/lib/site";
+import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
+import { BAR_WORDS, DESKTOP_BAR, DESKTOP_BAR_NARROW, NAV_GROUPS, PLACES_NAV, isHere, type Place } from "@/lib/nav";
+import { NUMBERS } from "@/lib/i18n/numbers";
+import n from "./nav.module.css";
 import p from "./pages.module.css";
 
 /** The pages of the book, in order. The front page is the cover. */
 export const PAGES = [
-  { href: "/about", label: "Who we are" },
+  { href: "/about", label: "About us" },
   { href: "/works", label: "Our work" },
   { href: "/accounts", label: "Accounts" },
-  { href: "/give", label: "Zakat & Donation" },
-  { href: "/members", label: "Members" },
+  { href: "/give", label: "Donate" },
+  { href: "/members", label: "Members sign in" },
 ];
-
-const NAV = [
-  { href: "/#today", label: "Pewe today" },
-  { href: "/request", label: "Ask for help" },
-  { href: "/give", label: "Zakat & Donation" },
-  { href: "/board", label: "Pewe board" },
-  { href: "/news", label: "News" },
-  { href: "/calendar", label: "Calendar and holidays" },
-  { href: "/rates", label: "Rates: money, gold, fuel" },
-  { href: "/cricket", label: "Cricket" },
-  { href: "/#latest", label: "Notices" },
-  { href: "/about", label: "Who we are" },
-  { href: "/works", label: "Our work" },
-  { href: "/accounts", label: "Accounts" },
-  { href: "/members", label: "Members" },
-];
-
-/** Links the bar already has as buttons (Ask for help, Donate), or the front page shows (Notices, the date): left out of the row, kept in the Menu. */
-const BUTTONED = ["/request", "/give", "/#latest", "#latest", "/calendar", "/rates", "/cricket"];
 
 export function pageIndex(pathname: string): number {
   return PAGES.findIndex((x) => pathname === x.href || pathname.startsWith(x.href + "/"));
 }
 
-/** The same bar as the front page, pointing at the pages instead of the sections. */
-export function SiteBar() {
-  const pathname = usePathname();
+/** Small line pictures for the bottom bar: the same stroke as the rest of the site. */
+function Icon({ name }: { name: "home" | "board" | "help" | "numbers" | "menu" }) {
+  const d: Record<typeof name, React.ReactNode> = {
+    home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
+    board: (
+      <>
+        <rect x="4" y="4" width="16" height="16" />
+        <path d="M8 9h8M8 13h8M8 17h5" />
+      </>
+    ),
+    help: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />,
+    numbers: <path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" />,
+    menu: (
+      <>
+        <rect x="4" y="4" width="6.5" height="6.5" />
+        <rect x="13.5" y="4" width="6.5" height="6.5" />
+        <rect x="4" y="13.5" width="6.5" height="6.5" />
+        <rect x="13.5" y="13.5" width="6.5" height="6.5" />
+      </>
+    ),
+  };
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+      {d[name]}
+    </svg>
+  );
+}
+
+/** The menu: the emergency numbers first, then every place in three groups, as big tiles. */
+function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; onClose: () => void }) {
+  const t = BAR_WORDS[lang];
+  const sos = NUMBERS[lang].sos;
+  return (
+    <div className={n.sheet} role="dialog" aria-modal="true" aria-label={t.menu} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+      <div className={n.sheetHead}>
+        <p className={n.sheetTitle}>{t.menu}</p>
+        <button type="button" className={n.sheetClose} onClick={onClose}>
+          {t.close}
+        </button>
+      </div>
+      <p className={n.groupName}>{t.emergency}</p>
+      <div className={n.sos}>
+        {EMERGENCY.map((e) => (
+          <a key={e.number} href={`tel:${e.number}`}>
+            <b>{e.number}</b>
+            <span>{sos[e.number] ?? e.name}</span>
+          </a>
+        ))}
+      </div>
+      {NAV_GROUPS.map((g) => (
+        <div key={g.id}>
+          <p className={n.groupName}>
+            {g.name[lang]}
+            {lang === "en" && <span> · {g.line}</span>}
+          </p>
+          <div className={n.tiles}>
+            {g.places.map((k) => {
+              const x: Place = PLACES_NAV[k];
+              return (
+                <a
+                  key={k}
+                  href={x.href}
+                  className={`${n.tile} ${isHere(pathname, x.href) ? n.tileOn : ""} ${k === "request" ? n.tileHelp : ""} ${k === "give" ? n.tileGive : ""}`}
+                  aria-current={pathname === x.href ? "page" : undefined}
+                  onClick={onClose}
+                >
+                  <b>{x.name[lang]}</b>
+                  {lang === "en" && x.line && <span>{x.line}</span>}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      <div className={n.sheetFoot}>
+        <a href="/" onClick={onClose}>
+          {t.home}
+        </a>
+        <a href="/erp/login">{t.signIn}</a>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The bars of every page. At the top: Pewe, the daily places (on a wide
+ * screen), the Menu, Ask for help and Donate. On a phone the top keeps only
+ * Pewe and Donate, and a bar fixed at the bottom holds Home, the board, Ask
+ * for help, the numbers and the Menu, one tap from anywhere.
+ */
+export function SiteBar({ lang = "en", bottom = true }: { lang?: Lang; bottom?: boolean }) {
+  const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
-  const on = (href: string) => (pathname === href ? p.navOn : "");
+  const t = BAR_WORDS[lang];
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", key);
+    const was = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.body.style.overflow = was;
+    };
+  }, [open]);
+  const here = (href: string) => isHere(pathname, href);
 
   return (
     <>
-      <header className={pewe.bar}>
-        <a className={pewe.barBrand} href="/" onClick={() => setOpen(false)}>
-          <span className={pewe.barName}>Pewe</span>
-          <span className={pewe.barSub}>{SOCIETY.name}</span>
+      <header className={n.top} lang={HTML_LANG[lang]}>
+        <a className={n.brand} href="/" onClick={() => setOpen(false)}>
+          <span className={n.brandName}>Pewe</span>
+          <span className={n.brandSub}>{SOCIETY.name}</span>
         </a>
-        <nav className={pewe.nav} aria-label="Pages">
-          {NAV.filter((n) => !BUTTONED.includes(n.href)).map((n) => (
+        <nav className={n.links} aria-label="Pages">
+          {DESKTOP_BAR.map((k) => (
             <a
-              key={n.href}
-              className={`${pewe.navItem} ${on(n.href)}`}
-              href={n.href}
-              aria-current={pathname === n.href ? "page" : undefined}
+              key={k}
+              href={PLACES_NAV[k].href}
+              className={`${n.link} ${DESKTOP_BAR_NARROW.includes(k) ? "" : n.wideOnly} ${here(PLACES_NAV[k].href) ? n.linkOn : ""}`}
+              aria-current={pathname === PLACES_NAV[k].href ? "page" : undefined}
             >
-              {n.label}
+              {PLACES_NAV[k].name[lang]}
             </a>
           ))}
-          <a className={pewe.menuItem} href="/erp/login">
-            Sign in
-          </a>
         </nav>
-        <a className={pewe.barHelp} href="/request" aria-current={pathname === "/request" ? "page" : undefined}>
-          Ask for help
-        </a>
-        <a className={pewe.barDonate} href="/give" aria-current={pathname === "/give" ? "page" : undefined}>
-          Donate
-        </a>
-        <button type="button" className={pewe.menuButton} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? "Close" : "Menu"}
+        <button type="button" className={n.menuButton} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          {open ? t.close : t.menu}
         </button>
+        <a className={n.help} href="/request" aria-current={pathname === "/request" ? "page" : undefined}>
+          {PLACES_NAV.request.name[lang]}
+        </a>
+        <a className={n.donate} href="/give" aria-current={pathname === "/give" ? "page" : undefined}>
+          {PLACES_NAV.give.name[lang]}
+        </a>
       </header>
 
       {open && (
-        <nav className={pewe.menu} aria-label="Pages">
-          <a className={pewe.menuItem} href="/">
-            Home
-          </a>
-          {NAV.map((n) => (
-            <a
-              key={n.href}
-              className={pewe.menuItem}
-              href={n.href}
-              onClick={() => setOpen(false)}
-              target={n.href.startsWith("http") ? "_blank" : undefined}
-              rel={n.href.startsWith("http") ? "noopener noreferrer" : undefined}
-            >
-              {n.label}
-            </a>
-          ))}
-          <a className={pewe.menuItem} href="/erp/login">
-            Sign in
-          </a>
-        </nav>
+        <>
+          <div className={n.scrim} onClick={() => setOpen(false)} aria-hidden="true" />
+          <MenuSheet lang={lang} pathname={pathname} onClose={() => setOpen(false)} />
+        </>
       )}
 
+      {bottom && (
+        <>
+          <nav className={n.bottom} aria-label="Main" lang={HTML_LANG[lang]}>
+            <a href="/" className={here("/") ? n.bottomOn : ""} aria-current={pathname === "/" ? "page" : undefined}>
+              <Icon name="home" />
+              <span>{t.home}</span>
+            </a>
+            <a href="/board" className={here("/board") ? n.bottomOn : ""}>
+              <Icon name="board" />
+              <span>{t.board}</span>
+            </a>
+            <a href="/request" className={`${n.bottomHelp} ${here("/request") ? n.bottomOn : ""}`}>
+              <Icon name="help" />
+              <span>{t.help}</span>
+            </a>
+            <a href="/numbers" className={here("/numbers") ? n.bottomOn : ""}>
+              <Icon name="numbers" />
+              <span>{t.numbers}</span>
+            </a>
+            <button type="button" className={open ? n.bottomOn : ""} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+              <Icon name="menu" />
+              <span>{open ? t.close : t.menu}</span>
+            </button>
+          </nav>
+        </>
+      )}
     </>
   );
+}
+
+/** Room at the very end of a page, so the bottom bar on a phone never covers the footer. */
+export function BottomSpace() {
+  return <div className={n.bottomSpace} aria-hidden="true" />;
 }
 
 /** The turn of the page: the page before and the page after. */

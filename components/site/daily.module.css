@@ -1,0 +1,159 @@
+/* The daily pages' shared pattern: the answer big in the first screen, one button under it, the details after. */
+
+.head {
+  padding-top: 18px;
+  padding-bottom: 36px;
+}
+
+@media (min-width: 900px) {
+  .head {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+}
+
+.part {
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+
+.date {
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  color: var(--ink-3);
+}
+
+/* the answer: one big plate */
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 5px solid var(--laterite);
+}
+
+.answer b {
+  font-family: var(--serif);
+  font-size: clamp(32px, 9vw, 54px);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.answer > span:last-child:not(.answerLabel) {
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.answerLabel {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.twins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.twins .answer {
+  margin-top: 8px;
+}
+
+.twins .answer b {
+  font-size: clamp(26px, 7vw, 44px);
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: 12px;
+  max-width: 420px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  background: #1f7a4d;
+  text-decoration: none;
+}
+
+.share:hover {
+  background: #17603c;
+}
+
+.rows {
+  margin: 18px 0 0;
+}
+
+.rows > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.6fr) 1.4fr;
+  gap: 4px 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.rows dt {
+  font-weight: 600;
+}
+
+.rows dd {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .rows > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+.call {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.call span {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+.call b {
+  font-family: var(--sans);
+  font-size: 16px;
+}
+
+.call a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  text-decoration: none;
+}
+
+.note {
+  max-width: 64ch;
+  margin: 22px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
