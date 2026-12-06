@@ -17,6 +17,7 @@ import { SiteBar, BottomSpace } from "@/components/site/bar";
 import { SiteFooter } from "@/components/site/footer";
 import { PageTools } from "@/components/site/page-tools";
 import { PlaceRedirect } from "@/components/site/place-redirect";
+import { VillageStrip } from "@/components/site/village-strip";
 import { fieldText } from "@/components/site/board-post";
 import pewe from "@/components/pewe/pewe.module.css";
 import h from "@/components/site/home.module.css";
@@ -128,17 +129,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <PlaceRedirect ids={Object.keys(PLACE_BY_ID)} />
       <SiteBar lang={lang} />
       <main>
-        <a className={h.strip} href="/village">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/hero/hero.jpg" alt="" className={h.stripImg} />
-          <span className={h.stripText}>
-            <b>{SOCIETY.name}</b>
-            <span>{SOCIETY.nameMarathi}</span>
-          </span>
-          <span className={h.stripGo} {...say}>
-            ▶ {t.village}
-          </span>
-        </a>
+        <VillageStrip name={SOCIETY.name} alt={SOCIETY.nameMarathi} go={t.village} />
 
         <section className={h.today}>
           <div className={h.wrap}>

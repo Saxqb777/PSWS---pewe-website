@@ -1,4 +1,6 @@
 "use client";
+import type { Lang } from "@/lib/lang";
+import { GIVE } from "@/lib/i18n/society";
 
 import { useState } from "react";
 import { UpiButtons } from "@/components/erp/upi-buttons";
@@ -29,6 +31,7 @@ export function GiveBox({
   links,
   wa,
   contacts,
+  lang = "en",
 }: {
   initial: GiveFund;
   bank: { accountName: string; bank: string; accountNo: string; ifsc: string } | null;
@@ -37,7 +40,9 @@ export function GiveBox({
   /** the office's WhatsApp for screenshots; else the office's numbers to pick from */
   wa: string | null;
   contacts: Contact[];
+  lang?: Lang;
 }) {
+  const t = GIVE[lang];
   const [fund, setFund] = useState<GiveFund>(initial);
   const text = `${SALAM}\n\nI have sent a contribution to PSWS. Here is the screenshot.\nName: \nFor: ${GIVE_FUNDS[fund].en}`;
   return (
@@ -47,17 +52,17 @@ export function GiveBox({
           <span className={g.num} aria-hidden="true">
             1
           </span>
-          <h2 className={g.stepTitle}>What is it for?</h2>
+          <h2 className={g.stepTitle}>{t.steps.what}</h2>
         </div>
         <div className={g.stepBody}>
-          <div className={g.funds} role="group" aria-label="What is it for?">
+          <div className={g.funds} role="group" aria-label={t.steps.what}>
             {(Object.keys(GIVE_FUNDS) as GiveFund[]).map((k) => (
               <button key={k} type="button" className={g.fund} aria-pressed={fund === k} onClick={() => setFund(k)}>
-                {GIVE_FUNDS[k].en}
+                {t.funds[k].name}
               </button>
             ))}
           </div>
-          <p className={g.fundLine}>{GIVE_FUNDS[fund].line}</p>
+          <p className={g.fundLine}>{t.funds[fund].line}</p>
         </div>
       </li>
 
@@ -66,30 +71,30 @@ export function GiveBox({
           <span className={g.num} aria-hidden="true">
             2
           </span>
-          <h2 className={g.stepTitle}>Pay PSWS</h2>
+          <h2 className={g.stepTitle}>{t.steps.pay}</h2>
         </div>
         <div className={g.stepBody}>
           {bank ? (
             <dl className={p.bankRows}>
               <div>
-                <dt>Account name</dt>
+                <dt>{t.account.name}</dt>
                 <dd>{bank.accountName}</dd>
                 <span />
               </div>
               <div>
-                <dt>Bank</dt>
+                <dt>{t.account.bank}</dt>
                 <dd>{bank.bank}</dd>
                 <span />
               </div>
               <div>
-                <dt>Current A/C</dt>
+                <dt>{t.account.ac}</dt>
                 <dd>
                   <span className={p.bankNo}>{bank.accountNo}</span>
                 </dd>
                 <Copy text={bank.accountNo} what="account number" />
               </div>
               <div>
-                <dt>IFSC</dt>
+                <dt>{t.account.ifsc}</dt>
                 <dd>
                   <span className={p.bankNo}>{bank.ifsc}</span>
                 </dd>
@@ -97,7 +102,7 @@ export function GiveBox({
               </div>
             </dl>
           ) : (
-            <p className={p.bankAsk}>Ask the office for the account details on WhatsApp, in step 3.</p>
+            <p className={p.bankAsk}>{t.account.ask}</p>
           )}
           <div style={{ marginTop: 16 }}>
             <UpiButtons upi={upi} links={links ? links[fund] : null} btnClass={pewe.primary} quietClass={pewe.secondary} copyClass={p.copy} />
@@ -110,24 +115,24 @@ export function GiveBox({
           <span className={g.num} aria-hidden="true">
             3
           </span>
-          <h2 className={g.stepTitle}>Send the screenshot</h2>
+          <h2 className={g.stepTitle}>{t.steps.send}</h2>
         </div>
         <div className={g.stepBody}>
           <div style={{ marginTop: 14 }}>
             {wa ? (
               <a className={pewe.primary} href={waLink(wa, text)} target="_blank" rel="noopener noreferrer">
-                Send the screenshot on WhatsApp
+                {t.sendWa}
               </a>
             ) : (
-              <WhatsAppChooser contacts={contacts} text={text} label="Send the screenshot on WhatsApp" className={pewe.primary} itemClass={pewe.secondary} />
+              <WhatsAppChooser contacts={contacts} text={text} label={t.sendWa} className={pewe.primary} itemClass={pewe.secondary} />
             )}
           </div>
           <p className={g.after}>
-            With your name. The PSWS Accountant finds it in the bank and sends you a numbered receipt on WhatsApp.
+            {t.after}
           </p>
           <details className={g.form}>
-            <summary>Or fill in a short form instead</summary>
-            <p className={g.after}>Your name, mobile, what it is for, the amount, and the UPI reference from your payment screen.</p>
+            <summary>{t.form}</summary>
+            <p className={g.after}>{t.formLine}</p>
             <PaidForm fund={fund} />
           </details>
         </div>

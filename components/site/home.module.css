@@ -13,7 +13,7 @@
 .strip {
   position: relative;
   display: block;
-  height: 150px;
+  height: 240px;
   overflow: hidden;
   color: var(--paper);
   text-decoration: none;
@@ -409,7 +409,7 @@
 
 @media (min-width: 900px) {
   .strip {
-    height: 280px;
+    height: 420px;
   }
 
   .stripText {
@@ -482,3 +482,33 @@
     min-height: 140px;
   }
 }
+
+/* the living village, drawn over the photograph once it is ready; taps go to the full 3D village */
+.stripCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.stripLive .stripCanvas {
+  opacity: 1;
+}
+
+.stripLabels {
+  display: none;
+}
+
+/* with the 3D, the paper shows round the model */
+.stripLive {
+  background: var(--paper);
+}
+
+.stripLive::after {
+  background: linear-gradient(to top, rgba(24, 32, 29, 0.7), rgba(24, 32, 29, 0) 45%);
+}
+

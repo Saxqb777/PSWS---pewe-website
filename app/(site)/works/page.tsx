@@ -1,3 +1,7 @@
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { WORKS_TEXT } from "@/lib/i18n/society";
+import { PageTools } from "@/components/site/page-tools";
 import { WORKS } from "@/components/pewe/content";
 import { showDate } from "@/lib/erp/labels";
 import { runningWorks } from "@/lib/erp/public-figures";
@@ -20,16 +24,22 @@ function span(period: string, ongoing?: boolean) {
   return { from: from - FIRST, len: to - from + 1 };
 }
 
-export default async function WorksPage() {
+export default async function WorksPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  const t = WORKS_TEXT[lang];
   const running = await runningWorks();
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
+        <PageTools lang={lang} guide={t.guide} />
         <div className={p.headGrid}>
           <div>
-            <p className={pewe.eyebrow}>Our work · Gaon ke kaam, ab tak kya bana</p>
-            <h1 className={p.title}>
-              Village <em>works</em>
+            <p className={pewe.eyebrow} {...say}>
+              {t.eyebrow}
+            </p>
+            <h1 className={p.title} {...say}>
+              {t.title} <em>{t.titleEm}</em>
             </h1>
             <p className={pewe.text}>
               The Society carries the works the village needs and nobody else will do. They are paid for out of the
@@ -38,10 +48,10 @@ export default async function WorksPage() {
             </p>
             <div className={p.headActions}>
               <a className={pewe.primary} href="/give?for=development#how">
-                Give to Village Work
+                {t.buttons!.give}
               </a>
-              <a className={pewe.secondary} href="/#work">
-                See them on the 3D map
+              <a className={pewe.secondary} href="/village">
+                {t.buttons!.village}
               </a>
             </div>
           </div>
@@ -76,8 +86,9 @@ export default async function WorksPage() {
       {/* ------------------------------------------------ the timeline */}
       <section className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
-          <p className={pewe.eyebrow}>Since 2015 · Saal dar saal</p>
-          <h2 className={pewe.sectionTitle}>Works since 2015</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {t.h2.since}
+          </h2>
           <p className={pewe.text}>
             When each work began and how long it has run. A bar that fades at the right edge is still running: the water
             scheme, the building, the lights, the walls and the wells are carried from year to year.
@@ -121,8 +132,9 @@ export default async function WorksPage() {
       {/* ------------------------------------------------ the works */}
       <section className={pewe.section}>
         <div>
-          <p className={pewe.eyebrow}>The record · Kaam ki poori list</p>
-          <h2 className={pewe.sectionTitle}>All works</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {t.h2.all}
+          </h2>
           <ul className={pewe.works}>
             {WORKS.map((w) => (
               <li key={w.id} className={pewe.work}>
@@ -142,8 +154,9 @@ export default async function WorksPage() {
       {/* ------------------------------------------------ running now, from the office */}
       <section className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
-          <p className={pewe.eyebrow}>Running now · Abhi ke kaam</p>
-          <h2 className={pewe.sectionTitle}>Works now running</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {t.h2.now}
+          </h2>
           <p className={pewe.text}>
             Each work the office has opened, and where it stands, live from the Society&rsquo;s office system. Members
             see the budget and the payments on it in their portal.

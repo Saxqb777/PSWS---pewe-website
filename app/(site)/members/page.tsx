@@ -1,3 +1,7 @@
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { MEMBERS_TEXT } from "@/lib/i18n/society";
+import { PageTools } from "@/components/site/page-tools";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { officeContacts } from "@/lib/erp/contacts";
 import { SALAM } from "@/components/site/contact-links";
@@ -40,16 +44,22 @@ const EXAMPLE = [
   { date: "18 Nov 2025", what: "Donation", how: "Cash at the office", amount: "₹500" },
 ];
 
-export default function MembersPage() {
+export default async function MembersPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  const t = MEMBERS_TEXT[lang];
   const contacts = officeContacts();
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
+        <PageTools lang={lang} guide={t.guide} />
         <div className={p.headGrid}>
           <div>
-            <p className={pewe.eyebrow}>Members · Har member ka apna portal</p>
-            <h1 className={p.title}>
-              Members&rsquo; <em>portal</em>
+            <p className={pewe.eyebrow} {...say}>
+              {t.eyebrow}
+            </p>
+            <h1 className={p.title} {...say}>
+              {t.title} <em>{t.titleEm}</em>
             </h1>
             <p className={pewe.text}>
               If you are from Pewe, or your family is, you can be a member of the Society. Members have their own page:
@@ -58,10 +68,10 @@ export default function MembersPage() {
             </p>
             <div className={p.headActions}>
               <a className={pewe.primary} href="/erp/login">
-                Sign in
+                {t.buttons!.signIn}
               </a>
               <a className={pewe.secondary} href="#join">
-                Not a member yet
+                {t.buttons!.how}
               </a>
             </div>
           </div>
@@ -103,8 +113,9 @@ export default function MembersPage() {
       {/* ------------------------------------------------ what you can do */}
       <section className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
-          <p className={pewe.eyebrow}>In the portal · Portal mein kya hai</p>
-          <h2 className={pewe.sectionTitle}>What members can do</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {t.h2.can}
+          </h2>
           <ul className={p.can}>
             {CAN.map((c) => (
               <li key={c.head}>
@@ -119,8 +130,9 @@ export default function MembersPage() {
       {/* ------------------------------------------------ getting in */}
       <section id="join" className={pewe.section}>
         <div>
-          <p className={pewe.eyebrow}>Getting in · Andar kaise aayen</p>
-          <h2 className={pewe.sectionTitle}>How to sign in</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {t.h2.join}
+          </h2>
           <p className={pewe.text}>
             The office gives every member a PSWS number and a one-time link on WhatsApp. Open the link, set your own
             password, and you are in. After that, sign in with your mobile number.

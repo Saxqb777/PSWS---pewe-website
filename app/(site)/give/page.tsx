@@ -1,3 +1,7 @@
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { GIVE } from "@/lib/i18n/society";
+import { PageTools } from "@/components/site/page-tools";
 import { SALAM } from "@/components/site/contact-links";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -44,8 +48,12 @@ const FUNDS = [
   },
 ];
 
-export default async function GivePage({ searchParams }: { searchParams: Promise<{ for?: string }> }) {
-  const want = (await searchParams).for;
+export default async function GivePage({ searchParams }: { searchParams: Promise<{ for?: string; lang?: string }> }) {
+  const sp = await searchParams;
+  const want = sp.for;
+  const lang = await pageLang(sp.lang);
+  const t = GIVE[lang];
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const initial: GiveFund = want === "donation" || want === "development" ? want : "zakat";
   const bank = bankDetails();
   const upi = upiId();
@@ -59,13 +67,14 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
     <>
       {/* ------------------------------------------------ give: the three steps, first */}
       <section id="how" className={`${pewe.section} ${p.head}`} style={{ paddingTop: 40 }}>
-        <div style={{ minWidth: 0 }}>
-          <p className={pewe.eyebrow}>Zakat &amp; Donation · Zakat aur madad</p>
+        <PageTools lang={lang} guide={t.guide} />
+        <div style={{ minWidth: 0 }} {...say}>
+          <p className={pewe.eyebrow}>{t.eyebrow}</p>
           <h1 className={p.title}>
-            Donate <em>in three steps</em>
+            {t.title} <em>{t.titleEm}</em>
           </h1>
           <p className={pewe.text} style={{ maxWidth: "40em" }}>
-            Payments go straight into PSWS&rsquo;s own bank account. Every donation gets a numbered receipt in your name.
+            {t.lead}
           </p>
           <GiveBox
             initial={initial}
@@ -74,18 +83,17 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
             links={links}
             wa={officeWhatsApp()}
             contacts={contacts}
+            lang={lang}
           />
           <p className={g.rule}>
-            <b>From an Indian bank account or UPI only.</b> PSWS cannot take money from a foreign bank account. Living
-            abroad? Give it to family, a friend or a PSWS member in India: they pay it in, and the receipt is made out to
-            you.
+            <b>{t.ruleBold}</b> {t.rule}
           </p>
           <nav className={g.links} aria-label="More about giving">
-            <a href="#funds">Where it goes</a>
-            <a href="#zakat">Zakat, and the hospital table</a>
-            <a href="#after">The receipt</a>
-            <a href="/accounts">The accounts</a>
-            <a href="/erp/login">A member? Sign in</a>
+            <a href="#funds">{t.links.funds}</a>
+            <a href="#zakat">{t.links.zakat}</a>
+            <a href="#after">{t.links.receipt}</a>
+            <a href="/accounts">{t.links.accounts}</a>
+            <a href="/erp/login">{t.links.member}</a>
           </nav>
         </div>
       </section>
@@ -93,8 +101,9 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
       {/* ------------------------------------------------ three funds */}
       <section id="funds" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
-          <p className={pewe.eyebrow}>Three funds · Teen khaate</p>
-          <h2 className={pewe.sectionTitle}>Three funds</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {t.h2.funds}
+          </h2>
           <ul className={pewe.threeHeads}>
             {FUNDS.map((f) => (
               <li key={f.key}>
@@ -115,8 +124,9 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
       <section id="zakat" className={pewe.section}>
         <div className={pewe.split} style={{ alignItems: "start" }}>
           <div>
-            <p className={pewe.eyebrow}>Zakat · Zakat kahan jaati hai</p>
-            <h2 className={pewe.sectionTitle}>How Zakat is used</h2>
+            <h2 className={pewe.sectionTitle} {...say}>
+              {t.h2.zakat}
+            </h2>
             <p className={pewe.text}>
               Zakat is given out under five heads, and goes straight to the family or to whoever they owe. Right now{" "}
               {STATEMENT.stipendHouseholds} households receive a monthly stipend, paid by bank transfer to their own
@@ -126,8 +136,8 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
               Every rupee is receipted and audited. The names of the families helped, and their circumstances, are never
               made public.
             </p>
-            <h3 className={p.sectionTitleSm} style={{ marginTop: 40 }}>
-              How a request is decided
+            <h3 className={p.sectionTitleSm} style={{ marginTop: 40 }} {...say}>
+              {t.h2.decided}
             </h3>
             <ol className={p.steps}>
               <li>
@@ -167,7 +177,7 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
                 </li>
               ))}
             </ul>
-            <ZakatSlab />
+            <ZakatSlab lang={lang} />
           </div>
         </div>
       </section>
@@ -176,8 +186,9 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
       <section id="after" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div className={pewe.split} style={{ alignItems: "start" }}>
         <div>
-          <p className={pewe.eyebrow}>After you give · Dene ke baad</p>
-          <h2 className={pewe.sectionTitle}>After you donate</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {t.h2.after}
+          </h2>
           <ul className={pewe.heads} style={{ maxWidth: "46em" }}>
             <li>
               <h3 className={pewe.headTitle}>

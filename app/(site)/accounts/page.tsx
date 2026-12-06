@@ -1,3 +1,7 @@
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { ACCOUNTS_TEXT } from "@/lib/i18n/society";
+import { PageTools } from "@/components/site/page-tools";
 import { SOCIETY } from "@/lib/site";
 import { STATEMENT } from "@/lib/record";
 import { HEADS, PURPOSES, inr, labelOf, showDate } from "@/lib/erp/labels";
@@ -9,17 +13,23 @@ import p from "@/components/site/pages.module.css";
 export const metadata = { title: "Accounts" };
 export const dynamic = "force-dynamic";
 
-export default async function AccountsPage() {
+export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  const t = ACCOUNTS_TEXT[lang];
   const live = publicAccountsOn() ? await publicFigures() : null;
 
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
+        <PageTools lang={lang} guide={t.guide} />
         <div className={p.headGrid}>
           <div>
-            <p className={pewe.eyebrow}>Accounts · Paisa kahan gaya, poora hisaab</p>
-            <h1 className={p.title}>
-              The Society&rsquo;s <em>accounts</em>
+            <p className={pewe.eyebrow} {...say}>
+              {t.eyebrow}
+            </p>
+            <h1 className={p.title} {...say}>
+              {t.title} <em>{t.titleEm}</em>
             </h1>
             <p className={pewe.text}>
               Totals only, never a name. What is shown here is verified against the bank. The year-by-year accounts
@@ -27,10 +37,10 @@ export default async function AccountsPage() {
             </p>
             <div className={p.headActions}>
               <a className={pewe.primary} href="#statement">
-                From the bank statement ↓
+                {t.buttons!.statement} ↓
               </a>
               <a className={pewe.secondary} href="/give">
-                Zakat &amp; Donation
+                {t.buttons!.give}
               </a>
             </div>
           </div>
@@ -68,7 +78,9 @@ export default async function AccountsPage() {
           {live ? (
             <>
               <p className={pewe.eyebrow}>Financial year {live.fy} · Is saal ka hisaab</p>
-              <h2 className={pewe.sectionTitle}>This year so far</h2>
+              <h2 className={pewe.sectionTitle} {...say}>
+                {t.h2.year}
+              </h2>
               <p className={pewe.text}>
                 Every receipt and payment since {showDate(live.from)}, added up by fund and by purpose, as the
                 Society&rsquo;s office system holds them today.
@@ -129,7 +141,9 @@ export default async function AccountsPage() {
           ) : (
             <>
               <p className={pewe.eyebrow}>Financial year 2026–27 · Is saal ka hisaab jaanch mein hai</p>
-              <h2 className={pewe.sectionTitle}>This year&rsquo;s accounts are being checked</h2>
+              <h2 className={pewe.sectionTitle} {...say}>
+                {t.h2.checking}
+              </h2>
               <p className={pewe.text}>
                 The Society moved its books into its own office system in November 2026. Every bank entry since 1 April
                 2026 is being checked line by line by the PSWS Accountant and the Treasurer against the bank statements.
@@ -195,7 +209,9 @@ export default async function AccountsPage() {
         <div className={pewe.split}>
           <div>
             <p className={pewe.eyebrow}>Audit · Audit ki report</p>
-            <h2 className={pewe.sectionTitle}>Audited statements</h2>
+            <h2 className={pewe.sectionTitle} {...say}>
+              {t.h2.audit}
+            </h2>
             <p className={pewe.text}>
               The Society is registered as a public trust ({SOCIETY.registrationNo}) and as a society (
               {SOCIETY.societyRegNo}). Its audited statements will be put up here as they are filed, for anyone to
