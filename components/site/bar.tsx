@@ -28,6 +28,9 @@ const NAV = [
   { href: "/members", label: "Members" },
 ];
 
+/** Links the bar already has as buttons (Ask for help, Donate), or the front page shows: left out of the row, kept in the Menu. */
+const BUTTONED = ["/request", "/give", "/#latest", "#latest"];
+
 export function pageIndex(pathname: string): number {
   return PAGES.findIndex((x) => pathname === x.href || pathname.startsWith(x.href + "/"));
 }
@@ -46,7 +49,7 @@ export function SiteBar() {
           <span className={pewe.barSub}>{SOCIETY.name}</span>
         </a>
         <nav className={pewe.nav} aria-label="Pages">
-          {NAV.map((n) => (
+          {NAV.filter((n) => !BUTTONED.includes(n.href)).map((n) => (
             <a
               key={n.href}
               className={`${pewe.navItem} ${on(n.href)}`}

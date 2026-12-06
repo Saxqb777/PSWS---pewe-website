@@ -413,7 +413,8 @@ export function PeweExperience({
           <span className={styles.barSub}>{SOCIETY.name}</span>
         </a>
         <nav className={styles.nav} aria-label="Pages">
-          {NAV.map((n) => (
+          {/* Ask for help and Donate are buttons beside it; the rest of the list stays in the Menu */}
+          {NAV.filter((n) => n.href !== "/request" && n.href !== "/give" && n.href !== "#latest").map((n) => (
             <a key={n.href} className={styles.navItem} href={n.href}>
               {n.label}
             </a>

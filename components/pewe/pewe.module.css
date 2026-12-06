@@ -103,7 +103,7 @@
 .navMembers {
   display: flex;
   align-items: center;
-  padding: 0 18px;
+  padding: 0 14px;
   font-size: 16px;
   font-weight: 500;
   color: var(--ink);
@@ -2165,14 +2165,15 @@
 
 /* ------------------------------------------------------- middle widths */
 
-@media (max-width: 1440px) {
+/* the Society's full name beside Pewe only where the row of links still fits */
+@media (max-width: 1560px) {
   .barSub {
     display: none;
   }
 }
 
-/* seven sections no longer fit in one row: the bar folds into a Menu button */
-@media (max-width: 1260px) {
+/* the sections no longer fit in one row: the bar folds into a Menu button */
+@media (max-width: 1300px) {
   .nav {
     display: none;
   }

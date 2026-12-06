@@ -1,14 +1,13 @@
-import { SOCIETY } from "@/lib/site";
-import { ContactLines, SALAM } from "@/components/site/contact-links";
+import { SALAM } from "@/components/site/contact-links";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { officeContacts } from "@/lib/erp/contacts";
-import { UpiButtons } from "@/components/erp/upi-buttons";
+import { GiveBox, type GiveFund } from "@/components/site/give-box";
 import { IMPACT, STATEMENT } from "@/lib/record";
 import { WORKS, ZAKAT_HEADS } from "@/components/pewe/content";
 import { ZakatSlab } from "@/components/site/zakat-slab";
-import { bankDetails, officeWhatsApp, upiId, upiLinks, whatsAppHref } from "@/lib/erp/bank";
+import { bankDetails, officeWhatsApp, upiId, upiLinks } from "@/lib/erp/bank";
 import { Receipt } from "@/components/site/receipt";
-import { Copy } from "@/components/site/copy";
+import g from "@/components/site/give.module.css";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 
@@ -32,7 +31,7 @@ const FUNDS = [
     line: "Help that Zakat's rules do not cover, and the Society's own running costs. Given at any time of year, by anyone, for any amount.",
     figure: "Any time",
     label: "of the year, from anyone in India",
-    href: "#how",
+    href: "/give?for=donation#how",
   },
   {
     key: "development",
@@ -45,50 +44,54 @@ const FUNDS = [
   },
 ];
 
-export default function GivePage() {
+export default async function GivePage({ searchParams }: { searchParams: Promise<{ for?: string }> }) {
+  const want = (await searchParams).for;
+  const initial: GiveFund = want === "donation" || want === "development" ? want : "zakat";
   const bank = bankDetails();
   const upi = upiId();
-  const wa = officeWhatsApp();
   const contacts = officeContacts();
-  const waText = `${SALAM}\n\nI have sent a contribution to PSWS. Here is the screenshot. Name: ____  For: Zakat / Donation / Village Work`;
+  // the UPI apps open with the fund in the payment note, so the Accountant sees what it was for
+  const links = upi
+    ? { zakat: upiLinks(upi, "PSWS Zakat"), donation: upiLinks(upi, "PSWS Donation"), development: upiLinks(upi, "PSWS Village Work") }
+    : null;
 
   return (
     <>
-      <section className={`${pewe.section} ${p.head}`}>
-        <div className={p.headGrid}>
-          <div>
-            <p className={pewe.eyebrow}>Zakat &amp; Donation · Zakat aur madad</p>
-            <h1 className={p.title}>
-              Give to Pewe. <em>Every rupee is receipted.</em>
-            </h1>
-            <p className={pewe.text}>
-              Three funds, one door. Whatever you give goes into the Society&rsquo;s own bank account, gets a numbered
-              receipt in your name, and is spent by an elected committee on the need in front of it.
-            </p>
-            <p className={pewe.text}>
-              Read the accounts first. We would rather you gave having seen where the money went.{" "}
-              <a className={pewe.inlineLink} href="/accounts">
-                Where the money went →
-              </a>
-            </p>
-            <div className={p.headActions}>
-              <a className={pewe.primary} href="#how">
-                Bank details &amp; UPI ↓
-              </a>
-              <a className={pewe.secondary} href="/request">
-                Need help? Ask PSWS
-              </a>
-              <a className={pewe.secondary} href="/erp/login">
-                A member? Sign in
-              </a>
-            </div>
-          </div>
-          <Receipt />
+      {/* ------------------------------------------------ give: the three steps, first */}
+      <section id="how" className={`${pewe.section} ${p.head}`} style={{ paddingTop: 40 }}>
+        <div style={{ minWidth: 0 }}>
+          <p className={pewe.eyebrow}>Zakat &amp; Donation · Zakat aur madad</p>
+          <h1 className={p.title}>
+            Give to Pewe. <em>Three steps.</em>
+          </h1>
+          <p className={pewe.text} style={{ maxWidth: "40em" }}>
+            Straight into PSWS&rsquo;s own bank account. Every rupee gets a numbered receipt in your name.
+          </p>
+          <GiveBox
+            initial={initial}
+            bank={bank ? { accountName: bank.accountName, bank: bank.bank, accountNo: bank.accountNo, ifsc: bank.ifsc } : null}
+            upi={upi}
+            links={links}
+            wa={officeWhatsApp()}
+            contacts={contacts}
+          />
+          <p className={g.rule}>
+            <b>From an Indian bank account or UPI only.</b> PSWS cannot take money from a foreign bank account. Living
+            abroad? Give it to family, a friend or a PSWS member in India: they pay it in, and the receipt is made out to
+            you.
+          </p>
+          <nav className={g.links} aria-label="More about giving">
+            <a href="#funds">Where it goes</a>
+            <a href="#zakat">Zakat, and the hospital table</a>
+            <a href="#after">The receipt</a>
+            <a href="/accounts">The accounts</a>
+            <a href="/erp/login">A member? Sign in</a>
+          </nav>
         </div>
       </section>
 
       {/* ------------------------------------------------ three funds */}
-      <section className={`${pewe.section} ${pewe.sectionAlt}`}>
+      <section id="funds" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>Three funds · Teen khaate</p>
           <h2 className={pewe.sectionTitle}>Say what it is for, and it goes only there.</h2>
@@ -169,108 +172,9 @@ export default function GivePage() {
         </div>
       </section>
 
-      {/* ------------------------------------------------ how to give */}
-      <section id="how" className={`${pewe.section} ${pewe.sectionInk}`}>
-        <div className={pewe.split} style={{ alignItems: "start" }}>
-          <div>
-            <p className={pewe.eyebrow}>How to give · Kaise dein</p>
-            <h2 className={pewe.sectionTitle}>Pay PSWS, then send the screenshot.</h2>
-            <p className={pewe.text}>
-              PSWS takes money only from an Indian bank account or UPI, into its own current account. Nobody collects for
-              PSWS into a personal account.
-            </p>
-            <ol className={`${p.steps} ${p.stepsOnInk}`}>
-              <li>
-                <span>
-                  <b>Pay PSWS</b> by GPay, PhonePe, bank transfer, cheque, or cash at the office.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Send the payment screenshot</b> to the office on WhatsApp, with your name and what it is for.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>The PSWS Accountant finds it in the bank</b> and sends you the numbered receipt on WhatsApp.
-                </span>
-              </li>
-            </ol>
-            <div className={p.inkActions}>
-              {wa && (
-                <a className={pewe.primaryOnInk} href={whatsAppHref(wa, waText)} target="_blank" rel="noopener noreferrer">
-                  Send the screenshot on WhatsApp
-                </a>
-              )}
-              <a className={pewe.inkLink} href="/erp/login" style={{ marginTop: wa ? 28 : 0 }}>
-                A member? Record it in your portal: the form fills itself from the screenshot →
-              </a>
-            </div>
-          </div>
-          <div>
-            <div className={p.bankPlate}>
-              <p className={p.bankTitle}>PSWS&rsquo;s own account</p>
-              {bank ? (
-                <dl className={p.bankRows}>
-                  <div>
-                    <dt>Account name</dt>
-                    <dd>{bank.accountName}</dd>
-                    <span />
-                  </div>
-                  <div>
-                    <dt>Bank</dt>
-                    <dd>{bank.bank}</dd>
-                    <span />
-                  </div>
-                  <div>
-                    <dt>Current A/C</dt>
-                    <dd>
-                      <span className={p.bankNo}>{bank.accountNo}</span>
-                    </dd>
-                    <Copy text={bank.accountNo} what="account number" />
-                  </div>
-                  <div>
-                    <dt>IFSC</dt>
-                    <dd>
-                      <span className={p.bankNo}>{bank.ifsc}</span>
-                    </dd>
-                    <Copy text={bank.ifsc} what="IFSC" />
-                  </div>
-                  {upi && (
-                    <div>
-                      <dt>UPI</dt>
-                      <dd>
-                        <span className={p.bankNo}>{upi}</span>
-                      </dd>
-                      <Copy text={upi} what="UPI ID" />
-                    </div>
-                  )}
-                </dl>
-              ) : (
-                <p className={p.bankAsk}>
-                  Ask the office for the account details: <ContactLines contacts={contacts} text={`${SALAM}\n\nPlease send me PSWS's bank details.`} />.
-                </p>
-              )}
-              <div style={{ margin: "18px 0 6px" }}>
-                <UpiButtons upi={upi} links={upi ? upiLinks(upi) : null} btnClass={pewe.primary} quietClass={pewe.secondary} copyClass={p.copy} />
-              </div>
-              <p className={p.bankRule}>
-                <b>From an Indian bank account or UPI only.</b> PSWS cannot take money from a foreign bank account.
-              </p>
-            </div>
-            <div className={pewe.fcra}>
-              <p className={pewe.fcraHead}>Living abroad?</p>
-              <p>
-                Give it to a PSWS member in India, family or a friend. They pay it in from their Indian account and record
-                it in your name, and the receipt is made out to you.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ------------------------------------------------ receipts, ramadan */}
-      <section className={pewe.section}>
+      <section id="after" className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div className={pewe.split} style={{ alignItems: "start" }}>
         <div>
           <p className={pewe.eyebrow}>After you give · Dene ke baad</p>
           <h2 className={pewe.sectionTitle}>The receipt, the passbook, the collection.</h2>
@@ -303,9 +207,11 @@ export default function GivePage() {
               </p>
             </li>
           </ul>
-          <a className={p.more} href="/members">
-            The members&rsquo; portal →
+          <a className={p.more} href="/accounts">
+            Where the money went →
           </a>
+        </div>
+        <Receipt />
         </div>
       </section>
     </>
