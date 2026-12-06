@@ -7,7 +7,9 @@ import { MOST_PAPER } from "@/lib/erp/request-read";
 import { addPost, keepCv, keepPostFile, marriageOn, postedTooMuch } from "@/lib/erp/board";
 import { pictureBytes } from "@/lib/erp/files";
 import { readPost } from "@/lib/erp/board-read";
-import { KIND_BOXES, boardDate } from "@/lib/board";
+import { KIND_BOXES } from "@/lib/board";
+import { BOARD_FORM } from "@/lib/i18n/board-form";
+import { dateIn } from "@/lib/lang";
 import type { FormState } from "@/lib/erp/form-state";
 
 /**
@@ -16,34 +18,35 @@ import type { FormState } from "@/lib/erp/form-state";
  * another marriage on the board already has.
  */
 export async function sendPost(_: FormState, data: FormData): Promise<FormState> {
-  const done = "/board/send?sent=1";
+  const done = `/board/send?sent=1&lang=${encodeURIComponent(String(data.get("lang") ?? "en"))}`;
   // a box no person can see: a machine that fills it is thanked and ignored
   if (String(data.get("website") ?? "")) redirect(done);
 
-  const { f, errors } = readPost(data, false);
+  const { f, errors, lang } = readPost(data, false);
+  const e = BOARD_FORM[lang].e;
   const cv = f.kind === "seeking" ? data.get("cv") : null;
-  if (cv && typeof cv !== "string" && cv.size > MOST_PAPER) errors.cv = "This file is too big (10 MB at most).";
+  if (cv && typeof cv !== "string" && cv.size > MOST_PAPER) errors.cv = e.big;
   else if (cv) {
     // looked at before anything is saved, so a bad file sends the form back whole
     const pic = await pictureBytes(cv, { papers: true });
-    if (pic && "error" in pic) errors.cv = pic.error;
+    if (pic && "error" in pic) errors.cv = e.file;
   }
   // a photo or a PDF with the post: a wedding card, a poster, a photo of what is for sale
   const pic = KIND_BOXES[f.kind].file ? data.get("file") : null;
   const hasPic = !!pic && typeof pic !== "string" && pic.size > 0;
-  if (hasPic && (pic as File).size > MOST_PAPER) errors.file = "This file is too big (10 MB at most).";
+  if (hasPic && (pic as File).size > MOST_PAPER) errors.file = e.big;
   else if (hasPic) {
     const checked = await pictureBytes(pic, { papers: true });
-    if (checked && "error" in checked) errors.file = checked.error;
+    if (checked && "error" in checked) errors.file = e.file;
   }
   if (f.kind === "marriage" && f.event_on && !errors.event_on) {
     const taken = await marriageOn(f.event_on);
-    if (taken) errors.event_on = `${boardDate(f.event_on)} already has a marriage on the board (${taken}). Please pick another date, or talk to the office.`;
+    if (taken) errors.event_on = e.marriageTaken(dateIn(lang, f.event_on), taken);
   }
   if (Object.keys(errors).length) return { errors };
 
   const ip = ipHash((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null);
-  if (await postedTooMuch(ip)) return { error: "Ten posts have come from here today. Please send more tomorrow." };
+  if (await postedTooMuch(ip)) return { error: e.tooMany };
 
   const id = await addPost(f, ip, null);
   if (cv) {

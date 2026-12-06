@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, POST_KINDS, boardDate, type PostKind } from "@/lib/board";
+import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, POST_KINDS, type DirectoryKind, type PostKind } from "@/lib/board";
+import { dateIn, type Lang } from "@/lib/lang";
+import { BOARD_FORM } from "@/lib/i18n/board-form";
+import { DIRECTORY_IN } from "@/lib/i18n/directory";
 import { KNOWN_PLACES } from "@/lib/states";
 import { TEXT } from "@/lib/request-text";
 import { Chips, ErpForm, Field, Submit, useFieldError } from "@/components/erp/form";
@@ -11,17 +14,19 @@ import d from "@/components/site/door.module.css";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
-const KIND_OPTIONS = (Object.keys(POST_KINDS) as PostKind[]).map((value) => ({ value, en: POST_KINDS[value].en, hi: POST_KINDS[value].hi }));
-
-const FILE_WORDS = { add: "Add a photo or a PDF", another: "Choose another", remove: "Remove", readying: TEXT.en.readying, bad: TEXT.en.eFile, big: TEXT.en.eBig };
+/** The kinds to pick from: in English with the Hinglish under it, as the site has always said them; in any other language, in that language. */
+const kindOptions = (lang: Lang) =>
+  (Object.keys(POST_KINDS) as PostKind[]).map((value) =>
+    lang === "en" ? { value, en: POST_KINDS[value].en, hi: POST_KINDS[value].hi } : { value, en: BOARD_FORM[lang].kinds[value] },
+  );
 
 /** The optional boxes, folded away; opened by the person, or by itself when one of them has a problem to fix. */
-function Extras({ names, children }: { names: string[]; children: React.ReactNode }) {
+function Extras({ names, label, children }: { names: string[]; label: string; children: React.ReactNode }) {
   // every name is looked up on every render (never cut short), so the hooks keep their order
   const problem = names.map((n) => useFieldError(n)).some(Boolean); // eslint-disable-line react-hooks/rules-of-hooks
   return (
     <details className={d.extras} open={problem || undefined}>
-      <summary>Add more (optional)</summary>
+      <summary>{label}</summary>
       <div className={d.extrasBody}>{children}</div>
     </details>
   );
@@ -40,6 +45,7 @@ export function BoardForm({
   className,
   initialKind,
   initialDate,
+  lang = "en",
 }: {
   action: Action;
   /** marriage dates already on the board */
@@ -49,46 +55,54 @@ export function BoardForm({
   /** opened from "Put up a marriage" or a free day on the calendar */
   initialKind?: PostKind;
   initialDate?: string;
+  /** the website form follows the reader's language; the office's stays English */
+  lang?: Lang;
 }) {
+  const t = BOARD_FORM[lang];
+  const w = t.w;
+  const fileWords = { add: w.addFile, another: w.another, remove: w.remove, readying: TEXT[lang].readying, bad: TEXT[lang].eFile, big: TEXT[lang].eBig };
+  const day = (iso: string) => dateIn(lang, iso);
   const [kind, setKind] = useState<PostKind | "">(initialKind ?? "");
   const [picking, setPicking] = useState(!initialKind);
   const [date, setDate] = useState(initialDate ?? "");
-  const box = kind ? KIND_BOXES[kind] : null;
+  const rule = kind ? KIND_BOXES[kind] : null;
+  // the words of the boxes in the reader's language; what is needed comes from the rules in lib/board
+  const box = kind && rule ? { ...rule, ...t.boxes[kind] } : null;
   const simple = kind === "marriage";
   const clash = kind === "marriage" && date ? taken.find((t) => t.date === date) : null;
 
   const fieldBox =
     box?.field && kind === "graduate" ? (
-      <Field label={box.field} hint="Required" name="field">
+      <Field label={box.field} hint={w.required} name="field">
         <select name="field" defaultValue="">
           <option value="" disabled>
-            Pick one
+            {w.pickOne}
           </option>
-          {Object.entries(DEGREES).map(([k, v]) => (
+          {Object.keys(DEGREES).map((k) => (
             <option key={k} value={k}>
-              {v}
+              {t.degrees[k as keyof typeof DEGREES]}
             </option>
           ))}
         </select>
       </Field>
     ) : box?.field && kind === "directory" ? (
-      <Field label={box.field} hint="Required" name="field">
+      <Field label={box.field} hint={w.required} name="field">
         <select name="field" defaultValue="">
           <option value="" disabled>
-            Pick one
+            {w.pickOne}
           </option>
-          {Object.entries(DIRECTORY).map(([k, v]) => (
+          {Object.keys(DIRECTORY).map((k) => (
             <option key={k} value={k}>
-              {v}
+              {DIRECTORY_IN[lang][k as DirectoryKind]}
             </option>
           ))}
         </select>
       </Field>
     ) : box?.field && kind === "blood" ? (
-      <Field label={box.field} hint="Required" name="field">
+      <Field label={box.field} hint={w.required} name="field">
         <select name="field" defaultValue="">
           <option value="" disabled>
-            Pick one
+            {w.pickOne}
           </option>
           {BLOOD_GROUPS.map((g) => (
             <option key={g} value={g}>
@@ -98,17 +112,17 @@ export function BoardForm({
         </select>
       </Field>
     ) : box?.field ? (
-      <Field label={box.field} hint={box.fieldNeeded ? "Required" : "Optional"} name="field" wide>
+      <Field label={box.field} hint={box.fieldNeeded ? w.required : w.optional} name="field" wide>
         <input name="field" autoComplete="off" maxLength={120} />
       </Field>
     ) : null;
 
   const more = box && (
     <>
-      <Field label="More about it" hint="Optional. A few lines" name="body" wide>
+      <Field label={w.more} hint={w.fewLines} name="body" wide>
         <textarea name="body" rows={4} maxLength={1500} />
       </Field>
-      <Field label="Village or town" hint="Optional" name="place">
+      <Field label={w.village} hint={w.optional} name="place">
         <input name="place" list="board-places" autoComplete="off" maxLength={80} />
       </Field>
       <datalist id="board-places">
@@ -117,21 +131,21 @@ export function BoardForm({
         ))}
       </datalist>
       <Field
-        label={kind === "directory" ? "The number" : "Number to show on the post"}
-        hint={box.contactNeeded ? "Required. Indian numbers only" : "Optional. Indian numbers only. Empty: people ask the office"}
+        label={kind === "directory" ? w.theNumber : w.show}
+        hint={box.contactNeeded ? w.numNeeded : w.numOptional}
         name="contact"
       >
         <input name="contact" type="tel" inputMode="numeric" autoComplete="off" />
       </Field>
       {box.file && (
-        <FileInput name="file" label={`${box.file} (optional)`} hint="A photo or a PDF. Shown on the post once it is up" words={FILE_WORDS} />
+        <FileInput name="file" label={`${box.file} ${w.fileOpt}`} hint={w.fileHint} words={fileWords} />
       )}
       {kind === "seeking" && (
         <FileInput
           name="cv"
-          label="Your CV"
-          hint="Optional. A photo or a PDF. Only the committee sees it"
-          words={{ ...FILE_WORDS, add: "Add your CV" }}
+          label={w.cv}
+          hint={w.cvHint}
+          words={{ ...fileWords, add: w.addCv }}
         />
       )}
     </>
@@ -139,12 +153,12 @@ export function BoardForm({
 
   const who = (
     <>
-      <Field label={office ? "Who sent it" : "Your name"} hint={office ? "Shown as Sent by" : "Shown on the post as Sent by"} name="name">
+      <Field label={office ? "Who sent it" : w.name} hint={office ? "Shown as Sent by" : w.nameHint} name="name">
         <input name="name" autoComplete={office ? "off" : "name"} maxLength={80} />
       </Field>
       <Field
-        label={office ? "Their mobile" : "Your mobile"}
-        hint={office ? "Optional. Not shown" : "Required. Not shown: the committee rings this if needed"}
+        label={office ? "Their mobile" : w.mobile}
+        hint={office ? "Optional. Not shown" : w.mobileHint}
         name="phone"
       >
         <input name="phone" type="tel" inputMode="numeric" autoComplete={office ? "off" : "tel"} />
@@ -155,13 +169,13 @@ export function BoardForm({
   return (
     <ErpForm action={action} className={className ?? d.form} resetOnDone={office}>
       {picking ? (
-        <Chips name="kind" legend="What is it?" hint="Kya daalna hai" options={KIND_OPTIONS} value={kind} onChange={(v) => setKind(v as PostKind)} />
+        <Chips name="kind" legend={w.what} hint={lang === "en" ? "Kya daalna hai" : undefined} options={kindOptions(lang)} value={kind} onChange={(v) => setKind(v as PostKind)} />
       ) : (
         <p className={d.picked}>
           <input type="hidden" name="kind" value={kind} />
-          <b>{kind ? POST_KINDS[kind].en : ""}</b>{" "}
+          <b>{kind ? t.kinds[kind] : ""}</b>{" "}
           <button type="button" className={d.linkButton} onClick={() => setPicking(true)}>
-            Change
+            {w.change}
           </button>
         </p>
       )}
@@ -171,26 +185,24 @@ export function BoardForm({
             <input name="title" autoComplete="off" maxLength={140} />
           </Field>
           {box.date && (
-            <Field label={box.date} hint={box.dateNeeded ? "Required" : "Optional"} name="event_on">
+            <Field label={box.date} hint={box.dateNeeded ? w.required : w.optional} name="event_on">
               <input name="event_on" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </Field>
           )}
           {kind === "marriage" &&
             (clash ? (
               <p className={d.clash} role="alert">
-                {boardDate(clash.date)} is already taken. Please choose another day.
+                {w.taken(day(clash.date))}
               </p>
             ) : (
               <p className={d.small} style={{ margin: "0 0 14px" }}>
-                {taken.length
-                  ? `Dates already taken: ${taken.map((t) => boardDate(t.date)).join(" · ")}. Only one marriage is put up for each day.`
-                  : "No dates are taken yet. Only one marriage is put up for each day."}
+                {taken.length ? w.takenList(taken.map((x) => day(x.date)).join(" · ")) : w.noneTaken}
               </p>
             ))}
           {simple ? (
             <>
               {who}
-              <Extras names={["field", "body", "place", "contact", "file"]}>
+              <Extras names={["field", "body", "place", "contact", "file"]} label={w.addMore}>
                 {fieldBox}
                 {more}
               </Extras>
@@ -204,6 +216,7 @@ export function BoardForm({
           )}
         </>
       )}
+      {!office && <input type="hidden" name="lang" value={lang} />}
       {!office && (
         <input
           type="text"
@@ -214,7 +227,7 @@ export function BoardForm({
           style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
         />
       )}
-      {kind && <Submit busy="Sending…">{office ? "Put it up on the board" : "Send to the committee"}</Submit>}
+      {kind && <Submit busy={w.sending}>{office ? "Put it up on the board" : w.send}</Submit>}
     </ErpForm>
   );
 }
