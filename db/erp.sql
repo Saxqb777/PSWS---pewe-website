@@ -643,3 +643,30 @@ CREATE INDEX IF NOT EXISTS erp_post_board ON erp_post (status, kind, ends_on);
 ALTER TABLE erp_file ADD COLUMN IF NOT EXISTS post_id bigint REFERENCES erp_post(id);
 ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
 ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry', 'cv'));
+-- More kinds on the board: lost and found, a scheme or scholarship, a blood donor.
+ALTER TABLE erp_post DROP CONSTRAINT IF EXISTS erp_post_kind_check;
+ALTER TABLE erp_post ADD CONSTRAINT erp_post_kind_check CHECK (kind IN ('marriage', 'death', 'function', 'news', 'vacancy', 'seeking', 'graduate', 'sale', 'wanted', 'directory', 'lost', 'scheme', 'blood'));
+
+-- ---------------------------------------------------------------- "I have paid" from the Donate page
+-- A donor tells the office they have paid. The Accountant finds it in the
+-- bank and makes the receipt from it (money_in_id), or marks it not found.
+CREATE TABLE IF NOT EXISTS erp_paid_note (
+  id            bigserial   PRIMARY KEY,
+  name          text        NOT NULL,
+  phone         text        NOT NULL,
+  fund          text        NOT NULL CHECK (fund IN ('zakat', 'donation', 'development', 'membership')),
+  amount_paise  bigint      NOT NULL CHECK (amount_paise > 0),
+  reference     text        NOT NULL,
+  paid_on       date        NOT NULL,
+  status        text        NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'found', 'not_found')),
+  money_in_id   bigint      REFERENCES erp_money_in(id),
+  checked_by    bigint      REFERENCES erp_user(id),
+  checked_at    timestamptz,
+  check_note    text,
+  ip_hash       text,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS erp_paid_note_status ON erp_paid_note (status, created_at);
+ALTER TABLE erp_file ADD COLUMN IF NOT EXISTS paid_id bigint REFERENCES erp_paid_note(id);
+ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
+ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry', 'cv', 'paid'));

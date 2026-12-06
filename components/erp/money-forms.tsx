@@ -68,11 +68,14 @@ export function MoneyInForm({
   submit,
   askReason = false,
   asks,
+  hiddenFields,
 }: {
   action: Action;
   initial: MoneyInInitial;
   names: string[];
   submit: string;
+  /** sent along unseen: the "I have paid" note this receipt is made from */
+  hiddenFields?: Record<string, string>;
   /** changing a saved receipt: the change goes to the approvers with a reason */
   askReason?: boolean;
   /** with the members' portal on: the open asks a new receipt can be for */
@@ -80,6 +83,7 @@ export function MoneyInForm({
 }) {
   return (
     <ErpForm action={action}>
+      {hiddenFields && Object.entries(hiddenFields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <div className={styles.grid}>
         <Field label="Received from" hint="Kisne diya" name="from_name" wide>
           <input name="from_name" list="known-names" autoComplete="off" defaultValue={initial.from_name ?? ""} />

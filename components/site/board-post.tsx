@@ -1,5 +1,6 @@
 import { DEGREES, DIRECTORY, POST_KINDS, boardDate, showIndian } from "@/lib/board";
 import { ContactLines, SALAM, type Contact } from "@/components/site/contact-links";
+import { LIVE_URL } from "@/lib/site";
 import type { Post } from "@/lib/erp/board";
 import b from "./board.module.css";
 
@@ -15,9 +16,28 @@ export function fieldText(p: Pick<Post, "kind" | "field">): string | null {
   if (p.kind === "graduate") return DEGREES[p.field as keyof typeof DEGREES] ?? p.field;
   if (p.kind === "directory") return DIRECTORY[p.field as keyof typeof DIRECTORY] ?? p.field;
   if (p.kind === "death") return `Janaza: ${p.field}`;
-  if (p.kind === "function") return `Where: ${p.field}`;
+  if (p.kind === "function" || p.kind === "lost") return `Where: ${p.field}`;
+  if (p.kind === "scheme") return `Apply: ${p.field}`;
+  if (p.kind === "blood") return `Blood group: ${p.field}`;
   return p.field;
 }
+
+/** A WhatsApp message to share a post, to a person or a group: what it is, the headline, and the board's link. */
+export function shareText(p: Pick<Post, "kind" | "title" | "event_on" | "field">): string {
+  const field = fieldText(p);
+  return [
+    `*${POST_KINDS[p.kind].en}*${p.event_on ? ` · ${boardDate(p.event_on)}` : ""}`,
+    p.title,
+    field,
+    "",
+    `On the Pewe board: ${LIVE_URL}/board`,
+  ]
+    .filter((x) => x !== null)
+    .join("\n");
+}
+
+/** wa.me with no number: WhatsApp asks whom to send it to, a person or a group. */
+export const shareLink = (p: Pick<Post, "kind" | "title" | "event_on" | "field">) => `https://wa.me/?text=${encodeURIComponent(shareText(p))}`;
 
 /** One post on the board, as a card: what it is and when, the headline, the lines, and whom to ask. */
 export function PostCard({ p, office }: { p: Post; office: Contact[] }) {
@@ -48,6 +68,10 @@ export function PostCard({ p, office }: { p: Post; office: Contact[] }) {
         )}
         <br />
         <span style={{ opacity: 0.75 }}>Sent by {p.name}</span>
+        {" · "}
+        <a href={shareLink(p)} target="_blank" rel="noopener noreferrer">
+          Share on WhatsApp
+        </a>
       </p>
     </li>
   );

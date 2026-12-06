@@ -4,7 +4,7 @@ import { decidedPosts, marriageDates, marriageOn, waitingPosts, type Post } from
 import { POST_KINDS, boardDate, showIndian } from "@/lib/board";
 import { canDo, showWhen } from "@/lib/erp/labels";
 import { smsLink, waLink, SALAM } from "@/components/site/contact-links";
-import { fieldText } from "@/components/site/board-post";
+import { fieldText, shareLink } from "@/components/site/board-post";
 import { BoardForm } from "@/components/site/board-form";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { Empty, PageHead } from "@/components/erp/ui";
@@ -12,6 +12,9 @@ import styles from "@/components/erp/erp.module.css";
 import { addPostInOffice, decidePostAction, takeDownAction } from "./actions";
 
 export const metadata = { title: "Pewe board" };
+
+/** Whole days since a time. */
+const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
 
 const STATUS: Record<Post["status"], string> = { waiting: "Waiting", live: "Up", declined: "Not put up", removed: "Taken down" };
 
@@ -27,6 +30,11 @@ async function PostBody({ p }: { p: Post }) {
         {p.event_on && <> · {boardDate(p.event_on)}</>}
         {p.place && <> · {p.place}</>}
         <span className={styles.muted}> · sent {showWhen(p.created_at)}{p.source === "office" ? " in the office" : " from the website"}</span>
+        {p.status === "waiting" && daysSince(p.created_at) >= 1 && (
+          <span style={{ marginLeft: 8, color: "#a4472b", fontWeight: 600 }}>
+            Waiting {daysSince(p.created_at)} day{daysSince(p.created_at) === 1 ? "" : "s"}
+          </span>
+        )}
       </p>
       <h3 style={{ margin: "6px 0 0", fontSize: 19 }}>{p.title}</h3>
       {field && <p style={{ margin: "6px 0 0", fontWeight: 600 }}>{field}</p>}
@@ -166,6 +174,12 @@ export default async function OfficeBoardPage({ searchParams }: { searchParams: 
                     Put up{p.decided_by_name ? ` by ${p.decided_by_name}` : ""}
                     {p.decided_at ? `, ${showWhen(p.decided_at)}` : ""}
                     {p.ends_on ? ` · comes down after ${boardDate(p.ends_on)}` : " · stays up"}
+                  </p>
+                  <p style={{ margin: "10px 0 0" }}>
+                    <a className={styles.link} href={shareLink(p)} target="_blank" rel="noopener noreferrer">
+                      Share to the WhatsApp group
+                    </a>
+                    <span className={styles.muted}> · WhatsApp opens with the post written; pick the PSWS group and send</span>
                   </p>
                   {editor && (
                     <ErpForm action={takeDownAction.bind(null, p.id)} className={styles.form} confirm="Take this post down from the board?">

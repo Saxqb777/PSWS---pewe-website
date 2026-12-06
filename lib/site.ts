@@ -50,3 +50,13 @@ export const FISCAL_YEAR = "2026–27";
 
 /** The salam every message from the office opens with, as it is written. */
 export const SALAM = "السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ";
+
+/** The website's address today, for links shared on WhatsApp. Change it when pewe-sws.org is connected. */
+export const LIVE_URL = "https://psws-pewe-website.vercel.app";
+
+/** India's emergency numbers, shown at the foot of every page. */
+export const EMERGENCY = [
+  { name: "Ambulance", number: "108" },
+  { name: "Police", number: "112" },
+  { name: "Fire", number: "101" },
+] as const;

@@ -5,7 +5,7 @@ import { NO_JAMAAT, minutesNowIST, namazTimes, nextOfFive, ramadan, type Jamaat 
 import { NamazToday } from "@/components/site/namaz";
 import { ContactLines, WA_HELLO, smsLink, waLink, type Contact } from "@/components/site/contact-links";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SOCIETY } from "@/lib/site";
+import { EMERGENCY, SOCIETY } from "@/lib/site";
 import type { PeweEngine, ClockInfo } from "./engine/engine";
 import { CARD_ORDER, PLACES, PLACE_BY_ID, type PlaceId } from "./places";
 import { BUS_TIMES, NOTICES, THREE_HEADS, nextBuses } from "./content";
@@ -985,6 +985,15 @@ export function PeweExperience({
               {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
               <br />
               <ContactLines contacts={contacts} />
+            </p>
+            <p className={styles.footerSmall}>
+              <b>Emergency:</b>{" "}
+              {EMERGENCY.map((x, i) => (
+                <span key={x.number}>
+                  {i > 0 && " · "}
+                  {x.name} <a href={`tel:${x.number}`}>{x.number}</a>
+                </span>
+              ))}
             </p>
             <p className={styles.footerSmall}>
               Public Trust Reg. {SOCIETY.registrationNo} · Society Reg. {SOCIETY.societyRegNo} · Est.{" "}

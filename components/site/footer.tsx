@@ -1,4 +1,4 @@
-import { SOCIETY } from "@/lib/site";
+import { EMERGENCY, SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import { ContactLines } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -24,6 +24,15 @@ export function SiteFooter() {
             {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
             <br />
             <ContactLines contacts={officeContacts()} />
+          </p>
+          <p className={pewe.footerSmall}>
+            <b>Emergency:</b>{" "}
+            {EMERGENCY.map((x, i) => (
+              <span key={x.number}>
+                {i > 0 && " · "}
+                {x.name} <a href={`tel:${x.number}`}>{x.number}</a>
+              </span>
+            ))}
           </p>
           <p className={pewe.footerSmall}>
             Public Trust Reg. {SOCIETY.registrationNo} · Society Reg. {SOCIETY.societyRegNo} · Est. {SOCIETY.foundedYear}

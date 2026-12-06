@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
 import { ENQUIRY_STATUS, heldCount, heldEnquiries, listEnquiries, requestNo, ringNumber, whereText, type Enquiry } from "@/lib/erp/enquiry";
-import { smsLink, waLink } from "@/components/site/contact-links";
+import { SALAM, smsLink, waLink } from "@/components/site/contact-links";
+import { LIVE_URL } from "@/lib/site";
 import { toldMessage } from "@/lib/request-text";
 import { enquiryPictures } from "@/lib/erp/files";
 import { KINDS, canDo, handlesMoney, inr, showPhone, showWhen } from "@/lib/erp/labels";
@@ -12,6 +13,13 @@ import styles from "@/components/erp/erp.module.css";
 import { decideRequest, rangBack, releaseRequest, requestDone, toldRequest } from "./actions";
 
 export const metadata = { title: "Requests" };
+
+/** Whole days since a time. */
+const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+
+/** For the committee's WhatsApp group: what the help is for and where, never who. */
+const groupText = (e: Enquiry) =>
+  `${SALAM}\n\nA request for help has come to PSWS: *${KINDS[e.kind].en}*${whereText(e) ? `, from ${whereText(e)}` : ""} (${requestNo(e.id)}).\nThe committee can see it in the office: ${LIVE_URL}/erp/requests`;
 
 const chip = (s: Enquiry["status"]) =>
   `${styles.status} ${s === "waiting" ? styles.stWait : s === "declined" ? styles.stNo : styles.stOk}`;
@@ -81,7 +89,20 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 {whereText(e) && <span className={styles.tag} style={{ whiteSpace: "normal" }}>{whereText(e)}</span>}
                 <span className={styles.tag} style={{ whiteSpace: "normal" }}>{showWhen(e.created_at)}</span>
                 <span className={styles.tag} style={{ whiteSpace: "normal" }}>{e.source === "website" ? "from the website" : `typed in by ${e.created_by_name ?? "the office"}`}</span>
+                {e.status === "waiting" && daysSince(e.created_at) >= 2 && (
+                  <span className={styles.tag} style={{ whiteSpace: "normal", color: "#a4472b", borderColor: "#a4472b", fontWeight: 600 }}>
+                    Waiting {daysSince(e.created_at)} days
+                  </span>
+                )}
               </p>
+              {!held && e.status === "waiting" && (
+                <p style={{ margin: "6px 0 0", fontSize: 14 }}>
+                  <a className={styles.link} href={`https://wa.me/?text=${encodeURIComponent(groupText(e))}`} target="_blank" rel="noopener noreferrer">
+                    Share to the WhatsApp group
+                  </a>
+                  <span className={styles.muted}> · what it is for and where, never the name</span>
+                </p>
+              )}
               <p style={{ margin: "6px 0 0" }}>
                 {sees ? (
                   <>

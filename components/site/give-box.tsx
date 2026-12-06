@@ -5,6 +5,7 @@ import { UpiButtons } from "@/components/erp/upi-buttons";
 import { Copy } from "@/components/site/copy";
 import { SALAM, waLink, type Contact } from "@/components/site/contact-links";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
+import { PaidForm } from "@/components/site/paid-form";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "./pages.module.css";
 import g from "./give.module.css";
@@ -124,6 +125,11 @@ export function GiveBox({
           <p className={g.after}>
             With your name. The PSWS Accountant finds it in the bank and sends you a numbered receipt on WhatsApp.
           </p>
+          <details className={g.form}>
+            <summary>Or fill in a short form instead</summary>
+            <p className={g.after}>Your name, mobile, what it is for, the amount, and the UPI reference from your payment screen.</p>
+            <PaidForm fund={fund} />
+          </details>
         </div>
       </li>
     </ol>

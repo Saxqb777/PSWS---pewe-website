@@ -18,6 +18,9 @@ export const POST_KINDS = {
   sale: { en: "For sale", hi: "Bechna hai: aam, zameen…", section: "market" },
   wanted: { en: "Wanted or need help", hi: "Chahiye, madad", section: "market" },
   directory: { en: "A number for the directory", hi: "Doctor, hospital, panchayat, dukaan", section: "directory" },
+  lost: { en: "Lost and found", hi: "Kho gaya, mila", section: "market" },
+  scheme: { en: "Scheme or scholarship", hi: "Sarkari yojana, scholarship", section: "help" },
+  blood: { en: "Blood donor", hi: "Khoon dene ke liye taiyaar", section: "help" },
 } as const;
 export type PostKind = keyof typeof POST_KINDS;
 export const isPostKind = (k: unknown): k is PostKind => typeof k === "string" && k in POST_KINDS;
@@ -29,6 +32,7 @@ export const SECTIONS = {
   graduates: { en: "Graduates", hi: "Pass hue" },
   market: { en: "Buy, sell and needs", hi: "Khareed, bech, zaroorat" },
   directory: { en: "Numbers", hi: "Zaroori number" },
+  help: { en: "Schemes and blood donors", hi: "Yojana aur blood donors" },
   year: { en: "This year in Pewe", hi: "Is saal" },
 } as const;
 export type Section = keyof typeof SECTIONS;
@@ -56,6 +60,9 @@ export const DEGREES = {
 } as const;
 export type Degree = keyof typeof DEGREES;
 
+/** Blood groups, for a donor on the board. */
+export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+
 /** The words of each kind's boxes: the headline and what the date and the field mean. */
 export const KIND_BOXES: Record<PostKind, { title: string; titleHint: string; date?: string; dateNeeded?: boolean; field?: string; fieldNeeded?: boolean; contactNeeded?: boolean }> = {
   marriage: { title: "Whose marriage", titleHint: "As you would write on the card", date: "Marriage date", dateNeeded: true },
@@ -68,6 +75,9 @@ export const KIND_BOXES: Record<PostKind, { title: string; titleHint: string; da
   sale: { title: "What is for sale", titleHint: "Mangoes, land, a vehicle…" },
   wanted: { title: "What is needed", titleHint: "A tenant, a driver, a carpenter…" },
   directory: { title: "Name", titleHint: "The doctor, the hospital, the office or the shop", field: "What it is", fieldNeeded: true, contactNeeded: true },
+  lost: { title: "What was lost or found", titleHint: "A phone, papers, a bag, an animal…", date: "When", field: "Where" },
+  scheme: { title: "Which scheme or scholarship", titleHint: "Its name, and who can apply", date: "Last date to apply", field: "Where to apply" },
+  blood: { title: "Donor's name", titleHint: "The person ready to give blood", field: "Blood group", fieldNeeded: true },
 };
 
 /** How long a post stays up, in days after it goes up (or after its date): none stays for good. */
@@ -82,6 +92,9 @@ export const STAYS: Record<PostKind, { days: number; fromDate?: boolean } | null
   sale: { days: 60 },
   wanted: { days: 60 },
   directory: null,
+  lost: { days: 30 },
+  scheme: { days: 7, fromDate: true },
+  blood: null,
 };
 
 /** "2026-12-12" → "Sat 12 Dec 2026". */

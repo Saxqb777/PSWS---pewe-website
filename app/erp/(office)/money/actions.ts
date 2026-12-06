@@ -50,6 +50,7 @@ import { readDetail, readGivers } from "@/lib/erp/details";
 import { portalOn } from "@/lib/erp/flags";
 import { collectedFrom, getAsk, isPublicKind, noteFundGift, noteGift } from "@/lib/erp/portal";
 import { db, num } from "@/lib/erp/db";
+import { markPaidFound } from "@/lib/erp/paid";
 
 /** What someone typed for "Other"; required when Other is picked. */
 function readOther(data: FormData, field: string, picked: unknown, errors: Record<string, string>, ask: string) {
@@ -184,6 +185,9 @@ export async function saveMoneyIn(id: number | null, _: FormState, data: FormDat
     if (Object.keys(linkErrors).length) return { errors: linkErrors };
   }
   const r = await addMoneyIn(u, f);
+  // made from an "I have paid" note on the Donate page: it is found now
+  const paidNote = toId(data.get("paid_note"));
+  if (paidNote) await markPaidFound(u, paidNote, r.id);
   // a member's gift, or a gift to an ask, is seen by everyone: with the name, unless they asked to keep it hidden
   const shown = f.name_hidden ? null : (memberName ?? f.from_name);
   const collected = f.collected_by ? { people: f.people ?? null } : null;

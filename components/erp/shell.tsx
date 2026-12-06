@@ -7,11 +7,12 @@ import styles from "./erp.module.css";
 
 /** The office's menu: a rail on a computer, a sheet behind a button on a phone. */
 
-const GROUPS: { href: string; label: string; admin?: boolean; portal?: boolean; owner?: boolean }[][] = [
+const GROUPS: { href: string; label: string; admin?: boolean; portal?: boolean; owner?: boolean; money?: boolean }[][] = [
   [
     { href: "/erp", label: "Home" },
     { href: "/erp/dashboard", label: "Dashboard" },
     { href: "/erp/money", label: "Money" },
+    { href: "/erp/payments", label: "Payments to find", money: true },
     { href: "/erp/accounts", label: "Accounts" },
     { href: "/erp/families", label: "Families" },
     { href: "/erp/stipends", label: "Monthly Stipend" },
@@ -47,11 +48,14 @@ export function Nav({
   portal = null,
   owner = false,
   board = 0,
+  paid = null,
 }: {
   admin: boolean;
   needsMe?: number;
   /** posts waiting for a committee member on the Pewe board */
   board?: number;
+  /** for whoever handles money: "I have paid" notes waiting to be found in the bank; null hides the link */
+  paid?: number | null;
   /** with the members' portal on: how much there is for the office to do there */
   portal?: number | null;
   /** the website owner, who alone has the control room */
@@ -64,7 +68,7 @@ export function Nav({
         <div key={i}>
           {i > 0 && <div className={styles.navGroup} />}
           {g
-            .filter((l) => (admin || !l.admin) && (portal !== null || !l.portal) && (owner || !l.owner))
+            .filter((l) => (admin || !l.admin) && (portal !== null || !l.portal) && (owner || !l.owner) && (paid !== null || !l.money))
             .map((l) => (
               <Link
                 key={l.href}
@@ -76,6 +80,11 @@ export function Nav({
                 {l.href === "/erp/approvals" && needsMe > 0 && (
                   <span className={styles.badge} aria-label={`${needsMe} waiting for you`}>
                     {needsMe}
+                  </span>
+                )}
+                {l.href === "/erp/payments" && !!paid && (
+                  <span className={styles.badge} aria-label={`${paid} payments to find`}>
+                    {paid}
                   </span>
                 )}
                 {l.href === "/erp/board" && board > 0 && (
@@ -104,11 +113,13 @@ export function MobileMenu({
   myPortal = false,
   owner = false,
   board = 0,
+  paid = null,
 }: {
   admin: boolean;
   name: string;
   needsMe?: number;
   board?: number;
+  paid?: number | null;
   portal?: number | null;
   /** a link to their own member's page, which a computer shows in the header instead */
   myPortal?: boolean;
@@ -133,7 +144,7 @@ export function MobileMenu({
         onClick={() => setOpen((o) => !o)}
       >
         {open ? "Close" : "Menu"}
-        {!open && needsMe + board + (portal ?? 0) > 0 && <span className={styles.badge}>{needsMe + board + (portal ?? 0)}</span>}
+        {!open && needsMe + board + (paid ?? 0) + (portal ?? 0) > 0 && <span className={styles.badge}>{needsMe + board + (paid ?? 0) + (portal ?? 0)}</span>}
       </button>
       {open && (
         <div id="erp-menu" className={styles.menuSheet}>
@@ -146,7 +157,7 @@ export function MobileMenu({
               </>
             )}
           </p>
-          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} />
+          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} paid={paid} />
         </div>
       )}
     </>

@@ -1,7 +1,7 @@
 import "server-only";
 import { clean, cleanLong, isKey, todayIST } from "./labels";
 import type { PostFields } from "./board";
-import { DEGREES, DIRECTORY, KIND_BOXES, indianMobile, indianNumber, isPostKind } from "@/lib/board";
+import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, indianMobile, indianNumber, isPostKind } from "@/lib/board";
 
 /**
  * A post for the Pewe board from its form, checked box by box. The words of
@@ -26,7 +26,8 @@ export function readPost(data: FormData, office: boolean): { f: PostFields; erro
     else if (raw) event_on = raw;
     if (!event_on && box.dateNeeded && !errors.event_on) errors.event_on = `${box.date}: pick it from the calendar.`;
     if (event_on && (kind === "marriage" || kind === "function") && event_on < todayIST()) errors.event_on = "This date has gone. Pick a day from today on.";
-    if (event_on && kind === "death" && event_on > todayIST()) errors.event_on = "Pick today or a day before.";
+    if (event_on && (kind === "death" || kind === "lost") && event_on > todayIST()) errors.event_on = "Pick today or a day before.";
+    if (event_on && kind === "scheme" && event_on < todayIST()) errors.event_on = "This last date has gone.";
   }
 
   let field: string | null = null;
@@ -34,7 +35,9 @@ export function readPost(data: FormData, office: boolean): { f: PostFields; erro
     field = clean(data.get("field"), 120);
     if (kind === "graduate" && field && !isKey(DEGREES, field)) field = null;
     if (kind === "directory" && field && !isKey(DIRECTORY, field)) field = null;
-    if (!field && box.fieldNeeded) errors.field = `${box.field}: ${kind === "graduate" || kind === "directory" ? "pick one" : "write it in a few words"}.`;
+    if (kind === "blood" && field && !(BLOOD_GROUPS as readonly string[]).includes(field)) field = null;
+    const picked = kind === "graduate" || kind === "directory" || kind === "blood";
+    if (!field && box.fieldNeeded) errors.field = `${box.field}: ${picked ? "pick one" : "write it in a few words"}.`;
   }
 
   const place = clean(data.get("place"), 80);

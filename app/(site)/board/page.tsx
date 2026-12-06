@@ -81,7 +81,8 @@ export default async function BoardPage() {
     { id: "announce", what: "an announcement", list: of("announce") },
     { id: "jobs", what: "a job or a CV", list: of("jobs") },
     { id: "graduates", what: "a graduate", list: of("graduates") },
-    { id: "market", what: "something for sale or needed", list: of("market") },
+    { id: "market", what: "something for sale, needed, lost or found", list: of("market") },
+    { id: "help", what: "a scheme, a scholarship or a blood donor", list: of("help") },
   ];
   const numbers = of("directory");
   const jump: { id: Section; n?: number }[] = [
@@ -90,6 +91,7 @@ export default async function BoardPage() {
     { id: "jobs", n: parts[1].list.length },
     { id: "graduates", n: parts[2].list.length },
     { id: "market", n: parts[3].list.length },
+    { id: "help", n: parts[4].list.length },
     { id: "directory", n: numbers.length },
   ];
 
@@ -207,7 +209,9 @@ export default async function BoardPage() {
                 ? "Work going, and people looking for it."
                 : x.id === "graduates"
                   ? "Pewe's graduates."
-                  : "Mangoes, land, and what people need."}
+                  : x.id === "help"
+                    ? "Schemes, scholarships, and people ready to give blood."
+                    : "For sale, needed, lost and found."}
             </h2>
             {x.id === "jobs" && (
               <p className={pewe.text}>

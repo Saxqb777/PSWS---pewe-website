@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DEGREES, DIRECTORY, KIND_BOXES, POST_KINDS, boardDate, type PostKind } from "@/lib/board";
+import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, POST_KINDS, boardDate, type PostKind } from "@/lib/board";
 import { KNOWN_PLACES } from "@/lib/states";
 import { TEXT } from "@/lib/request-text";
 import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
@@ -81,7 +81,21 @@ export function BoardForm({
               </select>
             </Field>
           )}
-          {box.field && kind !== "graduate" && kind !== "directory" && (
+          {box.field && kind === "blood" && (
+            <Field label={box.field} hint="Required" name="field">
+              <select name="field" defaultValue="">
+                <option value="" disabled>
+                  Pick one
+                </option>
+                {BLOOD_GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+          {box.field && kind !== "graduate" && kind !== "directory" && kind !== "blood" && (
             <Field label={box.field} hint={box.fieldNeeded ? "Required" : "Optional"} name="field" wide>
               <input name="field" autoComplete="off" maxLength={120} />
             </Field>

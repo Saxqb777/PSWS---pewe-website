@@ -32,6 +32,7 @@ const HREF: Record<string, (id: number) => string> = {
   approval: (id) => `/erp/approvals/${id}`,
   transfer: (id) => `/erp/money/transfer/${id}`,
   post: () => `/erp/board?tab=done`,
+  paid_note: () => `/erp/payments?show=done`,
 };
 
 export default async function HistoryPage({ searchParams }: { searchParams: Promise<{ of?: string }> }) {
