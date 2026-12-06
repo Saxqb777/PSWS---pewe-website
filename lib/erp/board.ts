@@ -93,7 +93,7 @@ export async function addPost(f: PostFields, ip: string | null, by: User | null)
   else
     tellCommittee({
       title: "A post for the Pewe board",
-      body: `${POST_KINDS[f.kind].en}: waiting for one of the committee to put it up.`,
+      body: `${POST_KINDS[f.kind].en}: waiting for a committee member to check it.`,
       url: "/erp/board",
       tag: `post-${id}`,
     });
@@ -136,7 +136,7 @@ export async function livePosts(): Promise<Post[]> {
   const rows = await db().query(
     `SELECT ${COLS} ${FROM}
       WHERE p.status = 'live' AND (p.ends_on IS NULL OR p.ends_on >= ${TODAY})
-      ORDER BY CASE WHEN p.kind IN ('marriage', 'function') THEN p.event_on END NULLS LAST, p.decided_at DESC`,
+      ORDER BY CASE WHEN p.kind IN ('marriage', 'function', 'tournament') THEN p.event_on END NULLS LAST, p.decided_at DESC`,
   );
   return rows.map(toPost);
 }

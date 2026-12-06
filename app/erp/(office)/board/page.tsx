@@ -86,7 +86,7 @@ export default async function OfficeBoardPage({ searchParams }: { searchParams: 
     <>
       <PageHead
         title="Pewe board"
-        sub="Posts anyone sends from the website wait here. One of the committee reads each and puts it up, as the Pewe board. Ring the sender if anything needs checking."
+        sub="Posts anyone sends from the website wait here. A committee member checks each one before it is shown. Ring the sender if anything needs checking."
       >
         <Link href="/board" className={styles.btnQuiet} target="_blank">
           See the board ↗
@@ -134,7 +134,7 @@ export default async function OfficeBoardPage({ searchParams }: { searchParams: 
         )
       ) : (
         <>
-          <h2 className={styles.h2}>Waiting for one of the committee</h2>
+          <h2 className={styles.h2}>Waiting for a committee member</h2>
           {waiting.length === 0 ? (
             <Empty>Nothing waiting. New posts from the website appear here, and the committee&rsquo;s phones are told.</Empty>
           ) : (

@@ -3080,6 +3080,32 @@
   opacity: 0.7;
 }
 
+/* Pewe today: one tap to the calendar, the rates, cricket, news and the board */
+.todayLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 6px;
+}
+
+.todayLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  text-decoration: none;
+}
+
+.todayLinks a:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
 .todayGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;

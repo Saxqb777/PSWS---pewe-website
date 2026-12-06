@@ -19,7 +19,7 @@ export default async function AccountsPage() {
           <div>
             <p className={pewe.eyebrow}>Accounts · Paisa kahan gaya, poora hisaab</p>
             <h1 className={p.title}>
-              Where the money went, <em>to the rupee.</em>
+              The Society&rsquo;s <em>accounts</em>
             </h1>
             <p className={pewe.text}>
               Totals only, never a name. What is shown here is verified against the bank. The year-by-year accounts
@@ -68,7 +68,7 @@ export default async function AccountsPage() {
           {live ? (
             <>
               <p className={pewe.eyebrow}>Financial year {live.fy} · Is saal ka hisaab</p>
-              <h2 className={pewe.sectionTitle}>This year, live from the office.</h2>
+              <h2 className={pewe.sectionTitle}>This year so far</h2>
               <p className={pewe.text}>
                 Every receipt and payment since {showDate(live.from)}, added up by fund and by purpose, as the
                 Society&rsquo;s office system holds them today.
@@ -129,7 +129,7 @@ export default async function AccountsPage() {
           ) : (
             <>
               <p className={pewe.eyebrow}>Financial year 2026–27 · Is saal ka hisaab jaanch mein hai</p>
-              <h2 className={pewe.sectionTitle}>This year&rsquo;s accounts are being verified.</h2>
+              <h2 className={pewe.sectionTitle}>This year&rsquo;s accounts are being checked</h2>
               <p className={pewe.text}>
                 The Society moved its books into its own office system in November 2026. Every bank entry since 1 April
                 2026 is being checked line by line by the PSWS Accountant and the Treasurer against the bank statements.
@@ -195,7 +195,7 @@ export default async function AccountsPage() {
         <div className={pewe.split}>
           <div>
             <p className={pewe.eyebrow}>Audit · Audit ki report</p>
-            <h2 className={pewe.sectionTitle}>Audited statements.</h2>
+            <h2 className={pewe.sectionTitle}>Audited statements</h2>
             <p className={pewe.text}>
               The Society is registered as a public trust ({SOCIETY.registrationNo}) and as a society (
               {SOCIETY.societyRegNo}). Its audited statements will be put up here as they are filed, for anyone to

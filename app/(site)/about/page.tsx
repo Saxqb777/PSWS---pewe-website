@@ -48,7 +48,7 @@ export default function AboutPage() {
           <div>
             <p className={pewe.eyebrow}>Who we are · Society ke baare mein</p>
             <h1 className={p.title}>
-              Pewe gaon ki apni welfare society, <em>run with its books open.</em>
+              About <em>the Society</em>
             </h1>
             <p className={pewe.text}>
               A public trust of Village Pewe, Taluka Guhagar, District Ratnagiri, registered under the Maharashtra Public
@@ -118,7 +118,7 @@ export default function AboutPage() {
       <section className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>What the Society does · Hum kya karte hain</p>
-          <h2 className={pewe.sectionTitle}>Three heads of work, one account book.</h2>
+          <h2 className={pewe.sectionTitle}>What the Society does</h2>
           <p className={pewe.text}>
             The trust was set up for three things: to develop the village, to collect and distribute Zakat, and to carry
             out welfare projects. Everything the Society does falls under one of them.
@@ -143,7 +143,7 @@ export default function AboutPage() {
       <section className={pewe.section}>
         <div>
           <p className={pewe.eyebrow}>How the Society runs · Daftar ke usool</p>
-          <h2 className={pewe.sectionTitle}>Six rules the office keeps.</h2>
+          <h2 className={pewe.sectionTitle}>How the Society works</h2>
           <p className={pewe.text}>
             The Society keeps its record in its own office system, built on these rules. Right now{" "}
             {STATEMENT.stipendHouseholds} households receive monthly help through it, paid straight to their own bank
@@ -164,7 +164,7 @@ export default function AboutPage() {
       <section id="committee" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>The committee · Society kaun chalata hai</p>
-          <h2 className={pewe.sectionTitle}>Elected by the village.</h2>
+          <h2 className={pewe.sectionTitle}>The committee</h2>
           <p className={pewe.text}>
             The general election for Pewe was held on {COMMITTEE.electionDate}. {COMMITTEE.voted} of the{" "}
             {COMMITTEE.registered} registered members voted, and {COMMITTEE.elected} were returned. On{" "}
@@ -214,7 +214,7 @@ export default function AboutPage() {
         <div className={pewe.split}>
           <div>
             <p className={pewe.eyebrow}>Contact · Sampark</p>
-            <h2 className={pewe.sectionTitle}>Where to find us.</h2>
+            <h2 className={pewe.sectionTitle}>Contact</h2>
             <p className={pewe.text}>
               The office&rsquo;s numbers, WhatsApp, the map, namaz and the bus are all on one place:{" "}
               <a href="/#today">Pewe today →</a>

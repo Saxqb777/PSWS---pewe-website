@@ -9,7 +9,7 @@ import b from "@/components/site/board.module.css";
 
 export const metadata: Metadata = {
   title: "News",
-  description: "Pewe's own news from the Pewe board, and the papers the village reads: Inquilab, Konkan Today, Kokan Times, Sakal, Loksatta, Maharashtra Times, Navbharat Times.",
+  description: "Pewe news from the notice board, and the newspapers: Inquilab, Konkan Today, Kokan Times, Sakal, Loksatta, Maharashtra Times, Navbharat Times, Times of India.",
 };
 export const dynamic = "force-dynamic";
 
@@ -22,6 +22,7 @@ const PAPERS: { name: string; lang: string; site: string; epaper?: string }[] = 
   { name: "Loksatta", lang: "Marathi · Maharashtra", site: "https://www.loksatta.com/", epaper: "https://epaper.loksatta.com/" },
   { name: "Maharashtra Times", lang: "Marathi · Maharashtra", site: "https://maharashtratimes.com/" },
   { name: "Navbharat Times", lang: "Hindi · India", site: "https://navbharattimes.indiatimes.com/", epaper: "https://epaper.navbharattimes.com/" },
+  { name: "Times of India", lang: "English · India", site: "https://timesofindia.indiatimes.com/" },
 ];
 
 /** News: Pewe's own, from the board, then the papers. */
@@ -35,11 +36,11 @@ export default async function NewsPage() {
           <div>
             <p className={pewe.eyebrow}>News · Khabar</p>
             <h1 className={p.title}>
-              Pewe&rsquo;s news, <em>and the papers.</em>
+              Pewe news <em>and newspapers</em>
             </h1>
             <p className={pewe.text}>
-              What is happening in Pewe comes first, from the Pewe board. Below it, the papers the village reads, in Urdu,
-              Marathi and Hindi. They open on their own websites.
+              Pewe news from the notice board, then the newspapers people in Pewe read. Each paper opens on its own
+              website.
             </p>
             <div className={p.headActions}>
               <a className={pewe.primary} href="/board/send">
@@ -51,7 +52,7 @@ export default async function NewsPage() {
             </div>
           </div>
           <div className={`${pewe.plate} ${p.plateBody}`}>
-            <p className={p.plateTitle}>Read the papers</p>
+            <p className={p.plateTitle}>Newspapers</p>
             <dl className={pewe.facts} style={{ marginTop: 12 }}>
               {PAPERS.slice(0, 5).map((x) => (
                 <div key={x.name}>
@@ -71,7 +72,7 @@ export default async function NewsPage() {
       <section id="pewe" className={pewe.section}>
         <div>
           <p className={pewe.eyebrow}>Pewe news · Gaon ki khabar</p>
-          <h2 className={pewe.sectionTitle}>From the Pewe board.</h2>
+          <h2 className={pewe.sectionTitle}>Pewe news</h2>
           {ours.length ? (
             <ul className={b.cards}>
               {ours.map((post) => (
@@ -80,7 +81,8 @@ export default async function NewsPage() {
             </ul>
           ) : (
             <p className={b.empty}>
-              No Pewe news yet. <a href="/board/send">Send the first</a>: one of the committee reads it and puts it up.
+              No Pewe news yet. <a href="/board/send">Send news</a> to the notice board; a committee member checks it before
+              it is shown.
             </p>
           )}
         </div>
@@ -89,7 +91,7 @@ export default async function NewsPage() {
       <section id="papers" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>The papers · Akhbaar</p>
-          <h2 className={pewe.sectionTitle}>Urdu, Marathi and Hindi.</h2>
+          <h2 className={pewe.sectionTitle}>Newspapers</h2>
           <ul className={b.papers}>
             {PAPERS.map((x) => (
               <li key={x.name} className={b.paper}>
@@ -114,11 +116,19 @@ export default async function NewsPage() {
       <section id="links" className={pewe.section}>
         <div>
           <p className={pewe.eyebrow}>Useful links · Kaam ki links</p>
-          <h2 className={pewe.sectionTitle}>Light bill, Kalnirnay, bank holidays.</h2>
+          <h2 className={pewe.sectionTitle}>Useful links</h2>
           <UsefulLinks />
-          <a className={p.more} href="/calendar">
-            Calendar and holidays →
-          </a>
+          <div className={p.headActions}>
+            <a className={pewe.secondary} href="/calendar">
+              Calendar and holidays
+            </a>
+            <a className={pewe.secondary} href="/rates">
+              Rates: money, gold, fuel
+            </a>
+            <a className={pewe.secondary} href="/cricket">
+              Cricket
+            </a>
+          </div>
         </div>
       </section>
     </>

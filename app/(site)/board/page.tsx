@@ -67,7 +67,7 @@ function MarriageCalendar({ taken }: { taken: { date: string; title: string }[] 
 function Empty({ what }: { what: string }) {
   return (
     <p className={b.empty}>
-      Nothing here yet. <a href="/board/send">Send {what}</a>: one of the committee reads it and puts it up.
+      Nothing here yet. <a href="/board/send">Send {what}</a>; a committee member checks it before it is shown.
     </p>
   );
 }
@@ -103,11 +103,11 @@ export default async function BoardPage() {
           <div style={{ minWidth: 0 }}>
             <p className={pewe.eyebrow}>Pewe board · Gaon ka notice board</p>
             <h1 className={p.title}>
-              What is happening <em>in Pewe.</em>
+              Pewe <em>notice board</em>
             </h1>
             <p className={pewe.text}>
-              Marriages, deaths, functions, jobs, graduates, things for sale and the numbers the village needs, in one
-              place. Anyone can send a post. One of the committee reads it, then it goes up here.
+              Marriages, deaths, functions, jobs, graduates, things for sale and useful numbers, in one place. Anyone can
+              send a post. A committee member checks it before it is shown.
             </p>
             <div className={p.headActions}>
               <a className={pewe.primary} href="/board/send">
@@ -161,7 +161,7 @@ export default async function BoardPage() {
             <p className={pewe.eyebrow}>
               {SECTIONS[x.id].en} · {SECTIONS[x.id].hi}
             </p>
-            <h2 className={pewe.sectionTitle}>Marriages, deaths, functions and news.</h2>
+            <h2 className={pewe.sectionTitle}>Announcements</h2>
             {x.list.length ? (
               <ul className={b.cards}>
                 {x.list.map((post) => (
@@ -180,10 +180,10 @@ export default async function BoardPage() {
           <p className={pewe.eyebrow}>
             {SECTIONS.calendar.en} · {SECTIONS.calendar.hi}
           </p>
-          <h2 className={pewe.sectionTitle}>One marriage a day.</h2>
+          <h2 className={pewe.sectionTitle}>Marriage dates</h2>
           <p className={pewe.text}>
-            A date in red is taken. Pick a free day before printing the cards, and send the marriage to the board: the
-            date is then kept for you.
+            Planning a marriage? Send it to the notice board and the date is kept for you. Only one marriage is put up
+            for each day, so dates do not clash. Dates in red are already taken.
           </p>
           <MarriageCalendar taken={taken} />
           {taken.length > 0 && (
@@ -206,16 +206,16 @@ export default async function BoardPage() {
             </p>
             <h2 className={pewe.sectionTitle}>
               {x.id === "jobs"
-                ? "Work going, and people looking for it."
+                ? "Jobs"
                 : x.id === "graduates"
-                  ? "Pewe's graduates."
+                  ? "Graduates"
                   : x.id === "help"
-                    ? "Schemes, scholarships, and people ready to give blood."
-                    : "For sale, needed, lost and found."}
+                    ? "Schemes, scholarships and blood donors"
+                    : "Buy, sell, lost and found"}
             </h2>
             {x.id === "jobs" && (
               <p className={pewe.text}>
-                Looking for work? Send a post with your CV: only the committee sees the CV. New to CVs? Keep it to one
+                Looking for work? Send a post with your CV; only the committee sees the CV. Making a CV? Keep it to one
                 page: your name and number, what you studied, where you have worked, what you can do. A photo of a neat
                 handwritten page is fine.
               </p>
@@ -238,7 +238,7 @@ export default async function BoardPage() {
           <p className={pewe.eyebrow}>
             {SECTIONS.directory.en} · {SECTIONS.directory.hi}
           </p>
-          <h2 className={pewe.sectionTitle}>Doctors, hospital, panchayat and shops.</h2>
+          <h2 className={pewe.sectionTitle}>Useful numbers</h2>
           {numbers.length ? (
             <ul className={b.dir}>
               {(Object.keys(DIRECTORY) as (keyof typeof DIRECTORY)[])

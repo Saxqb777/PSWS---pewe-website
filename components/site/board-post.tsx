@@ -17,6 +17,7 @@ export function fieldText(p: Pick<Post, "kind" | "field">): string | null {
   if (p.kind === "directory") return DIRECTORY[p.field as keyof typeof DIRECTORY] ?? p.field;
   if (p.kind === "death") return `Janaza: ${p.field}`;
   if (p.kind === "function" || p.kind === "lost") return `Where: ${p.field}`;
+  if (p.kind === "tournament") return `Ground: ${p.field}`;
   if (p.kind === "scheme") return `Apply: ${p.field}`;
   if (p.kind === "blood") return `Blood group: ${p.field}`;
   return p.field;

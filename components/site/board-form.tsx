@@ -49,8 +49,8 @@ export function BoardForm({
           {kind === "marriage" && (
             <p className={d.small} style={{ margin: "0 0 14px" }}>
               {taken.length
-                ? `Already taken: ${taken.map((t) => boardDate(t.date)).join(" · ")}. One marriage a day, so families do not clash.`
-                : "No marriage dates are taken yet. One marriage a day, so families do not clash."}
+                ? `Dates already taken: ${taken.map((t) => boardDate(t.date)).join(" · ")}. Only one marriage is put up for each day.`
+                : "No dates are taken yet. Only one marriage is put up for each day."}
             </p>
           )}
           {box.field && kind === "graduate" && (

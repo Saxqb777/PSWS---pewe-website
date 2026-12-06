@@ -24,7 +24,7 @@ function holidayPill(): { when: string; what: string } | null {
   const { bank } = nextHolidays(today);
   if (!bank) return null;
   const when = bank.date === today ? "Today" : holidayDate(bank.date).replace(/ \d{4}$/, "");
-  return { when, what: bank.saturday ? "banks shut" : `${bank.name} · holiday` };
+  return { when, what: bank.saturday ? "banks shut · calendar" : `${bank.name} · calendar` };
 }
 /** Today's date in Pewe, as "Sunday, 6 December 2026" (short: "Sun 6 Dec"), whatever the phone's own time zone. */
 function dateInPewe(now = new Date(), short = false): string {
@@ -54,6 +54,8 @@ const NAV = [
   { href: "/board", label: "Pewe board" },
   { href: "/news", label: "News" },
   { href: "/calendar", label: "Calendar and holidays" },
+  { href: "/rates", label: "Rates: money, gold, fuel" },
+  { href: "/cricket", label: "Cricket" },
   { href: "#latest", label: "Notices" },
   { href: "/about", label: "Who we are" },
   { href: "/works", label: "Our work" },
@@ -114,8 +116,14 @@ export function PeweExperience({
   contacts = [],
   jamaat = NO_JAMAAT,
   board = null,
+  dirham = null,
+  cricketToday = null,
 }: {
+  /** India's match today, as "India v Australia", from the server */
+  cricketToday?: string | null;
   initialPlace?: PlaceId | null;
+  /** one UAE dirham in rupees today, as "₹25.33", from the server */
+  dirham?: string | null;
   /** the Pewe board: how many posts are up, and the latest few, from the server */
   board?: { up: number; latest: { id: number; kind: string; when: string; title: string }[] } | null;
   draft?: boolean;
@@ -426,7 +434,7 @@ export function PeweExperience({
         </a>
         <nav className={styles.nav} aria-label="Pages">
           {/* Ask for help and Donate are buttons beside it; the rest of the list stays in the Menu */}
-          {NAV.filter((n) => !["/request", "/give", "#latest", "/calendar"].includes(n.href)).map((n) => (
+          {NAV.filter((n) => !["/request", "/give", "#latest", "/calendar", "/rates", "/cricket"].includes(n.href)).map((n) => (
             <a key={n.href} className={styles.navItem} href={n.href}>
               {n.label}
             </a>
@@ -714,6 +722,18 @@ export function PeweExperience({
                   <span>{today.holiday.what}</span>
                 </a>
               )}
+              {cricketToday && (
+                <a className={styles.todayPill} href="/cricket">
+                  <b>{cricketToday}</b>
+                  <span>cricket today</span>
+                </a>
+              )}
+              {dirham && (
+                <a className={styles.todayPill} href="/rates">
+                  <b>{dirham}</b>
+                  <span>1 dirham · rates</span>
+                </a>
+              )}
               <a className={styles.todayPill} href="/board">
                 <b>Pewe board</b>
                 <span>{board?.up ? `${board.up} up now` : "send a post"}</span>
@@ -758,7 +778,14 @@ export function PeweExperience({
         <section id="today" className={`${styles.section} ${styles.sectionAlt}`}>
           <div>
             <p className={styles.eyebrow}>Pewe today · Aaj Pewe mein</p>
-            <h2 className={styles.sectionTitle}>Namaz, the bus, the map, the office.</h2>
+            <h2 className={styles.sectionTitle}>Pewe today</h2>
+            <nav className={styles.todayLinks} aria-label="More for today">
+              <a href="/calendar">Calendar and holidays</a>
+              <a href="/rates">Rates: money, gold, fuel</a>
+              <a href="/cricket">Cricket</a>
+              <a href="/news">News</a>
+              <a href="/board">Pewe board</a>
+            </nav>
             <div className={styles.todayGrid}>
               <div className={styles.todayCard}>
                 <NamazToday facts={styles.facts} title={styles.subTitle} jamaat={jamaat} />
@@ -848,7 +875,7 @@ export function PeweExperience({
         <section id="doors" className={`${styles.section} ${styles.sectionAlt}`}>
           <div>
             <p className={styles.eyebrow}>Where to go · Kahan jaana hai</p>
-            <h2 className={styles.sectionTitle}>Three doors.</h2>
+            <h2 className={styles.sectionTitle}>How you can take part</h2>
             <ul className={styles.doors}>
               <li>
                 <p className={styles.threeHeadHinglish}>Madad</p>
@@ -898,7 +925,7 @@ export function PeweExperience({
           <div className={`${styles.split} ${styles.splitTop}`}>
             <div>
               <p className={styles.eyebrow}>The latest · Taaza khabar</p>
-              <h2 className={styles.sectionTitle}>What is happening.</h2>
+              <h2 className={styles.sectionTitle}>Latest notices</h2>
               <p className={styles.text}>
                 Every meeting notice and report goes up here. A member abroad sees it on the same day as a member in the
                 village.
@@ -945,7 +972,7 @@ export function PeweExperience({
         <section id="what" className={styles.section}>
           <div>
             <p className={styles.eyebrow}>What the Society does · Hum kya karte hain</p>
-            <h2 className={styles.sectionTitle}>Three heads of work, one account book.</h2>
+            <h2 className={styles.sectionTitle}>What the Society does</h2>
             <p className={styles.text}>
               The trust was set up for three things: to develop the village, to collect and distribute Zakat, and to
               carry out welfare projects. Everything the Society does falls under one of them.
@@ -1012,6 +1039,8 @@ export function PeweExperience({
               <a href="/board/send">Send a post</a>
               <a href="/news">News and the papers</a>
               <a href="/calendar">Calendar and holidays</a>
+              <a href="/rates">Rates: money, gold, fuel</a>
+              <a href="/cricket">Cricket</a>
             </div>
             <div>
               <p className={styles.footerHead}>

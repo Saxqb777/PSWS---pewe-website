@@ -33,7 +33,7 @@ export default function CalendarPage() {
           <div style={{ minWidth: 0 }}>
             <p className={pewe.eyebrow}>Calendar · Taareekh aur chhuttiyan</p>
             <h1 className={p.title}>
-              Today, <em>and the holidays ahead.</em>
+              Calendar <em>and holidays</em>
             </h1>
             <p className={pewe.text}>
               Bank and public holidays for Maharashtra, Mumbai and the Konkan, with Ramadan and Eid. Banks are also shut
@@ -79,7 +79,7 @@ export default function CalendarPage() {
       <section id="holidays" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>Holidays · Chhuttiyan</p>
-          <h2 className={pewe.sectionTitle}>December 2026 to December 2027.</h2>
+          <h2 className={pewe.sectionTitle}>Holidays, December 2026 to December 2027</h2>
           <p className={c.note}>
             Grey rows are the 2nd and 4th Saturdays, when only banks are shut. &ldquo;Moon&rdquo; means the day depends on
             the moon being sighted. Check the{" "}
@@ -118,7 +118,7 @@ export default function CalendarPage() {
       <section id="links" className={pewe.section}>
         <div>
           <p className={pewe.eyebrow}>Useful links · Kaam ki links</p>
-          <h2 className={pewe.sectionTitle}>Light bill, Kalnirnay, bank holidays.</h2>
+          <h2 className={pewe.sectionTitle}>Useful links</h2>
           <p className={c.note}>Each opens the official site in a new tab.</p>
           <UsefulLinks />
         </div>

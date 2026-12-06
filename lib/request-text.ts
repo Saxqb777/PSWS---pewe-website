@@ -19,7 +19,7 @@ const en = {
   titleEm: "what you need.",
   lead: "Anyone can write in: for yourself, or for someone who cannot. No login, no form to collect. The office rings back.",
   f1h: "Helps with",
-  f1: "A hospital bill, school or college fees, a monthly stipend for a household with no earner, help to start or run a small business, or a sudden blow.",
+  f1: "A hospital bill, school or college fees, a monthly stipend for a household with no earner, help to start or run a small business, or an emergency.",
   f2h: "What happens next",
   f2: "The office rings the number you give and asks what it needs to; the Zakat committee decides. The money goes straight to the hospital, the college or the school, never into anyone's hand.",
   f3h: "Papers that help",

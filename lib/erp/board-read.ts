@@ -25,7 +25,7 @@ export function readPost(data: FormData, office: boolean): { f: PostFields; erro
     if (raw && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) errors.event_on = "Pick the date from the calendar.";
     else if (raw) event_on = raw;
     if (!event_on && box.dateNeeded && !errors.event_on) errors.event_on = `${box.date}: pick it from the calendar.`;
-    if (event_on && (kind === "marriage" || kind === "function") && event_on < todayIST()) errors.event_on = "This date has gone. Pick a day from today on.";
+    if (event_on && (kind === "marriage" || kind === "function" || kind === "tournament") && event_on < todayIST()) errors.event_on = "This date has passed. Choose today or a later date.";
     if (event_on && (kind === "death" || kind === "lost") && event_on > todayIST()) errors.event_on = "Pick today or a day before.";
     if (event_on && kind === "scheme" && event_on < todayIST()) errors.event_on = "This last date has gone.";
   }

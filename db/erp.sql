@@ -670,3 +670,6 @@ CREATE INDEX IF NOT EXISTS erp_paid_note_status ON erp_paid_note (status, create
 ALTER TABLE erp_file ADD COLUMN IF NOT EXISTS paid_id bigint REFERENCES erp_paid_note(id);
 ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
 ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry', 'cv', 'paid'));
+-- A Pewe tournament or match on the board, shown on the Cricket page too.
+ALTER TABLE erp_post DROP CONSTRAINT IF EXISTS erp_post_kind_check;
+ALTER TABLE erp_post ADD CONSTRAINT erp_post_kind_check CHECK (kind IN ('marriage', 'death', 'function', 'news', 'vacancy', 'seeking', 'graduate', 'sale', 'wanted', 'directory', 'lost', 'scheme', 'blood', 'tournament'));

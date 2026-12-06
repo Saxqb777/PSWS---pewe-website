@@ -50,6 +50,8 @@ export function SiteFooter() {
             <a href="/board/send">Send a post</a>
             <a href="/news">News and the papers</a>
             <a href="/calendar">Calendar and holidays</a>
+            <a href="/rates">Rates: money, gold, fuel</a>
+            <a href="/cricket">Cricket</a>
           </div>
           <div>
             <p className={pewe.footerHead}>

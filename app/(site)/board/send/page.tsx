@@ -26,15 +26,15 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
         <div className={d.titleBlock}>
           <p className={pewe.eyebrow}>Pewe board · Post bhejiye</p>
           <h1 className={p.title}>
-            Send a post <em>to the board.</em>
+            Send a post <em>to the notice board</em>
           </h1>
         </div>
         <div className={`${pewe.plate} ${d.plate}`}>
           {sent ? (
             <div>
               <p className={d.banner}>
-                <b>Received.</b> One of the committee reads it, then it goes up on the Pewe board. If something needs
-                checking, they ring you.
+                <b>Received.</b> A committee member will check it before it is shown on the notice board. If anything
+                needs checking, they will call you.
               </p>
               <p className={d.small}>
                 <a href="/board/send">Send another</a> · <a href="/board">The Pewe board</a> · <a href="/">The front page</a>
@@ -47,12 +47,12 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
         <div className={d.lead}>
           <dl className={pewe.facts}>
             <div>
-              <dt>What goes up</dt>
+              <dt>What can be posted</dt>
               <dd>Marriages, deaths, functions and meetings, Pewe&rsquo;s news, jobs, people looking for work, graduates, things for sale or needed, and numbers for the directory.</dd>
             </div>
             <div>
-              <dt>Who puts it up</dt>
-              <dd>One of the committee reads every post first. Nothing goes up on its own.</dd>
+              <dt>Who checks it</dt>
+              <dd>A committee member checks every post before it is shown.</dd>
             </div>
             <div>
               <dt>What is shown</dt>
@@ -60,7 +60,7 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
             </div>
             <div>
               <dt>Marriage dates</dt>
-              <dd>One marriage a day: a date already on the board cannot be taken again.</dd>
+              <dd>Only one marriage is put up for each day, so a date already taken cannot be used again.</dd>
             </div>
           </dl>
           <p className={d.small}>

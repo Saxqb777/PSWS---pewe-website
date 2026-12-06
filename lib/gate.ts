@@ -53,10 +53,10 @@ export function digestsMatch(a: string, b: string): boolean {
 export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
   // the public website
-  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/calendar"].includes(pathname)) return true;
+  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/calendar", "/rates", "/cricket"].includes(pathname)) return true;
   if (pathname === "/enter" || pathname === "/api/enter") return true;
-  // the morning reminder: Vercel calls it with the project's secret, which the route checks itself
-  if (pathname === "/api/cron/reminders") return true;
+  // the morning job (reminders, cricket, monthly rates): Vercel calls it with the project's secret, which the route checks itself
+  if (pathname === "/api/cron/daily") return true;
   if (pathname === "/minutes") return true;
   // The details form is opened from a WhatsApp link, so members are not sent
   // hunting for a password to fill it. Its report is held, like everything else.

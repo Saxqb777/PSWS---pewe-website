@@ -32,6 +32,7 @@ const GROUPS: { href: string; label: string; admin?: boolean; portal?: boolean; 
   ],
   [
     { href: "/erp/namaz", label: "Namaz times", admin: true },
+    { href: "/erp/rates", label: "Rates and cricket", admin: true },
     { href: "/erp/people", label: "People with access", admin: true },
     { href: "/erp/account", label: "My account" },
     { href: "/erp/control", label: "Control room", owner: true },

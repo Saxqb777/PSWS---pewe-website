@@ -25,7 +25,7 @@ export default async function OfficeLayout({ children }: { children: React.React
     accountant ? whoBehind() : Promise.resolve(null),
     // whoever holds the Accountant's account switches to it from here, without its password
     !accountant && u.phone !== OWNER_PHONE ? holdsAccountant(u.id) : Promise.resolve(false),
-    // posts waiting for one of the committee on the Pewe board
+    // posts waiting for a committee member on the Pewe board
     canDo(u.role, "editor") ? waitingCount() : Promise.resolve(0),
     // "I have paid" notes from the Donate page, for whoever handles money
     accountant || u.phone === OWNER_PHONE ? paidWaitingCount() : Promise.resolve(null),

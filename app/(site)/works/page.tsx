@@ -29,7 +29,7 @@ export default async function WorksPage() {
           <div>
             <p className={pewe.eyebrow}>Our work · Gaon ke kaam, ab tak kya bana</p>
             <h1 className={p.title}>
-              Water, roads, lights and wells: <em>what eleven years has built.</em>
+              Village <em>works</em>
             </h1>
             <p className={pewe.text}>
               The Society carries the works the village needs and nobody else will do. They are paid for out of the
@@ -77,7 +77,7 @@ export default async function WorksPage() {
       <section className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>Since 2015 · Saal dar saal</p>
-          <h2 className={pewe.sectionTitle}>Seven works, eleven years.</h2>
+          <h2 className={pewe.sectionTitle}>Works since 2015</h2>
           <p className={pewe.text}>
             When each work began and how long it has run. A bar that fades at the right edge is still running: the water
             scheme, the building, the lights, the walls and the wells are carried from year to year.
@@ -122,7 +122,7 @@ export default async function WorksPage() {
       <section className={pewe.section}>
         <div>
           <p className={pewe.eyebrow}>The record · Kaam ki poori list</p>
-          <h2 className={pewe.sectionTitle}>Each work, in full.</h2>
+          <h2 className={pewe.sectionTitle}>All works</h2>
           <ul className={pewe.works}>
             {WORKS.map((w) => (
               <li key={w.id} className={pewe.work}>
@@ -143,7 +143,7 @@ export default async function WorksPage() {
       <section className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>Running now · Abhi ke kaam</p>
-          <h2 className={pewe.sectionTitle}>Works in the office&rsquo;s books.</h2>
+          <h2 className={pewe.sectionTitle}>Works now running</h2>
           <p className={pewe.text}>
             Each work the office has opened, and where it stands, live from the Society&rsquo;s office system. Members
             see the budget and the payments on it in their portal.

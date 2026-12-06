@@ -7,6 +7,9 @@ import { PeweExperience } from "@/components/pewe/pewe-experience";
 import { officeContacts } from "@/lib/erp/contacts";
 import { jamaatTimes } from "@/lib/erp/jamaat";
 import { boardForFront } from "@/lib/erp/board";
+import { market } from "@/lib/erp/rates";
+import { cricket } from "@/lib/erp/cricket";
+import { rupees } from "@/lib/rates";
 import { Holding } from "@/components/pewe/holding";
 import { PLACE_BY_ID, type PlaceId } from "@/components/pewe/places";
 
@@ -86,6 +89,14 @@ async function canSeePreview() {
   return !!have && digestsMatch(have, await expectedPreviewDigest());
 }
 
+/** India's match today, if the morning's cricket check found one. */
+async function indiaToday(): Promise<string | null> {
+  const day = await cricket().catch(() => null);
+  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  if (!day || day.date !== today) return null;
+  return day.today.find((m) => /\bIndia\b/.test(m.teams) && !/women/i.test(m.kind))?.teams ?? null;
+}
+
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   if (!(await canSeePreview())) return <Holding />;
   const { p } = await searchParams;
@@ -100,6 +111,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         contacts={officeContacts()}
         jamaat={await jamaatTimes()}
         board={await boardForFront()}
+        dirham={await market().then((m) => (m?.inr.AED ? rupees(m.inr.AED) : null)).catch(() => null)}
+        cricketToday={await indiaToday()}
       />
     </>
   );

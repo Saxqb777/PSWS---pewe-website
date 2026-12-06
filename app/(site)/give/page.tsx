@@ -62,10 +62,10 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
         <div style={{ minWidth: 0 }}>
           <p className={pewe.eyebrow}>Zakat &amp; Donation · Zakat aur madad</p>
           <h1 className={p.title}>
-            Give to Pewe. <em>Three steps.</em>
+            Donate <em>in three steps</em>
           </h1>
           <p className={pewe.text} style={{ maxWidth: "40em" }}>
-            Straight into PSWS&rsquo;s own bank account. Every rupee gets a numbered receipt in your name.
+            Payments go straight into PSWS&rsquo;s own bank account. Every donation gets a numbered receipt in your name.
           </p>
           <GiveBox
             initial={initial}
@@ -94,7 +94,7 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
       <section id="funds" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>Three funds · Teen khaate</p>
-          <h2 className={pewe.sectionTitle}>Say what it is for, and it goes only there.</h2>
+          <h2 className={pewe.sectionTitle}>Three funds</h2>
           <ul className={pewe.threeHeads}>
             {FUNDS.map((f) => (
               <li key={f.key}>
@@ -116,7 +116,7 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
         <div className={pewe.split} style={{ alignItems: "start" }}>
           <div>
             <p className={pewe.eyebrow}>Zakat · Zakat kahan jaati hai</p>
-            <h2 className={pewe.sectionTitle}>Help for any household that needs it.</h2>
+            <h2 className={pewe.sectionTitle}>How Zakat is used</h2>
             <p className={pewe.text}>
               Zakat is given out under five heads, and goes straight to the family or to whoever they owe. Right now{" "}
               {STATEMENT.stipendHouseholds} households receive a monthly stipend, paid by bank transfer to their own
@@ -177,7 +177,7 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
         <div className={pewe.split} style={{ alignItems: "start" }}>
         <div>
           <p className={pewe.eyebrow}>After you give · Dene ke baad</p>
-          <h2 className={pewe.sectionTitle}>The receipt, the passbook, the collection.</h2>
+          <h2 className={pewe.sectionTitle}>After you donate</h2>
           <ul className={pewe.heads} style={{ maxWidth: "46em" }}>
             <li>
               <h3 className={pewe.headTitle}>

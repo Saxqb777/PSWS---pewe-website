@@ -49,7 +49,7 @@ export default function MembersPage() {
           <div>
             <p className={pewe.eyebrow}>Members · Har member ka apna portal</p>
             <h1 className={p.title}>
-              Every member has <em>a page of their own.</em>
+              Members&rsquo; <em>portal</em>
             </h1>
             <p className={pewe.text}>
               If you are from Pewe, or your family is, you can be a member of the Society. Members have their own page:
@@ -104,7 +104,7 @@ export default function MembersPage() {
       <section className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>In the portal · Portal mein kya hai</p>
-          <h2 className={pewe.sectionTitle}>Six things a member can do from their phone.</h2>
+          <h2 className={pewe.sectionTitle}>What members can do</h2>
           <ul className={p.can}>
             {CAN.map((c) => (
               <li key={c.head}>
@@ -120,7 +120,7 @@ export default function MembersPage() {
       <section id="join" className={pewe.section}>
         <div>
           <p className={pewe.eyebrow}>Getting in · Andar kaise aayen</p>
-          <h2 className={pewe.sectionTitle}>Your PSWS number, then your password.</h2>
+          <h2 className={pewe.sectionTitle}>How to sign in</h2>
           <p className={pewe.text}>
             The office gives every member a PSWS number and a one-time link on WhatsApp. Open the link, set your own
             password, and you are in. After that, sign in with your mobile number.

@@ -21,6 +21,7 @@ export const POST_KINDS = {
   lost: { en: "Lost and found", hi: "Kho gaya, mila", section: "market" },
   scheme: { en: "Scheme or scholarship", hi: "Sarkari yojana, scholarship", section: "help" },
   blood: { en: "Blood donor", hi: "Khoon dene ke liye taiyaar", section: "help" },
+  tournament: { en: "Pewe tournament or match", hi: "Cricket, football, kabaddi", section: "announce" },
 } as const;
 export type PostKind = keyof typeof POST_KINDS;
 export const isPostKind = (k: unknown): k is PostKind => typeof k === "string" && k in POST_KINDS;
@@ -65,7 +66,7 @@ export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] a
 
 /** The words of each kind's boxes: the headline and what the date and the field mean. */
 export const KIND_BOXES: Record<PostKind, { title: string; titleHint: string; date?: string; dateNeeded?: boolean; field?: string; fieldNeeded?: boolean; contactNeeded?: boolean }> = {
-  marriage: { title: "Whose marriage", titleHint: "As you would write on the card", date: "Marriage date", dateNeeded: true },
+  marriage: { title: "Names of the bride and groom", titleHint: "As on the wedding card", date: "Marriage date", dateNeeded: true },
   death: { title: "Who has passed away", titleHint: "Name, and whose father, mother, son…", date: "Date", field: "Janaza: where and when" },
   function: { title: "What is it", titleHint: "A function, a jalsa, a meeting", date: "Date", dateNeeded: true, field: "Where" },
   news: { title: "Headline", titleHint: "One line" },
@@ -78,6 +79,7 @@ export const KIND_BOXES: Record<PostKind, { title: string; titleHint: string; da
   lost: { title: "What was lost or found", titleHint: "A phone, papers, a bag, an animal…", date: "When", field: "Where" },
   scheme: { title: "Which scheme or scholarship", titleHint: "Its name, and who can apply", date: "Last date to apply", field: "Where to apply" },
   blood: { title: "Donor's name", titleHint: "The person ready to give blood", field: "Blood group", fieldNeeded: true },
+  tournament: { title: "Which tournament or match", titleHint: "Cricket, football, kabaddi; who is playing", date: "Date", dateNeeded: true, field: "Ground" },
 };
 
 /** How long a post stays up, in days after it goes up (or after its date): none stays for good. */
@@ -95,6 +97,7 @@ export const STAYS: Record<PostKind, { days: number; fromDate?: boolean } | null
   lost: { days: 30 },
   scheme: { days: 7, fromDate: true },
   blood: null,
+  tournament: { days: 1, fromDate: true },
 };
 
 /** "2026-12-12" → "Sat 12 Dec 2026". */
