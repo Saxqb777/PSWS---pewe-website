@@ -1,3 +1,7 @@
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
+import { PageTools } from "@/components/site/page-tools";
 import type { Metadata } from "next";
 import { HOLIDAYS, RBI_HOLIDAYS_URL, holidayDate, nextHolidays, todayInPewe } from "@/lib/holidays";
 import { ramadan } from "@/lib/namaz";
@@ -13,7 +17,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** Today in Pewe, Ramadan, the next holidays, and the year's bank and public holidays month by month. */
-export default function CalendarPage() {
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const tx = CALENDAR[lang];
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const today = todayInPewe();
   const r = ramadan();
   const { bank, holiday } = nextHolidays(today);
@@ -29,24 +36,14 @@ export default function CalendarPage() {
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
+        <PageTools lang={lang} guide={tx.guide} />
         <div className={p.headGrid}>
-          <div style={{ minWidth: 0 }}>
-            <p className={pewe.eyebrow}>Calendar · Taareekh aur chhuttiyan</p>
+          <div style={{ minWidth: 0 }} {...say}>
+            <p className={pewe.eyebrow}>{tx.eyebrow}</p>
             <h1 className={p.title}>
-              Calendar <em>and holidays</em>
+              {tx.title} <em>{tx.titleEm}</em>
             </h1>
-            <p className={pewe.text}>
-              Bank and public holidays for Maharashtra, Mumbai and the Konkan, with Ramadan and Eid. Banks are also shut
-              every Sunday and on the 2nd and 4th Saturday.
-            </p>
-            <div className={p.headActions}>
-              <a className={pewe.primary} href="#holidays">
-                The holidays
-              </a>
-              <a className={pewe.secondary} href="#links">
-                Mahavitaran, Kalnirnay
-              </a>
-            </div>
+            <p className={pewe.text}>{tx.lead}</p>
           </div>
           <div className={`${pewe.plate} ${p.plateBody}`}>
             <p className={p.plateTitle}>Today in Pewe</p>
@@ -78,8 +75,7 @@ export default function CalendarPage() {
 
       <section id="holidays" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
-          <p className={pewe.eyebrow}>Holidays · Chhuttiyan</p>
-          <h2 className={pewe.sectionTitle}>Holidays, December 2026 to December 2027</h2>
+          <h2 className={pewe.sectionTitle}>{tx.h2.holidays}</h2>
           <p className={c.note}>
             Grey rows are the 2nd and 4th Saturdays, when only banks are shut. &ldquo;Moon&rdquo; means the day depends on
             the moon being sighted. Check the{" "}
@@ -117,8 +113,7 @@ export default function CalendarPage() {
 
       <section id="links" className={pewe.section}>
         <div>
-          <p className={pewe.eyebrow}>Useful links · Kaam ki links</p>
-          <h2 className={pewe.sectionTitle}>Useful links</h2>
+          <h2 className={pewe.sectionTitle}>{tx.h2.links}</h2>
           <p className={c.note}>Each opens the official site in a new tab.</p>
           <UsefulLinks />
         </div>

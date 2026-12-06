@@ -1,3 +1,7 @@
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
+import { PageTools } from "@/components/site/page-tools";
 import type { Metadata } from "next";
 import { latestPosts } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -28,28 +32,29 @@ const PAPERS: { name: string; lang: string; site: string; epaper?: string }[] = 
 ];
 
 /** News: Pewe's own, from the board, then the papers. */
-export default async function NewsPage() {
+export default async function NewsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const tx = NEWS[lang];
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const ours = await latestPosts(["news", "function", "death", "marriage"], 8);
   const office = officeContacts();
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
+        <PageTools lang={lang} guide={tx.guide} />
         <div className={p.headGrid}>
-          <div>
-            <p className={pewe.eyebrow}>News · Khabar</p>
+          <div {...say}>
+            <p className={pewe.eyebrow}>{tx.eyebrow}</p>
             <h1 className={p.title}>
-              Pewe news <em>and newspapers</em>
+              {tx.title} <em>{tx.titleEm}</em>
             </h1>
-            <p className={pewe.text}>
-              Pewe news from the notice board, then the newspapers people in Pewe read. Each paper opens on its own
-              website.
-            </p>
+            <p className={pewe.text}>{tx.lead}</p>
             <div className={p.headActions}>
-              <a className={pewe.primary} href="/board/send">
-                Send Pewe news
+              <a className={pewe.primary} href="/board/send?kind=news">
+                {tx.h2.send}
               </a>
               <a className={pewe.secondary} href="/board">
-                The Pewe board
+                {tx.h2.board}
               </a>
             </div>
           </div>
@@ -73,8 +78,9 @@ export default async function NewsPage() {
 
       <section id="pewe" className={pewe.section}>
         <div>
-          <p className={pewe.eyebrow}>Pewe news · Gaon ki khabar</p>
-          <h2 className={pewe.sectionTitle}>Pewe news</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {tx.h2.pewe}
+          </h2>
           {ours.length ? (
             <ul className={b.cards}>
               {ours.map((post) => (
@@ -92,8 +98,9 @@ export default async function NewsPage() {
 
       <section id="papers" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
-          <p className={pewe.eyebrow}>The papers · Akhbaar</p>
-          <h2 className={pewe.sectionTitle}>Newspapers</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {tx.h2.papers}
+          </h2>
           <ul className={b.papers}>
             {PAPERS.map((x) => (
               <li key={x.name} className={b.paper}>
@@ -115,24 +122,6 @@ export default async function NewsPage() {
         </div>
       </section>
 
-      <section id="links" className={pewe.section}>
-        <div>
-          <p className={pewe.eyebrow}>Useful links · Kaam ki links</p>
-          <h2 className={pewe.sectionTitle}>Useful links</h2>
-          <UsefulLinks />
-          <div className={p.headActions}>
-            <a className={pewe.secondary} href="/calendar">
-              Calendar and holidays
-            </a>
-            <a className={pewe.secondary} href="/rates">
-              Rates: money, gold, fuel
-            </a>
-            <a className={pewe.secondary} href="/cricket">
-              Cricket
-            </a>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

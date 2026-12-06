@@ -125,3 +125,9 @@
 .note a {
   color: var(--ink);
 }
+
+/* today's three, right under the title */
+.today {
+  max-width: 560px;
+  margin-top: 18px;
+}

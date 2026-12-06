@@ -1,265 +1,161 @@
 import type { Metadata } from "next";
-import { livePosts, marriageDates, yearCounts, type Post } from "@/lib/erp/board";
+import { livePosts, yearCounts, type Post } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
-import { POST_KINDS, SECTIONS, boardDate, type Section } from "@/lib/board";
+import type { PostKind } from "@/lib/board";
+import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { todayInPewe } from "@/lib/holidays";
+import { BOARD } from "@/lib/i18n/board";
+import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { PostCard } from "@/components/site/board-post";
+import { PageTools } from "@/components/site/page-tools";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import b from "@/components/site/board.module.css";
+import dl from "@/components/site/daily.module.css";
 
 export const metadata: Metadata = {
-  title: "Pewe board",
-  description: "What is happening in Pewe: marriages, deaths, functions, jobs, graduates, things for sale and the numbers the village needs.",
-  // posts name families: shared by link, not found by search
+  title: "Pewe notice board",
+  description: "What is happening in Pewe: deaths and janaza, marriages, functions, jobs, graduates, things for sale, lost and found, schemes and blood donors.",
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
 
-const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
+const ALL: Record<Lang, string> = { en: "All", hn: "Sab", hi: "सब", mr: "सर्व", ur: "سب" };
+const SOON: Record<Lang, string> = { en: "Today and tomorrow", hn: "Aaj aur kal", hi: "आज और कल", mr: "आज आणि उद्या", ur: "آج اور کل" };
+const NEWEST: Record<Lang, string> = { en: "Newest first", hn: "Sabse naye pehle", hi: "सबसे नए पहले", mr: "सर्वात नवे आधी", ur: "سب سے نئے پہلے" };
 
-/** Three months from this one, each a grid of days with the taken marriage dates filled. */
-function MarriageCalendar({ taken }: { taken: { date: string; title: string }[] }) {
-  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-  const takenOn = new Map(taken.map((t) => [t.date, t.title]));
-  const [y, m] = today.split("-").map(Number);
-  const months = [0, 1, 2].map((i) => {
-    const first = new Date(Date.UTC(y, m - 1 + i, 1));
-    const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-    const lead = (first.getUTCDay() + 6) % 7; // Monday first
-    return { first, days, lead };
-  });
-  return (
-    <div className={b.months}>
-      {months.map(({ first, days, lead }) => (
-        <div key={first.toISOString()} className={b.month}>
-          <p className={b.monthName}>{first.toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" })}</p>
-          <div className={b.days}>
-            {WEEK.map((w, i) => (
-              <span key={i} className={b.dayName} aria-hidden="true">
-                {w}
-              </span>
-            ))}
-            {Array.from({ length: lead }, (_, i) => (
-              <span key={`x${i}`} />
-            ))}
-            {Array.from({ length: days }, (_, i) => {
-              const iso = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), i + 1)).toISOString().slice(0, 10);
-              const who = takenOn.get(iso);
-              // a free day from today on: tap it to put up a marriage on that date
-              if (!who && iso >= today)
-                return (
-                  <a key={iso} className={`${b.day} ${b.free}`} href={`/board/send?kind=marriage&date=${iso}`} aria-label={`${boardDate(iso)}: free, put up a marriage`}>
-                    {i + 1}
-                  </a>
-                );
-              return (
-                <span
-                  key={iso}
-                  className={`${b.day} ${who ? b.taken : ""} ${iso < today ? b.past : ""}`}
-                  title={who ? `Taken: ${who}` : undefined}
-                  aria-label={who ? `${boardDate(iso)}: taken, ${who}` : undefined}
-                >
-                  {i + 1}
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+/** The filter buttons: each a set of kinds. */
+const FILTERS: { id: string; kinds: PostKind[]; label: (lang: Lang) => string }[] = [
+  { id: "death", kinds: ["death"], label: (l) => BOARD_FORM[l].kinds.death },
+  { id: "marriage", kinds: ["marriage"], label: (l) => BOARD_FORM[l].kinds.marriage },
+  { id: "function", kinds: ["function", "tournament"], label: (l) => BOARD_FORM[l].kinds.function },
+  { id: "jobs", kinds: ["vacancy", "seeking"], label: (l) => BOARD[l].jump.jobs },
+  { id: "market", kinds: ["sale", "wanted", "lost"], label: (l) => BOARD[l].jump.market },
+  { id: "help", kinds: ["scheme", "blood"], label: (l) => BOARD[l].jump.help },
+  { id: "graduates", kinds: ["graduate"], label: (l) => BOARD[l].jump.graduates },
+  { id: "news", kinds: ["news"], label: (l) => BOARD_FORM[l].kinds.news },
+];
 
-function Empty({ what }: { what: string }) {
-  return (
-    <p className={b.empty}>
-      Nothing here yet. <a href="/board/send">Send {what}</a>; a committee member checks it before it is shown.
-    </p>
-  );
-}
-
-/** The Pewe board: everything that is up, by section, with the marriage dates and this year's count. */
-export default async function BoardPage() {
-  const [posts, taken, year] = await Promise.all([livePosts(), marriageDates(), yearCounts()]);
+/** The Pewe board: what is happening today and tomorrow, then everything newest first, with buttons to narrow it. */
+export default async function BoardPage({ searchParams }: { searchParams: Promise<{ f?: string; lang?: string }> }) {
+  const sp = await searchParams;
+  const lang = await pageLang(sp.lang);
+  const t = BOARD[lang];
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  const [all, year] = await Promise.all([livePosts(), yearCounts()]);
   const office = officeContacts();
-  const of = (s: Section) => posts.filter((x) => POST_KINDS[x.kind].section === s);
-  const parts: { id: Section; what: string; list: Post[] }[] = [
-    { id: "announce", what: "an announcement", list: of("announce") },
-    { id: "jobs", what: "a job or a CV", list: of("jobs") },
-    { id: "graduates", what: "a graduate", list: of("graduates") },
-    { id: "market", what: "something for sale, needed, lost or found", list: of("market") },
-    { id: "help", what: "a scheme, a scholarship or a blood donor", list: of("help") },
-  ];
-  const numbers = of("directory");
-  const jump: { id: Section; n?: number }[] = [
-    { id: "announce", n: parts[0].list.length },
-    { id: "calendar" },
-    { id: "jobs", n: parts[1].list.length },
-    { id: "graduates", n: parts[2].list.length },
-    { id: "market", n: parts[3].list.length },
-    { id: "help", n: parts[4].list.length },
-    { id: "directory", n: numbers.length },
-  ];
+  const posts = all.filter((x) => x.kind !== "directory");
+  const filter = FILTERS.find((f) => f.id === sp.f) ?? null;
+  const shown = filter ? posts.filter((x) => filter.kinds.includes(x.kind)) : posts;
+
+  const today = todayInPewe();
+  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  const recent = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  const isSoon = (x: Post) =>
+    (x.kind === "death" && (x.decided_at ?? "").slice(0, 10) >= recent) ||
+    (["marriage", "function", "tournament"].includes(x.kind) && !!x.event_on && x.event_on >= today && x.event_on <= tomorrow);
+  const soon = filter ? [] : shown.filter(isSoon);
+  const rest = [...shown.filter((x) => !soon.includes(x))].sort((a, c) => (c.decided_at ?? "").localeCompare(a.decided_at ?? ""));
+  const numbers = all.length - posts.length;
+  const keep = (f: string | null) => (f ? `/board?f=${f}` : "/board");
 
   return (
     <>
-      <section className={`${pewe.section} ${p.head}`}>
-        <div className={p.headGrid}>
-          {/* min-width 0: the row of section buttons scrolls inside, instead of widening the page */}
-          <div style={{ minWidth: 0 }}>
-            <p className={pewe.eyebrow}>Pewe board · Gaon ka notice board</p>
-            <h1 className={p.title}>
-              Pewe <em>notice board</em>
-            </h1>
-            <p className={pewe.text}>
-              Marriages, deaths, functions, jobs, graduates, things for sale and useful numbers, in one place. Anyone can
-              send a post. A committee member checks it before it is shown.
-            </p>
-            <div className={p.headActions}>
-              <a className={pewe.primary} href="/board/send">
-                Send a post
-              </a>
-              <a className={pewe.secondary} href="/news">
-                News
-              </a>
-            </div>
-            <nav className={b.jump} aria-label="Sections of the board">
-              {jump.map((j) => (
-                <a key={j.id} href={`#${j.id}`}>
-                  {SECTIONS[j.id].en}
-                  {j.n !== undefined && <span className={b.count}>{j.n}</span>}
-                </a>
-              ))}
-            </nav>
-          </div>
-          <div className={`${pewe.plate} ${p.plateBody}`}>
-            <p className={p.plateTitle}>
-              {SECTIONS.year.en} · {year.year}
-            </p>
-            <dl className={b.year}>
-              <div>
-                <dt>Marriages</dt>
-                <dd>{year.marriages}</dd>
-              </div>
-              <div>
-                <dt>Deaths</dt>
-                <dd>{year.deaths}</dd>
-              </div>
-              <div>
-                <dt>Graduates</dt>
-                <dd>{year.graduates}</dd>
-              </div>
-              <div>
-                <dt>Doctors from Pewe</dt>
-                <dd>{year.doctors}</dd>
-              </div>
-            </dl>
-            <p className={pewe.text} style={{ fontSize: 14, marginTop: 10 }}>
-              Counted from what is sent to the board.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {parts.slice(0, 1).map((x) => (
-        <section key={x.id} id={x.id} className={`${pewe.section} ${b.part}`}>
-          <div>
-            <p className={pewe.eyebrow}>
-              {SECTIONS[x.id].en} · {SECTIONS[x.id].hi}
-            </p>
-            <h2 className={pewe.sectionTitle}>Announcements</h2>
-            {x.list.length ? (
-              <ul className={b.cards}>
-                {x.list.map((post) => (
-                  <PostCard key={post.id} p={post} office={office} />
-                ))}
-              </ul>
-            ) : (
-              <Empty what={x.what} />
-            )}
-          </div>
-        </section>
-      ))}
-
-      <section id="calendar" className={`${pewe.section} ${pewe.sectionAlt} ${b.part}`}>
-        <div>
-          <p className={pewe.eyebrow}>
-            {SECTIONS.calendar.en} · {SECTIONS.calendar.hi}
-          </p>
-          <h2 className={pewe.sectionTitle}>Marriage dates</h2>
-          <p className={pewe.text}>
-            Tap a free date to put up a marriage. Red dates are already taken: only one marriage is put up for each
-            day, so dates do not clash.
-          </p>
-          <div className={p.headActions}>
-            <a className={pewe.primary} href="/board/send?kind=marriage">
-              Put up a marriage
+      <section className={`${pewe.section} ${p.head} ${dl.head}`}>
+        <PageTools lang={lang} guide={t.guide} />
+        <div {...say}>
+          <p className={pewe.eyebrow}>{t.eyebrow}</p>
+          <h1 className={p.title}>
+            {t.title} <em>{t.titleEm}</em>
+          </h1>
+          <div className={b.actions}>
+            <a className={pewe.primary} href="/board/send">
+              {BOARD_FORM[lang].page.title}
+            </a>
+            <a className={pewe.secondary} href="/board/marriages">
+              {t.h2.calendar}
             </a>
           </div>
-          <MarriageCalendar taken={taken} />
-          {taken.length > 0 && (
-            <ul className={b.takenList}>
-              {taken.map((t) => (
-                <li key={t.date}>
-                  <b>{boardDate(t.date)}</b> · {t.title}
-                </li>
-              ))}
-            </ul>
-          )}
+          <nav className={b.filters} aria-label="Show">
+            <a href={keep(null)} aria-current={!filter ? "page" : undefined}>
+              {ALL[lang]} <span>{posts.length}</span>
+            </a>
+            {FILTERS.map((f) => {
+              const n = posts.filter((x) => f.kinds.includes(x.kind)).length;
+              return (
+                <a key={f.id} href={keep(f.id)} aria-current={filter?.id === f.id ? "page" : undefined}>
+                  {f.label(lang)} <span>{n}</span>
+                </a>
+              );
+            })}
+          </nav>
         </div>
       </section>
 
-      {parts.slice(1).map((x, i) => (
-        <section key={x.id} id={x.id} className={`${pewe.section} ${i % 2 ? pewe.sectionAlt : ""} ${b.part}`}>
-          <div>
-            <p className={pewe.eyebrow}>
-              {SECTIONS[x.id].en} · {SECTIONS[x.id].hi}
-            </p>
-            <h2 className={pewe.sectionTitle}>
-              {x.id === "jobs"
-                ? "Jobs"
-                : x.id === "graduates"
-                  ? "Graduates"
-                  : x.id === "help"
-                    ? "Schemes, scholarships and blood donors"
-                    : "Buy, sell, lost and found"}
-            </h2>
-            {x.id === "jobs" && (
-              <p className={pewe.text}>
-                Looking for work? Send a post with your CV; only the committee sees the CV. Making a CV? Keep it to one
-                page: your name and number, what you studied, where you have worked, what you can do. A photo of a neat
-                handwritten page is fine.
-              </p>
-            )}
-            {x.list.length ? (
-              <ul className={b.cards}>
-                {x.list.map((post) => (
-                  <PostCard key={post.id} p={post} office={office} />
-                ))}
-              </ul>
-            ) : (
-              <Empty what={x.what} />
-            )}
+      {soon.length > 0 && (
+        <section className={`${pewe.section} ${b.part} ${b.soon}`}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{SOON[lang]}</h2>
+            <ul className={b.cards}>
+              {soon.map((post) => (
+                <PostCard key={post.id} p={post} office={office} lang={lang} />
+              ))}
+            </ul>
           </div>
         </section>
-      ))}
+      )}
 
-      <section id="directory" className={`${pewe.section} ${pewe.sectionAlt} ${b.part}`}>
-        <div>
-          <p className={pewe.eyebrow}>
-            {SECTIONS.directory.en} · {SECTIONS.directory.hi}
+      <section className={`${pewe.section} ${pewe.sectionAlt} ${b.part}`}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{filter ? filter.label(lang) : NEWEST[lang]}</h2>
+          {filter?.id === "jobs" && <p className={pewe.text}>{t.jobsLine}</p>}
+          {rest.length ? (
+            <ul className={b.cards}>
+              {rest.map((post) => (
+                <PostCard key={post.id} p={post} office={office} lang={lang} />
+              ))}
+            </ul>
+          ) : soon.length === 0 ? (
+            <p className={b.empty}>
+              {t.empty} <a href="/board/send">{BOARD_FORM[lang].page.title}</a>. {t.emptyCheck}
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      <section className={`${pewe.section} ${b.part}`}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>
+            {t.year} · {year.year}
+          </h2>
+          <dl className={b.year}>
+            <div>
+              <dt>{t.counts.marriages}</dt>
+              <dd>{year.marriages}</dd>
+            </div>
+            <div>
+              <dt>{t.counts.deaths}</dt>
+              <dd>{year.deaths}</dd>
+            </div>
+            <div>
+              <dt>{t.counts.graduates}</dt>
+              <dd>{year.graduates}</dd>
+            </div>
+            <div>
+              <dt>{t.counts.doctors}</dt>
+              <dd>{year.doctors}</dd>
+            </div>
+          </dl>
+          <p className={pewe.text} style={{ fontSize: 14, marginTop: 10 }}>
+            {t.counts.note}
           </p>
-          <h2 className={pewe.sectionTitle}>Useful numbers</h2>
-          <p className={pewe.text}>
-            {numbers.length ? `All ${numbers.length} of Pewe's numbers are on one page,` : "Pewe's numbers are on one page,"} each with a
-            Call and a WhatsApp button: the Gram Panchayat, the doctor, electricity, the bus depot, transport and services.
+          <p className={pewe.text} style={{ marginTop: 24 }}>
+            {t.numbersLine(numbers)}
           </p>
           <div className={p.headActions}>
             <a className={pewe.primary} href="/numbers">
-              Open Pewe numbers
-            </a>
-            <a className={pewe.secondary} href="/board/send?kind=directory">
-              Send a number
+              {t.openNumbers}
             </a>
           </div>
         </div>

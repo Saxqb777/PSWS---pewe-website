@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { fuelPrices, market } from "@/lib/erp/rates";
 import { FUELS, RATE_GROUPS, rupees } from "@/lib/rates";
 import { holidayDate } from "@/lib/holidays";
+import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { RATES } from "@/lib/i18n/rates";
+import { PageTools } from "@/components/site/page-tools";
+import { RatesCalculator } from "@/components/site/rates-calculator";
+import dl from "@/components/site/daily.module.css";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import r from "@/components/site/rates.module.css";
@@ -15,59 +21,61 @@ export const dynamic = "force-dynamic";
 /** "2026-12-05" → "Sat 5 Dec 2026"; anything else as it is. */
 const day = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? holidayDate(iso) : iso);
 
-/** Rates: what the money people earn abroad is worth in rupees, gold the way the jeweller says it, and fuel. */
-export default async function RatesPage() {
+/** Rates: today's dirham, riyal and gold first; the calculator; then every rate. */
+export default async function RatesPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const t = RATES[lang];
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const [m, fuel] = await Promise.all([market(), fuelPrices()]);
   const rate = (code: string) => m?.inr[code] ?? null;
+  const currencies = RATE_GROUPS.flatMap((g) => g.currencies.map((x) => ({ code: x.code, name: x.name })));
   return (
     <>
-      <section className={`${pewe.section} ${p.head}`}>
-        <div className={p.headGrid}>
-          <div style={{ minWidth: 0 }}>
-            <p className={pewe.eyebrow}>Rates · Aaj ka bhaav</p>
-            <h1 className={p.title}>
-              Today&rsquo;s <em>rates</em>
-            </h1>
-            <p className={pewe.text}>
-              Exchange rates in rupees, gold and silver rates, and fuel prices in Ratnagiri.
+      <section className={`${pewe.section} ${p.head} ${dl.head}`}>
+        <PageTools lang={lang} guide={t.guide} />
+        <div {...say}>
+          <p className={pewe.eyebrow}>{t.eyebrow}</p>
+          <h1 className={p.title}>
+            {t.title} <em>{t.titleEm}</em>
+          </h1>
+          <div className={`${pewe.plate} ${p.plateBody} ${r.today}`}>
+            <p className={p.plateTitle}>
+              {t.today}
+              {m ? ` · ${dateIn(lang, m.date)}` : ""}
             </p>
-            <div className={p.headActions}>
-              <a className={pewe.primary} href="#money">
-                Exchange rates
-              </a>
-              <a className={pewe.secondary} href="#gold">
-                Gold
-              </a>
-              <a className={pewe.secondary} href="#fuel">
-                Fuel
-              </a>
-            </div>
-          </div>
-          <div className={`${pewe.plate} ${p.plateBody}`}>
-            <p className={p.plateTitle}>Today{m ? ` · ${day(m.date)}` : ""}</p>
             {m ? (
               <ul className={r.big}>
                 <li>
-                  1 UAE dirham <b>{rate("AED") ? rupees(rate("AED")!) : "—"}</b>
+                  {t.aed} <b>{rate("AED") ? rupees(rate("AED")!, true) : "—"}</b>
                 </li>
                 <li>
-                  1 Saudi riyal <b>{rate("SAR") ? rupees(rate("SAR")!) : "—"}</b>
+                  {t.sar} <b>{rate("SAR") ? rupees(rate("SAR")!, true) : "—"}</b>
                 </li>
                 <li>
-                  24 carat gold, 10 g <b>{m.gold24 ? rupees(m.gold24 * 10) : "—"}</b>
+                  {t.gold10} <b>{m.gold24 ? rupees(m.gold24 * 10) : "—"}</b>
                 </li>
               </ul>
             ) : (
-              <p className={r.note}>The rates could not be reached just now. Please look again in a little while.</p>
+              <p className={r.note}>{t.noRates}</p>
             )}
           </div>
         </div>
       </section>
 
-      <section id="money" className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div>
-          <p className={pewe.eyebrow}>Exchange rates · Kitne rupaye</p>
-          <h2 className={pewe.sectionTitle}>Exchange rates</h2>
+      {m && (
+        <section id="calculator" className={`${pewe.section} ${pewe.sectionAlt} ${dl.part}`}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{t.calc.title}</h2>
+            <div style={{ marginTop: 18 }}>
+              <RatesCalculator lang={lang} inr={m.inr} currencies={currencies} gold24={m.gold24} silverKg={m.silverKg} dubaiGold24Aed={m.dubaiGold24Aed} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="money" className={pewe.section}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{t.money}</h2>
           <div className={r.groups}>
             {RATE_GROUPS.map((g) => (
               <div key={g.name} className={r.group}>
@@ -92,33 +100,38 @@ export default async function RatesPage() {
             ))}
           </div>
           <p className={r.note}>
-            Mid-market rates{m ? ` for ${day(m.date)}` : ""}, from an open daily rates feed. Banks, exchange houses and
-            money-transfer apps give a little less.
+            {m ? `${dateIn(lang, m.date)}. ` : ""}
+            {t.moneyNote}
           </p>
         </div>
       </section>
 
-      <section id="gold" className={pewe.section}>
-        <div>
-          <p className={pewe.eyebrow}>Gold and silver · Sone ka bhaav</p>
-          <h2 className={pewe.sectionTitle}>Gold and silver rates</h2>
+      <section id="gold" className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{t.metals}</h2>
           {m?.gold24 ? (
             <div className={r.metals}>
               <div className={r.metal}>
-                <p className={r.metalName}>24 carat · 999</p>
+                <p className={r.metalName}>{t.k24}</p>
                 <p className={r.metalPrice}>{rupees(m.gold24 * 10)}</p>
-                <p className={r.metalUnit}>for 10 grams · {rupees(m.gold24)} a gram</p>
+                <p className={r.metalUnit}>
+                  {t.per10} · {rupees(m.gold24)} {t.perGram}
+                </p>
               </div>
               <div className={r.metal}>
-                <p className={r.metalName}>22 carat · 916, for jewellery</p>
+                <p className={r.metalName}>{t.k22}</p>
                 <p className={r.metalPrice}>{rupees(m.gold24 * 0.916 * 10)}</p>
-                <p className={r.metalUnit}>for 10 grams · {rupees(m.gold24 * 0.916)} a gram</p>
+                <p className={r.metalUnit}>
+                  {t.per10} · {rupees(m.gold24 * 0.916)} {t.perGram}
+                </p>
               </div>
               {m.silverKg && (
                 <div className={r.metal}>
-                  <p className={r.metalName}>Silver</p>
+                  <p className={r.metalName}>{t.silver}</p>
                   <p className={r.metalPrice}>{rupees(m.silverKg)}</p>
-                  <p className={r.metalUnit}>for 1 kilo · {rupees(m.silverKg / 100)} for 10 grams</p>
+                  <p className={r.metalUnit}>
+                    {t.perKg} · {rupees(m.silverKg / 100)} {t.per10}
+                  </p>
                 </div>
               )}
             </div>
@@ -127,7 +140,7 @@ export default async function RatesPage() {
           )}
           {m?.gold24 && m.dubaiGold24Aed && m.inr.AED ? (
             <div className={r.metal} style={{ marginTop: 14, maxWidth: 640 }}>
-              <p className={r.metalName}>Dubai and India · 24 carat, 10 grams</p>
+              <p className={r.metalName}>{t.dubai}</p>
               <ul className={r.rows} style={{ marginTop: 8 }}>
                 <li className={r.row}>
                   <span>
@@ -156,21 +169,17 @@ export default async function RatesPage() {
             </div>
           ) : null}
           <p className={r.note}>
-            These are approximate rates, worked out from today&rsquo;s world gold price and checked each month against
-            the IBJA rate. GST (3%) and making charges are extra. Your jeweller&rsquo;s rate is final. The official daily
-            rate is on{" "}
+            {t.goldNote}{" "}
             <a href="https://ibjarates.com/" target="_blank" rel="noopener noreferrer">
               IBJA ↗
             </a>
-            .
           </p>
         </div>
       </section>
 
-      <section id="fuel" className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div>
-          <p className={pewe.eyebrow}>Fuel · Petrol, diesel, gas</p>
-          <h2 className={pewe.sectionTitle}>Fuel prices in {fuel?.place ?? "Maharashtra"}</h2>
+      <section id="fuel" className={pewe.section}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{t.fuel(fuel?.place ?? "Maharashtra")}</h2>
           {fuel ? (
             <>
               <ul className={r.rows} style={{ maxWidth: 640, marginTop: 22 }}>
@@ -214,7 +223,7 @@ export default async function RatesPage() {
               </p>
             </>
           ) : (
-            <p className={r.note}>Fuel prices are checked on the 2nd of each month. The first check is on its way.</p>
+            <p className={r.note}>{t.fuelWait}</p>
           )}
         </div>
       </section>

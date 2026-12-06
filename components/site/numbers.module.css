@@ -160,3 +160,85 @@
 .call:only-child {
   grid-column: 1 / -1;
 }
+
+/* one number a row: about ten on a phone screen */
+.rows {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.who .name {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.who .kind {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.who .line {
+  margin: 1px 0 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.who .number {
+  margin: 3px 0 0;
+  font-size: 14.5px;
+}
+
+.bill {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--laterite);
+}
+
+.row .buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.row .call,
+.row .wa {
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 15px;
+}
+
+@media (min-width: 700px) {
+  .row .buttons {
+    flex-direction: row;
+  }
+
+  .row .call,
+  .row .wa {
+    min-width: 120px;
+    min-height: 48px;
+  }
+}

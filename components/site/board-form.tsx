@@ -20,6 +20,9 @@ const kindOptions = (lang: Lang) =>
     lang === "en" ? { value, en: POST_KINDS[value].en, hi: POST_KINDS[value].hi } : { value, en: BOARD_FORM[lang].kinds[value] },
   );
 
+const MAIN_KINDS: PostKind[] = ["death", "marriage", "function", "vacancy", "sale", "lost"];
+const MORE: Record<Lang, string> = { en: "More kinds", hn: "Aur kism", hi: "और प्रकार", mr: "आणखी प्रकार", ur: "مزید قسمیں" };
+
 /** The optional boxes, folded away; opened by the person, or by itself when one of them has a problem to fix. */
 function Extras({ names, label, children }: { names: string[]; label: string; children: React.ReactNode }) {
   // every name is looked up on every render (never cut short), so the hooks keep their order
@@ -64,6 +67,8 @@ export function BoardForm({
   const day = (iso: string) => dateIn(lang, iso);
   const [kind, setKind] = useState<PostKind | "">(initialKind ?? "");
   const [picking, setPicking] = useState(!initialKind);
+  // the six people send most, as big tiles; "More kinds" opens all fourteen
+  const [allKinds, setAllKinds] = useState(false);
   const [date, setDate] = useState(initialDate ?? "");
   const rule = kind ? KIND_BOXES[kind] : null;
   // the words of the boxes in the reader's language; what is needed comes from the rules in lib/board
@@ -168,8 +173,41 @@ export function BoardForm({
 
   return (
     <ErpForm action={action} className={className ?? d.form} resetOnDone={office}>
-      {picking ? (
-        <Chips name="kind" legend={w.what} hint={lang === "en" ? "Kya daalna hai" : undefined} options={kindOptions(lang)} value={kind} onChange={(v) => setKind(v as PostKind)} />
+      {picking && !allKinds ? (
+        <fieldset className={d.kindPick}>
+          <legend>{w.what}</legend>
+          <div className={d.kindTiles}>
+            {MAIN_KINDS.map((k) => (
+              <button
+                key={k}
+                type="button"
+                className={d.kindTile}
+                onClick={() => {
+                  setKind(k);
+                  setPicking(false);
+                }}
+              >
+                <b>{lang === "en" ? POST_KINDS[k].en : t.kinds[k]}</b>
+                {lang === "en" && <span>{POST_KINDS[k].hi}</span>}
+              </button>
+            ))}
+          </div>
+          <button type="button" className={d.kindMore} onClick={() => setAllKinds(true)}>
+            {MORE[lang]}
+          </button>
+        </fieldset>
+      ) : picking ? (
+        <Chips
+          name="kind"
+          legend={w.what}
+          hint={lang === "en" ? "Kya daalna hai" : undefined}
+          options={kindOptions(lang)}
+          value={kind}
+          onChange={(v) => {
+            setKind(v as PostKind);
+            setPicking(false);
+          }}
+        />
       ) : (
         <p className={d.picked}>
           <input type="hidden" name="kind" value={kind} />

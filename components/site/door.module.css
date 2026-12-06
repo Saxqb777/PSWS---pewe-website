@@ -314,3 +314,63 @@
 .extrasBody {
   padding: 4px 14px 2px;
 }
+
+/* "Put up a post": the six kinds people send most, as big tiles */
+.kindPick {
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.kindPick legend {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.kindTiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kindTile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 68px;
+  padding: 10px 12px;
+  font: inherit;
+  text-align: start;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 4px solid var(--laterite);
+  cursor: pointer;
+}
+
+.kindTile b {
+  font-size: 17px;
+}
+
+.kindTile span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.kindTile:hover {
+  background: var(--paper-2);
+}
+
+.kindMore {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  cursor: pointer;
+}

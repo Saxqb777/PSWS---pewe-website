@@ -1,3 +1,7 @@
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
+import { PageTools } from "@/components/site/page-tools";
 import type { Metadata } from "next";
 import { cricket } from "@/lib/erp/cricket";
 import { latestPosts } from "@/lib/erp/board";
@@ -18,7 +22,10 @@ export const dynamic = "force-dynamic";
 const ESPN = "https://www.espncricinfo.com/live-cricket-score";
 
 /** Cricket: today's international matches, India's next match, and Pewe's own tournaments from the notice board. */
-export default async function CricketPage() {
+export default async function CricketPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const tx = CRICKET[lang];
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const [day, tournaments] = await Promise.all([cricket(), latestPosts(["tournament"], 12)]);
   const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   const fresh = day && day.date === today;
@@ -27,27 +34,25 @@ export default async function CricketPage() {
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
+        <PageTools lang={lang} guide={tx.guide} />
         <div className={p.headGrid}>
-          <div style={{ minWidth: 0 }}>
-            <p className={pewe.eyebrow}>Cricket · Aaj ke match</p>
+          <div style={{ minWidth: 0 }} {...say}>
+            <p className={pewe.eyebrow}>{tx.eyebrow}</p>
             <h1 className={p.title}>
-              Cricket <em>today</em>
+              {tx.title} <em>{tx.titleEm}</em>
             </h1>
-            <p className={pewe.text}>
-              International matches being played today, India&rsquo;s next match, and tournaments in Pewe. For live
-              scores, open ESPNcricinfo.
-            </p>
+            <p className={pewe.text}>{tx.lead}</p>
             <div className={p.headActions}>
               <a className={pewe.primary} href={ESPN} target="_blank" rel="noopener noreferrer">
-                Live scores on ESPNcricinfo ↗
+                {tx.h2.live}
               </a>
-              <a className={pewe.secondary} href="/board/send">
-                Add a Pewe tournament
+              <a className={pewe.secondary} href="/board/send?kind=tournament">
+                {tx.h2.add}
               </a>
             </div>
           </div>
           <div className={`${pewe.plate} ${p.plateBody}`}>
-            <p className={p.plateTitle}>India&rsquo;s next match</p>
+            <p className={p.plateTitle}>{tx.h2.next}</p>
             {next ? (
               <ul className={r.big}>
                 <li>
@@ -72,7 +77,9 @@ export default async function CricketPage() {
       <section id="today" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <p className={pewe.eyebrow}>Today · {holidayDate(today)}</p>
-          <h2 className={pewe.sectionTitle}>Matches today</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {tx.h2.today}
+          </h2>
           {fresh && day.today.length ? (
             <ul className={r.rows} style={{ maxWidth: 760, marginTop: 22 }}>
               {day.today.map((m, i) => (
@@ -128,8 +135,9 @@ export default async function CricketPage() {
 
       <section id="pewe" className={pewe.section}>
         <div>
-          <p className={pewe.eyebrow}>Pewe tournaments · Gaon ke match</p>
-          <h2 className={pewe.sectionTitle}>Tournaments in Pewe</h2>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {tx.h2.pewe}
+          </h2>
           {tournaments.length ? (
             <ul className={b.cards}>
               {tournaments.map((post) => (

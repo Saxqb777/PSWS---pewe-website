@@ -23,33 +23,51 @@ export const dynamic = "force-dynamic";
 
 const isKind = (k: string | null): k is DirectoryKind => !!k && k in DIRECTORY;
 
-/** One number: what it is, who, a line about it, and two big buttons. */
-function NumberCard({ x, lang }: { x: Post; lang: Lang }) {
+const OFFICE: Record<Lang, { name: string; line: string }> = {
+  en: { name: "PSWS office", line: "The Society's office" },
+  hn: { name: "PSWS office", line: "Society ka office" },
+  hi: { name: "PSWS दफ़्तर", line: "सोसाइटी का दफ़्तर" },
+  mr: { name: "PSWS कार्यालय", line: "संस्थेचे कार्यालय" },
+  ur: { name: "PSWS دفتر", line: "سوسائٹی کا دفتر" },
+};
+const BILL: Record<Lang, string> = {
+  en: "Pay the light bill (Mahavitaran)",
+  hn: "Light bill bhariye (Mahavitaran)",
+  hi: "बिजली का बिल भरिए (महावितरण)",
+  mr: "वीज बिल भरा (महावितरण)",
+  ur: "بجلی کا بل بھریں (مہاوترن)",
+};
+const MAHAVITARAN_PAY = "https://wss.mahadiscom.in/wss/wss";
+
+/** One number on one row: who, what, the number, and two buttons. */
+function NumberRow({ name, kind, line, digits, lang, bill = false }: { name: string; kind: string; line?: string | null; digits: string | null; lang: Lang; bill?: boolean }) {
   const t = NUMBERS[lang];
-  const digits = x.contact;
   const mobile = !!digits && /^91[6-9]/.test(digits);
   const hello = `${SALAM}\n\nI got your number from the Pewe numbers page.`;
   return (
-    <li className={n.card}>
-      <p className={n.kind}>{isKind(x.field) ? DIRECTORY_IN[lang][x.field] : DIRECTORY_IN[lang].other}</p>
-      <h3 className={n.name}>{x.title}</h3>
-      {(x.body || x.place) && <p className={n.line}>{[x.body, x.place].filter(Boolean).join(" · ")}</p>}
-      {digits ? (
-        <>
-          <p className={n.number}>{showIndian(digits)}</p>
-          <div className={n.buttons}>
-            <a className={n.call} href={`tel:+${digits}`}>
-              {t.call}
+    <li className={n.row}>
+      <div className={n.who}>
+        <b className={n.name}>{name}</b>
+        <span className={n.kind}>{kind}</span>
+        {line && <span className={n.line}>{line}</span>}
+        {digits ? <span className={n.number}>{showIndian(digits)}</span> : <span className={n.line}>{t.toCome}</span>}
+        {bill && (
+          <a className={n.bill} href={MAHAVITARAN_PAY} target="_blank" rel="noopener noreferrer">
+            {BILL[lang]} ↗
+          </a>
+        )}
+      </div>
+      {digits && (
+        <div className={n.buttons}>
+          <a className={n.call} href={`tel:+${digits}`} aria-label={`${t.call} ${name}`}>
+            {t.call}
+          </a>
+          {mobile && (
+            <a className={n.wa} href={waLink(digits, hello)} target="_blank" rel="noopener noreferrer" aria-label={`${t.wa} ${name}`}>
+              {t.wa}
             </a>
-            {mobile && (
-              <a className={n.wa} href={waLink(digits, hello)} target="_blank" rel="noopener noreferrer">
-                {t.wa}
-              </a>
-            )}
-          </div>
-        </>
-      ) : (
-        <p className={n.line}>{t.toCome}</p>
+          )}
+        </div>
       )}
     </li>
   );
@@ -111,9 +129,21 @@ export default async function NumbersPage({ searchParams }: { searchParams: Prom
           <section key={g.id} id={g.id} className={`${pewe.section} ${i % 2 === 0 ? pewe.sectionAlt : ""} ${n.part}`}>
             <div lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
               <h2 className={pewe.sectionTitle}>{t.groups[g.id as keyof typeof t.groups]}</h2>
-              <ul className={n.cards}>
+              <ul className={n.rows}>
+                {g.id === "village" &&
+                  office.map((c) => (
+                    <NumberRow key={c.tel} name={OFFICE[lang].name} kind={OFFICE[lang].line} digits={c.tel.replace(/^tel:\+/, "")} lang={lang} />
+                  ))}
                 {g.list.map((x) => (
-                  <NumberCard key={x.id} x={x} lang={lang} />
+                  <NumberRow
+                    key={x.id}
+                    name={x.title}
+                    kind={isKind(x.field) ? DIRECTORY_IN[lang][x.field] : DIRECTORY_IN[lang].other}
+                    line={[x.body, x.place].filter(Boolean).join(" · ") || null}
+                    digits={x.contact}
+                    lang={lang}
+                    bill={x.field === "electricity"}
+                  />
                 ))}
               </ul>
             </div>

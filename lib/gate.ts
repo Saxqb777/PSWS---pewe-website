@@ -54,6 +54,8 @@ export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
   // the public website
   if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket"].includes(pathname)) return true;
+  // what a phone needs to keep Pewe on its home screen
+  if (pathname === "/manifest.webmanifest" || pathname.startsWith("/erp/icons/")) return true;
   // a photo or a PDF on a post that is up on the board; the route itself checks the post is up
   if (pathname.startsWith("/board/file/")) return true;
   if (pathname === "/enter" || pathname === "/api/enter") return true;

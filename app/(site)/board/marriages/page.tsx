@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { marriageDates } from "@/lib/erp/board";
+import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { BOARD } from "@/lib/i18n/board";
+import { MarriageCalendar } from "@/components/site/marriage-calendar";
+import { PageTools } from "@/components/site/page-tools";
+import pewe from "@/components/pewe/pewe.module.css";
+import p from "@/components/site/pages.module.css";
+import b from "@/components/site/board.module.css";
+import dl from "@/components/site/daily.module.css";
+
+export const metadata: Metadata = {
+  title: "Marriage dates · Pewe board",
+  description: "Pewe's marriage dates: one marriage a day, so dates do not clash. Tap a free date to put up a marriage.",
+  robots: { index: false, follow: false },
+};
+export const dynamic = "force-dynamic";
+
+const GUIDE: Record<Lang, { title: string; steps: string[] }> = {
+  en: { title: "How to put up a marriage", steps: ["Red dates are already taken. Only one marriage is put up for each day.", "Tap a free date, or the Put up a marriage button.", "Write the names of the bride and groom, your name and your mobile.", "Tap Send to the committee. A committee member checks it and puts it up."] },
+  hn: { title: "Shaadi kaise lagayein", steps: ["Laal tareekhen le li gayi hain. Ek din mein ek hi shaadi lagti hai.", "Khaali tareekh dabaiye, ya 'Shaadi lagaiye' dabaiye.", "Dulhan aur dulhe ke naam, apna naam aur mobile likhiye.", "'Committee ko bhejiye' dabaiye. Committee ka ek member dekh kar lagayega."] },
+  hi: { title: "शादी कैसे लगाएँ", steps: ["लाल तारीख़ें ली जा चुकी हैं। एक दिन में एक ही शादी लगाई जाती है।", "ख़ाली तारीख़ दबाइए, या 'शादी लगाइए' दबाइए।", "दुल्हन और दूल्हे के नाम, अपना नाम और मोबाइल लिखिए।", "'कमेटी को भेजिए' दबाइए। कमेटी का एक सदस्य देखकर लगाएगा।"] },
+  mr: { title: "लग्न कसे लावावे", steps: ["लाल तारखा आधीच घेतल्या आहेत. एका दिवशी एकच लग्न लावले जाते.", "रिकामी तारीख दाबा, किंवा 'लग्न लावा' दाबा.", "वधू आणि वराची नावे, तुमचे नाव आणि मोबाइल लिहा.", "'समितीकडे पाठवा' दाबा. समितीचा एक सदस्य तपासून लावेल."] },
+  ur: { title: "شادی کیسے لگائیں", steps: ["لال تاریخیں لی جا چکی ہیں۔ ایک دن میں ایک ہی شادی لگائی جاتی ہے۔", "خالی تاریخ دبائیں، یا 'شادی لگائیں' دبائیں۔", "دلہن اور دولہا کے نام، اپنا نام اور موبائل لکھیں۔", "'کمیٹی کو بھیجیں' دبائیں۔ کمیٹی کا ایک رکن دیکھ کر لگائے گا۔"] },
+};
+
+/** Marriage dates: the button, then three months with the taken days in red and the free days a tap from the form. */
+export default async function MarriagesPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const t = BOARD[lang];
+  const taken = await marriageDates();
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  return (
+    <>
+      <section className={`${pewe.section} ${p.head} ${dl.head}`}>
+        <PageTools lang={lang} guide={GUIDE[lang]} />
+        <div {...say}>
+          <p className={pewe.eyebrow}>{t.eyebrow}</p>
+          <h1 className={p.title}>{t.h2.calendar}</h1>
+          <p className={pewe.text}>{t.calendarLine}</p>
+          <div className={b.actions}>
+            <a className={pewe.primary} href="/board/send?kind=marriage">
+              {t.putUp}
+            </a>
+          </div>
+        </div>
+      </section>
+      <section className={`${pewe.section} ${pewe.sectionAlt} ${b.part}`}>
+        <div {...say}>
+          <MarriageCalendar taken={taken} lang={lang} free={t.card.free} />
+          {taken.length > 0 && (
+            <ul className={b.takenList}>
+              {taken.map((x) => (
+                <li key={x.date}>
+                  <b>{dateIn(lang, x.date)}</b> · {x.title}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
