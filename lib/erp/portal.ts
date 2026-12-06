@@ -562,7 +562,11 @@ export const collectedFrom = (collector: string, people: number | null) =>
  * The PSWS Accountant found it in the bank: it becomes a numbered receipt, and
  * counts. A gift in another currency needs the rupees that arrived.
  */
-/** When a committee member holds the Accountant's account, that member: "nobody confirms their own gift" reaches them too. */
+/**
+ * When a committee member holds the Accountant's account, that member. The
+ * Accountant may confirm their own gift (nobody else checks the bank), and the
+ * change log says so plainly.
+ */
 async function holderOf(u: User): Promise<number | null> {
   if (u.role !== "accountant") return null;
   const rows = await db()`SELECT held_by FROM erp_user WHERE id = ${u.id}`;
@@ -577,7 +581,10 @@ export async function confirmPledge(
 ): Promise<{ receipt_no: string } | { error: string }> {
   const p = await getPledge(id);
   if (!p || p.status !== "waiting") return { error: "This has already been checked." };
-  if (p.member_id === u.id || p.member_id === (await holderOf(u))) return { error: "Nobody confirms their own gift." };
+  // the Accountant checks the bank for everyone, their own gift included; anyone else does not confirm their own
+  const own = p.member_id === u.id || p.member_id === (await holderOf(u));
+  if (own && u.role !== "accountant") return { error: "Nobody confirms their own gift." };
+  if (own) await logChange(u.id, "decided", "pledge", id, `The Accountant confirmed their own gift of ${pledgeAmount(p)} against the bank`);
   const amount = p.amount_paise ?? rupees;
   if (!amount) return { error: `Type the rupees that arrived in the bank for ${foreign(p.sent_amount, p.currency)}.` };
   // the receipt is dated the day the money reached the bank; what the member typed is the default
@@ -647,7 +654,7 @@ export async function confirmPledge(
 /** Not in the bank (yet): the member sees why, and can ask the Accountant. */
 export async function pledgeNotFound(u: User, id: number, note: string): Promise<string | null> {
   const p = await getPledge(id);
-  if (p && (p.member_id === u.id || p.member_id === (await holderOf(u)))) return "Nobody checks their own gift.";
+  if (p && u.role !== "accountant" && (p.member_id === u.id || p.member_id === (await holderOf(u)))) return "Nobody checks their own gift.";
   const rows = await db()`
     UPDATE erp_pledge SET status = 'not_found', checked_by = ${u.id}, checked_at = now(), check_note = ${note}
     WHERE id = ${id} AND status = 'waiting' RETURNING id`;
