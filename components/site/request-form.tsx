@@ -33,23 +33,23 @@ export function RequestForm({ lang }: { lang: Lang }) {
         value={who}
         onChange={setWho}
       />
-      <Field label={me ? t.yourName : t.theirName} name="name" wide>
-        <input name="name" autoComplete={me ? "name" : "off"} maxLength={80} />
-      </Field>
-      <Field label={me ? t.yourMobile : t.theirMobile} hint={me ? t.ringsThis : t.optional} name="phone">
-        <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} />
-      </Field>
-      <PlaceField t={t} me={me} />
       {!me && (
         <>
-          <Field label={t.yourName} hint={t.whoWrites} name="by_name">
+          <Field label={t.yourName} hint={`${t.whoWrites} · ${t.required}`} name="by_name">
             <input name="by_name" autoComplete="name" maxLength={80} />
           </Field>
-          <Field label={t.yourMobile} hint={t.ringsYou} name="by_phone">
+          <Field label={t.yourMobile} hint={`${t.ringsYou} · ${t.required}`} name="by_phone">
             <input name="by_phone" type="tel" inputMode="numeric" autoComplete="tel" />
           </Field>
         </>
       )}
+      <Field label={me ? t.yourName : t.theirName} hint={t.required} name="name" wide>
+        <input name="name" autoComplete={me ? "name" : "off"} maxLength={80} />
+      </Field>
+      <Field label={me ? t.yourMobile : t.theirMobile} hint={me ? `${t.ringsThis} · ${t.required}` : t.optional} name="phone">
+        <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} />
+      </Field>
+      <PlaceField t={t} me={me} />
       <Chips name="kind" legend={t.kind} options={kinds} />
       <Field label={t.what} hint={t.whatHint} name="details" wide>
         <textarea name="details" rows={5} maxLength={2000} />
@@ -88,7 +88,7 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
   const fromList = placeListFits(country, state);
   return (
     <>
-      <Field label={me ? t.whereMe : t.where} hint={t.optional} name="country">
+      <Field label={me ? t.whereMe : t.where} hint={t.required} name="country">
         <select
           name="country"
           value={country}
@@ -111,7 +111,7 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
           ))}
         </select>
       </Field>
-      <Field label={list ? t.state : t.stateFree} hint={t.optional} name="state">
+      <Field label={list ? t.state : t.stateFree} hint={india ? t.optional : t.required} name="state">
         {list ? (
           <select
             name="state"
@@ -132,7 +132,7 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
           <input name="state" value={state} onChange={(e) => setState(e.target.value)} autoComplete="off" maxLength={60} />
         )}
       </Field>
-      <Field label={t.place} hint={fromList ? t.optional : india ? t.placeIndia : t.optional} name="place" wide>
+      <Field label={t.place} hint={fromList ? t.required : india ? t.placeIndia : t.required} name="place" wide>
         <span style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
           {fromList ? (
             <select name="place_pick" value={pick} onChange={(e) => setPick(e.target.value)} style={{ flex: "1 1 auto", minWidth: 0 }}>

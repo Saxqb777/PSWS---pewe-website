@@ -21,12 +21,14 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
   const phone = normalPhone(data.get("phone"));
   if (!forElse && !phone) errors.phone = t.ePhone;
   if (forElse && String(data.get("phone") ?? "").trim() && !phone) errors.phone = t.ePhoneBad;
-  // where they live, all of it optional: the country from the list, its state, the village or town
+  // where they live: the country from the list, its state (needed abroad), and the village or town (always)
   const picked = clean(data.get("country"), 60);
   if (picked && !isCountry(picked)) errors.country = t.eCountry;
   const country = picked && isCountry(picked) ? picked : null;
   const state = normalState(country, data.get("state"));
+  if (country && country !== "India" && !state) errors.state = t.eState;
   const place = clean(data.get("place"), 120);
+  if (!place) errors.place = t.eWhere;
   const by_name = forElse ? clean(data.get("by_name"), 80) : null;
   if (forElse && !by_name) errors.by_name = office ? "Who wrote in or came?" : t.eByName;
   const by_phone = forElse ? normalPhone(data.get("by_phone")) : null;
