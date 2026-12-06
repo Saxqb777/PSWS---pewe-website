@@ -67,6 +67,11 @@ export interface Enquiry extends EnquiryFields {
   /** when the person was told the decision, and by whom */
   told_at: string | null;
   told_by_name: string | null;
+  /** the first look before the committee: ok, needs_more or not_genuine, with its note; null when not checked */
+  check_verdict: string | null;
+  check_note: string | null;
+  /** held by the check: the committee was not told; the office sends it on or closes it */
+  held_at: string | null;
   /** the payment that settled it */
   voucher: { id: number; voucher_no: string; amount_paise: number } | null;
   /** other requests from the same mobile */
@@ -85,13 +90,17 @@ export const whereText = (e: { country: string | null; state: string | null; pla
 /** The number the office rings: the person's own, or the writer's. */
 export const ringNumber = (e: { phone: string | null; by_phone: string | null }) => e.phone ?? e.by_phone;
 
-/** Three from one number, or twelve from one address, in a day: the office has heard. */
+/** Requests a day from one person: from one number, or from one phone's browser. */
+export const DAILY_REQUESTS = 3;
+
+/** Three today (India time) from one number, or twelve from one internet address: the office has heard; come back tomorrow. */
 export async function tooMany(phone: string | null, ip: string | null): Promise<boolean> {
   const rows = await db()`
     SELECT count(*) FILTER (WHERE ${phone}::text IS NOT NULL AND (phone = ${phone} OR by_phone = ${phone})) AS by_phone,
            count(*) FILTER (WHERE ${ip}::text IS NOT NULL AND ip_hash = ${ip}) AS by_ip
-    FROM erp_enquiry WHERE created_at > now() - interval '1 day' AND source = 'website'`;
-  return num(rows[0].by_phone) >= 3 || num(rows[0].by_ip) >= 12;
+    FROM erp_enquiry
+    WHERE created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata') AND source = 'website'`;
+  return num(rows[0].by_phone) >= DAILY_REQUESTS || num(rows[0].by_ip) >= 12;
 }
 
 /** A new request. From the website (no one signed in), or typed in by someone in the office. */
@@ -99,19 +108,21 @@ export async function addEnquiry(
   f: EnquiryFields,
   ip: string | null,
   by: { source: "website" } | { source: "office"; user: User } = { source: "website" },
+  check: { verdict: string; note: string; hold: boolean } | null = null,
 ): Promise<number> {
   const createdBy = by.source === "office" ? by.user.id : null;
   const rows = await db()`
     INSERT INTO erp_enquiry (name, phone, country, state, place, by_name, by_phone, kind, details, pay_to, pay_account, pay_ifsc,
-                             asked_paise, lang, ip_hash, source, created_by)
+                             asked_paise, lang, ip_hash, source, created_by, check_verdict, check_note, held_at)
     VALUES (${f.name}, ${f.phone}, ${f.country}, ${f.state}, ${f.place}, ${f.by_name}, ${f.by_phone}, ${f.kind}, ${f.details}, ${f.pay_to},
-            ${f.pay_account}, ${f.pay_ifsc}, ${f.asked_paise}, ${f.lang}, ${ip}, ${by.source}, ${createdBy})
+            ${f.pay_account}, ${f.pay_ifsc}, ${f.asked_paise}, ${f.lang}, ${ip}, ${by.source}, ${createdBy},
+            ${check?.verdict ?? null}, ${check?.note ?? null}, ${check?.hold ? new Date().toISOString() : null}::timestamptz)
     RETURNING id`;
   const id = num(rows[0].id);
   if (by.source === "office") {
     await logChange(by.user.id, "added", "enquiry", id, `Request ${requestNo(id)}: ${KINDS[f.kind].en}${f.pay_to ? `, to be paid to ${f.pay_to}` : ""}`);
-  } else {
-    // the admins' phones: what kind, from where, never a name
+  } else if (!check?.hold) {
+    // the admins' phones: what kind, from where, never a name; a request the check held waits for the office instead
     tellAdmins({
       title: "A request for help from the website",
       body: `${KINDS[f.kind].en}${whereText(f) ? `, from ${whereText(f)}` : ""}. Someone to ring back.`,
@@ -128,7 +139,7 @@ export const requestNo = (id: number) => `Q-${String(id).padStart(4, "0")}`;
 const SELECT = `
   SELECT e.id, e.name, e.phone, e.country, e.state, e.place, e.by_name, e.by_phone, e.kind, e.details, e.pay_to, e.pay_account, e.pay_ifsc,
          e.asked_paise, e.approved_paise, e.status, e.source, e.created_at, e.called_at, e.call_note, e.decided_at,
-         e.decision_note, e.closed_at, e.close_note, e.lang, e.told_at,
+         e.decision_note, e.closed_at, e.close_note, e.lang, e.told_at, e.check_verdict, e.check_note, e.held_at,
          cu.name AS created_by_name, ku.name AS called_by_name, du.name AS decided_by_name, xu.name AS closed_by_name,
          tu.name AS told_by_name,
          (SELECT count(*) FROM erp_enquiry o WHERE o.id <> e.id AND coalesce(o.phone, o.by_phone) = coalesce(e.phone, e.by_phone)) AS asked_before,
@@ -155,14 +166,34 @@ const asEnquiry = (r: Record<string, unknown>) =>
       : null,
   }) as Enquiry;
 
-/** Open: waiting for a call or a decision, or approved and not yet paid. Closed: paid, done, or not approved. */
+/** Open: waiting for a call or a decision, or approved and not yet paid (not the ones the check held). Closed: paid, done, or not approved. */
 export async function listEnquiries(open: boolean): Promise<Enquiry[]> {
   const rows = await db().query(
-    `${SELECT} WHERE (e.status = ANY($1::text[])) = $2
+    `${SELECT} WHERE (e.status = ANY($1::text[])) = $2 AND ($2 = false OR e.held_at IS NULL)
      ORDER BY (e.status = 'waiting') DESC, e.created_at DESC LIMIT 300`,
     [OPEN_STATUSES, open],
   );
   return rows.map(asEnquiry);
+}
+
+/** The ones the check held: the committee was not told. Newest first. */
+export async function heldEnquiries(): Promise<Enquiry[]> {
+  const rows = await db().query(`${SELECT} WHERE e.held_at IS NOT NULL AND e.status = 'waiting' ORDER BY e.created_at DESC LIMIT 300`);
+  return rows.map(asEnquiry);
+}
+
+/** The office sends a held request on to the committee: it joins the open ones and the phones are told. */
+export async function releaseEnquiry(u: User, id: number) {
+  const rows = await db()`UPDATE erp_enquiry SET held_at = NULL WHERE id = ${id} AND held_at IS NOT NULL RETURNING kind, place, state, country`;
+  if (!rows[0]) return;
+  const r = rows[0] as { kind: Kind; place: string | null; state: string | null; country: string | null };
+  await logChange(u.id, "changed", "enquiry", id, `Request ${requestNo(id)} sent on to the committee after the check held it`);
+  tellAdmins({
+    title: "A request for help from the website",
+    body: `${KINDS[r.kind].en}${whereText(r) ? `, from ${whereText(r)}` : ""}. Someone to ring back.`,
+    url: "/erp/requests",
+    tag: `enquiry-${id}`,
+  }, u.id);
 }
 
 export async function getEnquiry(id: number): Promise<Enquiry | null> {
@@ -171,7 +202,12 @@ export async function getEnquiry(id: number): Promise<Enquiry | null> {
 }
 
 export async function openEnquiries(): Promise<number> {
-  const rows = await db()`SELECT count(*) AS n FROM erp_enquiry WHERE status = ANY(${OPEN_STATUSES}::text[])`;
+  const rows = await db()`SELECT count(*) AS n FROM erp_enquiry WHERE status = ANY(${OPEN_STATUSES}::text[]) AND held_at IS NULL`;
+  return num(rows[0].n);
+}
+
+export async function heldCount(): Promise<number> {
+  const rows = await db()`SELECT count(*) AS n FROM erp_enquiry WHERE held_at IS NOT NULL AND status = 'waiting'`;
   return num(rows[0].n);
 }
 

@@ -604,3 +604,7 @@ CREATE TABLE IF NOT EXISTS erp_setting (
   updated_at timestamptz NOT NULL DEFAULT now(),
   updated_by integer REFERENCES erp_user(id)
 );
+-- the check a request gets before the committee hears of it: its verdict and note; held ones wait for the office
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS check_verdict text;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS check_note    text;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS held_at       timestamptz;

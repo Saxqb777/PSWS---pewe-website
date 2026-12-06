@@ -91,7 +91,7 @@ const en = {
   eFile: "Choose a photo or a PDF.",
   eBig: "This file is too big (10 MB at most).",
   eCheck: "Please check the boxes marked in red.",
-  eMany: "The office already has your request from today and will ring you.",
+  eMany: "That is three requests from this number today. The office has them and will ring you. Please write again tomorrow.",
   eCountry: "Pick the country from the list.",
   other: "Other, type it",
   f0h: "Who it is for",
@@ -101,6 +101,9 @@ const en = {
   required: "Required",
   eWhere: "Where do they live? The village or town, please.",
   eState: "Which emirate, state or region?",
+  limitTitle: "That is three for today.",
+  limitLine: "You have sent three requests today. The office has them and will ring you. You can write again tomorrow.",
+  needMore: "Before it goes to the committee, please add a little more:",
 };
 
 export type RequestText = typeof en;
@@ -183,7 +186,7 @@ const hn: RequestText = {
   eFile: "Photo ya PDF chuniye.",
   eBig: "Yeh file bahut badi hai (zyada se zyada 10 MB).",
   eCheck: "Laal nishaan wale khaane dekhiye.",
-  eMany: "Aaj ki aapki request office ke paas pahunch gayi hai; office phone karega.",
+  eMany: "Is number se aaj teen request aa chuki hain. Office ke paas hain, office phone karega. Kal phir likhiye.",
   eCountry: "List se desh chuniye.",
   other: "Aur koi, likhiye",
   f0h: "Kiske liye",
@@ -193,6 +196,9 @@ const hn: RequestText = {
   required: "Zaroori",
   eWhere: "Woh kahan rehte hain? Gaon ya shehar likhiye.",
   eState: "Kaunsa emirate, rajya ya ilaaka?",
+  limitTitle: "Aaj ke teen ho gaye.",
+  limitLine: "Aapne aaj teen request bhej di hain. Office ke paas hain, office phone karega. Kal phir likh sakte hain.",
+  needMore: "Committee tak bhejne se pehle, thoda aur likhiye:",
 };
 
 const hi: RequestText = {
@@ -273,7 +279,7 @@ const hi: RequestText = {
   eFile: "फ़ोटो या PDF चुनिए।",
   eBig: "यह फ़ाइल बहुत बड़ी है (ज़्यादा से ज़्यादा 10 MB)।",
   eCheck: "लाल निशान वाले खाने देखिए।",
-  eMany: "आज की आपकी दरख़्वास्त दफ़्तर के पास पहुँच गई है; दफ़्तर फ़ोन करेगा।",
+  eMany: "इस नंबर से आज तीन दरख़्वास्तें आ चुकी हैं। दफ़्तर के पास हैं, दफ़्तर फ़ोन करेगा। कल फिर लिखिए।",
   eCountry: "सूची से देश चुनिए।",
   other: "और कोई, लिखिए",
   f0h: "किसके लिए",
@@ -283,6 +289,9 @@ const hi: RequestText = {
   required: "ज़रूरी",
   eWhere: "वे कहाँ रहते हैं? गाँव या शहर लिखिए।",
   eState: "कौन सा अमीरात, राज्य या इलाक़ा?",
+  limitTitle: "आज की तीन हो गईं।",
+  limitLine: "आपने आज तीन दरख़्वास्तें भेज दी हैं। दफ़्तर के पास हैं, दफ़्तर फ़ोन करेगा। कल फिर लिख सकते हैं।",
+  needMore: "कमेटी तक भेजने से पहले, थोड़ा और लिखिए:",
 };
 
 const mr: RequestText = {
@@ -363,7 +372,7 @@ const mr: RequestText = {
   eFile: "फोटो किंवा PDF निवडा.",
   eBig: "ही फाइल खूप मोठी आहे (जास्तीत जास्त 10 MB).",
   eCheck: "लाल खुणेचे रकाने तपासा.",
-  eMany: "आजची तुमची विनंती कार्यालयाकडे पोहोचली आहे; कार्यालय फोन करेल.",
+  eMany: "या नंबरवरून आज तीन विनंत्या आल्या आहेत. कार्यालयाकडे आहेत, कार्यालय फोन करेल. उद्या पुन्हा लिहा.",
   eCountry: "यादीतून देश निवडा.",
   other: "इतर, लिहा",
   f0h: "कोणासाठी",
@@ -373,6 +382,9 @@ const mr: RequestText = {
   required: "आवश्यक",
   eWhere: "ते कुठे राहतात? गाव किंवा शहर लिहा.",
   eState: "कोणते अमिरात, राज्य किंवा प्रदेश?",
+  limitTitle: "आजच्या तीन झाल्या.",
+  limitLine: "तुम्ही आज तीन विनंत्या पाठवल्या आहेत. कार्यालयाकडे आहेत, कार्यालय फोन करेल. उद्या पुन्हा लिहू शकता.",
+  needMore: "समितीकडे पाठवण्यापूर्वी, थोडे अधिक लिहा:",
 };
 
 const ur: RequestText = {
@@ -453,7 +465,7 @@ const ur: RequestText = {
   eFile: "تصویر یا PDF چنیے۔",
   eBig: "یہ فائل بہت بڑی ہے (زیادہ سے زیادہ 10 MB)۔",
   eCheck: "سرخ نشان والے خانے دیکھیے۔",
-  eMany: "آج کی آپ کی درخواست دفتر کے پاس پہنچ گئی ہے؛ دفتر فون کرے گا۔",
+  eMany: "اس نمبر سے آج تین درخواستیں آ چکی ہیں۔ دفتر کے پاس ہیں، دفتر فون کرے گا۔ کل پھر لکھیے۔",
   eCountry: "فہرست سے ملک چنیے۔",
   other: "اور کوئی، لکھیے",
   f0h: "کس کے لیے",
@@ -463,6 +475,9 @@ const ur: RequestText = {
   required: "ضروری",
   eWhere: "وہ کہاں رہتے ہیں؟ گاؤں یا شہر لکھیے۔",
   eState: "کون سی امارت، ریاست یا علاقہ؟",
+  limitTitle: "آج کی تین ہو گئیں۔",
+  limitLine: "آپ نے آج تین درخواستیں بھیج دی ہیں۔ دفتر کے پاس ہیں، دفتر فون کرے گا۔ کل پھر لکھ سکتے ہیں۔",
+  needMore: "کمیٹی تک بھیجنے سے پہلے، تھوڑا اور لکھیے:",
 };
 
 export const TEXT: Record<Lang, RequestText> = { en, hn, hi, mr, ur };

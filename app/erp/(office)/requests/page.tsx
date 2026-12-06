@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
-import { ENQUIRY_STATUS, listEnquiries, requestNo, ringNumber, whereText, type Enquiry } from "@/lib/erp/enquiry";
+import { ENQUIRY_STATUS, heldCount, heldEnquiries, listEnquiries, requestNo, ringNumber, whereText, type Enquiry } from "@/lib/erp/enquiry";
 import { smsLink, waLink } from "@/components/site/contact-links";
 import { toldMessage } from "@/lib/request-text";
 import { enquiryPictures } from "@/lib/erp/files";
@@ -9,7 +9,7 @@ import { WHO_SEES, seesNames } from "@/lib/erp/privacy";
 import { AmountInput, Chips, ErpForm, Field, Submit } from "@/components/erp/form";
 import { Empty, PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { decideRequest, rangBack, requestDone, toldRequest } from "./actions";
+import { decideRequest, rangBack, releaseRequest, requestDone, toldRequest } from "./actions";
 
 export const metadata = { title: "Requests" };
 
@@ -21,10 +21,11 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const u = await requireUser();
   const sp = await searchParams;
   const closed = sp.show === "done";
+  const held = sp.show === "held";
   const sees = seesNames(u);
   const editor = canDo(u.role, "editor");
   const money = handlesMoney(u);
-  const list = await listEnquiries(!closed);
+  const [list, nHeld] = await Promise.all([held ? heldEnquiries() : listEnquiries(!closed), heldCount()]);
   const pictures = sees ? Object.fromEntries(await Promise.all(list.map(async (e) => [e.id, await enquiryPictures(e.id)] as const))) : {};
 
   return (
@@ -49,8 +50,11 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
       )}
 
       <nav className={styles.tabs} aria-label="Show">
-        <Link href="/erp/requests" aria-current={!closed ? "page" : undefined}>
+        <Link href="/erp/requests" aria-current={!closed && !held ? "page" : undefined}>
           Open
+        </Link>
+        <Link href="/erp/requests?show=held" aria-current={held ? "page" : undefined}>
+          Held by the check{nHeld ? ` (${nHeld})` : ""}
         </Link>
         <Link href="/erp/requests?show=done" aria-current={closed ? "page" : undefined}>
           Paid and done
@@ -58,7 +62,13 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
       </nav>
 
       {list.length === 0 ? (
-        <Empty>{closed ? "Nothing paid or closed yet." : "No request is open. New ones from the website appear here, and the admins' phones are told."}</Empty>
+        <Empty>
+          {closed
+            ? "Nothing paid or closed yet."
+            : held
+              ? "Nothing held. Requests the check is unsure of, or thinks are not real, wait here; the committee's phones are not told."
+              : "No request is open. New ones from the website appear here, and the admins' phones are told."}
+        </Empty>
       ) : (
         <div style={{ display: "grid", gap: 14 }}>
           {list.map((e) => (
@@ -103,6 +113,23 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 {e.asked_before > 0 && <span className={styles.tag}>asked {e.asked_before} time{e.asked_before === 1 ? "" : "s"} before</span>}
               </p>
               <p style={{ margin: "10px 0 0", whiteSpace: "pre-line" }}>{e.details}</p>
+              {e.check_note && (
+                <p className={styles.muted} style={{ margin: "8px 0 0" }}>
+                  <b>First look:</b> {e.check_verdict === "not_genuine" ? "does not look like a real request. " : e.check_verdict === "needs_more" ? "unclear what is needed. " : ""}
+                  {e.check_note}
+                </p>
+              )}
+              {held && editor && (
+                <div className={styles.actions} style={{ marginTop: 12, gap: 10, flexWrap: "wrap" }}>
+                  <ErpForm action={releaseRequest.bind(null, e.id)} className={styles.form}>
+                    <Submit>Send to the committee</Submit>
+                  </ErpForm>
+                  <ErpForm action={requestDone.bind(null, e.id)} className={styles.form}>
+                    <input type="hidden" name="note" value="Closed after the first look: not a real request." />
+                    <Submit quiet>Close it</Submit>
+                  </ErpForm>
+                </div>
+              )}
               {(e.pay_to || e.asked_paise) && (
                 <p style={{ margin: "10px 0 0" }}>
                   {e.pay_to && (
@@ -182,7 +209,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 </p>
               )}
 
-              {editor && e.status === "waiting" && (
+              {editor && e.status === "waiting" && !held && (
                 <>
                   <ErpForm action={rangBack.bind(null, e.id)} className={styles.form} resetOnDone>
                     <Field label="Rang back: what was heard" hint="Optional" name="note" wide>
@@ -222,7 +249,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                   )}
                 </div>
               )}
-              {editor && (e.status === "waiting" || e.status === "approved") && (
+              {editor && !held && (e.status === "waiting" || e.status === "approved") && (
                 <ErpForm action={requestDone.bind(null, e.id)} className={styles.form}>
                   <Field label="Done without a payment" hint="Helped another way, or nothing for PSWS to do" name="note" wide>
                     <input name="note" maxLength={300} autoComplete="off" />

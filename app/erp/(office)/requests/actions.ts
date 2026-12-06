@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/erp/auth";
-import { addEnquiry, closeEnquiry, decideEnquiry, markTold, noteCall } from "@/lib/erp/enquiry";
+import { addEnquiry, closeEnquiry, decideEnquiry, markTold, noteCall, releaseEnquiry } from "@/lib/erp/enquiry";
 import { clean, toPaise } from "@/lib/erp/labels";
 import { toId } from "@/lib/erp/form-state";
 import type { FormState } from "@/lib/erp/form-state";
@@ -49,6 +49,16 @@ export async function decideRequest(id: number, _: FormState, data: FormData): P
   if (problem) return { error: problem };
   fresh();
   return { done: approve ? "Approved." : "Noted." };
+}
+
+/** A request the check held: the office sends it on to the committee. */
+export async function releaseRequest(id: number): Promise<FormState> {
+  const u = await requireUser("editor");
+  const theId = toId(String(id));
+  if (!theId) return { error: "Which request?" };
+  await releaseEnquiry(u, theId);
+  fresh();
+  return { done: "Sent to the committee." };
 }
 
 export async function toldRequest(id: number): Promise<FormState> {
