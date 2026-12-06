@@ -8,7 +8,7 @@ import c from "@/components/site/calendar.module.css";
 
 export const metadata: Metadata = {
   title: "Calendar and holidays",
-  description: "Today's date with the Islamic date, Ramadan, and the bank and public holidays in Maharashtra and the Konkan, with useful links: Mahavitaran, 7/12, Kalnirnay.",
+  description: "Today's date with the Islamic date, Ramadan, and the bank and public holidays in Maharashtra and the Konkan, with useful links: Mahavitaran, Kalnirnay.",
 };
 export const dynamic = "force-dynamic";
 
@@ -44,7 +44,7 @@ export default function CalendarPage() {
                 The holidays
               </a>
               <a className={pewe.secondary} href="#links">
-                Mahavitaran, 7/12, Kalnirnay
+                Mahavitaran, Kalnirnay
               </a>
             </div>
           </div>
@@ -118,7 +118,7 @@ export default function CalendarPage() {
       <section id="links" className={pewe.section}>
         <div>
           <p className={pewe.eyebrow}>Useful links · Kaam ki links</p>
-          <h2 className={pewe.sectionTitle}>Light bill, 7/12, Kalnirnay.</h2>
+          <h2 className={pewe.sectionTitle}>Light bill, Kalnirnay, bank holidays.</h2>
           <p className={c.note}>Each opens the official site in a new tab.</p>
           <UsefulLinks />
         </div>

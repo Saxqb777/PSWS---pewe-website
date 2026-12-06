@@ -16,7 +16,7 @@ export const POST_KINDS = {
   seeking: { en: "Looking for work", hi: "Kaam dhoondh rahe hain", section: "jobs" },
   graduate: { en: "Graduated or passed", hi: "Degree, pass hue", section: "graduates" },
   sale: { en: "For sale", hi: "Bechna hai: aam, zameen…", section: "market" },
-  wanted: { en: "Wanted or need help", hi: "Chahiye, madad: 7/12…", section: "market" },
+  wanted: { en: "Wanted or need help", hi: "Chahiye, madad", section: "market" },
   directory: { en: "A number for the directory", hi: "Doctor, hospital, panchayat, dukaan", section: "directory" },
 } as const;
 export type PostKind = keyof typeof POST_KINDS;
@@ -40,7 +40,7 @@ export const DIRECTORY = {
   panchayat: "Gram panchayat",
   government: "Government office",
   business: "Business or shop",
-  service: "Service (7/12, electrician, driver…)",
+  service: "Service (electrician, plumber, driver…)",
   other: "Other",
 } as const;
 export type DirectoryKind = keyof typeof DIRECTORY;
@@ -66,7 +66,7 @@ export const KIND_BOXES: Record<PostKind, { title: string; titleHint: string; da
   seeking: { title: "Your name", titleHint: "The person looking for work", field: "What work", fieldNeeded: true },
   graduate: { title: "Name and what was passed", titleHint: "Name, degree, and the college", field: "Became", fieldNeeded: true },
   sale: { title: "What is for sale", titleHint: "Mangoes, land, a vehicle…" },
-  wanted: { title: "What is needed", titleHint: "7/12 work, a tenant, a driver…" },
+  wanted: { title: "What is needed", titleHint: "A tenant, a driver, a carpenter…" },
   directory: { title: "Name", titleHint: "The doctor, the hospital, the office or the shop", field: "What it is", fieldNeeded: true, contactNeeded: true },
 };
 

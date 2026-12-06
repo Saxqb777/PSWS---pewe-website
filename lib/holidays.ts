@@ -96,7 +96,6 @@ export function holidayDate(iso: string, long = false): string {
 export const USEFUL_LINKS: { name: string; line: string; href: string }[] = [
   { name: "Mahavitaran: pay the light bill", line: "Pay or see your electricity bill (MSEDCL)", href: "https://wss.mahadiscom.in/wss/wss" },
   { name: "Mahavitaran", line: "New connection, complaints, power-cut numbers", href: "https://www.mahadiscom.in/" },
-  { name: "7/12 and 8A utara", line: "See the land record on Mahabhumi, the government site. The official app is linked there", href: "https://bhulekh.mahabhumi.gov.in/" },
   { name: "Kalnirnay", line: "The Marathi calendar: tithi, festivals and more", href: "https://www.kalnirnay.com/" },
   { name: "Bank holidays (RBI)", line: "The official list for Mumbai and Maharashtra", href: RBI_HOLIDAYS_URL },
 ];

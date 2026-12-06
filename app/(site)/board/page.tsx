@@ -207,7 +207,7 @@ export default async function BoardPage() {
                 ? "Work going, and people looking for it."
                 : x.id === "graduates"
                   ? "Pewe's graduates."
-                  : "Mangoes, land, 7/12 work and more."}
+                  : "Mangoes, land, and what people need."}
             </h2>
             {x.id === "jobs" && (
               <p className={pewe.text}>

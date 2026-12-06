@@ -1,7 +1,7 @@
 import { USEFUL_LINKS } from "@/lib/holidays";
 import b from "./board.module.css";
 
-/** Mahavitaran, 7/12, Kalnirnay and the RBI holiday list: each opens its own official site. */
+/** Mahavitaran, Kalnirnay and the RBI holiday list: each opens its own official site. */
 export function UsefulLinks() {
   return (
     <ul className={b.papers}>

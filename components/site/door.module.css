@@ -185,6 +185,17 @@
   color: var(--ink-3);
 }
 
+/* the line every request page carries: help only after the committee's approval */
+.approval {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper-2);
+  border-left: 3px solid var(--laterite);
+}
+
 .small {
   margin: 20px 0 0;
   font-family: var(--mono);

@@ -114,7 +114,7 @@ export default async function NewsPage() {
       <section id="links" className={pewe.section}>
         <div>
           <p className={pewe.eyebrow}>Useful links · Kaam ki links</p>
-          <h2 className={pewe.sectionTitle}>Light bill, 7/12, Kalnirnay.</h2>
+          <h2 className={pewe.sectionTitle}>Light bill, Kalnirnay, bank holidays.</h2>
           <UsefulLinks />
           <a className={p.more} href="/calendar">
             Calendar and holidays →

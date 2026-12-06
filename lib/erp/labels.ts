@@ -175,7 +175,7 @@ export const KINDS = {
   medical: { en: "Medical", hi: "Ilaaj" },
   stipend: { en: "Monthly Stipend", hi: "Maheena" },
   education: { en: "Education", hi: "Padhai, hunar ke course" },
-  livelihood: { en: "Livelihood", hi: "Rozgaar: jaal, thela, auzaar" },
+  livelihood: { en: "Small business / livelihood", hi: "Chhota business, rozgaar: jaal, thela, auzaar" },
   emergency: { en: "Emergency", hi: "Aafat" },
   other: { en: "Other", hi: "Baaki" },
 } satisfies Labelled<string>;

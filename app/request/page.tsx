@@ -56,6 +56,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
             <p className={d.banner}>
               <b>{t.received}</b> {t.receivedLine}
             </p>
+            <p className={d.small}>{t.approval}</p>
             <p className={d.small}>
               {t.urgent} <ContactLines contacts={contacts} text={hello} />
             </p>
@@ -79,6 +80,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
         ) : (
           <>
             {langs}
+            <p className={d.approval}>{t.approval}</p>
             <RequestForm lang={lang} />
           </>
         )

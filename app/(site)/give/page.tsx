@@ -138,7 +138,7 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
               </li>
               <li>
                 <span>
-                  <b>The Zakat Committee decides</b> on the need and the bill. The committee sees a code, not a name: only
+                  <b>The Zakat Committee decides</b> on the need and the bill, after genuine verification. All help is subject to its approval. The committee sees a code, not a name: only
                   the Accountant and the Head of the Zakat Committee know who the family is.
                 </span>
               </li>
