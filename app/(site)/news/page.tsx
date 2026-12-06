@@ -24,7 +24,7 @@ const PAPERS: { name: string; lang: string; site: string; epaper?: string }[] = 
   { name: "Navakal", lang: "Marathi · Mumbai", site: "https://navakal.in/", epaper: "https://epaper.navakal.in/" },
   { name: "Navbharat", lang: "Hindi · Mumbai", site: "https://navbharatlive.com/", epaper: "https://epaper.navbharatlive.com/" },
   { name: "Navbharat Times", lang: "Hindi · India", site: "https://navbharattimes.indiatimes.com/", epaper: "https://epaper.navbharattimes.com/" },
-  { name: "Times of India", lang: "English · India", site: "https://timesofindia.indiatimes.com/" },
+  { name: "Times of India", lang: "English · Mumbai", site: "https://timesofindia.indiatimes.com/", epaper: "https://epaper.indiatimes.com/timesepaper/publication-the-times-of-india,city-mumbai.cms" },
 ];
 
 /** News: Pewe's own, from the board, then the papers. */
