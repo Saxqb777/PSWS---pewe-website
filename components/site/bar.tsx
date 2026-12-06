@@ -21,6 +21,7 @@ const NAV = [
   { href: "/give", label: "Zakat & Donation" },
   { href: "/board", label: "Pewe board" },
   { href: "/news", label: "News" },
+  { href: "/calendar", label: "Calendar and holidays" },
   { href: "/#latest", label: "Notices" },
   { href: "/about", label: "Who we are" },
   { href: "/works", label: "Our work" },
@@ -28,8 +29,8 @@ const NAV = [
   { href: "/members", label: "Members" },
 ];
 
-/** Links the bar already has as buttons (Ask for help, Donate), or the front page shows: left out of the row, kept in the Menu. */
-const BUTTONED = ["/request", "/give", "/#latest", "#latest"];
+/** Links the bar already has as buttons (Ask for help, Donate), or the front page shows (Notices, the date): left out of the row, kept in the Menu. */
+const BUTTONED = ["/request", "/give", "/#latest", "#latest", "/calendar"];
 
 export function pageIndex(pathname: string): number {
   return PAGES.findIndex((x) => pathname === x.href || pathname.startsWith(x.href + "/"));

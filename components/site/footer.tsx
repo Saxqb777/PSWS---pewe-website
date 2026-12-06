@@ -40,6 +40,7 @@ export function SiteFooter() {
             <a href="/board">The Pewe board</a>
             <a href="/board/send">Send a post</a>
             <a href="/news">News and the papers</a>
+            <a href="/calendar">Calendar and holidays</a>
           </div>
           <div>
             <p className={pewe.footerHead}>

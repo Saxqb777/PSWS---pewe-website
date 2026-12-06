@@ -1,0 +1,111 @@
+/* The calendar page: today on the plate, then the holidays month by month. */
+
+.today {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.1;
+}
+
+.hijri {
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.next {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next li {
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.next b {
+  display: block;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px 28px;
+  margin: 26px 0 0;
+}
+
+.month {
+  min-width: 0;
+}
+
+.monthName {
+  margin: 0 0 4px;
+  padding-bottom: 6px;
+  font-family: var(--serif);
+  font-size: 22px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7.2em 1fr;
+  gap: 4px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+
+.day {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.sat {
+  color: var(--ink-2);
+}
+
+.past {
+  opacity: 0.45;
+}
+
+.soon {
+  background: var(--paper-2);
+  box-shadow: -8px 0 0 var(--paper-2), 8px 0 0 var(--paper-2);
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--laterite);
+  border: 1px solid var(--laterite);
+  white-space: nowrap;
+}
+
+.note {
+  margin: 14px 0 0;
+  max-width: 46em;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.note a {
+  color: var(--ink);
+}

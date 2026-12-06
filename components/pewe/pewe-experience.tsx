@@ -9,6 +9,7 @@ import { SOCIETY } from "@/lib/site";
 import type { PeweEngine, ClockInfo } from "./engine/engine";
 import { CARD_ORDER, PLACES, PLACE_BY_ID, type PlaceId } from "./places";
 import { BUS_TIMES, NOTICES, THREE_HEADS, nextBuses } from "./content";
+import { holidayDate, nextHolidays, todayInPewe } from "@/lib/holidays";
 import { ToFill } from "./to-fill";
 import { Seal } from "@/components/seal";
 import styles from "./pewe.module.css";
@@ -16,6 +17,15 @@ import styles from "./pewe.module.css";
 type Phase = "loading" | "lite" | "intro" | "explore" | "tour" | "fallback";
 
 
+
+/** When banks next shut, for the strip: "Fri 25 Dec" and "Christmas · banks shut", or today. */
+function holidayPill(): { when: string; what: string } | null {
+  const today = todayInPewe();
+  const { bank } = nextHolidays(today);
+  if (!bank) return null;
+  const when = bank.date === today ? "Today" : holidayDate(bank.date).replace(/ \d{4}$/, "");
+  return { when, what: bank.saturday ? "banks shut" : `${bank.name} · holiday` };
+}
 /** Today's date in Pewe, as "Sunday, 6 December 2026" (short: "Sun 6 Dec"), whatever the phone's own time zone. */
 function dateInPewe(now = new Date(), short = false): string {
   const w = short ? "short" : "long";
@@ -43,6 +53,7 @@ const NAV = [
   { href: "/give", label: "Zakat & Donation" },
   { href: "/board", label: "Pewe board" },
   { href: "/news", label: "News" },
+  { href: "/calendar", label: "Calendar and holidays" },
   { href: "#latest", label: "Notices" },
   { href: "/about", label: "Who we are" },
   { href: "/works", label: "Our work" },
@@ -132,7 +143,7 @@ export function PeweExperience({
   const [clock, setClock] = useState<ClockInfo | null>(null);
   const [timeOpen, setTimeOpen] = useState(false);
   // today in Pewe, for the strip under the village and the clock card: worked out here, refreshed each minute
-  const [today, setToday] = useState<{ date: string; short: string; hijri: string; namaz: string; bus: string[]; ramadan: string } | null>(null);
+  const [today, setToday] = useState<{ date: string; short: string; hijri: string; namaz: string; bus: string[]; ramadan: string; holiday: { when: string; what: string } | null } | null>(null);
   useEffect(() => {
     const tick = () => {
       const t = namazTimes();
@@ -147,6 +158,7 @@ export function PeweExperience({
         namaz: `${next.name} ${next.at}`,
         bus: buses.map((b) => `${b.to} ${b.time}${b.tomorrow ? ", tomorrow" : ""}`),
         ramadan: r.day ? `Day ${r.day} · Iftar ${t.maghrib}` : r.daysToGo !== null ? `In ${r.daysToGo} days` : "",
+        holiday: holidayPill(),
       });
     };
     tick();
@@ -414,7 +426,7 @@ export function PeweExperience({
         </a>
         <nav className={styles.nav} aria-label="Pages">
           {/* Ask for help and Donate are buttons beside it; the rest of the list stays in the Menu */}
-          {NAV.filter((n) => n.href !== "/request" && n.href !== "/give" && n.href !== "#latest").map((n) => (
+          {NAV.filter((n) => !["/request", "/give", "#latest", "/calendar"].includes(n.href)).map((n) => (
             <a key={n.href} className={styles.navItem} href={n.href}>
               {n.label}
             </a>
@@ -664,10 +676,10 @@ export function PeweExperience({
               </p>
             )}
             {today && (
-              <p className={styles.todayDate}>
+              <a className={styles.todayDate} href="/calendar" title="Calendar and holidays">
                 <b>{today.date}</b>
                 <span>{today.hijri}</span>
-              </p>
+              </a>
             )}
             <nav className={styles.todayStrip} aria-label="Pewe today">
               <a className={styles.todayPill} href="#today">
@@ -696,6 +708,12 @@ export function PeweExperience({
                 <b>Map</b>
                 <span>find Pewe</span>
               </a>
+              {today?.holiday && (
+                <a className={styles.todayPill} href="/calendar">
+                  <b>{today.holiday.when}</b>
+                  <span>{today.holiday.what}</span>
+                </a>
+              )}
               <a className={styles.todayPill} href="/board">
                 <b>Pewe board</b>
                 <span>{board?.up ? `${board.up} up now` : "send a post"}</span>
@@ -984,6 +1002,7 @@ export function PeweExperience({
               <a href="/board">The Pewe board</a>
               <a href="/board/send">Send a post</a>
               <a href="/news">News and the papers</a>
+              <a href="/calendar">Calendar and holidays</a>
             </div>
             <div>
               <p className={styles.footerHead}>

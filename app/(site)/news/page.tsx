@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { latestPosts } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
 import { PostCard } from "@/components/site/board-post";
+import { UsefulLinks } from "@/components/site/useful-links";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import b from "@/components/site/board.module.css";
@@ -107,6 +108,17 @@ export default async function NewsPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section id="links" className={pewe.section}>
+        <div>
+          <p className={pewe.eyebrow}>Useful links · Kaam ki links</p>
+          <h2 className={pewe.sectionTitle}>Light bill, 7/12, Kalnirnay.</h2>
+          <UsefulLinks />
+          <a className={p.more} href="/calendar">
+            Calendar and holidays →
+          </a>
         </div>
       </section>
     </>
