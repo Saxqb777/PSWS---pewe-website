@@ -38,17 +38,35 @@ export const SECTIONS = {
 } as const;
 export type Section = keyof typeof SECTIONS;
 
-/** What a directory number is for. */
+/** What a directory number is for, in the order the Pewe numbers page shows them. */
 export const DIRECTORY = {
-  doctor: "Doctor or clinic",
-  hospital: "Hospital",
-  panchayat: "Gram panchayat",
+  panchayat: "Gram Panchayat",
+  police: "Police Patil",
   government: "Government office",
-  business: "Business or shop",
-  service: "Service (electrician, plumber, driver…)",
+  post: "Post office",
+  doctor: "Doctor",
+  hospital: "Hospital or clinic",
+  electricity: "Electricity (MSEDCL)",
+  bus: "ST bus depot",
+  transport: "Transport",
+  electrician: "Electrician",
+  plumber: "Plumber",
+  carpenter: "Carpenter",
+  mason: "Mason",
+  mechanic: "Mechanic",
+  internet: "Wi-Fi and cable",
+  business: "Shop or business",
+  service: "Other service",
   other: "Other",
 } as const;
 export type DirectoryKind = keyof typeof DIRECTORY;
+
+/** The Pewe numbers page, in groups; each kind of number sits in one. */
+export const NUMBER_GROUPS: { id: string; en: string; kinds: DirectoryKind[] }[] = [
+  { id: "village", en: "Village office and health", kinds: ["panchayat", "police", "government", "post", "doctor", "hospital", "electricity"] },
+  { id: "travel", en: "Travel", kinds: ["bus", "transport"] },
+  { id: "services", en: "Services and shops", kinds: ["electrician", "plumber", "carpenter", "mason", "mechanic", "internet", "business", "service", "other"] },
+];
 
 /** What a graduate became; doctors are counted on the board. */
 export const DEGREES = {
@@ -65,21 +83,24 @@ export type Degree = keyof typeof DEGREES;
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 
 /** The words of each kind's boxes: the headline and what the date and the field mean. */
-export const KIND_BOXES: Record<PostKind, { title: string; titleHint: string; date?: string; dateNeeded?: boolean; field?: string; fieldNeeded?: boolean; contactNeeded?: boolean }> = {
-  marriage: { title: "Names of the bride and groom", titleHint: "As on the wedding card", date: "Marriage date", dateNeeded: true },
-  death: { title: "Who has passed away", titleHint: "Name, and whose father, mother, son…", date: "Date", field: "Janaza: where and when" },
-  function: { title: "What is it", titleHint: "A function, a jalsa, a meeting", date: "Date", dateNeeded: true, field: "Where" },
-  news: { title: "Headline", titleHint: "One line" },
-  vacancy: { title: "What job", titleHint: "The post, and where", field: "Company or place" },
+export const KIND_BOXES: Record<
+  PostKind,
+  { title: string; titleHint: string; date?: string; dateNeeded?: boolean; field?: string; fieldNeeded?: boolean; contactNeeded?: boolean; file?: string }
+> = {
+  marriage: { title: "Names of the bride and groom", titleHint: "As on the wedding card", date: "Marriage date", dateNeeded: true, field: "Hall or place", file: "The wedding card" },
+  death: { title: "Who has passed away", titleHint: "Name, and whose father, mother, son…", date: "Date", field: "Funeral (janaza): where and when" },
+  function: { title: "What is it", titleHint: "A function, a jalsa, a meeting", date: "Date", dateNeeded: true, field: "Where", file: "The invitation or a poster" },
+  news: { title: "Headline", titleHint: "One line", file: "A photo" },
+  vacancy: { title: "What job", titleHint: "The post, and where", field: "Company or place", file: "The job notice" },
   seeking: { title: "Your name", titleHint: "The person looking for work", field: "What work", fieldNeeded: true },
-  graduate: { title: "Name and what was passed", titleHint: "Name, degree, and the college", field: "Became", fieldNeeded: true },
-  sale: { title: "What is for sale", titleHint: "Mangoes, land, a vehicle…" },
-  wanted: { title: "What is needed", titleHint: "A tenant, a driver, a carpenter…" },
-  directory: { title: "Name", titleHint: "The doctor, the hospital, the office or the shop", field: "What it is", fieldNeeded: true, contactNeeded: true },
-  lost: { title: "What was lost or found", titleHint: "A phone, papers, a bag, an animal…", date: "When", field: "Where" },
-  scheme: { title: "Which scheme or scholarship", titleHint: "Its name, and who can apply", date: "Last date to apply", field: "Where to apply" },
+  graduate: { title: "Name and what was passed", titleHint: "Name, degree, and the college", field: "Became", fieldNeeded: true, file: "A photo" },
+  sale: { title: "What is for sale", titleHint: "Mangoes, land, a vehicle…", file: "A photo" },
+  wanted: { title: "What is needed", titleHint: "A tenant, a driver, a carpenter…", file: "A photo" },
+  directory: { title: "Name", titleHint: "The person, the office or the shop", field: "What it is", fieldNeeded: true, contactNeeded: true },
+  lost: { title: "What was lost or found", titleHint: "A phone, papers, a bag, an animal…", date: "When", field: "Where", file: "A photo" },
+  scheme: { title: "Which scheme or scholarship", titleHint: "Its name, and who can apply", date: "Last date to apply", field: "Where to apply", file: "The notice or the form" },
   blood: { title: "Donor's name", titleHint: "The person ready to give blood", field: "Blood group", fieldNeeded: true },
-  tournament: { title: "Which tournament or match", titleHint: "Cricket, football, kabaddi; who is playing", date: "Date", dateNeeded: true, field: "Ground" },
+  tournament: { title: "Which tournament or match", titleHint: "Cricket, football, kabaddi; who is playing", date: "Date", dateNeeded: true, field: "Ground", file: "The poster" },
 };
 
 /** How long a post stays up, in days after it goes up (or after its date): none stays for good. */

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { livePosts, marriageDates, yearCounts, type Post } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
-import { DIRECTORY, POST_KINDS, SECTIONS, boardDate, type Section } from "@/lib/board";
-import { ContactLines } from "@/components/site/contact-links";
-import { PostCard, postContact } from "@/components/site/board-post";
+import { POST_KINDS, SECTIONS, boardDate, type Section } from "@/lib/board";
+import { PostCard } from "@/components/site/board-post";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import b from "@/components/site/board.module.css";
@@ -46,6 +45,13 @@ function MarriageCalendar({ taken }: { taken: { date: string; title: string }[] 
             {Array.from({ length: days }, (_, i) => {
               const iso = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), i + 1)).toISOString().slice(0, 10);
               const who = takenOn.get(iso);
+              // a free day from today on: tap it to put up a marriage on that date
+              if (!who && iso >= today)
+                return (
+                  <a key={iso} className={`${b.day} ${b.free}`} href={`/board/send?kind=marriage&date=${iso}`} aria-label={`${boardDate(iso)}: free, put up a marriage`}>
+                    {i + 1}
+                  </a>
+                );
               return (
                 <span
                   key={iso}
@@ -182,9 +188,14 @@ export default async function BoardPage() {
           </p>
           <h2 className={pewe.sectionTitle}>Marriage dates</h2>
           <p className={pewe.text}>
-            Planning a marriage? Send it to the notice board and the date is kept for you. Only one marriage is put up
-            for each day, so dates do not clash. Dates in red are already taken.
+            Tap a free date to put up a marriage. Red dates are already taken: only one marriage is put up for each
+            day, so dates do not clash.
           </p>
+          <div className={p.headActions}>
+            <a className={pewe.primary} href="/board/send?kind=marriage">
+              Put up a marriage
+            </a>
+          </div>
           <MarriageCalendar taken={taken} />
           {taken.length > 0 && (
             <ul className={b.takenList}>
@@ -239,32 +250,18 @@ export default async function BoardPage() {
             {SECTIONS.directory.en} · {SECTIONS.directory.hi}
           </p>
           <h2 className={pewe.sectionTitle}>Useful numbers</h2>
-          {numbers.length ? (
-            <ul className={b.dir}>
-              {(Object.keys(DIRECTORY) as (keyof typeof DIRECTORY)[])
-                .filter((k) => numbers.some((n) => n.field === k))
-                .map((k) => (
-                  <li key={k}>
-                    <p className={b.dirGroup}>{DIRECTORY[k]}</p>
-                    {numbers
-                      .filter((n) => n.field === k)
-                      .map((n) => (
-                        <div key={n.id} className={b.dirRow}>
-                          <span className={b.dirName}>
-                            {n.title}
-                            {(n.place || n.body) && <span className={b.dirPlace}>{[n.place, n.body].filter(Boolean).join(" · ")}</span>}
-                          </span>
-                          <span className={b.dirNumber}>
-                            {n.contact ? <ContactLines contacts={[postContact(n.contact)]} /> : "Ask the office"}
-                          </span>
-                        </div>
-                      ))}
-                  </li>
-                ))}
-            </ul>
-          ) : (
-            <Empty what="a number" />
-          )}
+          <p className={pewe.text}>
+            {numbers.length ? `All ${numbers.length} of Pewe's numbers are on one page,` : "Pewe's numbers are on one page,"} each with a
+            Call and a WhatsApp button: the Gram Panchayat, the doctor, electricity, the bus depot, transport and services.
+          </p>
+          <div className={p.headActions}>
+            <a className={pewe.primary} href="/numbers">
+              Open Pewe numbers
+            </a>
+            <a className={pewe.secondary} href="/board/send?kind=directory">
+              Send a number
+            </a>
+          </div>
         </div>
       </section>
     </>

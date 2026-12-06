@@ -37,14 +37,18 @@ export interface Post extends PostFields {
   decision_note: string | null;
   ends_on: string | null;
   cv: number | null;
+  /** a photo or a PDF sent with the post: shown on it once it is up */
+  file: { id: number; pdf: boolean } | null;
 }
 
 const COLS = `
   p.id, p.kind, p.title, p.body, to_char(p.event_on, 'YYYY-MM-DD') AS event_on, p.field, p.place, p.contact, p.name, p.phone,
   p.status, p.source, p.created_at, p.decided_at, du.name AS decided_by_name, p.decision_note,
   to_char(p.ends_on, 'YYYY-MM-DD') AS ends_on,
-  (SELECT f.id FROM erp_file f WHERE f.post_id = p.id AND f.removed_at IS NULL ORDER BY f.id LIMIT 1) AS cv`;
-const FROM = `FROM erp_post p LEFT JOIN erp_user du ON du.id = p.decided_by`;
+  (SELECT f.id FROM erp_file f WHERE f.post_id = p.id AND f.kind = 'cv' AND f.removed_at IS NULL ORDER BY f.id LIMIT 1) AS cv,
+  pf.id AS file_id, pf.mime AS file_mime`;
+const FROM = `FROM erp_post p LEFT JOIN erp_user du ON du.id = p.decided_by
+  LEFT JOIN LATERAL (SELECT f.id, f.mime FROM erp_file f WHERE f.post_id = p.id AND f.kind = 'post' AND f.removed_at IS NULL ORDER BY f.id LIMIT 1) pf ON true`;
 
 /** Today in Pewe, as a date the database compares with. */
 const TODAY = `(now() AT TIME ZONE 'Asia/Kolkata')::date`;
@@ -68,6 +72,7 @@ const toPost = (r: Record<string, unknown>): Post => ({
   decision_note: (r.decision_note as string) ?? null,
   ends_on: (r.ends_on as string) ?? null,
   cv: r.cv == null ? null : num(r.cv),
+  file: r.file_id == null ? null : { id: num(r.file_id), pdf: r.file_mime === "application/pdf" },
 });
 
 /** The day a post comes down, worked out when it goes up: null stays for good. */
@@ -107,6 +112,24 @@ export async function postedTooMuch(ip: string | null): Promise<boolean> {
     SELECT count(*) AS n FROM erp_post WHERE source = 'website' AND ip_hash = ${ip}
       AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata')`;
   return num(rows[0].n) >= 10;
+}
+
+/** A photo or a PDF with a post (a wedding card, a poster, a photo of what is for sale): shown on the post once it is up. */
+export async function keepPostFile(file: FormDataEntryValue | null, postId: number, by: User | null): Promise<string | null> {
+  const saved = await keepPicture(file, "post", by?.id ?? null, { postId });
+  return saved && "error" in saved ? saved.error : null;
+}
+
+/** A post's photo or PDF for anyone to see, only while the post is up on the board. */
+export async function publicPostFile(id: number): Promise<{ mime: string; bytes: Buffer } | null> {
+  const rows = await db()`
+    SELECT f.mime, f.bytes FROM erp_file f JOIN erp_post p ON p.id = f.post_id
+     WHERE f.id = ${id} AND f.kind = 'post' AND f.removed_at IS NULL
+       AND p.status = 'live' AND (p.ends_on IS NULL OR p.ends_on >= (now() AT TIME ZONE 'Asia/Kolkata')::date)`;
+  if (!rows[0]) return null;
+  const raw = rows[0].bytes as Buffer | Uint8Array | string;
+  const bytes = typeof raw === "string" ? Buffer.from(raw.replace(/^\\x/, ""), "hex") : Buffer.from(raw);
+  return { mime: String(rows[0].mime), bytes };
 }
 
 /** A CV with "looking for work": kept with the post, seen only by the office. */

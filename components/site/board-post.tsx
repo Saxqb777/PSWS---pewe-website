@@ -15,7 +15,8 @@ export function fieldText(p: Pick<Post, "kind" | "field">): string | null {
   if (!p.field) return null;
   if (p.kind === "graduate") return DEGREES[p.field as keyof typeof DEGREES] ?? p.field;
   if (p.kind === "directory") return DIRECTORY[p.field as keyof typeof DIRECTORY] ?? p.field;
-  if (p.kind === "death") return `Janaza: ${p.field}`;
+  if (p.kind === "death") return `Funeral (janaza): ${p.field}`;
+  if (p.kind === "marriage") return `Where: ${p.field}`;
   if (p.kind === "function" || p.kind === "lost") return `Where: ${p.field}`;
   if (p.kind === "tournament") return `Ground: ${p.field}`;
   if (p.kind === "scheme") return `Apply: ${p.field}`;
@@ -59,6 +60,17 @@ export function PostCard({ p, office }: { p: Post; office: Contact[] }) {
       )}
       {field && <p className={b.field}>{field}</p>}
       {p.body && <p className={b.body}>{p.body}</p>}
+      {p.file &&
+        (p.file.pdf ? (
+          <a className={b.pdf} href={`/board/file/${p.file.id}`} target="_blank" rel="noopener noreferrer">
+            Open the PDF
+          </a>
+        ) : (
+          <a className={b.photo} href={`/board/file/${p.file.id}`} target="_blank" rel="noopener noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/board/file/${p.file.id}`} alt={`With the post: ${p.title}`} loading="lazy" />
+          </a>
+        ))}
       <p className={b.foot}>
         {p.contact ? (
           <ContactLines contacts={[postContact(p.contact)]} text={hello} />

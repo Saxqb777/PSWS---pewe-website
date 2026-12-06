@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { marriageDates } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
 import { BoardForm } from "@/components/site/board-form";
+import { isPostKind } from "@/lib/board";
 import { ContactLines, SALAM } from "@/components/site/contact-links";
 import { sendPost } from "../actions";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -16,9 +17,13 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** Anyone sends a post to the Pewe board, with no login; one of the committee puts it up. */
-export default async function SendPostPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
-  const sent = (await searchParams).sent === "1";
+export default async function SendPostPage({ searchParams }: { searchParams: Promise<{ sent?: string; kind?: string; date?: string }> }) {
+  const sp = await searchParams;
+  const sent = sp.sent === "1";
   const taken = sent ? [] : await marriageDates();
+  // from "Put up a marriage" or a free day on the board's calendar
+  const kind = isPostKind(sp.kind) ? sp.kind : undefined;
+  const date = kind && sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : undefined;
   return (
     <div className={d.door} style={{ minHeight: 0 }}>
     <section className={`${pewe.section} ${p.head} ${d.head}`}>
@@ -41,7 +46,7 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
               </p>
             </div>
           ) : (
-            <BoardForm action={sendPost} taken={taken} />
+            <BoardForm action={sendPost} taken={taken} initialKind={kind} initialDate={date} />
           )}
         </div>
         <div className={d.lead}>

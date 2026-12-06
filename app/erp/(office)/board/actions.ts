@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/erp/auth";
-import { addPost, decidePost, takeDownPost } from "@/lib/erp/board";
+import { addPost, decidePost, keepPostFile, takeDownPost } from "@/lib/erp/board";
+import { pictureBytes } from "@/lib/erp/files";
+import { MOST_PAPER } from "@/lib/erp/request-read";
+import { KIND_BOXES } from "@/lib/board";
 import { readPost } from "@/lib/erp/board-read";
 import { clean } from "@/lib/erp/labels";
 import { toId, type FormState } from "@/lib/erp/form-state";
@@ -39,8 +42,16 @@ export async function takeDownAction(id: number): Promise<FormState> {
 export async function addPostInOffice(_: FormState, data: FormData): Promise<FormState> {
   const u = await requireUser("editor");
   const { f, errors } = readPost(data, true);
+  const pic = KIND_BOXES[f.kind].file ? data.get("file") : null;
+  const hasPic = !!pic && typeof pic !== "string" && pic.size > 0;
+  if (hasPic && (pic as File).size > MOST_PAPER) errors.file = "This file is too big (10 MB at most).";
+  else if (hasPic) {
+    const checked = await pictureBytes(pic, { papers: true });
+    if (checked && "error" in checked) errors.file = checked.error;
+  }
   if (Object.keys(errors).length) return { errors };
-  await addPost(f, null, u);
+  const id = await addPost(f, null, u);
+  if (hasPic) await keepPostFile(pic, id, u);
   fresh();
   return { done: "It is up on the board." };
 }

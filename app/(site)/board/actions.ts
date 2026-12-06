@@ -4,10 +4,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ipHash } from "@/lib/erp/enquiry";
 import { MOST_PAPER } from "@/lib/erp/request-read";
-import { addPost, keepCv, marriageOn, postedTooMuch } from "@/lib/erp/board";
+import { addPost, keepCv, keepPostFile, marriageOn, postedTooMuch } from "@/lib/erp/board";
 import { pictureBytes } from "@/lib/erp/files";
 import { readPost } from "@/lib/erp/board-read";
-import { boardDate } from "@/lib/board";
+import { KIND_BOXES, boardDate } from "@/lib/board";
 import type { FormState } from "@/lib/erp/form-state";
 
 /**
@@ -28,6 +28,14 @@ export async function sendPost(_: FormState, data: FormData): Promise<FormState>
     const pic = await pictureBytes(cv, { papers: true });
     if (pic && "error" in pic) errors.cv = pic.error;
   }
+  // a photo or a PDF with the post: a wedding card, a poster, a photo of what is for sale
+  const pic = KIND_BOXES[f.kind].file ? data.get("file") : null;
+  const hasPic = !!pic && typeof pic !== "string" && pic.size > 0;
+  if (hasPic && (pic as File).size > MOST_PAPER) errors.file = "This file is too big (10 MB at most).";
+  else if (hasPic) {
+    const checked = await pictureBytes(pic, { papers: true });
+    if (checked && "error" in checked) errors.file = checked.error;
+  }
   if (f.kind === "marriage" && f.event_on && !errors.event_on) {
     const taken = await marriageOn(f.event_on);
     if (taken) errors.event_on = `${boardDate(f.event_on)} already has a marriage on the board (${taken}). Please pick another date, or talk to the office.`;
@@ -42,5 +50,6 @@ export async function sendPost(_: FormState, data: FormData): Promise<FormState>
     const bad = await keepCv(cv, id);
     if (bad) return { errors: { cv: bad } };
   }
+  if (hasPic) await keepPostFile(pic, id, null);
   redirect(done);
 }

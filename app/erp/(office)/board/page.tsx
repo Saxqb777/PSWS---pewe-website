@@ -67,6 +67,15 @@ async function PostBody({ p }: { p: Post }) {
             (only the committee sees it)
           </>
         )}
+        {p.file && (
+          <>
+            <br />
+            <a href={`/erp/file/${p.file.id}`} target="_blank" rel="noopener noreferrer">
+              {p.file.pdf ? "Open the PDF sent with it" : "Open the photo sent with it"}
+            </a>{" "}
+            (shown on the post once it is up)
+          </>
+        )}
       </p>
     </>
   );

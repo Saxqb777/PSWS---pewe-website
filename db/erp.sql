@@ -673,3 +673,10 @@ ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof',
 -- A Pewe tournament or match on the board, shown on the Cricket page too.
 ALTER TABLE erp_post DROP CONSTRAINT IF EXISTS erp_post_kind_check;
 ALTER TABLE erp_post ADD CONSTRAINT erp_post_kind_check CHECK (kind IN ('marriage', 'death', 'function', 'news', 'vacancy', 'seeking', 'graduate', 'sale', 'wanted', 'directory', 'lost', 'scheme', 'blood', 'tournament'));
+
+-- ---------------------------------------------------------------- a photo or a PDF on a board post
+-- A wedding card, a poster, a photo of what is for sale: kept with the post
+-- and shown on it once a committee member puts it up. A CV stays 'cv',
+-- seen only by the office.
+ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
+ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry', 'cv', 'paid', 'post'));

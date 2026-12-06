@@ -268,3 +268,49 @@
   color: var(--laterite);
   font-weight: 500;
 }
+
+/* the board form: what is being sent, when it came from a button, with a way to change it */
+.picked {
+  margin: 0 0 18px;
+  font-size: 18px;
+}
+
+.linkButton {
+  margin-inline-start: 8px;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  color: var(--laterite);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* a marriage date another marriage already has */
+.clash {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  font-weight: 500;
+  color: var(--paper);
+  background: var(--laterite);
+}
+
+/* the optional boxes, folded away */
+.extras {
+  margin: 6px 0 18px;
+  border: 1px solid var(--ink);
+}
+
+.extras summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.extrasBody {
+  padding: 4px 14px 2px;
+}

@@ -7,11 +7,9 @@
 
 import { SALAM } from "@/lib/site";
 
-export const LANGS = ["en", "hn", "hi", "mr", "ur"] as const;
-export type Lang = (typeof LANGS)[number];
-export const isLang = (x: unknown): x is Lang => typeof x === "string" && (LANGS as readonly string[]).includes(x);
-export const LANG_NAMES: Record<Lang, string> = { en: "English", hn: "Hinglish", hi: "हिन्दी", mr: "मराठी", ur: "اردو" };
-export const RTL: Record<Lang, boolean> = { en: false, hn: false, hi: false, mr: false, ur: true };
+import { LANGS, LANG_NAMES, RTL, isLang, type Lang } from "@/lib/lang";
+
+export { LANGS, LANG_NAMES, RTL, isLang, type Lang };
 
 const en = {
   eyebrow: "Ask for help",

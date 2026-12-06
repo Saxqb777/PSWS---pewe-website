@@ -24,6 +24,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   else if (f.kind === "enquiry") may = seesNames(u);
   // a CV sent with "looking for work" on the Pewe board: the committee in the office
   else if (f.kind === "cv") may = canDo(u.role, "editor");
+  // a photo or a PDF sent with a post, while the committee checks it
+  else if (f.kind === "post") may = canDo(u.role, "editor");
   // a payment screenshot sent with "I have paid" on the Donate page: the Accountant and the owner
   else if (f.kind === "paid") may = u.role === "accountant" || u.phone === OWNER_PHONE;
   else if (f.ask_id) {
