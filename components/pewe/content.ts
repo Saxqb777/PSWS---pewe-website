@@ -63,6 +63,19 @@ export function nextBus(minute: number): { time: string; to: string; tomorrow: b
   return next ? { ...next, tomorrow: false } : { ...PEWE_DEPARTURES[0], tomorrow: true };
 }
 
+/** The next bus out of Pewe to each town, one line each: Guhagar and Chiplun. */
+export function nextBuses(minute: number): { to: "Guhagar" | "Chiplun"; time: string; tomorrow: boolean }[] {
+  const at = (t: string) => {
+    const m = /^(\d+):(\d+) (am|pm)$/.exec(t)!;
+    return ((Number(m[1]) % 12) + (m[3] === "pm" ? 12 : 0)) * 60 + Number(m[2]);
+  };
+  return (["Guhagar", "Chiplun"] as const).map((to) => {
+    const runs = PEWE_DEPARTURES.filter((d) => d.to.startsWith(to));
+    const next = runs.find((d) => at(d.time) > minute);
+    return next ? { to, time: next.time, tomorrow: false } : { to, time: runs[0].time, tomorrow: true };
+  });
+}
+
 export const BUS_TIMES: { route: string; times: string }[] = [
   { route: "Pewe → Chiplun", times: "7:45 am" },
   { route: "Chiplun → Pewe", times: "4:00 pm, reaches Pewe 6:00 pm, then on to Pangari" },

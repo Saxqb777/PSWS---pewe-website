@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { DAILY_REQUESTS } from "@/lib/erp/enquiry";
-import { SENT_TODAY, todayCount } from "./limit";
+import { closedToday } from "@/lib/erp/enquiry";
 import { LANGS, LANG_NAMES, RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
 import { Door } from "@/components/site/door";
 import { RequestForm } from "@/components/site/request-form";
@@ -20,11 +18,13 @@ export const metadata: Metadata = {
 const HTML_LANG: Record<Lang, string> = { en: "en", hn: "hi-Latn", hi: "hi", mr: "mr", ur: "ur" };
 
 /** The request page: anyone in the village asks the office for help, with no login, in the language they read. */
-export default async function RequestPage({ searchParams }: { searchParams: Promise<{ sent?: string; lang?: string; limit?: string }> }) {
+export const dynamic = "force-dynamic";
+
+export default async function RequestPage({ searchParams }: { searchParams: Promise<{ sent?: string; lang?: string }> }) {
   const sp = await searchParams;
   const sent = sp.sent === "1";
-  // three today from this phone: the form gives way to "come back tomorrow"
-  const full = sp.limit === "1" || todayCount((await cookies()).get(SENT_TODAY)?.value) >= DAILY_REQUESTS;
+  // today's three have come in, from everyone together: the form gives way to "closed for today"
+  const full = !sent && (await closedToday());
   const lang: Lang = isLang(sp.lang) ? sp.lang : "en";
   const t = TEXT[lang];
   const contacts = officeContacts();

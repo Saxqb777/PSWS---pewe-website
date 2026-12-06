@@ -2,20 +2,20 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { DAILY_REQUESTS, addEnquiry, ipHash, tooMany } from "@/lib/erp/enquiry";
+import { addEnquiry, closedToday, ipHash, tooMany } from "@/lib/erp/enquiry";
 import { MOST_PAPER, keepPapers, readRequest } from "@/lib/erp/request-read";
 import { checkRequest } from "@/lib/erp/request-check";
 import type { FormState } from "@/lib/erp/form-state";
 import { TEXT, isLang, type Lang } from "@/lib/request-text";
-import { SENT_TODAY, istDay, todayCount } from "./limit";
+import { istDay, todayCount } from "./limit";
 
 /** How many times today the check has asked this phone for more: once, then the request goes to the office to look at. */
 const ASKED_TODAY = "psws_rq_asked";
 
 /**
  * A request for help, from anyone, with no login. Answers in the language the
- * page was in. Three a day from one phone or one number; then come back
- * tomorrow. A first look by the check before the committee is told.
+ * page was in. Three a day from everyone together; then Ask for help
+ * closes until tomorrow. A first look by the check before the committee is told.
  */
 export async function sendRequest(_: FormState, data: FormData): Promise<FormState> {
   const lang: Lang = isLang(data.get("lang")) ? (data.get("lang") as Lang) : "en";
@@ -26,8 +26,8 @@ export async function sendRequest(_: FormState, data: FormData): Promise<FormSta
 
   // a box no person can see: a machine that fills it is thanked and ignored
   if (String(data.get("website") ?? "")) redirect(done);
-  // three today from this phone: come back tomorrow
-  if (todayCount(jar.get(SENT_TODAY)?.value) >= DAILY_REQUESTS) redirect(`/request?lang=${lang}&limit=1`);
+  // today's three have come in: closed until tomorrow
+  if (await closedToday()) redirect(`/request?lang=${lang}`);
 
   const { f, errors } = await readRequest(data, false, lang);
   // the papers are looked at before anything is saved, so a bad file sends the form back whole
@@ -43,7 +43,7 @@ export async function sendRequest(_: FormState, data: FormData): Promise<FormSta
   if (Object.keys(errors).length) return { errors };
 
   const ip = ipHash((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null);
-  if (await tooMany(f.phone ?? f.by_phone, ip)) return { error: t.eMany };
+  if (await tooMany(ip)) return { error: t.eMany };
 
   // the first look, before the committee hears of it; no name or number goes to it
   const check = await checkRequest(f, { count, pdf }, lang);
@@ -63,7 +63,6 @@ export async function sendRequest(_: FormState, data: FormData): Promise<FormSta
   const bad = await keepPapers(data, id, null);
   if (bad) return { errors: { photo1: bad } };
 
-  jar.set(SENT_TODAY, `${istDay()}.${todayCount(jar.get(SENT_TODAY)?.value) + 1}`, keep);
   jar.delete(ASKED_TODAY);
   redirect(done);
 }

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SOCIETY } from "@/lib/site";
 import type { PeweEngine, ClockInfo } from "./engine/engine";
 import { CARD_ORDER, PLACES, PLACE_BY_ID, type PlaceId } from "./places";
-import { BUS_TIMES, NOTICES, THREE_HEADS, nextBus } from "./content";
+import { BUS_TIMES, NOTICES, THREE_HEADS, nextBuses } from "./content";
 import { ToFill } from "./to-fill";
 import { Seal } from "@/components/seal";
 import styles from "./pewe.module.css";
@@ -116,17 +116,17 @@ export function PeweExperience({
   const [clock, setClock] = useState<ClockInfo | null>(null);
   const [timeOpen, setTimeOpen] = useState(false);
   // today in Pewe, for the strip under the village and the clock card: worked out here, refreshed each minute
-  const [today, setToday] = useState<{ namaz: string; bus: string; ramadan: string } | null>(null);
+  const [today, setToday] = useState<{ namaz: string; bus: string[]; ramadan: string } | null>(null);
   useEffect(() => {
     const tick = () => {
       const t = namazTimes();
       const minute = minutesNowIST();
       const next = nextOfFive(t, jamaat, minute);
-      const bus = nextBus(minute);
+      const buses = nextBuses(minute);
       const r = ramadan();
       setToday({
         namaz: `${next.name} ${next.at}`,
-        bus: `${bus.time} → ${bus.to.replace(", the last bus", "")}${bus.tomorrow ? ", tomorrow" : ""}`,
+        bus: buses.map((b) => `${b.to} ${b.time}${b.tomorrow ? ", tomorrow" : ""}`),
         ramadan: r.day ? `Day ${r.day} · Iftar ${t.maghrib}` : r.daysToGo !== null ? `In ${r.daysToGo} days` : "",
       });
     };
@@ -647,7 +647,9 @@ export function PeweExperience({
                 <span>next namaz</span>
               </a>
               <a className={styles.todayPill} href="#today">
-                <b>{today?.bus ?? "Lal Pari"}</b>
+                {(today?.bus ?? ["Lal Pari"]).map((line) => (
+                  <b key={line}>{line}</b>
+                ))}
                 <span>next bus</span>
               </a>
               {clock?.tempC != null && (
@@ -716,7 +718,16 @@ export function PeweExperience({
                   By Lal Pari, the ST bus
                 </h3>
                 {today && (
-                  <p style={{ margin: "6px 0 0", fontSize: 14, opacity: 0.75 }}>Next out of Pewe: {today.bus}</p>
+                  <dl className={styles.facts} style={{ marginTop: 12 }}>
+                    {today.bus.map((line) => (
+                      <div key={line}>
+                        <dt>Next to {line.split(" ")[0]}</dt>
+                        <dd>
+                          <b>{line.slice(line.indexOf(" ") + 1)}</b>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 )}
                 <dl className={styles.facts} style={{ marginTop: 12 }}>
                   {BUS_TIMES.map((b) => (

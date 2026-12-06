@@ -90,17 +90,31 @@ export const whereText = (e: { country: string | null; state: string | null; pla
 /** The number the office rings: the person's own, or the writer's. */
 export const ringNumber = (e: { phone: string | null; by_phone: string | null }) => e.phone ?? e.by_phone;
 
-/** Requests a day from one person: from one number, or from one phone's browser. */
+/** Requests the website takes in a day, from everyone together. Then Ask for help closes until tomorrow. */
 export const DAILY_REQUESTS = 3;
 
-/** Three today (India time) from one number, or twelve from one internet address: the office has heard; come back tomorrow. */
-export async function tooMany(phone: string | null, ip: string | null): Promise<boolean> {
-  const rows = await db()`
-    SELECT count(*) FILTER (WHERE ${phone}::text IS NOT NULL AND (phone = ${phone} OR by_phone = ${phone})) AS by_phone,
-           count(*) FILTER (WHERE ${ip}::text IS NOT NULL AND ip_hash = ${ip}) AS by_ip
-    FROM erp_enquiry
-    WHERE created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata') AND source = 'website'`;
-  return num(rows[0].by_phone) >= DAILY_REQUESTS || num(rows[0].by_ip) >= 12;
+const TODAY_IN_INDIA = "(date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata')";
+
+/**
+ * Has the website taken today's three (India time)? Only requests that went
+ * to the committee count, so someone sending rubbish the check held cannot
+ * close the page for everyone.
+ */
+export async function closedToday(): Promise<boolean> {
+  const rows = await db().query(
+    `SELECT count(*) AS n FROM erp_enquiry WHERE source = 'website' AND held_at IS NULL AND created_at >= ${TODAY_IN_INDIA}`,
+  );
+  return num(rows[0].n) >= DAILY_REQUESTS;
+}
+
+/** Twelve today from one internet address: someone is flooding the page. */
+export async function tooMany(ip: string | null): Promise<boolean> {
+  if (!ip) return false;
+  const rows = await db().query(
+    `SELECT count(*) AS n FROM erp_enquiry WHERE source = 'website' AND ip_hash = $1 AND created_at >= ${TODAY_IN_INDIA}`,
+    [ip],
+  );
+  return num(rows[0].n) >= 12;
 }
 
 /** A new request. From the website (no one signed in), or typed in by someone in the office. */
