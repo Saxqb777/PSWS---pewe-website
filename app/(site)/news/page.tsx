@@ -9,7 +9,7 @@ import b from "@/components/site/board.module.css";
 
 export const metadata: Metadata = {
   title: "News",
-  description: "Pewe news from the notice board, and the newspapers: Inquilab, Konkan Today, Kokan Times, Sakal, Loksatta, Maharashtra Times, Navbharat Times, Times of India.",
+  description: "Pewe news from the notice board, and the newspapers: Inquilab, Konkan Today, Kokan Times, Sakal, Loksatta, Maharashtra Times, Navakal, Navbharat, Navbharat Times, Times of India.",
 };
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,8 @@ const PAPERS: { name: string; lang: string; site: string; epaper?: string }[] = 
   { name: "eSakal Konkan", lang: "Marathi · Sakal's Konkan pages", site: "https://www.esakal.com/kokan", epaper: "https://epaper.esakal.com/" },
   { name: "Loksatta", lang: "Marathi · Maharashtra", site: "https://www.loksatta.com/", epaper: "https://epaper.loksatta.com/" },
   { name: "Maharashtra Times", lang: "Marathi · Maharashtra", site: "https://maharashtratimes.com/" },
+  { name: "Navakal", lang: "Marathi · Mumbai", site: "https://navakal.in/", epaper: "https://epaper.navakal.in/" },
+  { name: "Navbharat", lang: "Hindi · Mumbai", site: "https://navbharatlive.com/", epaper: "https://epaper.navbharatlive.com/" },
   { name: "Navbharat Times", lang: "Hindi · India", site: "https://navbharattimes.indiatimes.com/", epaper: "https://epaper.navbharattimes.com/" },
   { name: "Times of India", lang: "English · India", site: "https://timesofindia.indiatimes.com/" },
 ];
