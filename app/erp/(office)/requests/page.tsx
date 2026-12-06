@@ -135,6 +135,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                   {e.pay_to && (
                     <>
                       <b>To be paid:</b> {e.pay_to}
+                      {e.pay_bank && <span className={styles.muted}>, {e.pay_bank}</span>}
                       {e.pay_account && <span className={styles.muted}>, a/c {e.pay_account}</span>}
                       {e.pay_ifsc && <span className={styles.muted}> IFSC {e.pay_ifsc}</span>}
                     </>

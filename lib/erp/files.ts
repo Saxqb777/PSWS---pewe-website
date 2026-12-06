@@ -9,7 +9,7 @@ import type { User } from "./auth";
  * (lib/erp/files read by app/erp/file/[id]), never at a public address.
  */
 
-export type FileKind = "proof" | "ask_photo" | "enquiry";
+export type FileKind = "proof" | "ask_photo" | "enquiry" | "cv";
 
 const TYPES: Record<string, (b: Buffer) => boolean> = {
   "image/jpeg": (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
@@ -51,14 +51,19 @@ export async function keepPicture(
   file: FormDataEntryValue | null,
   kind: FileKind,
   uploadedBy: number | null,
-  { askId = null, caption = null, enquiryId = null }: { askId?: number | null; caption?: string | null; enquiryId?: number | null } = {},
+  {
+    askId = null,
+    caption = null,
+    enquiryId = null,
+    postId = null,
+  }: { askId?: number | null; caption?: string | null; enquiryId?: number | null; postId?: number | null } = {},
 ): Promise<{ id: number } | { error: string } | null> {
-  const pic = await pictureBytes(file, { papers: kind === "enquiry" });
+  const pic = await pictureBytes(file, { papers: kind === "enquiry" || kind === "cv" });
   if (!pic || "error" in pic) return pic;
   const { bytes, mime } = pic;
   const rows = await db()`
-    INSERT INTO erp_file (kind, mime, bytes, caption, ask_id, enquiry_id, uploaded_by)
-    VALUES (${kind}, ${mime}, ${bytes}, ${caption}, ${askId}, ${enquiryId}, ${uploadedBy}) RETURNING id`;
+    INSERT INTO erp_file (kind, mime, bytes, caption, ask_id, enquiry_id, post_id, uploaded_by)
+    VALUES (${kind}, ${mime}, ${bytes}, ${caption}, ${askId}, ${enquiryId}, ${postId}, ${uploadedBy}) RETURNING id`;
   return { id: num(rows[0].id) };
 }
 

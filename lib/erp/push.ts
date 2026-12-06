@@ -94,6 +94,12 @@ export async function tellAdmins(m: PushMessage, except: number | null = null) {
   send(rows.map((r) => num(r.id)), m);
 }
 
+/** The committee in the office: everyone who may put a post up on the Pewe board. */
+export async function tellCommittee(m: PushMessage, except: number | null = null) {
+  const rows = await db()`SELECT id FROM erp_user WHERE role IN ('admin', 'editor') AND active AND id IS DISTINCT FROM ${except}`;
+  send(rows.map((r) => num(r.id)), m);
+}
+
 /** Everyone with a page: members and the office alike. */
 export async function tellEveryone(m: PushMessage, except: number | null = null) {
   const rows = await db()`SELECT DISTINCT user_id AS id FROM erp_push WHERE user_id IS DISTINCT FROM ${except}`;

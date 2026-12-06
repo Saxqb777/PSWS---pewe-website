@@ -1,0 +1,237 @@
+import "server-only";
+import { db, logChange, num } from "./db";
+import type { User } from "./auth";
+import { tellCommittee } from "./push";
+import { keepPicture } from "./files";
+import { POST_KINDS, STAYS, boardDate, type PostKind } from "@/lib/board";
+
+/**
+ * The Pewe board in the database: posts sent from the website wait until one
+ * committee member puts them up; posts the office types in go up at once.
+ * The sender's own mobile is for the office only; the number on the post is
+ * the one they chose to show, an Indian number. A CV sent with "looking for
+ * work" is kept like a request's papers: only the office sees it.
+ */
+
+export type PostStatus = "waiting" | "live" | "declined" | "removed";
+
+export interface PostFields {
+  kind: PostKind;
+  title: string;
+  body: string | null;
+  event_on: string | null;
+  field: string | null;
+  place: string | null;
+  contact: string | null;
+  name: string;
+  phone: string | null;
+}
+
+export interface Post extends PostFields {
+  id: number;
+  status: PostStatus;
+  source: "website" | "office";
+  created_at: string;
+  decided_at: string | null;
+  decided_by_name: string | null;
+  decision_note: string | null;
+  ends_on: string | null;
+  cv: number | null;
+}
+
+const COLS = `
+  p.id, p.kind, p.title, p.body, to_char(p.event_on, 'YYYY-MM-DD') AS event_on, p.field, p.place, p.contact, p.name, p.phone,
+  p.status, p.source, p.created_at, p.decided_at, du.name AS decided_by_name, p.decision_note,
+  to_char(p.ends_on, 'YYYY-MM-DD') AS ends_on,
+  (SELECT f.id FROM erp_file f WHERE f.post_id = p.id AND f.removed_at IS NULL ORDER BY f.id LIMIT 1) AS cv`;
+const FROM = `FROM erp_post p LEFT JOIN erp_user du ON du.id = p.decided_by`;
+
+/** Today in Pewe, as a date the database compares with. */
+const TODAY = `(now() AT TIME ZONE 'Asia/Kolkata')::date`;
+
+const toPost = (r: Record<string, unknown>): Post => ({
+  id: num(r.id),
+  kind: r.kind as PostKind,
+  title: String(r.title),
+  body: (r.body as string) ?? null,
+  event_on: (r.event_on as string) ?? null,
+  field: (r.field as string) ?? null,
+  place: (r.place as string) ?? null,
+  contact: (r.contact as string) ?? null,
+  name: String(r.name),
+  phone: (r.phone as string) ?? null,
+  status: r.status as PostStatus,
+  source: r.source as Post["source"],
+  created_at: new Date(r.created_at as string).toISOString(),
+  decided_at: r.decided_at ? new Date(r.decided_at as string).toISOString() : null,
+  decided_by_name: (r.decided_by_name as string) ?? null,
+  decision_note: (r.decision_note as string) ?? null,
+  ends_on: (r.ends_on as string) ?? null,
+  cv: r.cv == null ? null : num(r.cv),
+});
+
+/** The day a post comes down, worked out when it goes up: null stays for good. */
+function endsOn(kind: PostKind, eventOn: string | null): string | null {
+  const stay = STAYS[kind];
+  if (!stay) return null;
+  const from = stay.fromDate && eventOn ? new Date(`${eventOn}T00:00:00Z`) : new Date(Date.now() + 330 * 60000);
+  return new Date(from.getTime() + stay.days * 86400000).toISOString().slice(0, 10);
+}
+
+/** A new post. From the website it waits for a committee member; from the office it goes up at once. */
+export async function addPost(f: PostFields, ip: string | null, by: User | null): Promise<number> {
+  const live = !!by;
+  const rows = await db()`
+    INSERT INTO erp_post (kind, title, body, event_on, field, place, contact, name, phone, status, source, ip_hash, created_by,
+                          decided_at, decided_by, ends_on)
+    VALUES (${f.kind}, ${f.title}, ${f.body}, ${f.event_on}::date, ${f.field}, ${f.place}, ${f.contact}, ${f.name}, ${f.phone},
+            ${live ? "live" : "waiting"}, ${live ? "office" : "website"}, ${ip}, ${by?.id ?? null},
+            ${live ? new Date().toISOString() : null}::timestamptz, ${by?.id ?? null}, ${live ? endsOn(f.kind, f.event_on) : null}::date)
+    RETURNING id`;
+  const id = num(rows[0].id);
+  if (by) await logChange(by.id, "added", "post", id, `Put up on the Pewe board: ${POST_KINDS[f.kind].en}, "${f.title}"`);
+  else
+    tellCommittee({
+      title: "A post for the Pewe board",
+      body: `${POST_KINDS[f.kind].en}: waiting for one of the committee to put it up.`,
+      url: "/erp/board",
+      tag: `post-${id}`,
+    });
+  return id;
+}
+
+/** Up to ten a day from one connection (many phones share one), so nobody floods the committee. */
+export async function postedTooMuch(ip: string | null): Promise<boolean> {
+  if (!ip) return false;
+  const rows = await db()`
+    SELECT count(*) AS n FROM erp_post WHERE source = 'website' AND ip_hash = ${ip}
+      AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Kolkata') AT TIME ZONE 'Asia/Kolkata')`;
+  return num(rows[0].n) >= 10;
+}
+
+/** A CV with "looking for work": kept with the post, seen only by the office. */
+export async function keepCv(file: FormDataEntryValue | null, postId: number): Promise<string | null> {
+  const saved = await keepPicture(file, "cv", null, { postId });
+  return saved && "error" in saved ? saved.error : null;
+}
+
+export async function getPost(id: number): Promise<Post | null> {
+  const rows = await db().query(`SELECT ${COLS} ${FROM} WHERE p.id = $1`, [id]);
+  return rows[0] ? toPost(rows[0]) : null;
+}
+
+/** Waiting for a committee member, oldest first. */
+export async function waitingPosts(): Promise<Post[]> {
+  const rows = await db().query(`SELECT ${COLS} ${FROM} WHERE p.status = 'waiting' ORDER BY p.created_at`);
+  return rows.map(toPost);
+}
+
+export async function waitingCount(): Promise<number> {
+  const rows = await db()`SELECT count(*) AS n FROM erp_post WHERE status = 'waiting'`;
+  return num(rows[0].n);
+}
+
+/** Up on the board today, newest first (a marriage or a function by its date, soonest first). */
+export async function livePosts(): Promise<Post[]> {
+  const rows = await db().query(
+    `SELECT ${COLS} ${FROM}
+      WHERE p.status = 'live' AND (p.ends_on IS NULL OR p.ends_on >= ${TODAY})
+      ORDER BY CASE WHEN p.kind IN ('marriage', 'function') THEN p.event_on END NULLS LAST, p.decided_at DESC`,
+  );
+  return rows.map(toPost);
+}
+
+/** The office's list: what was put up, declined or taken down lately. */
+export async function decidedPosts(limit = 60): Promise<Post[]> {
+  const rows = await db().query(
+    `SELECT ${COLS} ${FROM} WHERE p.status <> 'waiting' ORDER BY coalesce(p.decided_at, p.created_at) DESC LIMIT $1`,
+    [limit],
+  );
+  return rows.map(toPost);
+}
+
+/** Pewe's own news, newest first, for the News page and the front page. */
+export async function latestPosts(kinds: PostKind[], limit: number): Promise<Post[]> {
+  const rows = await db().query(
+    `SELECT ${COLS} ${FROM}
+      WHERE p.status = 'live' AND p.kind = ANY($1) AND (p.ends_on IS NULL OR p.ends_on >= ${TODAY})
+      ORDER BY p.decided_at DESC LIMIT $2`,
+    [kinds, limit],
+  );
+  return rows.map(toPost);
+}
+
+/** Marriage dates already on the board from today on, so a second one does not take the same day. */
+export async function marriageDates(): Promise<{ date: string; title: string }[]> {
+  const rows = await db().query(
+    `SELECT to_char(event_on, 'YYYY-MM-DD') AS d, title FROM erp_post
+      WHERE kind = 'marriage' AND status = 'live' AND event_on >= ${TODAY} ORDER BY event_on`,
+  );
+  return rows.map((r) => ({ date: String(r.d), title: String(r.title) }));
+}
+
+/** A marriage already up on that date, other than this post. */
+export async function marriageOn(date: string, except: number | null = null): Promise<string | null> {
+  const rows = await db()`
+    SELECT title FROM erp_post WHERE kind = 'marriage' AND status = 'live' AND event_on = ${date}::date AND id IS DISTINCT FROM ${except} LIMIT 1`;
+  return rows[0] ? String(rows[0].title) : null;
+}
+
+/** This year in Pewe, counted from the board: marriages and deaths by their date, graduates by when they went up. */
+export async function yearCounts(): Promise<{ year: number; marriages: number; deaths: number; graduates: number; doctors: number }> {
+  const rows = await db().query(`
+    SELECT extract(year FROM ${TODAY})::int AS year,
+      count(*) FILTER (WHERE kind = 'marriage' AND extract(year FROM event_on) = extract(year FROM ${TODAY})) AS marriages,
+      count(*) FILTER (WHERE kind = 'death' AND extract(year FROM coalesce(event_on, (decided_at AT TIME ZONE 'Asia/Kolkata')::date)) = extract(year FROM ${TODAY})) AS deaths,
+      count(*) FILTER (WHERE kind = 'graduate' AND extract(year FROM (decided_at AT TIME ZONE 'Asia/Kolkata')::date) = extract(year FROM ${TODAY})) AS graduates,
+      count(*) FILTER (WHERE kind = 'graduate' AND field = 'doctor') AS doctors
+    FROM erp_post WHERE status = 'live'`);
+  const r = rows[0];
+  return { year: num(r.year), marriages: num(r.marriages), deaths: num(r.deaths), graduates: num(r.graduates), doctors: num(r.doctors) };
+}
+
+/** One committee member puts it up, or declines it. A clash of marriage dates is said, not stopped: the committee knows best. */
+export async function decidePost(u: User, id: number, up: boolean, note: string | null): Promise<string | null> {
+  const p = await getPost(id);
+  if (!p || p.status !== "waiting") return "This post has already been seen to.";
+  if (up) {
+    await db()`
+      UPDATE erp_post SET status = 'live', decided_at = now(), decided_by = ${u.id}, decision_note = ${note},
+        ends_on = ${endsOn(p.kind, p.event_on)}::date
+      WHERE id = ${id} AND status = 'waiting'`;
+    await logChange(u.id, "decided", "post", id, `Put up on the Pewe board: ${POST_KINDS[p.kind].en}, "${p.title}"`);
+  } else {
+    await db()`
+      UPDATE erp_post SET status = 'declined', decided_at = now(), decided_by = ${u.id}, decision_note = ${note}
+      WHERE id = ${id} AND status = 'waiting'`;
+    await logChange(u.id, "decided", "post", id, `Did not put up: ${POST_KINDS[p.kind].en}, "${p.title}"${note ? ` (${note})` : ""}`);
+  }
+  return null;
+}
+
+/** Taken down from the board by a committee member. */
+export async function takeDownPost(u: User, id: number): Promise<void> {
+  const p = await getPost(id);
+  if (!p || p.status !== "live") return;
+  await db()`UPDATE erp_post SET status = 'removed', decided_at = now(), decided_by = ${u.id}, decision_note = 'Taken down by the committee.' WHERE id = ${id}`;
+  await logChange(u.id, "cancelled", "post", id, `Took down from the Pewe board: "${p.title}"`);
+}
+
+/** For the front page: how many posts are up, and the newest two. Never fails the page. */
+export async function boardForFront(): Promise<{ up: number; latest: { id: number; kind: string; when: string; title: string }[] } | null> {
+  try {
+    const posts = await livePosts();
+    const latest = [...posts]
+      .sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""))
+      .slice(0, 2)
+      .map((x) => ({
+        id: x.id,
+        kind: POST_KINDS[x.kind].en,
+        when: x.event_on ? boardDate(x.event_on) : boardDate((x.decided_at ?? x.created_at).slice(0, 10)),
+        title: x.title,
+      }));
+    return { up: posts.length, latest };
+  } catch {
+    return null;
+  }
+}

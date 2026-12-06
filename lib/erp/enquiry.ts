@@ -41,6 +41,7 @@ export interface EnquiryFields {
   details: string;
   /** the college, hospital or shop the money goes to, and its account as on the letter */
   pay_to: string | null;
+  pay_bank: string | null;
   pay_account: string | null;
   pay_ifsc: string | null;
   asked_paise: number | null;
@@ -126,10 +127,10 @@ export async function addEnquiry(
 ): Promise<number> {
   const createdBy = by.source === "office" ? by.user.id : null;
   const rows = await db()`
-    INSERT INTO erp_enquiry (name, phone, country, state, place, by_name, by_phone, kind, details, pay_to, pay_account, pay_ifsc,
+    INSERT INTO erp_enquiry (name, phone, country, state, place, by_name, by_phone, kind, details, pay_to, pay_bank, pay_account, pay_ifsc,
                              asked_paise, lang, ip_hash, source, created_by, check_verdict, check_note, held_at)
     VALUES (${f.name}, ${f.phone}, ${f.country}, ${f.state}, ${f.place}, ${f.by_name}, ${f.by_phone}, ${f.kind}, ${f.details}, ${f.pay_to},
-            ${f.pay_account}, ${f.pay_ifsc}, ${f.asked_paise}, ${f.lang}, ${ip}, ${by.source}, ${createdBy},
+            ${f.pay_bank}, ${f.pay_account}, ${f.pay_ifsc}, ${f.asked_paise}, ${f.lang}, ${ip}, ${by.source}, ${createdBy},
             ${check?.verdict ?? null}, ${check?.note ?? null}, ${check?.hold ? new Date().toISOString() : null}::timestamptz)
     RETURNING id`;
   const id = num(rows[0].id);
@@ -151,7 +152,7 @@ export async function addEnquiry(
 export const requestNo = (id: number) => `Q-${String(id).padStart(4, "0")}`;
 
 const SELECT = `
-  SELECT e.id, e.name, e.phone, e.country, e.state, e.place, e.by_name, e.by_phone, e.kind, e.details, e.pay_to, e.pay_account, e.pay_ifsc,
+  SELECT e.id, e.name, e.phone, e.country, e.state, e.place, e.by_name, e.by_phone, e.kind, e.details, e.pay_to, e.pay_bank, e.pay_account, e.pay_ifsc,
          e.asked_paise, e.approved_paise, e.status, e.source, e.created_at, e.called_at, e.call_note, e.decided_at,
          e.decision_note, e.closed_at, e.close_note, e.lang, e.told_at, e.check_verdict, e.check_note, e.held_at,
          cu.name AS created_by_name, ku.name AS called_by_name, du.name AS decided_by_name, xu.name AS closed_by_name,

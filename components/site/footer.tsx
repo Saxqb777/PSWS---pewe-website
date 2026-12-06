@@ -21,7 +21,7 @@ export function SiteFooter() {
             </div>
           </div>
           <p className={pewe.footerSmall}>
-            {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
+            {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
             <br />
             <ContactLines contacts={officeContacts()} />
           </p>
@@ -37,9 +37,9 @@ export function SiteFooter() {
             <a href="/#today">Namaz and the bus</a>
             <a href="/#today">The map and the office</a>
             <a href="/#latest">Notices</a>
-            <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
-              News · Inquilab ↗
-            </a>
+            <a href="/board">The Pewe board</a>
+            <a href="/board/send">Send a post</a>
+            <a href="/news">News and the papers</a>
           </div>
           <div>
             <p className={pewe.footerHead}>

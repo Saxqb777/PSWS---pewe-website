@@ -15,6 +15,17 @@ import styles from "./pewe.module.css";
 
 type Phase = "loading" | "lite" | "intro" | "explore" | "tour" | "fallback";
 
+
+/** Today's date in Pewe, as "Sunday, 6 December 2026" (short: "Sun 6 Dec"), whatever the phone's own time zone. */
+function dateInPewe(now = new Date(), short = false): string {
+  const w = short ? "short" : "long";
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: w, day: "numeric", month: w, year: "numeric" })
+      .formatToParts(now)
+      .map((x) => [x.type, x.value]),
+  );
+  return short ? `${parts.weekday} ${parts.day} ${parts.month}` : `${parts.weekday}, ${parts.day} ${parts.month} ${parts.year}`;
+}
 /** Data Saver on, or a 2G connection: show the picture first and let the visitor ask for the 3D. */
 function onSlowData() {
   const c = (
@@ -30,6 +41,8 @@ const NAV = [
   { href: "#today", label: "Pewe today" },
   { href: "/request", label: "Ask for help" },
   { href: "/give", label: "Zakat & Donation" },
+  { href: "/board", label: "Pewe board" },
+  { href: "/news", label: "News" },
   { href: "#latest", label: "Notices" },
   { href: "/about", label: "Who we are" },
   { href: "/works", label: "Our work" },
@@ -89,8 +102,11 @@ export function PeweExperience({
   draft = false,
   contacts = [],
   jamaat = NO_JAMAAT,
+  board = null,
 }: {
   initialPlace?: PlaceId | null;
+  /** the Pewe board: how many posts are up, and the latest few, from the server */
+  board?: { up: number; latest: { id: number; kind: string; when: string; title: string }[] } | null;
   draft?: boolean;
   /** the office's numbers, from the server */
   contacts?: Contact[];
@@ -116,7 +132,7 @@ export function PeweExperience({
   const [clock, setClock] = useState<ClockInfo | null>(null);
   const [timeOpen, setTimeOpen] = useState(false);
   // today in Pewe, for the strip under the village and the clock card: worked out here, refreshed each minute
-  const [today, setToday] = useState<{ namaz: string; bus: string[]; ramadan: string } | null>(null);
+  const [today, setToday] = useState<{ date: string; short: string; hijri: string; namaz: string; bus: string[]; ramadan: string } | null>(null);
   useEffect(() => {
     const tick = () => {
       const t = namazTimes();
@@ -125,6 +141,9 @@ export function PeweExperience({
       const buses = nextBuses(minute);
       const r = ramadan();
       setToday({
+        date: dateInPewe(),
+        short: dateInPewe(new Date(), true),
+        hijri: r.hijri,
         namaz: `${next.name} ${next.at}`,
         bus: buses.map((b) => `${b.to} ${b.time}${b.tomorrow ? ", tomorrow" : ""}`),
         ramadan: r.day ? `Day ${r.day} · Iftar ${t.maghrib}` : r.daysToGo !== null ? `In ${r.daysToGo} days` : "",
@@ -465,7 +484,9 @@ export function PeweExperience({
                 aria-expanded={timeOpen}
                 aria-label="Pewe's time and weather. Open to see Pewe at another hour."
               >
-                <span className={styles.clockLabel}>{clock?.live === false ? "Pewe at" : "Pewe now"}</span>
+                <span className={styles.clockLabel}>
+                  {clock?.live === false ? "Pewe at" : today ? `Pewe now · ${today.short}` : "Pewe now"}
+                </span>
                 <span className={styles.clockTime}>{clock?.time ?? "—"}</span>
                 <span className={styles.clockLine}>
                   {[clock?.tempC != null ? `${clock.tempC}°` : null, clock?.label || null]
@@ -641,6 +662,12 @@ export function PeweExperience({
                   : "Drag to look around · Ctrl + scroll to zoom · click a name"}
               </p>
             )}
+            {today && (
+              <p className={styles.todayDate}>
+                <b>{today.date}</b>
+                <span>{today.hijri}</span>
+              </p>
+            )}
             <nav className={styles.todayStrip} aria-label="Pewe today">
               <a className={styles.todayPill} href="#today">
                 <b>{today?.namaz ?? "Namaz"}</b>
@@ -668,9 +695,13 @@ export function PeweExperience({
                 <b>Map</b>
                 <span>find Pewe</span>
               </a>
-              <a className={styles.todayPill} href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
+              <a className={styles.todayPill} href="/board">
+                <b>Pewe board</b>
+                <span>{board?.up ? `${board.up} up now` : "send a post"}</span>
+              </a>
+              <a className={styles.todayPill} href="/news">
                 <b>News</b>
-                <span>Inquilab ↗</span>
+                <span>Pewe and the papers</span>
               </a>
             </nav>
             {placesOpen && (
@@ -763,15 +794,13 @@ export function PeweExperience({
                   <div>
                     <dt>Address</dt>
                     <dd>
-                      {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
+                      {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
                     </dd>
                   </div>
                   <div>
                     <dt>News</dt>
                     <dd>
-                      <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
-                        Inquilab, the daily ↗
-                      </a>
+                      <a href="/news">Pewe news and the papers</a> · <a href="/board">The Pewe board</a>
                     </dd>
                   </div>
                 </dl>
@@ -858,8 +887,24 @@ export function PeweExperience({
               <a className={styles.more} href="/minutes">
                 The committee&rsquo;s minutes →
               </a>
+              <br />
+              <a className={styles.more} href="/board">
+                The Pewe board: marriages, jobs, numbers →
+              </a>
             </div>
             <ol className={styles.notices}>
+              {(board?.latest ?? []).map((n) => (
+                <li key={`b${n.id}`} className={styles.notice}>
+                  <p className={styles.noticeMeta}>
+                    <span>{n.when}</span>
+                    <span className={styles.noticeKind}>{n.kind}</span>
+                  </p>
+                  <h3 className={styles.noticeTitle}>{n.title}</h3>
+                  <a className={styles.noticeLink} href="/board">
+                    On the Pewe board →
+                  </a>
+                </li>
+              ))}
               {NOTICES.slice(0, 2).map((n) => (
                 <li key={n.title} className={styles.notice}>
                   <p className={styles.noticeMeta}>
@@ -918,7 +963,7 @@ export function PeweExperience({
               </div>
             </div>
             <p className={styles.footerSmall}>
-              {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
+              {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
               <br />
               <ContactLines contacts={contacts} />
             </p>
@@ -935,9 +980,9 @@ export function PeweExperience({
               <a href="#today">Namaz and the bus</a>
               <a href="#today">The map and the office</a>
               <a href="#latest">Notices</a>
-              <a href="https://www.inquilab.com/" target="_blank" rel="noopener noreferrer">
-                News · Inquilab ↗
-              </a>
+              <a href="/board">The Pewe board</a>
+              <a href="/board/send">Send a post</a>
+              <a href="/news">News and the papers</a>
             </div>
             <div>
               <p className={styles.footerHead}>

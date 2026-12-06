@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { KINDS, OTHER_COUNTRIES, TOP_COUNTRIES } from "@/lib/erp/labels";
+import { KINDS, OTHER_COUNTRIES, REQUEST_BANKS, TOP_COUNTRIES } from "@/lib/erp/labels";
 import { KNOWN_PLACES, STATES, placeListFits } from "@/lib/states";
 import { TEXT, type Lang, type RequestText } from "@/lib/request-text";
 import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
@@ -176,19 +176,45 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
   );
 }
 
-/** Who is to be paid: the money never goes to the person, so the letter's payee goes on the request. */
+/**
+ * Who is to be paid: the hospital, college or school, never a person. Its
+ * name, its bank (from a short list, or typed under Other bank), its account
+ * and IFSC, as on the bill or the fee letter.
+ */
 export function PayTo({
   t = TEXT.en,
   initial,
 }: {
   t?: RequestText;
-  initial?: { pay_to?: string | null; pay_account?: string | null; pay_ifsc?: string | null };
+  initial?: { pay_to?: string | null; pay_bank?: string | null; pay_account?: string | null; pay_ifsc?: string | null };
 }) {
+  const had = initial?.pay_bank ?? "";
+  const [pick, setPick] = useState(had ? ((REQUEST_BANKS as readonly string[]).includes(had) ? had : "other") : "");
   return (
     <>
+      <div style={{ gridColumn: "1 / -1" }}>
+        <p style={{ margin: 0, fontWeight: 700 }}>{t.payHead}</p>
+        <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.45, opacity: 0.8 }}>{t.payNote}</p>
+      </div>
       <Field label={t.payTo} hint={t.payToHint} name="pay_to" wide>
         <input name="pay_to" autoComplete="off" maxLength={120} defaultValue={initial?.pay_to ?? ""} />
       </Field>
+      <Field label={t.bank} hint={t.bankHint} name="pay_bank_pick" wide>
+        <select name="pay_bank_pick" value={pick} onChange={(e) => setPick(e.target.value)}>
+          <option value="">{t.pickBank}</option>
+          {REQUEST_BANKS.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+          <option value="other">{t.otherBank}</option>
+        </select>
+      </Field>
+      {pick === "other" && (
+        <Field label={t.bankOther} hint={t.bankOtherHint} name="pay_bank" wide>
+          <input name="pay_bank" autoComplete="off" maxLength={80} defaultValue={had && !(REQUEST_BANKS as readonly string[]).includes(had) ? had : ""} />
+        </Field>
+      )}
       <Field label={t.account} hint={t.accountHint} name="pay_account">
         <input name="pay_account" inputMode="numeric" autoComplete="off" maxLength={24} defaultValue={initial?.pay_account ?? ""} />
       </Field>

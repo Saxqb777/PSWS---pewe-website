@@ -5,7 +5,7 @@ import { officeContacts } from "@/lib/erp/contacts";
 import { UpiButtons } from "@/components/erp/upi-buttons";
 import { IMPACT, STATEMENT } from "@/lib/record";
 import { WORKS, ZAKAT_HEADS } from "@/components/pewe/content";
-import { SLAB_ROWS, NOT_COVERED } from "@/lib/erp/zakat";
+import { ZakatSlab } from "@/components/site/zakat-slab";
 import { bankDetails, officeWhatsApp, upiId, upiLinks, whatsAppHref } from "@/lib/erp/bank";
 import { Receipt } from "@/components/site/receipt";
 import { Copy } from "@/components/site/copy";
@@ -164,29 +164,7 @@ export default function GivePage() {
                 </li>
               ))}
             </ul>
-            <div className={`${pewe.plate} ${p.plateBody}`}>
-              <p className={p.plateTitle}>Hospital bills · the Zakat share</p>
-              <p className={p.plateText}>
-                For a patient admitted to hospital, Zakat pays a share of the bill by a fixed slab, so every family is
-                treated the same. It does not cover {NOT_COVERED}.
-              </p>
-              <table className={p.table}>
-                <thead>
-                  <tr>
-                    <th>Hospital bill</th>
-                    <th>Zakat pays</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SLAB_ROWS.map(([bill, pays]) => (
-                    <tr key={bill}>
-                      <td>{bill}</td>
-                      <td>{pays}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ZakatSlab />
           </div>
         </div>
       </section>

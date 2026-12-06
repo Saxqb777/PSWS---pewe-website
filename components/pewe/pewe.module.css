@@ -3009,6 +3009,28 @@
 
 /* ------------------------------------------------------------ Pewe today: the strip under the village, and the section */
 
+.todayDate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 16px 0 0;
+}
+
+.todayDate b {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.todayDate span {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+
 .todayStrip {
   display: flex;
   gap: 8px;

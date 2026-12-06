@@ -24,6 +24,7 @@ const GROUPS: { href: string; label: string; admin?: boolean; portal?: boolean; 
   [
     { href: "/erp/portal", label: "Members' portal", portal: true },
     { href: "/erp/requests", label: "Requests" },
+    { href: "/erp/board", label: "Pewe board" },
     { href: "/erp/approvals", label: "Approvals" },
     { href: "/erp/reports", label: "Reports and Excel" },
     { href: "/erp/history", label: "Who changed what" },
@@ -45,9 +46,12 @@ export function Nav({
   needsMe = 0,
   portal = null,
   owner = false,
+  board = 0,
 }: {
   admin: boolean;
   needsMe?: number;
+  /** posts waiting for a committee member on the Pewe board */
+  board?: number;
   /** with the members' portal on: how much there is for the office to do there */
   portal?: number | null;
   /** the website owner, who alone has the control room */
@@ -74,6 +78,11 @@ export function Nav({
                     {needsMe}
                   </span>
                 )}
+                {l.href === "/erp/board" && board > 0 && (
+                  <span className={styles.badge} aria-label={`${board} posts waiting`}>
+                    {board}
+                  </span>
+                )}
                 {l.href === "/erp/portal" && !!portal && (
                   <span className={styles.badge} aria-label={`${portal} waiting for the office`}>
                     {portal}
@@ -94,10 +103,12 @@ export function MobileMenu({
   portal = null,
   myPortal = false,
   owner = false,
+  board = 0,
 }: {
   admin: boolean;
   name: string;
   needsMe?: number;
+  board?: number;
   portal?: number | null;
   /** a link to their own member's page, which a computer shows in the header instead */
   myPortal?: boolean;
@@ -122,7 +133,7 @@ export function MobileMenu({
         onClick={() => setOpen((o) => !o)}
       >
         {open ? "Close" : "Menu"}
-        {!open && needsMe + (portal ?? 0) > 0 && <span className={styles.badge}>{needsMe + (portal ?? 0)}</span>}
+        {!open && needsMe + board + (portal ?? 0) > 0 && <span className={styles.badge}>{needsMe + board + (portal ?? 0)}</span>}
       </button>
       {open && (
         <div id="erp-menu" className={styles.menuSheet}>
@@ -135,7 +146,7 @@ export function MobileMenu({
               </>
             )}
           </p>
-          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} />
+          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} />
         </div>
       )}
     </>

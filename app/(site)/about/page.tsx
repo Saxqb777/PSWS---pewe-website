@@ -96,7 +96,7 @@ export default function AboutPage() {
               <div>
                 <dt>Registered office</dt>
                 <dd>
-                  {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}
+                  {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
                 </dd>
               </div>
               <div>
@@ -223,7 +223,7 @@ export default function AboutPage() {
               <div>
                 <dt>Address</dt>
                 <dd>
-                  {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}
+                  {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
                 </dd>
               </div>
               <div>

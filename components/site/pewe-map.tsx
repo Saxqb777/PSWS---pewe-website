@@ -1,3 +1,4 @@
+import { SOCIETY } from "@/lib/site";
 import pewe from "@/components/pewe/pewe.module.css";
 
 /** Pewe's spot, as Google Maps has it. Only the place: the map carries no other name. */
@@ -20,6 +21,9 @@ export function PeweMap({ className }: { className?: string }) {
         referrerPolicy="no-referrer-when-downgrade"
         allowFullScreen
       />
+      <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.5 }}>
+        Pewe, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state} · <b>PIN {SOCIETY.address.pin}</b>
+      </p>
       <div className={pewe.mapLinks}>
         <a className={pewe.secondary} href={`https://www.google.com/maps/search/?api=1&query=${AT}`} target="_blank" rel="noopener noreferrer">
           Open in Google Maps

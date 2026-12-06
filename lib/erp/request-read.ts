@@ -1,7 +1,7 @@
 import "server-only";
 import type { EnquiryFields } from "./enquiry";
 import { keepPicture } from "./files";
-import { KINDS, clean, cleanLong, isCountry, isKey, normalPhone, toPaise } from "./labels";
+import { KINDS, REQUEST_BANKS, clean, cleanLong, isCountry, isKey, normalPhone, toPaise } from "./labels";
 import { normalState } from "@/lib/states";
 import { TEXT, type Lang } from "@/lib/request-text";
 
@@ -38,11 +38,16 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
   const details = cleanLong(data.get("details"), 2000);
   if (!details || details.length < 10) errors.details = t.eDetails;
   const pay_to = clean(data.get("pay_to"), 120);
+  // the bank from the list, or typed under "Other bank"
+  const bankPick = String(data.get("pay_bank_pick") ?? "");
+  const pay_bank =
+    bankPick === "other" ? clean(data.get("pay_bank"), 80) : (REQUEST_BANKS as readonly string[]).includes(bankPick) ? bankPick : null;
+  if (bankPick === "other" && !pay_bank) errors.pay_bank = t.bankOther;
   const pay_account = clean(data.get("pay_account"), 24)?.replace(/\s+/g, "") ?? null;
   if (pay_account && !/^\d{6,20}$/.test(pay_account)) errors.pay_account = t.eAccount;
   const pay_ifsc = clean(data.get("pay_ifsc"), 11)?.toUpperCase() ?? null;
   if (pay_ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(pay_ifsc)) errors.pay_ifsc = t.eIfsc;
-  if ((pay_account || pay_ifsc) && !pay_to) errors.pay_to = t.ePayTo;
+  if ((pay_bank || pay_account || pay_ifsc) && !pay_to) errors.pay_to = t.ePayTo;
   let asked_paise: number | null = null;
   if (office) {
     asked_paise = toPaise(data.get("asked"));
@@ -60,6 +65,7 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
       kind: (isKey(KINDS, kind) ? kind : "other") as EnquiryFields["kind"],
       details: details ?? "",
       pay_to,
+      pay_bank,
       pay_account,
       pay_ifsc,
       asked_paise,

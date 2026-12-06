@@ -1,0 +1,117 @@
+/**
+ * The Pewe board: what anyone in Pewe may put up for everyone to see. A
+ * marriage, a death, a function, the village's news, a job, someone looking
+ * for work, a graduate, something to sell or something needed, and numbers
+ * for the directory. Anyone sends a post; one committee member reads it and
+ * puts it up, as the Pewe board. No server code here, so the form in the
+ * browser can use it too.
+ */
+
+export const POST_KINDS = {
+  marriage: { en: "Marriage / Nikah", hi: "Shaadi, nikah", section: "announce" },
+  death: { en: "Death", hi: "Inteqal, janaza", section: "announce" },
+  function: { en: "Function or meeting", hi: "Function, jalsa, meeting", section: "announce" },
+  news: { en: "Pewe news", hi: "Gaon ki khabar", section: "announce" },
+  vacancy: { en: "Job vacancy", hi: "Naukri khaali hai", section: "jobs" },
+  seeking: { en: "Looking for work", hi: "Kaam dhoondh rahe hain", section: "jobs" },
+  graduate: { en: "Graduated or passed", hi: "Degree, pass hue", section: "graduates" },
+  sale: { en: "For sale", hi: "Bechna hai: aam, zameen…", section: "market" },
+  wanted: { en: "Wanted or need help", hi: "Chahiye, madad: 7/12…", section: "market" },
+  directory: { en: "A number for the directory", hi: "Doctor, hospital, panchayat, dukaan", section: "directory" },
+} as const;
+export type PostKind = keyof typeof POST_KINDS;
+export const isPostKind = (k: unknown): k is PostKind => typeof k === "string" && k in POST_KINDS;
+
+export const SECTIONS = {
+  announce: { en: "Announcements", hi: "Elaan" },
+  calendar: { en: "Marriage dates", hi: "Shaadi ki tareekhen" },
+  jobs: { en: "Jobs", hi: "Naukri" },
+  graduates: { en: "Graduates", hi: "Pass hue" },
+  market: { en: "Buy, sell and needs", hi: "Khareed, bech, zaroorat" },
+  directory: { en: "Numbers", hi: "Zaroori number" },
+  year: { en: "This year in Pewe", hi: "Is saal" },
+} as const;
+export type Section = keyof typeof SECTIONS;
+
+/** What a directory number is for. */
+export const DIRECTORY = {
+  doctor: "Doctor or clinic",
+  hospital: "Hospital",
+  panchayat: "Gram panchayat",
+  government: "Government office",
+  business: "Business or shop",
+  service: "Service (7/12, electrician, driver…)",
+  other: "Other",
+} as const;
+export type DirectoryKind = keyof typeof DIRECTORY;
+
+/** What a graduate became; doctors are counted on the board. */
+export const DEGREES = {
+  doctor: "Doctor (MBBS, BUMS, BAMS, BDS, BHMS)",
+  engineer: "Engineer",
+  nurse: "Nurse or pharmacist",
+  teacher: "Teacher (B.Ed, D.Ed)",
+  other: "Other degree or diploma",
+  school: "SSC or HSC",
+} as const;
+export type Degree = keyof typeof DEGREES;
+
+/** The words of each kind's boxes: the headline and what the date and the field mean. */
+export const KIND_BOXES: Record<PostKind, { title: string; titleHint: string; date?: string; dateNeeded?: boolean; field?: string; fieldNeeded?: boolean; contactNeeded?: boolean }> = {
+  marriage: { title: "Whose marriage", titleHint: "As you would write on the card", date: "Marriage date", dateNeeded: true },
+  death: { title: "Who has passed away", titleHint: "Name, and whose father, mother, son…", date: "Date", field: "Janaza: where and when" },
+  function: { title: "What is it", titleHint: "A function, a jalsa, a meeting", date: "Date", dateNeeded: true, field: "Where" },
+  news: { title: "Headline", titleHint: "One line" },
+  vacancy: { title: "What job", titleHint: "The post, and where", field: "Company or place" },
+  seeking: { title: "Your name", titleHint: "The person looking for work", field: "What work", fieldNeeded: true },
+  graduate: { title: "Name and what was passed", titleHint: "Name, degree, and the college", field: "Became", fieldNeeded: true },
+  sale: { title: "What is for sale", titleHint: "Mangoes, land, a vehicle…" },
+  wanted: { title: "What is needed", titleHint: "7/12 work, a tenant, a driver…" },
+  directory: { title: "Name", titleHint: "The doctor, the hospital, the office or the shop", field: "What it is", fieldNeeded: true, contactNeeded: true },
+};
+
+/** How long a post stays up, in days after it goes up (or after its date): none stays for good. */
+export const STAYS: Record<PostKind, { days: number; fromDate?: boolean } | null> = {
+  marriage: { days: 3, fromDate: true },
+  death: { days: 40 },
+  function: { days: 1, fromDate: true },
+  news: { days: 30 },
+  vacancy: { days: 60 },
+  seeking: { days: 60 },
+  graduate: { days: 120 },
+  sale: { days: 60 },
+  wanted: { days: 60 },
+  directory: null,
+};
+
+/** "2026-12-12" → "Sat 12 Dec 2026". */
+export function boardDate(iso: string | null | undefined, year = true): string {
+  if (!iso) return "";
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return d.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
+}
+
+/** Indian mobile numbers only on the board: "9876543210", "+91 98765 43210" → "919876543210". */
+export function indianMobile(raw: unknown): string | null {
+  let d = String(raw ?? "").replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? `91${d}` : null;
+}
+
+/** An Indian number for the directory: a mobile, or a landline with its STD code ("02359 123456"). */
+export function indianNumber(raw: unknown): string | null {
+  const mobile = indianMobile(raw);
+  if (mobile) return mobile;
+  let d = String(raw ?? "").replace(/\D/g, "");
+  if (d.startsWith("91") && d.length === 12) d = d.slice(2);
+  if (d.startsWith("0")) d = d.slice(1);
+  return /^[1-5]\d{9}$/.test(d) ? `91${d}` : null;
+}
+
+/** "919876543210" → "+91 98765 43210"; a landline "912359123456" → "+91 2359 123456". */
+export function showIndian(d: string | null | undefined): string {
+  if (!d || !/^91\d{10}$/.test(d)) return "";
+  const n = d.slice(2);
+  return /^[6-9]/.test(n) ? `+91 ${n.slice(0, 5)} ${n.slice(5)}` : `+91 ${n.slice(0, 4)} ${n.slice(4)}`;
+}

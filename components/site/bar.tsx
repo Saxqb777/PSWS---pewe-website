@@ -19,6 +19,8 @@ const NAV = [
   { href: "/#today", label: "Pewe today" },
   { href: "/request", label: "Ask for help" },
   { href: "/give", label: "Zakat & Donation" },
+  { href: "/board", label: "Pewe board" },
+  { href: "/news", label: "News" },
   { href: "/#latest", label: "Notices" },
   { href: "/about", label: "Who we are" },
   { href: "/works", label: "Our work" },

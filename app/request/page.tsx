@@ -3,6 +3,7 @@ import { closedToday } from "@/lib/erp/enquiry";
 import { LANGS, LANG_NAMES, RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
 import { Door } from "@/components/site/door";
 import { RequestForm } from "@/components/site/request-form";
+import { ZakatSlab } from "@/components/site/zakat-slab";
 import { ContactLines, SALAM } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -106,6 +107,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
           <dd>{t.f4}</dd>
         </div>
       </dl>
+      <ZakatSlab lang={lang} style={{ marginTop: 28 }} />
       <p className={d.small}>
         {t.orCall} <ContactLines contacts={contacts} text={hello} />
       </p>

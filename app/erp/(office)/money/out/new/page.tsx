@@ -32,7 +32,7 @@ export default async function NewMoneyOut({ searchParams }: { searchParams: Prom
   // a request that stands on its own: the college or hospital and its account come from the letter
   const q = toId(sp.enquiry) ? await getEnquiry(toId(sp.enquiry)!) : null;
   if (q && (q.status === "approved" || q.status === "waiting")) {
-    const account = q.pay_account ? `, a/c ${q.pay_account}${q.pay_ifsc ? ` IFSC ${q.pay_ifsc}` : ""}` : "";
+    const account = `${q.pay_bank ? `, ${q.pay_bank}` : ""}${q.pay_account ? `, a/c ${q.pay_account}${q.pay_ifsc ? ` IFSC ${q.pay_ifsc}` : ""}` : ""}`;
     Object.assign(initial, {
       paid_to: q.pay_to ?? "",
       purpose: q.kind,

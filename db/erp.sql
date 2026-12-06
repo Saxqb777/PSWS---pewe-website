@@ -571,6 +571,7 @@ ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS created_by     bigint REFERENCE
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS pay_to         text;            -- the college, hospital or shop to be paid
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS pay_account    text;            -- its account number, as on the letter
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS pay_ifsc       text;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS pay_bank       text;
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS asked_paise    bigint CHECK (asked_paise IS NULL OR asked_paise > 0);
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS approved_paise bigint CHECK (approved_paise IS NULL OR approved_paise > 0);
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS called_at      timestamptz;
@@ -608,3 +609,37 @@ CREATE TABLE IF NOT EXISTS erp_setting (
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS check_verdict text;
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS check_note    text;
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS held_at       timestamptz;
+
+-- ---------------------------------------------------------------- the Pewe board
+-- Public posts: a marriage, a death, a function, Pewe's news, a job, someone
+-- looking for work, a graduate, something for sale or needed, and numbers for
+-- the directory. From the website a post waits until one committee member puts
+-- it up; from the office it goes up at once. ends_on is when it comes off the
+-- board (null: stays). The sender's own mobile is for the office only;
+-- contact is the Indian number they chose to show. A CV is kept in erp_file,
+-- seen only by the office.
+CREATE TABLE IF NOT EXISTS erp_post (
+  id            bigserial   PRIMARY KEY,
+  kind          text        NOT NULL CHECK (kind IN ('marriage', 'death', 'function', 'news', 'vacancy', 'seeking', 'graduate', 'sale', 'wanted', 'directory')),
+  title         text        NOT NULL,
+  body          text,
+  event_on      date,
+  field         text,
+  place         text,
+  contact       text,
+  name          text        NOT NULL,
+  phone         text,
+  status        text        NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'live', 'declined', 'removed')),
+  source        text        NOT NULL DEFAULT 'website' CHECK (source IN ('website', 'office')),
+  ip_hash       text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  created_by    bigint      REFERENCES erp_user(id),
+  decided_at    timestamptz,
+  decided_by    bigint      REFERENCES erp_user(id),
+  decision_note text,
+  ends_on       date
+);
+CREATE INDEX IF NOT EXISTS erp_post_board ON erp_post (status, kind, ends_on);
+ALTER TABLE erp_file ADD COLUMN IF NOT EXISTS post_id bigint REFERENCES erp_post(id);
+ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
+ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry', 'cv'));

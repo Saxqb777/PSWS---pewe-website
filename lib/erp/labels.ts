@@ -148,6 +148,28 @@ export const BANKS = [
   "Yes Bank",
 ];
 
+/**
+ * The banks a hospital, college or school in the Konkan or Mumbai usually
+ * banks with, for the request form's list. Any other is typed under "Other bank".
+ */
+export const REQUEST_BANKS = [
+  "State Bank of India",
+  "Bank of India",
+  "Bank of Maharashtra",
+  "Bank of Baroda",
+  "Union Bank of India",
+  "Canara Bank",
+  "Central Bank of India",
+  "Punjab National Bank",
+  "IDBI Bank",
+  "HDFC Bank",
+  "ICICI Bank",
+  "Axis Bank",
+  "Kotak Mahindra Bank",
+  "Ratnagiri District Central Co-operative Bank",
+  "Saraswat Co-operative Bank",
+] as const;
+
 /** What a family asked for. */
 export const KINDS = {
   medical: { en: "Medical", hi: "Ilaaj" },
