@@ -15,6 +15,15 @@ import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import b from "@/components/site/board.module.css";
 import r from "@/components/site/rates.module.css";
+import k from "@/components/site/cricket.module.css";
+import { after } from "next/server";
+import { pickCounts, pickMatches, pickTable, recentResults, settlePicks } from "@/lib/erp/cricket-pick";
+import { PICK } from "@/lib/i18n/cricket-pick";
+import { CricketPickForm } from "@/components/site/cricket-pick-form";
+
+/** The ICC's own YouTube channel: its newest videos, highlights first among them. */
+const ICC_UPLOADS = "https://www.youtube-nocookie.com/embed/videoseries?list=UUt2JXOLNxqry7B_4rRZME3Q&rel=0&playsinline=1";
+const HOTSTAR = "https://www.hotstar.com/in/sports/cricket";
 
 export const metadata: Metadata = {
   title: "Cricket",
@@ -43,6 +52,18 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
   const fresh = day && day.date === today;
   const next = day?.next_india && day.next_india.date >= today ? day.next_india : null;
   const office = officeContacts();
+  // "Who will win?": today's big matches and India's next; a finished match is settled after the page is sent
+  after(() => settlePicks().catch(() => {}));
+  const pt = PICK[lang];
+  const [guessable, results, table] = await Promise.all([
+    pickMatches().catch(() => []),
+    recentResults().catch(() => []),
+    pickTable().catch(() => []),
+  ]);
+  const counts = await pickCounts(guessable.map((m) => m.key)).catch(() => ({}) as Record<string, Record<string, number>>);
+  const open = guessable.filter((m) => m.open);
+  const when = (m: { date: string; time: string; venue: string }) =>
+    [holidayDate(m.date) + (m.time ? `, ${m.time}` : ""), m.venue].filter(Boolean).join(" · ");
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
@@ -111,6 +132,112 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
             ) : (
               <p className={r.note}>Not fixed yet.</p>
             )}
+          </div>
+        </div>
+      </section>
+
+      {(guessable.length > 0 || results.length > 0 || table.length > 0) && (
+        <section id="guess" className={`${pewe.section} ${pewe.sectionAlt}`}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{pt.title}</h2>
+            <p className={pewe.text}>{pt.lead}</p>
+            <div className={k.guess}>
+              <div>
+                {results.map((x) => (
+                  <div key={x.key} className={k.result}>
+                    <small>{x.title}</small>
+                    <h3>🏆 {x.winner ? pt.won(x.winner) : pt.noResult}</h3>
+                    {x.winner &&
+                      (x.right.length ? (
+                        <p>
+                          {pt.right(x.right.length)} {x.right.slice(0, 40).join(", ")}
+                          {x.right.length > 40 ? ` ${pt.more(x.right.length - 40)}` : ""}
+                        </p>
+                      ) : (
+                        <p>{pt.nobody}</p>
+                      ))}
+                  </div>
+                ))}
+                {guessable.length > 0 && (
+                  <ul className={k.matches}>
+                    {guessable.map((m) => {
+                      const c = counts[m.key] ?? {};
+                      const a = c[m.teams[0]] ?? 0;
+                      const z = c[m.teams[1]] ?? 0;
+                      const all = a + z;
+                      const pa = all ? Math.round((a / all) * 100) : 50;
+                      return (
+                        <li key={m.key}>
+                          <b>{m.title}</b>
+                          <span className={k.when}>{when(m)}</span>
+                          {all > 0 && (
+                            <>
+                              <span className={k.bar} aria-hidden="true">
+                                <span style={{ width: `${pa}%` }} />
+                                <span style={{ width: `${100 - pa}%` }} />
+                              </span>
+                              <span className={k.split}>
+                                <span>
+                                  {m.teams[0]} {pa}%
+                                </span>
+                                <span>{pt.votes(all)}</span>
+                                <span>
+                                  {m.teams[1]} {100 - pa}%
+                                </span>
+                              </span>
+                            </>
+                          )}
+                          {!m.open && <span className={k.closed}>{pt.closed}</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {table.length > 0 && (
+                  <div style={{ marginTop: 24 }}>
+                    <p className={k.tableTitle}>{pt.table}</p>
+                    <ol className={k.table}>
+                      {table.map((x, i) => (
+                        <li key={i}>
+                          <span>{x.name}</span>
+                          <b>{pt.points(x.points)}</b>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+              {open.length > 0 && (
+                <CricketPickForm lang={lang} matches={open.map((m) => ({ key: m.key, title: m.title, when: when(m), teams: m.teams }))} />
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="watch" className={pewe.section}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{pt.watch}</h2>
+          <p className={pewe.text}>{pt.watchLine}</p>
+          <div className={k.watch}>
+            <a href={HOTSTAR} target="_blank" rel="noopener noreferrer">
+              {pt.hotstar}
+            </a>
+            <span>📺 {pt.tv}</span>
+          </div>
+          <h2 className={pewe.sectionTitle} style={{ marginTop: 72 }}>
+            {pt.highlights}
+          </h2>
+          <p className={pewe.text}>{pt.highlightsLine}</p>
+          <div className={k.video}>
+            <iframe
+              src={ICC_UPLOADS}
+              title={pt.highlights}
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
           </div>
         </div>
       </section>

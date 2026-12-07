@@ -109,3 +109,31 @@
 .note a {
   color: var(--ink);
 }
+
+/* the panchang: festivals stand out, vrats quieter */
+.festival {
+  font-weight: 600;
+}
+
+.vrat {
+  color: var(--ink-2);
+}
+
+.pdfs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pdfs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 16px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  text-decoration: none;
+}

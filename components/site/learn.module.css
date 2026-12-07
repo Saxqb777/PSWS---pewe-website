@@ -1,0 +1,322 @@
+/* The Learn page: words with pictures and a speaker, and the children's games. */
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.tab,
+.tabOn {
+  min-height: 48px;
+  padding: 0 20px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.tabOn {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.today {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 18px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 5px solid var(--laterite);
+}
+
+.today small {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.today b {
+  font-family: var(--serif);
+  font-size: clamp(30px, 8vw, 44px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.arabicBig {
+  font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif !important;
+  font-size: clamp(36px, 10vw, 52px) !important;
+}
+
+.pic {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.sayIt {
+  font-size: 17px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.mean {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.listen,
+.nextBtn {
+  margin-top: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
+.note {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.group {
+  margin-top: 26px;
+}
+
+.groupName {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.words {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 700px) {
+  .words {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.words button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  font: inherit;
+  text-align: start;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.picSmall {
+  flex: none;
+  min-width: 34px;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.wordCol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wordCol b {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.wordCol small {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.wordCol span {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.arabic {
+  font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  font-size: 24px !important;
+  font-weight: 400 !important;
+}
+
+.speaker {
+  font-size: 20px;
+}
+
+/* the children's games */
+.games {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+@media (min-width: 900px) {
+  .games {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.game {
+  padding: 16px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.q {
+  margin: 0;
+  font-size: 17px;
+}
+
+.counted {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 96px;
+  margin: 12px 0;
+  font-size: 34px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.options button {
+  min-height: 56px;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.right {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: #1d6b3a;
+}
+
+.wrong {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--laterite);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.score {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.letters button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 78px;
+  padding: 6px 2px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.letters b {
+  font-size: 24px;
+}
+
+.letters small {
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.quizPic {
+  margin: 12px 0;
+  font-size: 84px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.links {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 700px) {
+  .links {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.links a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  text-decoration: none;
+}
+
+.links b {
+  font-size: 17px;
+}
+
+.links span {
+  font-size: 15px;
+  color: var(--ink-2);
+}

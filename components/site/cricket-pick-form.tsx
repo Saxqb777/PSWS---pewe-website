@@ -1,0 +1,45 @@
+"use client";
+
+import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
+import { PICK } from "@/lib/i18n/cricket-pick";
+import type { Lang } from "@/lib/lang";
+import { sendPicks } from "@/app/(site)/cricket/actions";
+import d from "@/components/site/door.module.css";
+import pewe from "@/components/pewe/pewe.module.css";
+import k from "@/components/site/cricket.module.css";
+
+/** One form for every open match: tap a side for each (any you like), then a name and a mobile once. */
+export function CricketPickForm({ lang, matches }: { lang: Lang; matches: { key: string; title: string; when: string; teams: [string, string] }[] }) {
+  const t = PICK[lang];
+  return (
+    <div className={`${pewe.plate} ${d.plate} ${k.pick}`}>
+      <ErpForm action={sendPicks} className={d.form}>
+        <input type="hidden" name="lang" value={lang} />
+        {matches.map((m) => (
+          <Chips
+            key={m.key}
+            name={`pick:${m.key}`}
+            legend={m.title}
+            hint={m.when}
+            options={m.teams.map((x) => ({ value: x, en: x }))}
+          />
+        ))}
+        <Field label={t.name} hint={t.nameHint} name="name">
+          <input name="name" autoComplete="name" maxLength={40} />
+        </Field>
+        <Field label={t.mobile} hint={t.mobileHint} name="phone">
+          <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" />
+        </Field>
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+        />
+        <Submit busy={t.sending}>{t.send}</Submit>
+      </ErpForm>
+    </div>
+  );
+}

@@ -752,3 +752,63 @@
   border: 0;
   cursor: pointer;
 }
+
+/* the weather: now big, today's high and low, then three days */
+.weatherNow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+
+.weatherNow b {
+  font-family: var(--serif);
+  font-size: clamp(30px, 8vw, 40px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.weatherNow > span {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.weatherToday {
+  display: block;
+  margin-top: 2px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.weatherDays {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.weatherDays > span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.weatherDays b {
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.weatherDays small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* three holiday lines fit side by side where there is room */
+.holidayRows {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}

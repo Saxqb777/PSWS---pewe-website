@@ -8,6 +8,9 @@ import { rupees } from "@/lib/rates";
 import { minutesNowIST, namazTimes, nextOfFive, ramadan } from "@/lib/namaz";
 import { nextHolidays, todayInPewe } from "@/lib/holidays";
 import { nextBuses } from "@/components/pewe/content";
+import { peweWeather, type PeweWeather } from "./weather";
+import { pickMatches } from "./cricket-pick";
+import { nextFestival, type PanchangDay } from "@/lib/panchang";
 
 /**
  * Today in Pewe, for the front page's tiles: each one the answer itself
@@ -33,6 +36,12 @@ export interface TodayFacts {
   /** the next day banks are shut (a 2nd or 4th Saturday counts), and the next public holiday */
   bankShut: { date: string; name: string; saturday: boolean } | null;
   holiday: { date: string; name: string } | null;
+  /** the next festival in the office's Marathi panchang */
+  festival: PanchangDay | null;
+  /** the weather in Pewe: now and the next days */
+  weather: PeweWeather | null;
+  /** a big match open for "Who will win?" guesses */
+  guessOpen: boolean;
   cricket: { teams: string; date: string; today: boolean; score?: string } | null;
   /** deaths put up in the last three days, newest first */
   deaths: Post[];
@@ -45,13 +54,15 @@ const soft = <T,>(p: Promise<T>, none: T) => p.catch(() => none);
 
 export async function todayFacts(): Promise<TodayFacts> {
   const date = todayInPewe();
-  const [posts, jamaat, m, day, fuel, live] = await Promise.all([
+  const [posts, jamaat, m, day, fuel, live, weather, guessable] = await Promise.all([
     soft(livePosts(), [] as Post[]),
     soft(jamaatTimes(), undefined),
     soft(market(), null),
     soft(cricket(), null),
     soft(fuelPrices(), null),
     soft(liveCricket(), null),
+    soft(peweWeather(), null),
+    soft(pickMatches(), []),
   ]);
   const minute = minutesNowIST();
   const next = nextOfFive(namazTimes(), jamaat, minute);
@@ -97,6 +108,9 @@ export async function todayFacts(): Promise<TodayFacts> {
     diesel: fuel?.prices.diesel ? rupees(fuel.prices.diesel, true) : null,
     bankShut: bank ? { date: bank.date, name: bank.name, saturday: !!bank.saturday } : null,
     holiday: holiday ? { date: holiday.date, name: holiday.name } : null,
+    festival: nextFestival(date),
+    weather,
+    guessOpen: guessable.some((x) => x.open),
     deaths: newest.filter((p) => p.kind === "death" && (p.decided_at ?? "").slice(0, 10) >= recent),
     transport: posts.filter((p) => p.kind === "directory" && p.field === "transport" && p.contact),
     cricket: match,

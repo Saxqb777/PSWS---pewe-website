@@ -1,4 +1,4 @@
-import { EMERGENCY, SOCIETY } from "@/lib/site";
+import { EMERGENCY, FACEBOOK_URL, SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import { ContactLines } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -8,12 +8,12 @@ import { NUMBERS } from "@/lib/i18n/numbers";
 import pewe from "@/components/pewe/pewe.module.css";
 import f from "./footer.module.css";
 
-const WORDS: Record<Lang, { office: string; reg: string }> = {
-  en: { office: "PSWS office", reg: "Public Trust Reg." },
-  hn: { office: "PSWS office", reg: "Public Trust Reg." },
-  hi: { office: "PSWS दफ़्तर", reg: "पब्लिक ट्रस्ट रजि." },
-  mr: { office: "PSWS कार्यालय", reg: "सार्वजनिक न्यास नों." },
-  ur: { office: "PSWS دفتر", reg: "پبلک ٹرسٹ رجسٹریشن" },
+const WORDS: Record<Lang, { office: string; reg: string; follow: string; facebook: string }> = {
+  en: { office: "PSWS office", reg: "Public Trust Reg.", follow: "Follow us", facebook: "PSWS on Facebook" },
+  hn: { office: "PSWS office", reg: "Public Trust Reg.", follow: "Humein follow kariye", facebook: "Facebook par PSWS" },
+  hi: { office: "PSWS दफ़्तर", reg: "पब्लिक ट्रस्ट रजि.", follow: "हमें फ़ॉलो कीजिए", facebook: "फ़ेसबुक पर PSWS" },
+  mr: { office: "PSWS कार्यालय", reg: "सार्वजनिक न्यास नों.", follow: "आम्हाला फॉलो करा", facebook: "फेसबुकवर PSWS" },
+  ur: { office: "PSWS دفتر", reg: "پبلک ٹرسٹ رجسٹریشن", follow: "ہمیں فالو کیجیے", facebook: "فیس بک پر PSWS" },
 };
 
 /** Every page's footer: the emergency numbers to call, the office, and the same three groups as the menu. */
@@ -49,6 +49,13 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
             <br />
             {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
           </p>
+          <p className={f.head}>{w.follow}</p>
+          <a className={f.social} href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+              <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z" />
+            </svg>
+            {w.facebook}
+          </a>
           <p className={pewe.footerSmall}>
             {w.reg} {SOCIETY.registrationNo} · Society Reg. {SOCIETY.societyRegNo} · Est. {SOCIETY.foundedYear}
           </p>

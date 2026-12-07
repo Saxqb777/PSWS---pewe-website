@@ -689,3 +689,21 @@ ALTER TABLE erp_post DROP CONSTRAINT IF EXISTS erp_post_kind_check;
 ALTER TABLE erp_post ADD CONSTRAINT erp_post_kind_check CHECK (kind IN ('marriage', 'death', 'function', 'news', 'vacancy', 'seeking', 'graduate', 'sale', 'wanted', 'directory', 'lost', 'scheme', 'blood', 'tournament', 'work'));
 ALTER TABLE erp_post    ADD COLUMN IF NOT EXISTS email text;
 ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS email text;
+
+-- ---------------------------------------------------------------- "Who will win?" on the Cricket page
+-- A guess on a big match (or India's next) before it starts: one a mobile a
+-- match, changeable until the start. The winner is kept in erp_setting
+-- (cricket_result:<match>) once the live feed says the match is over; a
+-- right guess is a point on the season's table. Numbers are for the office only.
+CREATE TABLE IF NOT EXISTS erp_cricket_pick (
+  id         bigserial   PRIMARY KEY,
+  match_key  text        NOT NULL,            -- 2026-12-13|India v Sri Lanka
+  match_name text        NOT NULL,
+  team       text        NOT NULL,
+  name       text        NOT NULL,
+  phone      text        NOT NULL,
+  ip_hash    text,                            -- only to slow a flood down; never shown
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (match_key, phone)
+);

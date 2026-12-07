@@ -54,6 +54,9 @@ export const SALAM = "السَّلاَمُ عَلَيْكُمْ وَرَحْمَ
 /** The website's address today, for links shared on WhatsApp. Change it when pewe-sws.org is connected. */
 export const LIVE_URL = "https://psws-pewe-website.vercel.app";
 
+/** The Society on Facebook. */
+export const FACEBOOK_URL = "https://www.facebook.com/psws.india";
+
 /** India's emergency numbers, shown at the foot of every page. */
 export const EMERGENCY = [
   { name: "Ambulance", number: "108" },

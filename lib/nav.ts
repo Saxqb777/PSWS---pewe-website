@@ -38,6 +38,7 @@ export const PLACES_NAV = {
   members: { id: "members", href: "/members", name: w("Members sign in", "Member login", "सदस्य लॉगिन", "सदस्य लॉगिन", "ممبر لاگ ان"), line: "Member login" },
   quran: { id: "quran", href: "/quran", name: w("Quran", "Quran Shareef", "क़ुरआन शरीफ़", "कुरआन शरीफ", "قرآن شریف"), line: "Suniye aur padhiye" },
   music: { id: "music", href: "/music", name: w("Music", "Gaane", "गाने", "गाणी", "گانے"), line: "Driver, Jhankar, Bollywood" },
+  learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
   work: { id: "work", href: "/board/send?kind=work", name: w("Village work needed", "Gaon ka kaam", "गाँव का काम", "गावाचे काम", "گاؤں کا کام"), line: "Road light, paani, marammat" },
   village: { id: "village", href: "/village", name: w("3D village", "Pewe 3D mein", "पेवे 3D में", "पेवे 3D मध्ये", "پیوے 3D میں"), line: "Pewe 3D mein" },
 } satisfies Record<string, Place>;
@@ -46,7 +47,7 @@ export type PlaceKey = keyof typeof PLACES_NAV;
 
 /** The menu and the footer: three groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
-  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "numbers", "rates", "holidays", "cricket", "music"] },
+  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "numbers", "rates", "holidays", "cricket", "music", "learn"] },
   { id: "pewe", name: w("Pewe news", "Gaon ki khabar", "गाँव की ख़बर", "गावच्या बातम्या", "گاؤں کی خبر"), line: "Gaon ki khabar", places: ["board", "marriages", "send", "work", "news"] },
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "about", "works", "accounts", "members", "village"] },
 ];

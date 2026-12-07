@@ -77,18 +77,59 @@ function sides(raw: Record<string, unknown>[], teams: string[]): LiveInnings[] {
 
 export const liveCricketOn = () => !!process.env.CRICKETDATA_API_KEY;
 
-export async function liveCricket(): Promise<LiveCricket | null> {
+const refreshSeconds = () => Math.max(60, Number(process.env.CRICKET_REFRESH_SECONDS) || 900);
+
+/** The feed's matches as it sends them, kept for the refresh time: one call however many ask. */
+async function feed(): Promise<unknown[] | null> {
   const key = process.env.CRICKETDATA_API_KEY;
   if (!key) return null;
-  const seconds = Math.max(60, Number(process.env.CRICKET_REFRESH_SECONDS) || 900);
   const base = process.env.CRICKETDATA_URL || "https://api.cricapi.com/v1/currentMatches";
   try {
-    const res = await fetch(`${base}?apikey=${encodeURIComponent(key)}&offset=0`, { next: { revalidate: seconds } });
+    const res = await fetch(`${base}?apikey=${encodeURIComponent(key)}&offset=0`, { next: { revalidate: refreshSeconds() } });
     if (!res.ok) return null;
     const j = (await res.json()) as { status?: string; data?: unknown[] };
-    if (j.status !== "success" || !Array.isArray(j.data)) return null;
+    return j.status === "success" && Array.isArray(j.data) ? j.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface FeedMatch {
+  date: string;
+  teams: string[];
+  status: string;
+  started: boolean;
+  ended: boolean;
+  /** read from the result ("India won by 5 wkts"); null while playing, or on a tie or no result */
+  winner: string | null;
+}
+
+/** Every match in the feed (leagues too), started or finished: for the guesses on the Cricket page. */
+export async function feedMatches(): Promise<FeedMatch[]> {
+  const data = await feed();
+  if (!data) return [];
+  const out: FeedMatch[] = [];
+  for (const raw of data) {
+    const m = raw as Record<string, unknown>;
+    const teams = Array.isArray(m.teams) ? (m.teams as unknown[]).map(String) : [];
+    if (teams.length !== 2) continue;
+    const status = String(m.status ?? "");
+    const hasScore = Array.isArray(m.score) && m.score.length > 0;
+    const started = m.matchStarted === undefined ? hasScore : !!m.matchStarted;
+    const ended = m.matchEnded === undefined ? OVER.test(status) : !!m.matchEnded;
+    const won = ended ? status.match(/^(.+?)\s+won\b/i)?.[1]?.trim().toLowerCase() : undefined;
+    out.push({ date: String(m.date ?? "").slice(0, 10), teams, status, started, ended, winner: won ? (teams.find((t) => t.toLowerCase() === won) ?? null) : null });
+  }
+  return out;
+}
+
+export async function liveCricket(): Promise<LiveCricket | null> {
+  const seconds = refreshSeconds();
+  try {
+    const data = await feed();
+    if (!data) return null;
     const matches: LiveMatch[] = [];
-    for (const raw of j.data) {
+    for (const raw of data) {
       const m = raw as Record<string, unknown>;
       const teams = Array.isArray(m.teams) ? (m.teams as unknown[]).map(String) : [];
       // international matches only (both sides countries), and India A's

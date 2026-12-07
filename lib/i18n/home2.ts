@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/lang";
+import type { Sky } from "@/lib/erp/weather";
 
 /** The front page's newer parts in five languages: the rates box, the two holidays, deaths, local transport and the map. */
 export interface Home2Text {
@@ -28,6 +29,14 @@ export interface Home2Text {
   musicLine: string;
   work: string;
   workLine: string;
+  weather: string;
+  today: string;
+  rain: string;
+  sky: Record<Sky, string>;
+  festival: string;
+  learn: string;
+  learnLine: string;
+  guess: string;
 }
 
 export const HOME2: Record<Lang, Home2Text> = {
@@ -58,6 +67,14 @@ export const HOME2: Record<Lang, Home2Text> = {
     musicLine: "Driver, Jhankar, Bollywood",
     work: "Village work needed?",
     workLine: "Road light, water, a repair: tell the committee",
+    weather: "Weather in Pewe",
+    today: "Today",
+    rain: "Rain",
+    sky: { clear: "Clear sky", partly: "Some clouds", cloudy: "Cloudy", mist: "Mist", drizzle: "Light rain", rain: "Rain", storm: "Thunderstorm" },
+    festival: "Next festival",
+    learn: "Learn",
+    learnLine: "English and Arabic, games for children, school books",
+    guess: "Who will win? Guess now",
   },
   hn: {
     rates: "Aaj ka bhaav",
@@ -86,6 +103,14 @@ export const HOME2: Record<Lang, Home2Text> = {
     musicLine: "Driver, Jhankar, Bollywood",
     work: "Gaon mein kaam chahiye?",
     workLine: "Road light, paani, marammat: committee ko bataiye",
+    weather: "Pewe ka mausam",
+    today: "Aaj",
+    rain: "Baarish",
+    sky: { clear: "Saaf aasmaan", partly: "Thode baadal", cloudy: "Baadal", mist: "Dhund", drizzle: "Halki baarish", rain: "Baarish", storm: "Toofaan" },
+    festival: "Agla tyohaar",
+    learn: "Seekhiye",
+    learnLine: "English aur Arabi, bachchon ke khel, school ki kitaabein",
+    guess: "Kaun jeetega? Abhi bataiye",
   },
   hi: {
     rates: "आज के भाव",
@@ -114,6 +139,14 @@ export const HOME2: Record<Lang, Home2Text> = {
     musicLine: "ड्राइवर, झंकार, बॉलीवुड",
     work: "गाँव में काम चाहिए?",
     workLine: "रोड लाइट, पानी, मरम्मत: कमेटी को बताइए",
+    weather: "पेवे का मौसम",
+    today: "आज",
+    rain: "बारिश",
+    sky: { clear: "साफ़ आसमान", partly: "थोड़े बादल", cloudy: "बादल", mist: "धुंध", drizzle: "हल्की बारिश", rain: "बारिश", storm: "तूफ़ान" },
+    festival: "अगला त्योहार",
+    learn: "सीखिए",
+    learnLine: "अंग्रेज़ी और अरबी, बच्चों के खेल, स्कूल की किताबें",
+    guess: "कौन जीतेगा? अभी बताइए",
   },
   mr: {
     rates: "आजचे भाव",
@@ -142,6 +175,14 @@ export const HOME2: Record<Lang, Home2Text> = {
     musicLine: "ड्रायव्हर, झंकार, बॉलीवुड",
     work: "गावात काम हवे?",
     workLine: "रस्त्यावरील दिवा, पाणी, दुरुस्ती: समितीला सांगा",
+    weather: "पेवेचे हवामान",
+    today: "आज",
+    rain: "पाऊस",
+    sky: { clear: "निरभ्र आकाश", partly: "थोडे ढग", cloudy: "ढगाळ", mist: "धुके", drizzle: "रिमझिम", rain: "पाऊस", storm: "वादळ" },
+    festival: "पुढचा सण",
+    learn: "शिका",
+    learnLine: "इंग्रजी व अरबी, मुलांचे खेळ, शाळेची पुस्तके",
+    guess: "कोण जिंकणार? आत्ता सांगा",
   },
   ur: {
     rates: "آج کے بھاؤ",
@@ -170,5 +211,13 @@ export const HOME2: Record<Lang, Home2Text> = {
     musicLine: "ڈرائیور، جھنکار، بالی وڈ",
     work: "گاؤں میں کام چاہیے؟",
     workLine: "روڈ لائٹ، پانی، مرمت: کمیٹی کو بتائیے",
+    weather: "پیوے کا موسم",
+    today: "آج",
+    rain: "بارش",
+    sky: { clear: "صاف آسمان", partly: "کچھ بادل", cloudy: "بادل", mist: "دھند", drizzle: "ہلکی بارش", rain: "بارش", storm: "طوفان" },
+    festival: "اگلا تہوار",
+    learn: "سیکھیے",
+    learnLine: "انگریزی اور عربی، بچوں کے کھیل، اسکول کی کتابیں",
+    guess: "کون جیتے گا؟ ابھی بتائیے",
   },
 };

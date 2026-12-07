@@ -7,6 +7,7 @@ import { SOCIETY } from "@/lib/site";
 import { officeContacts } from "@/lib/erp/contacts";
 import { todayFacts, type TodayFacts } from "@/lib/erp/today";
 import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
+import type { Sky } from "@/lib/erp/weather";
 import { pageLang } from "@/lib/lang-server";
 import { HOME } from "@/lib/i18n/home";
 import { HOME2 } from "@/lib/i18n/home2";
@@ -27,6 +28,9 @@ import { InstallPewe, OfflineReady } from "@/components/site/offline-ready";
 import { fieldText } from "@/components/site/board-post";
 import pewe from "@/components/pewe/pewe.module.css";
 import h from "@/components/site/home.module.css";
+
+/** The sky as a small picture, beside the words. */
+const SKY_ICON: Record<Sky, string> = { clear: "☀️", partly: "⛅", cloudy: "☁️", mist: "🌫️", drizzle: "🌦️", rain: "🌧️", storm: "⛈️" };
 
 export const dynamic = "force-dynamic";
 
@@ -128,6 +132,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const f = await todayFacts();
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const day = (iso: string) => dateIn(lang, iso, { year: false });
+  const weekday = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : lang === "mr" ? "mr-IN" : lang === "ur" ? "ur-IN" : "en-GB", { weekday: "short", timeZone: "UTC" });
   const bus = (b: TodayFacts["buses"][number]) => `${b.to} ${b.time}${b.tomorrow ? `, ${t.tomorrow}` : ""}`;
 
   return (
@@ -165,8 +171,39 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <Tile href="/quran" label={t2.quran} value={t2.quranLine} />
               <Tile href="/bus" label={t.tiles.bus} value={f.buses[0] ? bus(f.buses[0]) : "—"} sub={f.buses[1] ? bus(f.buses[1]) : null} />
               <Tile href="/board" label={t.tiles.board} value={f.boardUp ? t.postsUp(f.boardUp) : t.noPosts} sub={f.boardNow[0]?.title} />
-              <Tile href="/numbers" label={t.tiles.numbers} value={t.callOrWa} sub={t.numbersLine} strong />
-              <Tile href="/news" label={t.tiles.news} value={f.news ?? t.newsNone} />
+              {f.weather && (
+                <a className={`${h.tile} ${h.tileWide}`} href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">
+                  <span className={h.tileLabel}>{t2.weather}</span>
+                  <span className={h.tileGo} aria-hidden="true">
+                    ↗
+                  </span>
+                  <span className={h.weatherNow}>
+                    <b>
+                      <span aria-hidden="true">{SKY_ICON[f.weather.now.sky]}</span> {f.weather.now.temp}°
+                    </b>
+                    <span>{t2.sky[f.weather.now.sky]}</span>
+                  </span>
+                  {f.weather.days[0] && (
+                    <span className={h.weatherToday}>
+                      {t2.today} {f.weather.days[0].max}° / {f.weather.days[0].min}° · {t2.rain} {f.weather.days[0].rain}%
+                    </span>
+                  )}
+                  <span className={h.weatherDays}>
+                    {f.weather.days.slice(1, 4).map((d) => (
+                      <span key={d.date}>
+                        <small>{weekday(d.date)}</small>
+                        <b aria-label={t2.sky[d.sky]}>{SKY_ICON[d.sky]}</b>
+                        <span>
+                          {d.max}° / {d.min}°
+                        </span>
+                        <small>
+                          {t2.rain} {d.rain}%
+                        </small>
+                      </span>
+                    ))}
+                  </span>
+                </a>
+              )}
               <a className={`${h.tile} ${h.tileWide}`} href="/calendar">
                 <span className={h.tileLabel}>{t2.holidays}</span>
                 <span className={h.tileGo} aria-hidden="true">
@@ -187,8 +224,24 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                       <em>{f.holiday.name}</em>
                     </span>
                   )}
+                  {f.festival && (
+                    <span>
+                      <small>{t2.festival}</small>
+                      <b>{f.festival.date === f.date ? t.today : day(f.festival.date)}</b>
+                      <em>{lang === "mr" || lang === "hi" ? f.festival.mr : f.festival.en}</em>
+                    </span>
+                  )}
                 </span>
               </a>
+              <Tile href="/numbers" label={t.tiles.numbers} value={t.callOrWa} sub={t.numbersLine} strong />
+              <Tile href="/news" label={t.tiles.news} value={f.news ?? t.newsNone} />
+              <Tile
+                href="/cricket"
+                label={f.cricket?.score ? `${t.tiles.cricket} · ${t2.live}` : t.tiles.cricket}
+                value={f.cricket ? (f.cricket.score ?? f.cricket.teams) : t.cricketNone}
+                sub={f.guessOpen ? `🏆 ${t2.guess}` : f.cricket ? (f.cricket.score ? f.cricket.teams : f.cricket.today ? t.today : day(f.cricket.date)) : null}
+              />
+              <Tile href="/music" label={t2.music} value={t2.musicLine} />
               <a className={h.rates} href="/rates">
                 <span className={h.tileLabel}>{t2.rates}</span>
                 <span className={h.tileGo} aria-hidden="true">
@@ -221,19 +274,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   </span>
                 </span>
               </a>
-              <Tile
-                href="/cricket"
-                label={f.cricket?.score ? `${t.tiles.cricket} · ${t2.live}` : t.tiles.cricket}
-                value={f.cricket ? (f.cricket.score ?? f.cricket.teams) : t.cricketNone}
-                sub={f.cricket ? (f.cricket.score ? f.cricket.teams : f.cricket.today ? t.today : day(f.cricket.date)) : null}
-              />
-              <Tile href="/music" label={t2.music} value={t2.musicLine} />
               <a className={`${h.tile} ${h.tileWide}`} href="/board/send?kind=work">
                 <span className={h.tileLabel}>{t2.work}</span>
                 <span className={h.tileGo} aria-hidden="true">
                   →
                 </span>
                 <span className={h.workLine}>{t2.workLine}</span>
+              </a>
+              <a className={`${h.tile} ${h.tileWide}`} href="/learn">
+                <span className={h.tileLabel}>{t2.learn}</span>
+                <span className={h.tileGo} aria-hidden="true">
+                  →
+                </span>
+                <span className={h.workLine}>{t2.learnLine}</span>
               </a>
             </div>
           </div>

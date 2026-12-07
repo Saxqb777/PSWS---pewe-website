@@ -6,6 +6,17 @@ import type { Metadata } from "next";
 import { HOLIDAYS, RBI_HOLIDAYS_URL, holidayDate, nextHolidays, todayInPewe } from "@/lib/holidays";
 import { ramadan } from "@/lib/namaz";
 import { UsefulLinks } from "@/components/site/useful-links";
+import { PANCHANG_PDFS, panchangMonth } from "@/lib/panchang";
+import type { Lang } from "@/lib/lang";
+
+/** The panchang part of the page, in each language. */
+const PANCHANG_WORDS: Record<Lang, { title: string; note: string; holiday: string; pdfs: string; month: (ym: string) => string }> = {
+  en: { title: "Marathi panchang: festivals and vrats", note: "From the panchang the office keeps. Dates by Indian sunrise; * means by the moon being seen.", holiday: "Holiday", pdfs: "The full calendar (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" }) },
+  hn: { title: "Marathi panchang: tyohaar aur vrat", note: "Office ke panchang se. Tareekhen Bharat ke suraj nikalne ke hisaab se; * matlab chaand dekhne par.", holiday: "Chhutti", pdfs: "Poora calendar (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" }) },
+  hi: { title: "मराठी पंचांग: त्योहार और व्रत", note: "दफ़्तर के पंचांग से। तारीख़ें भारत के सूर्योदय के अनुसार; * मतलब चाँद दिखने पर।", holiday: "छुट्टी", pdfs: "पूरा कैलेंडर (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("hi-IN", { timeZone: "UTC", month: "long", year: "numeric" }) },
+  mr: { title: "मराठी पंचांग: सण व व्रत", note: "कार्यालयाच्या पंचांगानुसार. तिथी भारतीय सूर्योदयानुसार; * म्हणजे चंद्रदर्शनानुसार.", holiday: "सुट्टी", pdfs: "संपूर्ण दिनदर्शिका (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("mr-IN", { timeZone: "UTC", month: "long", year: "numeric" }) },
+  ur: { title: "مراٹھی پنچانگ: تہوار اور ورت", note: "دفتر کے پنچانگ سے۔ تاریخیں بھارت کے طلوعِ آفتاب کے مطابق؛ * یعنی چاند دیکھنے پر۔", holiday: "چھٹی", pdfs: "پورا کیلنڈر (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("ur-IN", { timeZone: "UTC", month: "long", year: "numeric" }) },
+};
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import c from "@/components/site/calendar.module.css";
@@ -32,6 +43,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   // a week ahead is "soon"
   const soon = new Date(new Date(`${today}T00:00:00Z`).getTime() + 7 * 86400000).toISOString().slice(0, 10);
   const months = [...new Set(HOLIDAYS.map((h) => h.date.slice(0, 7)))];
+  // the panchang: this month and the next, in Marathi for Marathi and Hindi readers
+  const pw = PANCHANG_WORDS[lang];
+  const marathi = lang === "mr" || lang === "hi";
+  const thisMonth = today.slice(0, 7);
+  const nextMonth = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 1)).toISOString().slice(0, 7);
+  const panchangMonths = [thisMonth, nextMonth].filter((m) => panchangMonth(m).length);
 
   return (
     <>
@@ -106,6 +123,48 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   ))}
                 </ul>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="panchang" className={pewe.section}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{pw.title}</h2>
+          <p className={c.note}>{pw.note}</p>
+          <div className={c.months}>
+            {panchangMonths.map((m) => (
+              <div key={m} className={c.month}>
+                <h3 className={c.monthName}>{pw.month(m)}</h3>
+                <ul className={c.rows}>
+                  {panchangMonth(m).map((d) => (
+                    <li
+                      key={d.date + d.en}
+                      className={`${c.row} ${d.kind === "v" ? c.vrat : ""} ${d.date < today ? c.past : ""} ${d.date >= today && d.date <= soon ? c.soon : ""}`}
+                    >
+                      <span className={c.day}>
+                        {marathi
+                          ? new Date(`${d.date}T00:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "mr-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+                          : holidayDate(d.date).replace(/ \d{4}$/, "")}
+                      </span>
+                      <span className={d.kind === "v" ? "" : c.festival}>
+                        {marathi ? d.mr : d.en}
+                        {d.kind === "h" && <span className={c.tag}>{pw.holiday}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className={c.monthName} style={{ marginTop: 24 }}>
+            {pw.pdfs}
+          </p>
+          <div className={c.pdfs}>
+            {PANCHANG_PDFS.map((f) => (
+              <a key={f.href} href={f.href} target="_blank" rel="noopener">
+                {marathi ? f.mr : f.en} ↓
+              </a>
             ))}
           </div>
         </div>
