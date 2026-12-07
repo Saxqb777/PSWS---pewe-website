@@ -45,7 +45,7 @@ export interface TodayFacts {
   cricket: { teams: string; date: string; today: boolean; score?: string } | null;
   /** deaths put up in the last three days, newest first */
   deaths: Post[];
-  /** the two local transport numbers, for the front page */
+  /** the local transport numbers, then the driving school, for the front page */
   transport: Post[];
   news: string | null;
 }
@@ -112,7 +112,10 @@ export async function todayFacts(): Promise<TodayFacts> {
     weather,
     guessOpen: guessable.some((x) => x.open),
     deaths: newest.filter((p) => p.kind === "death" && (p.decided_at ?? "").slice(0, 10) >= recent),
-    transport: posts.filter((p) => p.kind === "directory" && p.field === "transport" && p.contact),
+    transport: [
+      ...posts.filter((p) => p.kind === "directory" && p.field === "transport" && p.contact),
+      ...posts.filter((p) => p.kind === "directory" && p.field === "rto" && p.contact),
+    ],
     cricket: match,
     news: newest.find((p) => p.kind === "news")?.title ?? null,
   };

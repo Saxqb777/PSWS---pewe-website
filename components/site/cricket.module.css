@@ -217,3 +217,48 @@
 .pick.pick fieldset input:checked ~ span::before {
   content: "✓ ";
 }
+
+/* the prize, when a sponsor gives one */
+.prize {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 640px;
+  margin: 16px 0 0;
+  padding: 14px 18px;
+  background: #fbf3dc;
+  border: 1.5px solid var(--ink);
+  border-left: 6px solid #c79a2a;
+}
+
+.prize > span:first-child {
+  font-size: 34px;
+}
+
+.prize b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.prize small {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* no prize yet: a quiet line and a way to sponsor one */
+.noPrize {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.noPrize a {
+  margin-inline-start: 4px;
+  font-weight: 600;
+  color: var(--laterite);
+}

@@ -17,7 +17,9 @@ import b from "@/components/site/board.module.css";
 import r from "@/components/site/rates.module.css";
 import k from "@/components/site/cricket.module.css";
 import { after } from "next/server";
-import { pickCounts, pickMatches, pickTable, recentResults, settlePicks } from "@/lib/erp/cricket-pick";
+import { cricketPrize, pickCounts, pickMatches, pickTable, recentResults, settlePicks } from "@/lib/erp/cricket-pick";
+import { officeWhatsApp } from "@/lib/erp/bank";
+import { SALAM, waLink } from "@/components/site/contact-links";
 import { PICK } from "@/lib/i18n/cricket-pick";
 import { CricketPickForm } from "@/components/site/cricket-pick-form";
 
@@ -55,10 +57,11 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
   // "Who will win?": today's big matches and India's next; a finished match is settled after the page is sent
   after(() => settlePicks().catch(() => {}));
   const pt = PICK[lang];
-  const [guessable, results, table] = await Promise.all([
+  const [guessable, results, table, prize] = await Promise.all([
     pickMatches().catch(() => []),
     recentResults().catch(() => []),
     pickTable().catch(() => []),
+    cricketPrize(),
   ]);
   const counts = await pickCounts(guessable.map((m) => m.key)).catch(() => ({}) as Record<string, Record<string, number>>);
   const open = guessable.filter((m) => m.open);
@@ -141,6 +144,26 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
           <div {...say}>
             <h2 className={pewe.sectionTitle}>{pt.title}</h2>
             <p className={pewe.text}>{pt.lead}</p>
+            {prize ? (
+              <p className={k.prize}>
+                <span aria-hidden="true">🏆</span>
+                <span>
+                  <b>
+                    {pt.prize}: {prize.prize}
+                  </b>
+                  <small>
+                    {pt.sponsoredBy} {prize.sponsor}
+                  </small>
+                </span>
+              </p>
+            ) : (
+              <p className={k.noPrize}>
+                {pt.noPrize}{" "}
+                <a href={waLink(officeWhatsApp() ?? office[0]?.wa ?? "", `${SALAM}\n\n${pt.sponsorText}`)} target="_blank" rel="noopener noreferrer">
+                  {pt.sponsorAsk} ↗
+                </a>
+              </p>
+            )}
             <div className={k.guess}>
               <div>
                 {results.map((x) => (

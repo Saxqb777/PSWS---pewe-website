@@ -333,7 +333,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     <a className={h.callBtn} href={`tel:+${x.contact}`}>
                       {t2.call}
                     </a>
-                    <a className={h.waBtn} href={waLink(x.contact!, `${SALAM}\n\nI need a vehicle.`)} target="_blank" rel="noopener noreferrer">
+                    <a className={h.waBtn} href={waLink(x.contact!, `${SALAM}\n\n${x.field === "rto" ? "I need help with driving school or RTO work." : "I need a vehicle."}`)} target="_blank" rel="noopener noreferrer">
                       {t2.wa}
                     </a>
                   </li>

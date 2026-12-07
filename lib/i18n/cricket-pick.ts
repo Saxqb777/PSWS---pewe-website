@@ -32,6 +32,11 @@ export interface PickText {
   tv: string;
   highlights: string;
   highlightsLine: string;
+  prize: string;
+  sponsoredBy: string;
+  noPrize: string;
+  sponsorAsk: string;
+  sponsorText: string;
 }
 
 export const PICK: Record<Lang, PickText> = {
@@ -66,6 +71,11 @@ export const PICK: Record<Lang, PickText> = {
     tv: "Free on TV: DD Sports",
     highlights: "Highlights from the ICC",
     highlightsLine: "The ICC's newest videos: match highlights and best moments.",
+    prize: "Prize",
+    sponsoredBy: "Sponsored by",
+    noPrize: "Prizes come when a sponsor comes forward.",
+    sponsorAsk: "Sponsor a prize",
+    sponsorText: "I would like to sponsor a prize for the Pewe cricket guesses.",
   },
   hn: {
     title: "Kaun jeetega?",
@@ -98,6 +108,11 @@ export const PICK: Record<Lang, PickText> = {
     tv: "TV par muft: DD Sports",
     highlights: "ICC ki highlights",
     highlightsLine: "ICC ke naye video: match ki highlights aur behtareen pal.",
+    prize: "Inaam",
+    sponsoredBy: "Sponsor:",
+    noPrize: "Inaam tab milega jab koi sponsor aage aaye.",
+    sponsorAsk: "Inaam sponsor kariye",
+    sponsorText: "I would like to sponsor a prize for the Pewe cricket guesses.",
   },
   hi: {
     title: "कौन जीतेगा?",
@@ -130,6 +145,11 @@ export const PICK: Record<Lang, PickText> = {
     tv: "टीवी पर मुफ़्त: DD Sports",
     highlights: "ICC की हाइलाइट्स",
     highlightsLine: "ICC के नए वीडियो: मैच की हाइलाइट्स और बेहतरीन पल।",
+    prize: "इनाम",
+    sponsoredBy: "प्रायोजक:",
+    noPrize: "इनाम तब होगा जब कोई प्रायोजक आगे आए।",
+    sponsorAsk: "इनाम प्रायोजित कीजिए",
+    sponsorText: "I would like to sponsor a prize for the Pewe cricket guesses.",
   },
   mr: {
     title: "कोण जिंकणार?",
@@ -162,6 +182,11 @@ export const PICK: Record<Lang, PickText> = {
     tv: "टीव्हीवर मोफत: DD Sports",
     highlights: "ICC च्या हायलाइट्स",
     highlightsLine: "ICC चे नवे व्हिडिओ: सामन्याच्या हायलाइट्स आणि खास क्षण.",
+    prize: "बक्षीस",
+    sponsoredBy: "प्रायोजक:",
+    noPrize: "प्रायोजक पुढे आल्यावर बक्षीस मिळेल.",
+    sponsorAsk: "बक्षीस प्रायोजित करा",
+    sponsorText: "I would like to sponsor a prize for the Pewe cricket guesses.",
   },
   ur: {
     title: "کون جیتے گا؟",
@@ -194,5 +219,10 @@ export const PICK: Record<Lang, PickText> = {
     tv: "ٹی وی پر مفت: DD Sports",
     highlights: "ICC کی ہائی لائٹس",
     highlightsLine: "ICC کے نئے ویڈیو: میچ کی ہائی لائٹس اور بہترین لمحے۔",
+    prize: "انعام",
+    sponsoredBy: "اسپانسر:",
+    noPrize: "انعام تب ہوگا جب کوئی اسپانسر آگے آئے۔",
+    sponsorAsk: "انعام اسپانسر کیجیے",
+    sponsorText: "I would like to sponsor a prize for the Pewe cricket guesses.",
   },
 };

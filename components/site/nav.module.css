@@ -5,6 +5,13 @@
  */
 
 /* ------------------------------------------------------------- top bar */
+.top,
+.bottom,
+.sheet {
+  --help-green: #1e5b45;
+  --help-green-deep: #164735;
+}
+
 .top {
   position: sticky;
   top: 0;
@@ -16,22 +23,57 @@
   border-bottom: 1px solid var(--ink);
 }
 
+/* Pewe: the way home, drawn as a button: the seal, the name and "Home" */
 .brand {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0 16px;
+  gap: 10px;
+  padding: 0 14px 0 10px;
   margin-inline-end: auto;
   color: var(--ink);
   text-decoration: none;
+  background: var(--paper-2);
+  border-inline-end: 1px solid var(--ink);
+}
+
+.brand:hover {
+  background: #e2e6e3;
+}
+
+.seal {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
 }
 
 .brandName {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: 30px;
+  font-size: 27px;
   line-height: 1;
   letter-spacing: -0.01em;
+}
+
+.brandHome {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--laterite);
 }
 
 .brandSub {
@@ -87,33 +129,66 @@
   cursor: pointer;
 }
 
+/* the two main doors: Ask for help in green, Donate in laterite, each with its hand */
 .help,
 .donate {
   align-items: center;
+  gap: 9px;
   padding: 0 18px;
   font-size: 16px;
-  font-weight: 600;
-  color: var(--paper);
+  font-weight: 700;
+  color: #fff;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .help {
-  background: var(--ink);
-  border-inline-start: 1px solid var(--ink);
-}
-
-.donate {
-  display: flex;
-  background: var(--laterite);
+  background: var(--help-green);
+  border-inline-start: 1px solid var(--help-green);
 }
 
 .help:hover {
-  background: var(--laterite);
+  background: var(--help-green-deep);
+}
+
+.donate {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  font-size: 17px;
+  background: linear-gradient(135deg, #b8522f 0%, var(--laterite) 55%, #8e3a22 100%);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
 }
 
 .donate:hover {
-  background: var(--ink);
+  background: linear-gradient(135deg, #a4472b 0%, #8e3a22 100%);
+}
+
+/* a soft shine across Donate every few seconds; none for those who ask for less motion */
+.donate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.32) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: shine 6s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+
+@keyframes shine {
+  0%,
+  72% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donate::after {
+    display: none;
+  }
 }
 
 @media (min-width: 900px) {
@@ -122,13 +197,17 @@
   }
 
   .brand {
-    padding: 0 22px;
+    padding: 0 20px 0 14px;
     margin-inline-end: 0;
-    border-inline-end: 1px solid var(--ink);
+  }
+
+  .seal {
+    width: 44px;
+    height: 44px;
   }
 
   .brandName {
-    font-size: 32px;
+    font-size: 30px;
   }
 
   .links {
@@ -308,8 +387,9 @@
 }
 
 .tileHelp {
-  color: var(--paper);
-  background: var(--ink);
+  color: #fff;
+  background: var(--help-green);
+  border-color: var(--help-green);
 }
 
 .tileGive {
@@ -324,9 +404,12 @@
   opacity: 0.8;
 }
 
-.tileHelp:hover,
+.tileHelp:hover {
+  background: var(--help-green-deep);
+}
+
 .tileGive:hover {
-  background: var(--ink-2);
+  background: #8e3a22;
 }
 
 .sheetFoot {
@@ -399,8 +482,8 @@
 .bottom .bottomHelp {
   margin: 6px 0;
   font-size: 12.5px;
-  color: var(--paper);
-  background: var(--ink);
+  color: #fff;
+  background: var(--help-green);
 }
 
 @media (min-width: 900px) {

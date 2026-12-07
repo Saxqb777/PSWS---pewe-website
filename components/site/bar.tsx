@@ -25,7 +25,7 @@ export function pageIndex(pathname: string): number {
 }
 
 /** Small line pictures for the bottom bar: the same stroke as the rest of the site. */
-function Icon({ name }: { name: "home" | "board" | "help" | "numbers" | "menu" }) {
+function Icon({ name, size = 24 }: { name: "home" | "board" | "help" | "numbers" | "menu" | "give" | "hand"; size?: number }) {
   const d: Record<typeof name, React.ReactNode> = {
     home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
     board: (
@@ -35,6 +35,23 @@ function Icon({ name }: { name: "home" | "board" | "help" | "numbers" | "menu" }
       </>
     ),
     help: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />,
+    // a hand holding a heart: Donate
+    give: (
+      <>
+        <path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
+        <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" />
+        <path d="m2 15 6 6" />
+        <path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z" />
+      </>
+    ),
+    // a hand held out: Ask for help
+    hand: (
+      <>
+        <path d="M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14" />
+        <path d="m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" />
+        <path d="m2 13 6 6" />
+      </>
+    ),
     numbers: <path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" />,
     menu: (
       <>
@@ -46,7 +63,7 @@ function Icon({ name }: { name: "home" | "board" | "help" | "numbers" | "menu" }
     ),
   };
   return (
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {d[name]}
     </svg>
   );
@@ -134,8 +151,16 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
   return (
     <>
       <header className={n.top} lang={HTML_LANG[lang]}>
-        <a className={n.brand} href="/" onClick={() => setOpen(false)}>
-          <span className={n.brandName}>Pewe</span>
+        <a className={n.brand} href="/" onClick={() => setOpen(false)} aria-label={`Pewe · ${t.home}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={n.seal} src="/images/psws-seal.jpg" alt="" width={40} height={40} />
+          <span className={n.brandText}>
+            <span className={n.brandName}>Pewe</span>
+            <span className={n.brandHome}>
+              <Icon name="home" size={12} />
+              {t.home}
+            </span>
+          </span>
           <span className={n.brandSub}>{SOCIETY.name}</span>
         </a>
         <nav className={n.links} aria-label="Pages">
@@ -155,10 +180,12 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
           {open ? t.close : t.menu}
         </button>
         <a className={n.help} href="/request" aria-current={pathname === "/request" ? "page" : undefined}>
-          {PLACES_NAV.request.name[lang]}
+          <Icon name="hand" size={22} />
+          <span>{PLACES_NAV.request.name[lang]}</span>
         </a>
         <a className={n.donate} href="/give" aria-current={pathname === "/give" ? "page" : undefined}>
-          {PLACES_NAV.give.name[lang]}
+          <Icon name="give" size={22} />
+          <span>{PLACES_NAV.give.name[lang]}</span>
         </a>
       </header>
       <NoticeFlash items={notices} lang={lang} />
@@ -182,7 +209,7 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
               <span>{t.board}</span>
             </a>
             <a href="/request" className={`${n.bottomHelp} ${here("/request") ? n.bottomOn : ""}`}>
-              <Icon name="help" />
+              <Icon name="hand" size={26} />
               <span>{t.help}</span>
             </a>
             <a href="/numbers" className={here("/numbers") ? n.bottomOn : ""}>

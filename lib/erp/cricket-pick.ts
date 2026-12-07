@@ -1,5 +1,6 @@
 import "server-only";
-import { db, num } from "./db";
+import { db, logChange, num } from "./db";
+import type { User } from "./auth";
 import { cricket } from "./cricket";
 import { feedMatches, type FeedMatch } from "./live-cricket";
 
@@ -188,4 +189,27 @@ export async function picksForOffice(): Promise<{ key: string; title: string; wi
     out.get(key)!.picks.push({ name: String(r.name), phone: String(r.phone), team: String(r.team) });
   }
   return [...out.values()];
+}
+
+/** The prize, only when a sponsor gives one: set in the office, shown on the Cricket page. */
+export interface CricketPrize {
+  prize: string;
+  sponsor: string;
+}
+
+export async function cricketPrize(): Promise<CricketPrize | null> {
+  try {
+    const rows = await db()`SELECT value FROM erp_setting WHERE key = 'cricket_prize'`;
+    return rows[0]?.value ? (JSON.parse(String(rows[0].value)) as CricketPrize) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveCricketPrize(u: User, p: CricketPrize | null): Promise<void> {
+  const value = p ? JSON.stringify(p) : null;
+  await db()`
+    INSERT INTO erp_setting (key, value, updated_at, updated_by) VALUES ('cricket_prize', ${value}, now(), ${u.id})
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`;
+  await logChange(u.id, "changed", "cricket_prize", null, p ? `Cricket prize: "${p.prize}", sponsored by ${p.sponsor}` : "Took the cricket prize down");
 }
