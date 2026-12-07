@@ -5,8 +5,10 @@ export interface Home2Text {
   rates: string;
   dirham: string;
   dollar: string;
+  euro: string;
   gold: string;
   petrol: string;
+  diesel: string;
   soon: string;
   holidays: string;
   bankShut: string;
@@ -33,8 +35,10 @@ export const HOME2: Record<Lang, Home2Text> = {
     rates: "Today's rates",
     dirham: "1 UAE dirham",
     dollar: "1 US dollar",
+    euro: "1 euro",
     gold: "Gold 24K, 10 g",
     petrol: "Petrol, 1 litre",
+    diesel: "Diesel, 1 litre",
     soon: "Coming soon",
     holidays: "Holidays",
     bankShut: "Banks shut",
@@ -59,8 +63,10 @@ export const HOME2: Record<Lang, Home2Text> = {
     rates: "Aaj ka bhaav",
     dirham: "1 UAE dirham",
     dollar: "1 US dollar",
+    euro: "1 euro",
     gold: "Sona 24K, 10 g",
     petrol: "Petrol, 1 litre",
+    diesel: "Diesel, 1 litre",
     soon: "Jald aayega",
     holidays: "Chhuttiyan",
     bankShut: "Bank band",
@@ -85,8 +91,10 @@ export const HOME2: Record<Lang, Home2Text> = {
     rates: "आज के भाव",
     dirham: "1 यूएई दिरहम",
     dollar: "1 अमेरिकी डॉलर",
+    euro: "1 यूरो",
     gold: "सोना 24K, 10 ग्राम",
     petrol: "पेट्रोल, 1 लीटर",
+    diesel: "डीज़ल, 1 लीटर",
     soon: "जल्द आएगा",
     holidays: "छुट्टियाँ",
     bankShut: "बैंक बंद",
@@ -111,8 +119,10 @@ export const HOME2: Record<Lang, Home2Text> = {
     rates: "आजचे भाव",
     dirham: "1 यूएई दिरहम",
     dollar: "1 अमेरिकन डॉलर",
+    euro: "1 युरो",
     gold: "सोने 24K, 10 ग्रॅम",
     petrol: "पेट्रोल, 1 लिटर",
+    diesel: "डिझेल, 1 लिटर",
     soon: "लवकरच",
     holidays: "सुट्ट्या",
     bankShut: "बँका बंद",
@@ -137,8 +147,10 @@ export const HOME2: Record<Lang, Home2Text> = {
     rates: "آج کے بھاؤ",
     dirham: "1 یو اے ای درہم",
     dollar: "1 امریکی ڈالر",
+    euro: "1 یورو",
     gold: "سونا 24K، 10 گرام",
     petrol: "پیٹرول، 1 لیٹر",
+    diesel: "ڈیزل، 1 لیٹر",
     soon: "جلد آئے گا",
     holidays: "چھٹیاں",
     bankShut: "بینک بند",

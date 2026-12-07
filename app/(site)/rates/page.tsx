@@ -15,7 +15,7 @@ import r from "@/components/site/rates.module.css";
 
 export const metadata: Metadata = {
   title: "Rates: money, gold and fuel",
-  description: "The Gulf currencies, Tanzania and Rwanda, the dollar, pound and Canadian dollar in rupees; gold per 10 grams, 24 and 22 carat; and fuel prices in Maharashtra.",
+  description: "The Gulf currencies, Tanzania and Rwanda, the dollar, euro, pound and Canadian dollar in rupees; gold per 10 grams, 24 and 22 carat; and fuel prices in Maharashtra.",
 };
 export const dynamic = "force-dynamic";
 // the background fuel check (when the prices are missing or old) needs time after the page is sent

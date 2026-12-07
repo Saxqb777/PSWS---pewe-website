@@ -162,33 +162,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             )}
             <div className={h.tiles} {...say}>
               <Tile href="/namaz" label={t.tiles.namaz} value={`${f.namaz.name} ${f.namaz.at}`} />
+              <Tile href="/quran" label={t2.quran} value={t2.quranLine} />
               <Tile href="/bus" label={t.tiles.bus} value={f.buses[0] ? bus(f.buses[0]) : "—"} sub={f.buses[1] ? bus(f.buses[1]) : null} />
               <Tile href="/board" label={t.tiles.board} value={f.boardUp ? t.postsUp(f.boardUp) : t.noPosts} sub={f.boardNow[0]?.title} />
               <Tile href="/numbers" label={t.tiles.numbers} value={t.callOrWa} sub={t.numbersLine} strong />
-              <a className={h.rates} href="/rates">
-                <span className={h.tileLabel}>{t2.rates}</span>
-                <span className={h.tileGo} aria-hidden="true">
-                  →
-                </span>
-                <span className={h.rateCells}>
-                  <span>
-                    <small>{t2.dirham}</small>
-                    <b>{f.dirham ?? "—"}</b>
-                  </span>
-                  <span>
-                    <small>{t2.dollar}</small>
-                    <b>{f.dollar ?? "—"}</b>
-                  </span>
-                  <span>
-                    <small>{t2.gold}</small>
-                    <b>{f.gold10 ?? "—"}</b>
-                  </span>
-                  <span>
-                    <small>{t2.petrol}</small>
-                    <b>{f.petrol ?? t2.soon}</b>
-                  </span>
-                </span>
-              </a>
+              <Tile href="/news" label={t.tiles.news} value={f.news ?? t.newsNone} />
               <a className={`${h.tile} ${h.tileWide}`} href="/calendar">
                 <span className={h.tileLabel}>{t2.holidays}</span>
                 <span className={h.tileGo} aria-hidden="true">
@@ -211,14 +189,44 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   )}
                 </span>
               </a>
+              <a className={h.rates} href="/rates">
+                <span className={h.tileLabel}>{t2.rates}</span>
+                <span className={h.tileGo} aria-hidden="true">
+                  →
+                </span>
+                <span className={h.rateCells}>
+                  <span>
+                    <small>{t2.dirham}</small>
+                    <b>{f.dirham ?? "—"}</b>
+                  </span>
+                  <span>
+                    <small>{t2.dollar}</small>
+                    <b>{f.dollar ?? "—"}</b>
+                  </span>
+                  <span>
+                    <small>{t2.euro}</small>
+                    <b>{f.euro ?? "—"}</b>
+                  </span>
+                  <span>
+                    <small>{t2.gold}</small>
+                    <b>{f.gold10 ?? "—"}</b>
+                  </span>
+                  <span>
+                    <small>{t2.petrol}</small>
+                    <b>{f.petrol ?? t2.soon}</b>
+                  </span>
+                  <span>
+                    <small>{t2.diesel}</small>
+                    <b>{f.diesel ?? t2.soon}</b>
+                  </span>
+                </span>
+              </a>
               <Tile
                 href="/cricket"
                 label={f.cricket?.score ? `${t.tiles.cricket} · ${t2.live}` : t.tiles.cricket}
                 value={f.cricket ? (f.cricket.score ?? f.cricket.teams) : t.cricketNone}
                 sub={f.cricket ? (f.cricket.score ? f.cricket.teams : f.cricket.today ? t.today : day(f.cricket.date)) : null}
               />
-              <Tile href="/news" label={t.tiles.news} value={f.news ?? t.newsNone} />
-              <Tile href="/quran" label={t2.quran} value={t2.quranLine} />
               <Tile href="/music" label={t2.music} value={t2.musicLine} />
               <a className={`${h.tile} ${h.tileWide}`} href="/board/send?kind=work">
                 <span className={h.tileLabel}>{t2.work}</span>

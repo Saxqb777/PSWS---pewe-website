@@ -26,8 +26,10 @@ export interface TodayFacts {
   numbers: number;
   dirham: string | null;
   dollar: string | null;
+  euro: string | null;
   gold10: string | null;
   petrol: string | null;
+  diesel: string | null;
   /** the next day banks are shut (a 2nd or 4th Saturday counts), and the next public holiday */
   bankShut: { date: string; name: string; saturday: boolean } | null;
   holiday: { date: string; name: string } | null;
@@ -88,8 +90,10 @@ export async function todayFacts(): Promise<TodayFacts> {
     numbers: posts.filter((p) => p.kind === "directory").length,
     dirham: m?.inr.AED ? rupees(m.inr.AED, true) : null,
     dollar: m?.inr.USD ? rupees(m.inr.USD, true) : null,
+    euro: m?.inr.EUR ? rupees(m.inr.EUR, true) : null,
     gold10: m?.gold24 ? rupees(m.gold24 * 10) : null,
     petrol: fuel?.prices.petrol ? rupees(fuel.prices.petrol, true) : null,
+    diesel: fuel?.prices.diesel ? rupees(fuel.prices.diesel, true) : null,
     bankShut: bank ? { date: bank.date, name: bank.name, saturday: !!bank.saturday } : null,
     holiday: holiday ? { date: holiday.date, name: holiday.name } : null,
     deaths: newest.filter((p) => p.kind === "death" && (p.decided_at ?? "").slice(0, 10) >= recent),

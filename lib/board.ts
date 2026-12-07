@@ -89,7 +89,7 @@ export const WORK_KINDS = {
   drain: "Drain or gutter",
   repair: "Something broken: repair",
   cleaning: "Cleaning",
-  other: "Other",
+  other: "Other: carpets, mats or anything else",
 } as const;
 export type WorkKind = keyof typeof WORK_KINDS;
 

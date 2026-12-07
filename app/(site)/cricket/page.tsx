@@ -24,12 +24,12 @@ export const dynamic = "force-dynamic";
 
 const ESPN = "https://www.espncricinfo.com/live-cricket-score";
 
-const LIVE: Record<Lang, { title: string; none: string; every: (n: number) => string; detail: string }> = {
-  en: { title: "Live scores", none: "No international match is live right now.", every: (n) => `Updated every ${n} minutes.`, detail: "Ball by ball on ESPNcricinfo ↗" },
-  hn: { title: "Live score", none: "Abhi koi international match live nahin hai.", every: (n) => `Har ${n} minute mein naya.`, detail: "Ball by ball ESPNcricinfo par ↗" },
-  hi: { title: "लाइव स्कोर", none: "अभी कोई अंतरराष्ट्रीय मैच लाइव नहीं है।", every: (n) => `हर ${n} मिनट में नया।`, detail: "गेंद दर गेंद ESPNcricinfo पर ↗" },
-  mr: { title: "थेट धावफलक", none: "आत्ता कोणताही आंतरराष्ट्रीय सामना थेट सुरू नाही.", every: (n) => `दर ${n} मिनिटांनी नवा.`, detail: "चेंडूनुसार ESPNcricinfo वर ↗" },
-  ur: { title: "لائیو اسکور", none: "ابھی کوئی بین الاقوامی میچ لائیو نہیں ہے۔", every: (n) => `ہر ${n} منٹ میں نیا۔`, detail: "گیند بہ گیند ESPNcricinfo پر ↗" },
+const LIVE: Record<Lang, { title: string; lead: string; none: string; every: (n: number) => string; detail: string }> = {
+  en: { title: "Live scores", lead: "India's next match with the live score, today's international matches, and tournaments in Pewe.", none: "No international match is live right now.", every: (n) => (n === 1 ? "Updated every minute." : `Updated every ${n} minutes.`), detail: "Ball by ball on ESPNcricinfo ↗" },
+  hn: { title: "Live score", lead: "India ka agla match live score ke saath, aaj ke international match, aur Pewe ke tournament.", none: "Abhi koi international match live nahin hai.", every: (n) => `Har ${n} minute mein naya.`, detail: "Ball by ball ESPNcricinfo par ↗" },
+  hi: { title: "लाइव स्कोर", lead: "भारत का अगला मैच लाइव स्कोर के साथ, आज के अंतरराष्ट्रीय मैच, और पेवे के टूर्नामेंट।", none: "अभी कोई अंतरराष्ट्रीय मैच लाइव नहीं है।", every: (n) => `हर ${n} मिनट में नया।`, detail: "गेंद दर गेंद ESPNcricinfo पर ↗" },
+  mr: { title: "थेट धावफलक", lead: "भारताचा पुढचा सामना थेट धावफलकासह, आजचे आंतरराष्ट्रीय सामने, आणि पेवेतील स्पर्धा.", none: "आत्ता कोणताही आंतरराष्ट्रीय सामना थेट सुरू नाही.", every: (n) => `दर ${n} मिनिटांनी नवा.`, detail: "चेंडूनुसार ESPNcricinfo वर ↗" },
+  ur: { title: "لائیو اسکور", lead: "بھارت کا اگلا میچ لائیو اسکور کے ساتھ، آج کے بین الاقوامی میچ، اور پیوے کے ٹورنامنٹ۔", none: "ابھی کوئی بین الاقوامی میچ لائیو نہیں ہے۔", every: (n) => `ہر ${n} منٹ میں نیا۔`, detail: "گیند بہ گیند ESPNcricinfo پر ↗" },
 };
 
 /** Cricket: today's international matches, India's next match, and Pewe's own tournaments from the notice board. */
@@ -53,7 +53,8 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
             <h1 className={p.title}>
               {tx.title} <em>{tx.titleEm}</em>
             </h1>
-            <p className={pewe.text}>{tx.lead}</p>
+            {/* with the live feed on, the scores are here: no sending people to ESPN */}
+            <p className={pewe.text}>{live ? lv.lead : tx.lead}</p>
             {live && (
               <div className={r.live}>
                 <AutoRefresh seconds={120} />
@@ -162,7 +163,7 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
                 )
               </>
             ) : null}
-            . Times are Indian time. For live scores, open{" "}
+            . Times are Indian time. {live ? "Ball by ball on" : "For live scores, open"}{" "}
             <a href={ESPN} target="_blank" rel="noopener noreferrer">
               ESPNcricinfo ↗
             </a>

@@ -113,7 +113,7 @@ const en: BoardFormText = {
     tournament: { title: "Which tournament or match", titleHint: "Cricket, football, kabaddi; who is playing", date: "Date", field: "Ground", file: "The poster" },
     work: { title: "What needs doing", titleHint: "A broken road light near the school, a leaking water pipe…", field: "What kind of work", file: "A photo of it" },
   },
-  workKinds: { light: "Road light", water: "Water supply", road: "Road", drain: "Drain or gutter", repair: "Something broken: repair", cleaning: "Cleaning", other: "Other" },
+  workKinds: { light: "Road light", water: "Water supply", road: "Road", drain: "Drain or gutter", repair: "Something broken: repair", cleaning: "Cleaning", other: "Other: carpets, mats or anything else" },
   degrees: {
     doctor: "Doctor (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "Engineer", nurse: "Nurse or pharmacist", teacher: "Teacher (B.Ed, D.Ed)",
     other: "Other degree or diploma", school: "SSC or HSC",
@@ -192,7 +192,7 @@ const hn: BoardFormText = {
     tournament: { title: "Kaunsa tournament ya match", titleHint: "Cricket, football, kabaddi; kaun khel raha hai", date: "Tareekh", field: "Maidaan", file: "Poster" },
     work: { title: "Kya kaam karna hai", titleHint: "School ke paas road light kharab, paani ki pipe leak…", field: "Kaam ki kism", file: "Uski photo" },
   },
-  workKinds: { light: "Road light", water: "Paani", road: "Rasta", drain: "Naali / gutter", repair: "Toota hai: marammat", cleaning: "Safai", other: "Kuch aur" },
+  workKinds: { light: "Road light", water: "Paani", road: "Rasta", drain: "Naali / gutter", repair: "Toota hai: marammat", cleaning: "Safai", other: "Kuch aur: carpet, chatai ya aur kuch" },
   degrees: {
     doctor: "Doctor (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "Engineer", nurse: "Nurse ya pharmacist", teacher: "Teacher (B.Ed, D.Ed)",
     other: "Doosri degree ya diploma", school: "SSC ya HSC",
@@ -270,7 +270,7 @@ const hi: BoardFormText = {
     tournament: { title: "कौन सा टूर्नामेंट या मैच", titleHint: "क्रिकेट, फ़ुटबॉल, कबड्डी; कौन खेल रहा है", date: "तारीख़", field: "मैदान", file: "पोस्टर" },
     work: { title: "क्या काम करना है", titleHint: "स्कूल के पास रोड लाइट ख़राब, पानी का पाइप लीक…", field: "काम की क़िस्म", file: "उसकी फ़ोटो" },
   },
-  workKinds: { light: "रोड लाइट", water: "पानी", road: "रास्ता", drain: "नाली / गटर", repair: "टूटा है: मरम्मत", cleaning: "सफ़ाई", other: "कुछ और" },
+  workKinds: { light: "रोड लाइट", water: "पानी", road: "रास्ता", drain: "नाली / गटर", repair: "टूटा है: मरम्मत", cleaning: "सफ़ाई", other: "कुछ और: कालीन, चटाई या और कुछ" },
   degrees: {
     doctor: "डॉक्टर (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "इंजीनियर", nurse: "नर्स या फ़ार्मासिस्ट", teacher: "शिक्षक (B.Ed, D.Ed)",
     other: "दूसरी डिग्री या डिप्लोमा", school: "SSC या HSC",
@@ -348,7 +348,7 @@ const mr: BoardFormText = {
     tournament: { title: "कोणती स्पर्धा किंवा सामना", titleHint: "क्रिकेट, फुटबॉल, कबड्डी; कोण खेळत आहे", date: "तारीख", field: "मैदान", file: "पोस्टर" },
     work: { title: "कोणते काम करायचे आहे", titleHint: "शाळेजवळचा रस्त्यावरील दिवा बंद, पाण्याची पाइप गळते…", field: "कामाचा प्रकार", file: "त्याचा फोटो" },
   },
-  workKinds: { light: "रस्त्यावरील दिवा", water: "पाणी", road: "रस्ता", drain: "गटार", repair: "तुटलेले: दुरुस्ती", cleaning: "स्वच्छता", other: "इतर" },
+  workKinds: { light: "रस्त्यावरील दिवा", water: "पाणी", road: "रस्ता", drain: "गटार", repair: "तुटलेले: दुरुस्ती", cleaning: "स्वच्छता", other: "इतर: गालिचे, चटई किंवा आणखी काही" },
   degrees: {
     doctor: "डॉक्टर (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "अभियंता", nurse: "परिचारिका किंवा फार्मासिस्ट", teacher: "शिक्षक (B.Ed, D.Ed)",
     other: "इतर पदवी किंवा पदविका", school: "SSC किंवा HSC",
@@ -426,7 +426,7 @@ const ur: BoardFormText = {
     tournament: { title: "کون سا ٹورنامنٹ یا میچ", titleHint: "کرکٹ، فٹبال، کبڈی؛ کون کھیل رہا ہے", date: "تاریخ", field: "میدان", file: "پوسٹر" },
     work: { title: "کیا کام کرنا ہے", titleHint: "اسکول کے پاس روڈ لائٹ خراب، پانی کا پائپ لیک…", field: "کام کی قسم", file: "اس کی تصویر" },
   },
-  workKinds: { light: "روڈ لائٹ", water: "پانی", road: "راستہ", drain: "نالی / گٹر", repair: "ٹوٹا ہے: مرمت", cleaning: "صفائی", other: "کچھ اور" },
+  workKinds: { light: "روڈ لائٹ", water: "پانی", road: "راستہ", drain: "نالی / گٹر", repair: "ٹوٹا ہے: مرمت", cleaning: "صفائی", other: "کچھ اور: قالین، چٹائی یا اور کچھ" },
   degrees: {
     doctor: "ڈاکٹر (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "انجینئر", nurse: "نرس یا فارماسسٹ", teacher: "استاد (B.Ed, D.Ed)",
     other: "دوسری ڈگری یا ڈپلوما", school: "SSC یا HSC",

@@ -27,6 +27,7 @@ export const RATE_GROUPS: { name: string; currencies: { code: string; name: stri
     name: "America and Europe",
     currencies: [
       { code: "USD", name: "US dollar" },
+      { code: "EUR", name: "Euro" },
       { code: "GBP", name: "UK pound" },
       { code: "CAD", name: "Canada dollar" },
     ],
