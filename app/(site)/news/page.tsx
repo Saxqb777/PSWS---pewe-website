@@ -13,13 +13,14 @@ import b from "@/components/site/board.module.css";
 
 export const metadata: Metadata = {
   title: "News",
-  description: "Pewe news from the notice board, and the newspapers: Inquilab, Konkan Today, Kokan Times, Sakal, Loksatta, Maharashtra Times, Navakal, Navbharat, Navbharat Times, Times of India.",
+  description: "Pewe news from the notice board, and the newspapers: Inquilab, Kokan Katta News, Konkan Today, Kokan Times, Sakal, Loksatta, Maharashtra Times, Navakal, Navbharat, Navbharat Times, Times of India.",
 };
 export const dynamic = "force-dynamic";
 
 /** The papers the village reads, each with its website and, where it has one that opens, its ePaper. */
 const PAPERS: { name: string; lang: string; site: string; epaper?: string }[] = [
   { name: "Inquilab", lang: "Urdu · Mumbai", site: "https://www.inquilab.com/", epaper: "https://epaper.inquilab.com/" },
+  { name: "Kokan Katta News", lang: "Marathi · Konkan news: Ratnagiri, Chiplun, Guhagar", site: "https://kokankattanews.com/category/kokan/%e0%a4%95%e0%a5%8b%e0%a4%95%e0%a4%a3/" },
   { name: "Konkan Today", lang: "Marathi · Ratnagiri and the Konkan", site: "https://konkantoday.com/" },
   { name: "Kokan Times", lang: "Marathi · the Konkan", site: "https://kokantimes.in/" },
   { name: "eSakal Konkan", lang: "Marathi · Sakal's Konkan pages", site: "https://www.esakal.com/kokan", epaper: "https://epaper.esakal.com/" },

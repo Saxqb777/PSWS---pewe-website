@@ -1,22 +1,24 @@
-import { INQUILAB_HOME, TOI_HOME, type Headline } from "@/lib/erp/papers";
+import { INQUILAB_HOME, KOKAN_HOME, TOI_HOME, type Headline } from "@/lib/erp/papers";
 import h from "./home.module.css";
 import { PlaceIcon } from "./place-icon";
 import p from "./papers.module.css";
 
 /**
- * Today's news on the front page: three headlines from the Times of India
- * and three from Inquilab, each under its own masthead, each opening the
+ * Today's news on the front page: three headlines each from the Times of
+ * India, Kokan Katta News (the Konkan, in Marathi) and Inquilab, each under its own masthead, each opening the
  * paper. A paper that could not be read shows a button to it instead.
  */
 export function PapersBox({
   toi,
   inquilab,
+  kokan,
   words,
   toiFont,
   urduFont,
 }: {
   toi: Headline[];
   inquilab: Headline[];
+  kokan: Headline[];
   words: { title: string; all: string; read: string };
   toiFont: string;
   urduFont: string;
@@ -49,6 +51,27 @@ export function PapersBox({
             </ol>
           ) : (
             <a className={p.read} href={TOI_HOME} target="_blank" rel="noopener noreferrer">
+              {words.read} ↗
+            </a>
+          )}
+        </section>
+        <section className={`${p.paper} ${p.marathi}`} lang="mr" dir="ltr">
+          <a className={`${p.masthead} ${p.mastMarathi}`} href={KOKAN_HOME} target="_blank" rel="noopener noreferrer">
+            कोकण कट्टा
+            <small lang="en">Kokan Katta News</small>
+          </a>
+          {kokan.length ? (
+            <ol className={p.lines}>
+              {kokan.map((x) => (
+                <li key={x.url}>
+                  <a href={x.url} target="_blank" rel="noopener noreferrer">
+                    {x.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <a className={p.read} href={KOKAN_HOME} target="_blank" rel="noopener noreferrer" lang="en">
               {words.read} ↗
             </a>
           )}

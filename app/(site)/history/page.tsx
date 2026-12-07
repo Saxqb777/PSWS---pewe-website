@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
-import { HISTORY, QUARTERS } from "@/lib/i18n/history";
+import { HISTORY } from "@/lib/i18n/history";
+import { WADIS } from "@/lib/wadis";
 import { PageTools } from "@/components/site/page-tools";
 import { CreekMap } from "@/components/site/creek-map";
 import { Reveal } from "@/components/site/reveal";
@@ -111,13 +112,12 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
           <h3 className={s.subTitle}>{t.quarters.title}</h3>
           <p className={s.small}>{t.quarters.line}</p>
           <ul className={s.quarters}>
-            {QUARTERS.map((q) => (
-              <li key={q} lang="en">
-                {q}
+            {WADIS.map((w) => (
+              <li key={w.id} lang={lang === "mr" || lang === "hi" ? "mr" : "en"}>
+                {lang === "mr" || lang === "hi" ? w.mr : w.en}
               </li>
             ))}
           </ul>
-          <p className={s.small}>{t.quarters.more}</p>
         </div>
       </section>
 

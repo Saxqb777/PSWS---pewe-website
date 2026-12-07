@@ -5,6 +5,7 @@ import { waitingForMe } from "@/lib/erp/books";
 import { portalOn } from "@/lib/erp/flags";
 import { officeWaiting } from "@/lib/erp/portal";
 import { waitingCount } from "@/lib/erp/board";
+import { socialWaitingCount } from "@/lib/erp/social";
 import { paidWaitingCount } from "@/lib/erp/paid";
 import { MobileMenu, Nav } from "@/components/erp/shell";
 import { DemoTour } from "@/components/erp/demo-tour";
@@ -19,7 +20,7 @@ export default async function OfficeLayout({ children }: { children: React.React
   const u = await requireUser();
   const admin = canDo(u.role, "admin");
   const accountant = u.role === "accountant";
-  const [needsMe, portal, behind, holder, board, paid] = await Promise.all([
+  const [needsMe, portal, behind, holder, board, paid, social] = await Promise.all([
     waitingForMe(u.id),
     portalOn() ? officeWaiting(u.id).then((w) => w.pledges + w.asks + w.messages) : Promise.resolve(null),
     accountant ? whoBehind() : Promise.resolve(null),
@@ -29,6 +30,8 @@ export default async function OfficeLayout({ children }: { children: React.React
     canDo(u.role, "editor") ? waitingCount() : Promise.resolve(0),
     // "I have paid" notes from the Donate page, for whoever handles money
     accountant || u.phone === OWNER_PHONE ? paidWaitingCount() : Promise.resolve(null),
+    // pages sent for the website's Social media page
+    canDo(u.role, "editor") ? socialWaitingCount() : Promise.resolve(0),
   ]);
   return (
     <>
@@ -54,6 +57,7 @@ export default async function OfficeLayout({ children }: { children: React.React
           myPortal={portal !== null && u.phone !== OWNER_PHONE && !accountant}
           owner={u.phone === OWNER_PHONE}
           board={board}
+          social={social}
           paid={paid}
         />
       </header>
@@ -75,7 +79,7 @@ export default async function OfficeLayout({ children }: { children: React.React
       )}
       <div className={styles.frame}>
         <aside className={styles.rail}>
-          <Nav admin={admin} accountant={accountant} needsMe={needsMe} portal={portal} owner={u.phone === OWNER_PHONE} board={board} paid={paid} />
+          <Nav admin={admin} accountant={accountant} needsMe={needsMe} portal={portal} owner={u.phone === OWNER_PHONE} board={board} social={social} paid={paid} />
         </aside>
         <main className={styles.main}>{children}</main>
       </div>

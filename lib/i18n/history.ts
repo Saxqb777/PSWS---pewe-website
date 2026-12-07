@@ -27,7 +27,7 @@ export interface HistoryText {
   firman: { kicker: string; title: string; lines: string[]; seal: string };
   map: { title: string; line: string; north: string; south: string; sea: string; creek: string; dabhol: string; asWritten: string };
   thenNow: { title: string; then: string; now: string; pairs: [string, string][] };
-  quarters: { title: string; line: string; more: string };
+  quarters: { title: string; line: string };
   people: { title: string; list: { name: string; text: string }[] };
   sources: { title: string; text: string; share: string; notMandangad: string };
   /** the front page's "Did you know?" line, one a day */
@@ -91,7 +91,7 @@ const en: HistoryText = {
       ["Bombay by sailing boat and steamer", "Family in Mumbai and the Gulf, a call away"],
     ],
   },
-  quarters: { title: "The quarters of Pewe", line: "The old mohallas and wadis of the village:", more: "and the farming and fishing wadis around them" },
+  quarters: { title: "The wadis of Pewe", line: "Pewe's wadis and mohallas:" },
   people: {
     title: "People of Pewe",
     list: [
@@ -184,7 +184,7 @@ const hn: HistoryText = {
       ["Bombay naav aur steamer se", "Mumbai aur Gulf mein ghar waale, ek call door"],
     ],
   },
-  quarters: { title: "Pewe ke mohalle", line: "Gaon ke purane mohalle aur waadiyan:", more: "aur unke aas paas kisaanon aur machhuaron ki waadiyan" },
+  quarters: { title: "Pewe ki waadiyan", line: "Pewe ki waadiyan aur mohalle:" },
   people: {
     title: "Pewe ke log",
     list: [
@@ -277,7 +277,7 @@ const hi: HistoryText = {
       ["बंबई नाव और स्टीमर से", "मुंबई और खाड़ी में परिवार, एक कॉल दूर"],
     ],
   },
-  quarters: { title: "पेवे के मोहल्ले", line: "गाँव के पुराने मोहल्ले और वाड़ियाँ:", more: "और उनके आसपास किसानों और मछुआरों की वाड़ियाँ" },
+  quarters: { title: "पेवे की वाड़ियाँ", line: "पेवे की वाड़ियाँ और मोहल्ले:" },
   people: {
     title: "पेवे के लोग",
     list: [
@@ -370,7 +370,7 @@ const mr: HistoryText = {
       ["मुंबईला गलबत आणि आगबोट", "मुंबई आणि आखातात कुटुंब, एका कॉलवर"],
     ],
   },
-  quarters: { title: "पेवेचे मोहल्ले", line: "गावातील जुने मोहल्ले आणि वाड्या:", more: "आणि त्याभोवतीच्या शेतकरी व मच्छीमार वाड्या" },
+  quarters: { title: "पेवेच्या वाड्या", line: "पेवेच्या वाड्या आणि मोहल्ले:" },
   people: {
     title: "पेवेची माणसे",
     list: [
@@ -463,7 +463,7 @@ const ur: HistoryText = {
       ["بمبئی کشتی اور اسٹیمر سے", "ممبئی اور خلیج میں گھر والے، ایک کال کی دوری پر"],
     ],
   },
-  quarters: { title: "پیوے کے محلے", line: "گاؤں کے پرانے محلے اور واڑیاں:", more: "اور ان کے آس پاس کسانوں اور مچھیروں کی واڑیاں" },
+  quarters: { title: "پیوے کی واڑیاں", line: "پیوے کی واڑیاں اور محلے:" },
   people: {
     title: "پیوے کے لوگ",
     list: [
@@ -508,5 +508,3 @@ export const GRANT_VILLAGES = {
   south: ["Pewah (Pewe)", "Kamthen", "Nirbaden (Karoli)", "Kutren (Ambil)", "Kalondah", "Kalusten (Gimvi)"],
 } as const;
 
-/** The quarters of the village, by name only. */
-export const QUARTERS = ["Sheri", "Khaari", "Vailyamaalad", "Guravkond"] as const;

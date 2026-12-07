@@ -31,6 +31,9 @@ import h from "@/components/site/home.module.css";
 import fbs from "@/components/site/facebook.module.css";
 import { FacebookBox, FacebookIcon } from "@/components/site/facebook-box";
 import { FACEBOOK } from "@/lib/i18n/facebook";
+import { SOCIAL } from "@/lib/i18n/social";
+import { WA_GROUP_URL } from "@/lib/social";
+import { PlatformIcon } from "@/components/site/platform-icon";
 import { PapersBox } from "@/components/site/papers-box";
 import { HISTORY } from "@/lib/i18n/history";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
@@ -255,7 +258,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   )}
                 </span>
               </a>
-              <PapersBox toi={f.papers.toi} inquilab={f.papers.inquilab} words={t2.papers} toiFont={toiFont.className} urduFont={urduFont.className} />
+              <PapersBox toi={f.papers.toi} inquilab={f.papers.inquilab} kokan={f.papers.kokan} words={t2.papers} toiFont={toiFont.className} urduFont={urduFont.className} />
               <Tile href="/numbers" icon="numbers" label={t.tiles.numbers} value={t.callOrWa} sub={t.numbersLine} strong />
               <Tile href="/news" icon="news" label={t.tiles.news} value={f.news ?? t.newsNone} />
               <Tile
@@ -367,6 +370,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   {FACEBOOK[lang].photos} <span aria-hidden="true">↗</span>
                 </a>
               </div>
+              {/* the PSWS WhatsApp group: who it is for, then the button */}
+              <div className={fbs.wa}>
+                <b>
+                  <PlatformIcon platform="whatsapp" size={20} /> {SOCIAL[lang].waTitle}
+                </b>
+                <p>{SOCIAL[lang].waNote}</p>
+                <a className={fbs.waJoin} href={WA_GROUP_URL} target="_blank" rel="noopener noreferrer">
+                  {SOCIAL[lang].waJoin} <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <a className={fbs.more} href="/social">
+                {SOCIAL[lang].allSocial} →
+              </a>
             </div>
             <FacebookBox lang={lang} />
           </div>

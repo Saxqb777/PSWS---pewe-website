@@ -6,7 +6,7 @@
 export type IconName =
   | "home" | "board" | "numbers" | "request" | "give" | "namaz" | "bus" | "rates" | "holidays" | "cricket" | "news"
   | "marriages" | "send" | "about" | "works" | "accounts" | "members" | "quran" | "music" | "learn" | "work" | "village"
-  | "weather" | "papers" | "facebook" | "history";
+  | "weather" | "papers" | "facebook" | "history" | "social";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
@@ -136,6 +136,15 @@ const PATHS: Record<IconName, React.ReactNode> = {
     </>
   ),
   facebook: <path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .4-1.8 1.8-1.8H18V2.6a24 24 0 0 0-2.7-.1C12.6 2.5 11 4 11 7v2.5H8V13h3v8Z" />,
+  // three dots joined: pages and groups
+  social: (
+    <>
+      <circle cx="18" cy="5.5" r="2.5" />
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="18.5" r="2.5" />
+      <path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1" />
+    </>
+  ),
   // a scroll: the village's history
   history: (
     <>

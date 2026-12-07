@@ -711,3 +711,23 @@ CREATE TABLE IF NOT EXISTS erp_cricket_pick (
 -- ---------------------------------------------------------------- ration shop and driving licence notices, and our people's businesses
 ALTER TABLE erp_post DROP CONSTRAINT IF EXISTS erp_post_kind_check;
 ALTER TABLE erp_post ADD CONSTRAINT erp_post_kind_check CHECK (kind IN ('marriage', 'death', 'function', 'news', 'vacancy', 'seeking', 'graduate', 'sale', 'wanted', 'directory', 'lost', 'scheme', 'blood', 'tournament', 'work', 'ration', 'licence', 'business'));
+
+-- ---------------------------------------------------------------- social media: Pewe's pages and the office's video updates
+-- A page anyone suggests waits for the office; an update the office adds is up at once.
+CREATE TABLE IF NOT EXISTS erp_social (
+  id          bigserial   PRIMARY KEY,
+  kind        text        NOT NULL CHECK (kind IN ('page', 'update')),
+  platform    text        NOT NULL CHECK (platform IN ('facebook', 'instagram', 'youtube', 'whatsapp', 'x', 'other')),
+  title       text        NOT NULL,
+  url         text        NOT NULL,
+  wadi        text,
+  whose       text        CHECK (whose IN ('mine', 'other')),
+  name        text,
+  phone       text,
+  ip_hash     text,
+  status      text        NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'live', 'removed')),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  decided_at  timestamptz,
+  decided_by  bigint      REFERENCES erp_user(id)
+);
+CREATE INDEX IF NOT EXISTS erp_social_live ON erp_social (status, kind, decided_at DESC);

@@ -44,3 +44,14 @@
   background: #1877f2;
   text-decoration: none;
 }
+
+/* the PSWS WhatsApp group, beside Facebook */
+.follows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wa {
+  background: #008069;
+}

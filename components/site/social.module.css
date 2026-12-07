@@ -1,0 +1,386 @@
+/* Social media: PSWS's two doors (WhatsApp, Facebook), the chosen videos, and Pewe's own pages */
+
+.lead {
+  max-width: 60ch;
+  margin: 16px 0 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------ PSWS's own */
+
+.official {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 860px) {
+  .official {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+}
+
+.wa,
+.fb {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px 22px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.wa {
+  border-top: 6px solid #008069;
+}
+
+.fb {
+  border-top: 6px solid #1877f2;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.waMark,
+.fbMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  border-radius: 50%;
+}
+
+.waMark {
+  background: #008069;
+}
+
+.fbMark {
+  background: #1877f2;
+}
+
+/* who the group is for, said plainly before the button */
+.waNote {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  background: #e7f3ee;
+  border-inline-start: 4px solid #008069;
+}
+
+.cardLine {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.waJoin,
+.fbFollow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  margin-top: auto;
+  padding: 0 22px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+
+@media (min-width: 520px) {
+  .waJoin,
+  .fbFollow {
+    align-self: flex-start;
+  }
+}
+
+.waJoin {
+  background: #008069;
+}
+
+.waJoin:hover {
+  background: #006a57;
+}
+
+.fbFollow {
+  background: #1877f2;
+}
+
+.fbFollow:hover {
+  background: #0f63d6;
+}
+
+/* ------------------------------------------------------------ the chosen videos */
+
+.videos {
+  display: grid;
+  gap: 22px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 700px) {
+  .videos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .videos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.update {
+  min-width: 0;
+}
+
+.video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #111;
+  border: 1.5px solid var(--ink);
+}
+
+.video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: #111;
+  border: 0;
+  cursor: pointer;
+}
+
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 46px;
+  color: #fff;
+  background: rgba(20, 20, 20, 0.78);
+  border-radius: 12px;
+  transform: translate(-50%, -50%);
+  transition: background 0.15s ease;
+}
+
+.poster:hover .play,
+.poster:focus-visible .play {
+  background: #e62117;
+}
+
+.poster:focus-visible {
+  outline: 3px solid var(--laterite);
+  outline-offset: 2px;
+}
+
+.postLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  aspect-ratio: 16 / 9;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.updateTitle {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.updateTitle:hover {
+  color: var(--laterite);
+}
+
+/* ------------------------------------------------------------ Pewe's pages */
+
+.pages {
+  display: grid;
+  gap: 10px;
+  max-width: 900px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 800px) {
+  .pages {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 10px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.page:hover {
+  background: var(--paper-2);
+}
+
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  background: var(--ink-2);
+  border-radius: 50%;
+}
+
+.facebook {
+  background: #1877f2;
+}
+
+.instagram {
+  background: #c13584;
+}
+
+.youtube {
+  background: #cc0000;
+}
+
+.whatsapp {
+  background: #008069;
+}
+
+.x {
+  background: #111;
+}
+
+.pageText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pageText b {
+  overflow: hidden;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageText small {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.open {
+  flex: none;
+  font-weight: 600;
+  color: var(--laterite);
+}
+
+.none {
+  margin: 16px 0 0;
+  padding: 16px 18px;
+  font-size: 16.5px;
+  background: var(--paper);
+  border: 1.5px dashed var(--ink-3);
+}
+
+.none a {
+  font-weight: 600;
+  color: var(--laterite);
+}
+
+/* ------------------------------------------------------------ the add-a-page form */
+
+.form.form {
+  max-width: 640px;
+  margin-top: 16px;
+}
+
+/* six places to choose from: three across on a wider screen */
+@media (min-width: 560px) {
+  .form.form fieldset:first-of-type > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.form.form .select {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+.form.form .select:focus-visible {
+  outline: 2px solid var(--laterite);
+  outline-offset: 2px;
+}
+
+.form.form legend {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}

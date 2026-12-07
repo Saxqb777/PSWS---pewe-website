@@ -39,6 +39,7 @@ export const PLACES_NAV = {
   quran: { id: "quran", href: "/quran", name: w("Quran", "Quran Shareef", "क़ुरआन शरीफ़", "कुरआन शरीफ", "قرآن شریف"), line: "Suniye aur padhiye" },
   music: { id: "music", href: "/music", name: w("Music", "Gaane", "गाने", "गाणी", "گانے"), line: "Driver, Jhankar, Bollywood" },
   history: { id: "history", href: "/history", name: w("History of Pewe", "Pewe ki tareekh", "पेवे का इतिहास", "पेवेचा इतिहास", "پیوے کی تاریخ"), line: "1497 se aaj tak" },
+  social: { id: "social", href: "/social", name: w("Social media", "Social media", "सोशल मीडिया", "सोशल मीडिया", "سوشل میڈیا"), line: "WhatsApp group, videos, pages" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
   work: { id: "work", href: "/board/send?kind=work", name: w("Village work needed", "Gaon ka kaam", "गाँव का काम", "गावाचे काम", "گاؤں کا کام"), line: "Road light, paani, marammat" },
   village: { id: "village", href: "/village", name: w("3D village", "Pewe 3D mein", "पेवे 3D में", "पेवे 3D मध्ये", "پیوے 3D میں"), line: "Pewe 3D mein" },
@@ -49,7 +50,7 @@ export type PlaceKey = keyof typeof PLACES_NAV;
 /** The menu and the footer: three groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
   { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "numbers", "rates", "holidays", "cricket", "music", "learn"] },
-  { id: "pewe", name: w("Pewe news", "Gaon ki khabar", "गाँव की ख़बर", "गावच्या बातम्या", "گاؤں کی خبر"), line: "Gaon ki khabar", places: ["board", "marriages", "send", "work", "news"] },
+  { id: "pewe", name: w("Pewe news", "Gaon ki khabar", "गाँव की ख़बर", "गावच्या बातम्या", "گاؤں کی خبر"), line: "Gaon ki khabar", places: ["board", "marriages", "send", "work", "news", "social"] },
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "about", "history", "works", "accounts", "members", "village"] },
 ];
 

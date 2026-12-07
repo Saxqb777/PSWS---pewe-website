@@ -26,6 +26,7 @@ const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boole
     { href: "/erp/portal", label: "Members' portal", portal: true },
     { href: "/erp/requests", label: "Requests" },
     { href: "/erp/board", label: "Pewe board" },
+    { href: "/erp/social", label: "Social media" },
     { href: "/erp/message", label: "Website message" },
     { href: "/erp/music", label: "Music list" },
     { href: "/erp/cricket", label: "Cricket guesses" },
@@ -53,6 +54,7 @@ export function Nav({
   portal = null,
   owner = false,
   board = 0,
+  social = 0,
   paid = null,
   accountant = false,
 }: {
@@ -62,6 +64,8 @@ export function Nav({
   needsMe?: number;
   /** posts waiting for a committee member on the Pewe board */
   board?: number;
+  /** pages waiting for the office on the Social media page */
+  social?: number;
   /** for whoever handles money: "I have paid" notes waiting to be found in the bank; null hides the link */
   paid?: number | null;
   /** with the members' portal on: how much there is for the office to do there */
@@ -100,6 +104,11 @@ export function Nav({
                     {board}
                   </span>
                 )}
+                {l.href === "/erp/social" && social > 0 && (
+                  <span className={styles.badge} aria-label={`${social} pages waiting`}>
+                    {social}
+                  </span>
+                )}
                 {l.href === "/erp/portal" && !!portal && (
                   <span className={styles.badge} aria-label={`${portal} waiting for the office`}>
                     {portal}
@@ -121,12 +130,14 @@ export function MobileMenu({
   myPortal = false,
   owner = false,
   board = 0,
+  social = 0,
   paid = null,
 }: {
   admin: boolean;
   name: string;
   needsMe?: number;
   board?: number;
+  social?: number;
   paid?: number | null;
   portal?: number | null;
   /** a link to their own member's page, which a computer shows in the header instead */
@@ -152,7 +163,7 @@ export function MobileMenu({
         onClick={() => setOpen((o) => !o)}
       >
         {open ? "Close" : "Menu"}
-        {!open && needsMe + board + (paid ?? 0) + (portal ?? 0) > 0 && <span className={styles.badge}>{needsMe + board + (paid ?? 0) + (portal ?? 0)}</span>}
+        {!open && needsMe + board + social + (paid ?? 0) + (portal ?? 0) > 0 && <span className={styles.badge}>{needsMe + board + social + (paid ?? 0) + (portal ?? 0)}</span>}
       </button>
       {open && (
         <div id="erp-menu" className={styles.menuSheet}>
@@ -165,7 +176,7 @@ export function MobileMenu({
               </>
             )}
           </p>
-          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} paid={paid} />
+          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} social={social} paid={paid} />
         </div>
       )}
     </>
