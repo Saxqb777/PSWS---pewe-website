@@ -8,7 +8,7 @@ import pewe from "@/components/pewe/pewe.module.css";
 import s from "./idle-village.module.css";
 
 /** How long with no touch, scroll or key before the village comes up. */
-const IDLE_MS = 15000;
+const IDLE_MS = 20000;
 
 /** Pages it may come up on: the ones people look at. Never over a form, the office, or the 3D village itself. */
 const ON = ["/", "/board", "/board/marriages", "/numbers", "/news", "/calendar", "/rates", "/cricket", "/namaz", "/bus", "/about", "/works", "/accounts", "/members"];
