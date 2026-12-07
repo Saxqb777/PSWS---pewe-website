@@ -3,6 +3,7 @@ import type { Lang } from "@/lib/lang";
 import { GIVE } from "@/lib/i18n/society";
 
 import { useState } from "react";
+import { rupees } from "@/lib/rates";
 import { UpiButtons } from "@/components/erp/upi-buttons";
 import { Copy } from "@/components/site/copy";
 import { SALAM, waLink, type Contact } from "@/components/site/contact-links";
@@ -26,6 +27,7 @@ export type GiveFund = keyof typeof GIVE_FUNDS;
  */
 export function GiveBox({
   initial,
+  amount,
   bank,
   upi,
   links,
@@ -34,6 +36,8 @@ export function GiveBox({
   lang = "en",
 }: {
   initial: GiveFund;
+  /** Zakat worked out on the calculator, in rupees */
+  amount?: number;
   bank: { accountName: string; bank: string; accountNo: string; ifsc: string } | null;
   upi: string | null;
   links: Record<GiveFund, { gpay: string; phonepe: string; any: string }> | null;
@@ -74,6 +78,7 @@ export function GiveBox({
           <h2 className={g.stepTitle}>{t.steps.pay}</h2>
         </div>
         <div className={g.stepBody}>
+          {amount && fund === "zakat" && <p className={g.fromCalc}>{t.fromCalc(rupees(amount))}</p>}
           {bank ? (
             <dl className={p.bankRows}>
               <div>

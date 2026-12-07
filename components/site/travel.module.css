@@ -1,0 +1,136 @@
+/* Travel: four cards, each a row of big buttons to the company's own app or site */
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 16px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.jump a:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.card {
+  min-width: 0;
+  padding: 20px 18px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 5px solid var(--laterite);
+  scroll-margin-top: 80px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 500;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.line {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.fact {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--paper-2);
+  border-inline-start: 4px solid var(--laterite);
+}
+
+.buttons {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+@media (min-width: 520px) {
+  .buttons {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.main,
+.own,
+.other {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 6px 14px;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.main {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.main:hover {
+  background: var(--laterite);
+}
+
+.own {
+  color: var(--ink);
+  background: #fbf3dc;
+  border: 1.5px solid var(--ink);
+}
+
+.other {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.own:hover,
+.other:hover {
+  background: var(--paper-2);
+}

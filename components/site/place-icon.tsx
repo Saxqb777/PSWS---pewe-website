@@ -6,7 +6,8 @@
 export type IconName =
   | "home" | "board" | "numbers" | "request" | "give" | "namaz" | "bus" | "rates" | "holidays" | "cricket" | "news"
   | "marriages" | "send" | "about" | "works" | "accounts" | "members" | "quran" | "music" | "learn" | "work" | "village"
-  | "weather" | "papers" | "facebook" | "history" | "social";
+  | "weather" | "papers" | "facebook" | "history" | "social"
+  | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
@@ -136,6 +137,67 @@ const PATHS: Record<IconName, React.ReactNode> = {
     </>
   ),
   facebook: <path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .4-1.8 1.8-1.8H18V2.6a24 24 0 0 0-2.7-.1C12.6 2.5 11 4 11 7v2.5H8V13h3v8Z" />,
+  // a stack of coins
+  zakat: (
+    <>
+      <ellipse cx="12" cy="6" rx="7" ry="2.5" />
+      <path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4" />
+    </>
+  ),
+  // a plot of land with a flag on it
+  property: (
+    <>
+      <path d="M2.5 20.5 7 10h14.5L17 20.5Z" />
+      <path d="M12 10V3.5l5 2-5 2" />
+    </>
+  ),
+  // the globe
+  world: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
+    </>
+  ),
+  // a suitcase
+  travel: (
+    <>
+      <rect x="3.5" y="7" width="17" height="13" rx="2" />
+      <path d="M9 7V4.5h6V7M3.5 12.5h17" />
+    </>
+  ),
+  // two footprints
+  walk: (
+    <>
+      <path d="M8.3 3.5c1.6 0 2.6 1.8 2.6 4s-.9 3.6-2.5 3.6S5.8 9.7 5.8 7.5s.9-4 2.5-4ZM6.6 13.4h3.6v1.9a1.8 1.8 0 0 1-3.6 0Z" />
+      <path d="M15.7 8.5c1.6 0 2.5 1.8 2.5 4s-.9 3.6-2.5 3.6-2.6-1.4-2.6-3.6.9-4 2.6-4ZM13.8 18.4h3.6v1.9a1.8 1.8 0 0 1-3.6 0Z" />
+    </>
+  ),
+  // a ship on the water
+  gulf: (
+    <>
+      <path d="M4 15.5 5.8 19h12.4l1.8-3.5Z" />
+      <path d="M7 15.5V11h10v4.5M10 11V7.5h4V11M12 4.5v3M2.5 21.5c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1" />
+    </>
+  ),
+  // a car
+  ride: (
+    <>
+      <path d="M3.5 17v-4l2.2-5.2A2 2 0 0 1 7.5 6.5h9a2 2 0 0 1 1.8 1.3l2.2 5.2v4ZM3.5 13h17" />
+      <circle cx="7.5" cy="17" r="2" />
+      <circle cx="16.5" cy="17" r="2" />
+    </>
+  ),
+  // a train, face on
+  train: (
+    <>
+      <rect x="5" y="3" width="14" height="14" rx="3" />
+      <path d="M5 10h14M8.5 21l2-4M15.5 21l-2-4" />
+      <circle cx="9" cy="13.5" r="0.9" fill="currentColor" />
+      <circle cx="15" cy="13.5" r="0.9" fill="currentColor" />
+    </>
+  ),
+  // an aeroplane
+  flight: <path d="M21 15.5 13.5 11V5a1.5 1.5 0 0 0-3 0v6L3 15.5V17l7.5-2.2v4.4L8.5 20.6V22l3.5-1 3.5 1v-1.4l-2-1.4v-4.4L21 17Z" />,
   // three dots joined: pages and groups
   social: (
     <>

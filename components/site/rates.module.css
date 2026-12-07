@@ -277,3 +277,25 @@
     font-size: 17px;
   }
 }
+
+/* market rates: the group's name on the left of its head; ranges a little smaller than fuel */
+.fuelHead span:first-child {
+  text-align: start;
+}
+
+.market .fuelRow b {
+  font-size: 16.5px;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .market .fuelHead,
+  .market .fuelRow {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 4px 10px;
+  }
+
+  .market .fuelRow b {
+    font-size: 15px;
+  }
+}

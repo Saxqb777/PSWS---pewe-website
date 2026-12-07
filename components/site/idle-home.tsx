@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 const IDLE_MS = 60000;
 
 /** Never from a page being filled in or listened to, or the 3D village. */
-const NEVER = ["/", "/request", "/board/send", "/give", "/village", "/music", "/quran", "/learn", "/history", "/social", "/members", "/login"];
+const NEVER = ["/", "/request", "/board/send", "/give", "/village", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/walk", "/members", "/login"];
 
 /**
  * Papa's rule: if the website stands still for a minute, the front page

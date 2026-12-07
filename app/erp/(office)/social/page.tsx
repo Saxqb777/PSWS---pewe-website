@@ -110,8 +110,8 @@ export default async function SocialOfficePage() {
       <List title={`Waiting to be checked (${waiting.length})`} rows={waiting} none="Nothing waiting." />
 
       <section style={{ marginTop: 28 }}>
-        <h2 className={styles.h2}>Add a video or post</h2>
-        <p className={styles.muted}>It shows under Latest videos on the website at once. A YouTube link plays on the page.</p>
+        <h2 className={styles.h2}>Follow a channel, or add a post</h2>
+        <p className={styles.muted}>A YouTube link (a video or the channel) follows that channel: its newest videos then show on the website by themselves, checked every hour. Any other link shows as a post with a &ldquo;See the latest&rdquo; button.</p>
         <ErpForm action={addUpdateAction}>
           <Chips name="platform" legend="Where is it?" defaultValue="youtube" options={Object.entries(PLATFORMS).map(([value, p]) => ({ value, en: p.name }))} />
           <Field label="Title" hint="Short, as it should show" name="title" wide>
@@ -124,7 +124,7 @@ export default async function SocialOfficePage() {
         </ErpForm>
       </section>
 
-      <List title={`Latest videos on the website (${updates.length})`} rows={updates} none="None yet." />
+      <List title={`Channels and posts followed (${updates.length})`} rows={updates} none="None yet." />
       <List title={`Pewe pages on the website (${pages.length})`} rows={pages} none="None yet." />
     </>
   );

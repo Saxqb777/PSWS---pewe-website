@@ -4,7 +4,11 @@ import { FUELS, rupees } from "@/lib/rates";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { checkCricketNowAction, checkNowAction, saveFuelAction } from "./actions";
+import { checkCricketNowAction, checkMarketNowAction, checkNowAction, checkPropertyNowAction, saveFuelAction, saveMarketAction, savePropertyAction } from "./actions";
+import { marketRates } from "@/lib/erp/market";
+import { propertyRates } from "@/lib/erp/property";
+import { MARKET_ITEMS } from "@/lib/market";
+import { RATE_ROWS, rateText } from "@/lib/property";
 import { cricket } from "@/lib/erp/cricket";
 
 export const metadata = { title: "Rates" };
@@ -14,12 +18,13 @@ export const maxDuration = 300;
 /** The office's side of the Rates page: the fuel prices the AI found each month, and a box to correct them. */
 export default async function OfficeRatesPage() {
   await requireUser("admin");
-  const [fuel, factor, m, day] = await Promise.all([fuelPrices(), goldFactor(), market(), cricket()]);
+  const [fuel, factor, m, day, mk, pr] = await Promise.all([fuelPrices(), goldFactor(), market(), cricket(), marketRates(), propertyRates()]);
+  const range = (b: [number, number] | undefined) => (b ? (b[0] === b[1] ? String(b[0]) : `${b[0]}-${b[1]}`) : "");
   return (
     <>
       <PageHead
         title="Rates"
-        sub="Money and gold rates update by themselves each day. Fuel prices are checked by themselves on the 2nd of every month, and cricket every morning. You can correct any fuel price here."
+        sub="Money and gold rates update by themselves each day. Fuel prices are checked by themselves on the 2nd of every month, market rates every week, property rates every month, and cricket every morning. You can correct any of them here."
       />
       <section className={styles.card}>
         <h2 className={styles.h2} style={{ marginTop: 0 }}>
@@ -89,6 +94,63 @@ export default async function OfficeRatesPage() {
         <ErpForm action={checkCricketNowAction} className={styles.form}>
           <Submit busy="Searching… (up to a minute)">Check cricket now</Submit>
         </ErpForm>
+      </section>
+
+      <section className={styles.card} style={{ marginTop: 16 }}>
+        <h2 className={styles.h2} style={{ marginTop: 0 }}>
+          Market rates
+        </h2>
+        <p className={styles.muted} style={{ marginTop: 0 }}>
+          Vegetables, fish, chicken, mutton and eggs on the Rates page, for the Ratnagiri side and Mumbai. Checked by themselves every week.
+          {mk ? ` Last checked ${mk.checked_on} ${mk.by === "ai" ? "by itself" : "by the office"}.` : " Not checked yet."}
+        </p>
+        {mk?.note && <p className={`${styles.banner} ${styles.note}`}>Note from the check: {mk.note}</p>}
+        <ErpForm action={checkMarketNowAction} className={styles.form}>
+          <Submit busy="Searching… (up to two minutes)">Check market rates now</Submit>
+        </ErpForm>
+        <details style={{ marginTop: 14 }}>
+          <summary>Correct the market rates</summary>
+          <ErpForm action={saveMarketAction} className={styles.form}>
+            <p className={styles.muted}>Type a range like 30-40, or one price like 35. Leave a box empty to show nothing.</p>
+            {MARKET_ITEMS.map((x) => (
+              <div key={x.id} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <Field label={`${x.en}, Ratnagiri side`} hint={`₹ a ${x.unit}`} name={`${x.id}_konkan`}>
+                  <input name={`${x.id}_konkan`} defaultValue={range(mk?.rows[x.id]?.konkan)} />
+                </Field>
+                <Field label={`${x.en}, Mumbai`} hint={`₹ a ${x.unit}`} name={`${x.id}_mumbai`}>
+                  <input name={`${x.id}_mumbai`} defaultValue={range(mk?.rows[x.id]?.mumbai)} />
+                </Field>
+              </div>
+            ))}
+            <Submit>Save the market rates</Submit>
+          </ErpForm>
+        </details>
+      </section>
+
+      <section className={styles.card} style={{ marginTop: 16 }}>
+        <h2 className={styles.h2} style={{ marginTop: 0 }}>
+          Property rates
+        </h2>
+        <p className={styles.muted} style={{ marginTop: 0 }}>
+          The rate book on the Property and land page. Checked by itself every month.{" "}
+          {pr.by === "start" ? "Showing the starting figures from December 2026." : `Last checked ${pr.checked_on} ${pr.by === "ai" ? "by itself" : "by the office"}.`}
+        </p>
+        {pr.note && <p className={`${styles.banner} ${styles.note}`}>Note from the check: {pr.note}</p>}
+        <ErpForm action={checkPropertyNowAction} className={styles.form}>
+          <Submit busy="Searching… (up to two minutes)">Check property rates now</Submit>
+        </ErpForm>
+        <details style={{ marginTop: 14 }}>
+          <summary>Correct the property rates</summary>
+          <ErpForm action={savePropertyAction} className={styles.form}>
+            <p className={styles.muted}>Type a range like 2500-3200 in rupees, per the unit shown.</p>
+            {RATE_ROWS.map((r) => (
+              <Field key={r.id} label={r.en} hint={`₹ ${r.unit === "sqft" ? "a sq ft" : r.unit === "acre" ? "an acre" : "a guntha"} · now ${rateText(pr.rows[r.id] ?? r.start)}`} name={r.id}>
+                <input name={r.id} defaultValue={range(pr.rows[r.id] ?? r.start)} />
+              </Field>
+            ))}
+            <Submit>Save the property rates</Submit>
+          </ErpForm>
+        </details>
       </section>
 
       <p className={styles.muted} style={{ marginTop: 16 }}>

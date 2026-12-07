@@ -842,3 +842,56 @@
   font-size: 20px;
   line-height: 1.35;
 }
+
+/* the tools: six small doors in one wide tile */
+.tools.tools {
+  cursor: default;
+}
+
+.toolRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (min-width: 620px) {
+  .toolRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .toolRow {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.toolRow a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper-2);
+  border: 1px solid var(--ink);
+}
+
+.toolRow a svg {
+  flex: none;
+  color: var(--laterite);
+}
+
+.toolRow a:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.toolRow a:hover svg {
+  color: var(--paper);
+}

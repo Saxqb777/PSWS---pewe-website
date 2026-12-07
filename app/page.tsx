@@ -14,7 +14,7 @@ import { HOME2 } from "@/lib/i18n/home2";
 import { showIndian } from "@/lib/board";
 import { SALAM, waLink } from "@/components/site/contact-links";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
-import { PLACES_NAV } from "@/lib/nav";
+import { NAV_GROUPS, PLACES_NAV } from "@/lib/nav";
 import { Holding } from "@/components/pewe/holding";
 import { PLACE_BY_ID } from "@/components/pewe/places";
 import { THREE_HEADS } from "@/components/pewe/content";
@@ -348,6 +348,21 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <span className={h.historyFact}>{HISTORY[lang].didYouKnow.facts[dayNumber % HISTORY[lang].didYouKnow.facts.length]}</span>
                 <span className={h.tileSub}>{PLACES_NAV.history.name[lang]}</span>
               </a>
+              {/* the tools: Zakat, land, the world clock, travel, a walk, the Gulf */}
+              <nav className={`${h.tile} ${h.tileWide} ${h.tools}`} aria-label={NAV_GROUPS.find((g) => g.id === "tools")?.name[lang]}>
+                <span className={h.tileLabel}>
+                  <PlaceIcon name="property" />
+                  {NAV_GROUPS.find((g) => g.id === "tools")?.name[lang]}
+                </span>
+                <span className={h.toolRow}>
+                  {(["zakat", "property", "world", "travel", "walk", "gulf"] as const).map((k) => (
+                    <a key={k} href={PLACES_NAV[k].href}>
+                      <PlaceIcon name={k} size={22} />
+                      {PLACES_NAV[k].name[lang]}
+                    </a>
+                  ))}
+                </span>
+              </nav>
             </div>
           </div>
         </section>

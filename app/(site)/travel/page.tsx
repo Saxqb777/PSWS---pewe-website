@@ -1,0 +1,129 @@
+import type { Metadata } from "next";
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { TRAVEL } from "@/lib/i18n/travel";
+import { PageTools } from "@/components/site/page-tools";
+import { PlaceIcon, type IconName } from "@/components/site/place-icon";
+import pewe from "@/components/pewe/pewe.module.css";
+import p from "@/components/site/pages.module.css";
+import dl from "@/components/site/daily.module.css";
+import z from "@/components/site/zakat-page.module.css";
+import s from "@/components/site/travel.module.css";
+
+export const metadata: Metadata = {
+  title: "Travel and booking",
+  description: "Book Rapido, Ola or Uber, Konkan Railway trains from Chiplun and Khed, ST and private buses, and flights from Mumbai and Goa.",
+};
+
+type Btn = { label: string; href: string; own?: boolean; main?: boolean };
+
+/** Travel: ride, train, bus and flight, each a card of buttons to the company's own app or site. */
+export default async function TravelPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const lang = await pageLang((await searchParams).lang);
+  const t = TRAVEL[lang];
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  const q = lang === "en" ? "" : `?lang=${lang}`;
+  const cards: { id: string; icon: IconName; title: string; line: string; fact?: string; buttons: Btn[] }[] = [
+    {
+      id: "ride",
+      icon: "ride",
+      title: t.ride.title,
+      line: t.ride.line,
+      buttons: [
+        { label: "Rapido", href: "https://www.rapido.bike/", main: true },
+        { label: "Ola", href: "https://book.olacabs.com/", main: true },
+        { label: "Uber", href: "https://m.uber.com/ul/", main: true },
+        { label: t.ride.local, href: `/numbers${q}#travel`, own: true },
+      ],
+    },
+    {
+      id: "train",
+      icon: "train",
+      title: t.train.title,
+      line: t.train.line,
+      fact: t.train.near,
+      buttons: [
+        { label: t.train.book, href: "https://www.irctc.co.in/nget/train-search", main: true },
+        { label: t.train.status, href: "https://enquiry.indianrail.gov.in/mntes/" },
+        { label: t.train.pnr, href: "https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html" },
+        { label: t.train.kr, href: "https://konkanrailway.com/" },
+      ],
+    },
+    {
+      id: "bus",
+      icon: "bus",
+      title: t.bus.title,
+      line: t.bus.line,
+      buttons: [
+        { label: t.bus.book, href: "https://npublic.msrtcors.com/", main: true },
+        { label: t.bus.timings, href: `/bus${q}`, own: true },
+        { label: t.bus.private, href: "https://www.redbus.in/" },
+      ],
+    },
+    {
+      id: "flight",
+      icon: "flight",
+      title: t.flight.title,
+      line: t.flight.line,
+      fact: t.flight.near,
+      buttons: [
+        { label: t.flight.compare, href: "https://www.google.com/travel/flights", main: true },
+        { label: "Air India", href: "https://www.airindia.com/" },
+        { label: "IndiGo", href: "https://www.goindigo.in/" },
+        { label: "Air India Express", href: "https://www.airindiaexpress.com/" },
+        { label: "Akasa Air", href: "https://www.akasaair.com/" },
+      ],
+    },
+  ];
+  return (
+    <>
+      <section className={`${pewe.section} ${p.head} ${dl.head}`}>
+        <PageTools lang={lang} guide={t.guide} />
+        <div {...say}>
+          <p className={pewe.eyebrow}>{t.eyebrow}</p>
+          <h1 className={p.title}>
+            {t.title} <em>{t.titleEm}</em>
+          </h1>
+          <p className={z.lead}>{t.lead}</p>
+          <nav className={s.jump} aria-label={t.title}>
+            {cards.map((c) => (
+              <a key={c.id} href={`#${c.id}`}>
+                <PlaceIcon name={c.icon} size={20} />
+                {c.title}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </section>
+      <section className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div {...say} className={s.cards}>
+          {cards.map((c) => (
+            <article key={c.id} id={c.id} className={s.card}>
+              <h2 className={s.title}>
+                <span className={s.mark}>
+                  <PlaceIcon name={c.icon} size={22} />
+                </span>
+                {c.title}
+              </h2>
+              <p className={s.line}>{c.line}</p>
+              {c.fact && <p className={s.fact}>{c.fact}</p>}
+              <div className={s.buttons}>
+                {c.buttons.map((b) => (
+                  <a
+                    key={b.href}
+                    className={b.main ? s.main : b.own ? s.own : s.other}
+                    href={b.href}
+                    {...(b.own ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                  >
+                    {b.label}
+                    {!b.own && <span aria-hidden="true"> ↗</span>}
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

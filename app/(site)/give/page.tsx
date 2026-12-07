@@ -1,5 +1,6 @@
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
+import { ZAKAT } from "@/lib/i18n/zakat";
 import { GIVE } from "@/lib/i18n/society";
 import { PageTools } from "@/components/site/page-tools";
 import { SALAM } from "@/components/site/contact-links";
@@ -48,19 +49,22 @@ const FUNDS = [
   },
 ];
 
-export default async function GivePage({ searchParams }: { searchParams: Promise<{ for?: string; lang?: string }> }) {
+export default async function GivePage({ searchParams }: { searchParams: Promise<{ for?: string; lang?: string; amount?: string }> }) {
   const sp = await searchParams;
   const want = sp.for;
   const lang = await pageLang(sp.lang);
   const t = GIVE[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const initial: GiveFund = want === "donation" || want === "development" ? want : "zakat";
+  // the Zakat calculator's sum, whole rupees, when it sent the person here
+  const asked = Math.round(Number(sp.amount));
+  const amount = initial === "zakat" && Number.isFinite(asked) && asked >= 1 && asked <= 100_000_000 ? asked : undefined;
   const bank = bankDetails();
   const upi = upiId();
   const contacts = officeContacts();
   // the UPI apps open with the fund in the payment note, so the Accountant sees what it was for
   const links = upi
-    ? { zakat: upiLinks(upi, "PSWS Zakat"), donation: upiLinks(upi, "PSWS Donation"), development: upiLinks(upi, "PSWS Village Work") }
+    ? { zakat: upiLinks(upi, "PSWS Zakat", amount), donation: upiLinks(upi, "PSWS Donation"), development: upiLinks(upi, "PSWS Village Work") }
     : null;
 
   return (
@@ -78,6 +82,7 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
           </p>
           <GiveBox
             initial={initial}
+            amount={amount}
             bank={bank ? { accountName: bank.accountName, bank: bank.bank, accountNo: bank.accountNo, ifsc: bank.ifsc } : null}
             upi={upi}
             links={links}
@@ -91,6 +96,9 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
           <nav className={g.links} aria-label="More about giving">
             <a href="#funds">{t.links.funds}</a>
             <a href="#zakat">{t.links.zakat}</a>
+            <a href={`/zakat${lang === "en" ? "" : `?lang=${lang}`}`}>
+              {ZAKAT[lang].title} {ZAKAT[lang].titleEm}
+            </a>
             <a href="#after">{t.links.receipt}</a>
             <a href="/accounts">{t.links.accounts}</a>
             <a href="/erp/login">{t.links.member}</a>

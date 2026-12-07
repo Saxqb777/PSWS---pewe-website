@@ -40,6 +40,12 @@ export const PLACES_NAV = {
   music: { id: "music", href: "/music", name: w("Music", "Gaane", "गाने", "गाणी", "گانے"), line: "Driver, Jhankar, Bollywood" },
   history: { id: "history", href: "/history", name: w("History of Pewe", "Pewe ki tareekh", "पेवे का इतिहास", "पेवेचा इतिहास", "پیوے کی تاریخ"), line: "1497 se aaj tak" },
   social: { id: "social", href: "/social", name: w("Social media", "Social media", "सोशल मीडिया", "सोशल मीडिया", "سوشل میڈیا"), line: "WhatsApp group, videos, pages" },
+  zakat: { id: "zakat", href: "/zakat", name: w("Zakat calculator", "Zakat calculator", "ज़कात कैलकुलेटर", "जकात कॅल्क्युलेटर", "زکوٰۃ کیلکولیٹر"), line: "Sona, chaandi, nakad" },
+  property: { id: "property", href: "/property", name: w("Property and land", "Property aur zameen", "प्रॉपर्टी और ज़मीन", "मालमत्ता आणि जमीन", "جائیداد اور زمین"), line: "Guntha, acre, bhaav" },
+  world: { id: "world", href: "/world", name: w("World clock", "Duniya ki ghadi", "दुनिया की घड़ी", "जगाचे घड्याळ", "دنیا کی گھڑی"), line: "Dubai, Riyadh ka waqt" },
+  travel: { id: "travel", href: "/travel", name: w("Travel and booking", "Safar aur booking", "सफ़र और बुकिंग", "प्रवास आणि बुकिंग", "سفر اور بکنگ"), line: "Train, bus, flight, Ola" },
+  walk: { id: "walk", href: "/walk", name: w("Walk", "Walk", "सैर", "चालणे", "سیر"), line: "Kadam giniye" },
+  gulf: { id: "gulf", href: "/gulf", name: w("Gulf and Hormuz", "Gulf aur Hormuz", "खाड़ी और होर्मुज़", "आखात आणि होर्मुझ", "خلیج اور ہرمز"), line: "Jahaaz aur khabar" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
   work: { id: "work", href: "/board/send?kind=work", name: w("Village work needed", "Gaon ka kaam", "गाँव का काम", "गावाचे काम", "گاؤں کا کام"), line: "Road light, paani, marammat" },
   village: { id: "village", href: "/village", name: w("3D village", "Pewe 3D mein", "पेवे 3D में", "पेवे 3D मध्ये", "پیوے 3D میں"), line: "Pewe 3D mein" },
@@ -50,7 +56,8 @@ export type PlaceKey = keyof typeof PLACES_NAV;
 /** The menu and the footer: three groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
   { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "numbers", "rates", "holidays", "cricket", "music", "learn"] },
-  { id: "pewe", name: w("Pewe news", "Gaon ki khabar", "गाँव की ख़बर", "गावच्या बातम्या", "گاؤں کی خبر"), line: "Gaon ki khabar", places: ["board", "marriages", "send", "work", "news", "social"] },
+  { id: "pewe", name: w("Pewe news", "Gaon ki khabar", "गाँव की ख़बर", "गावच्या बातम्या", "گاؤں کی خبر"), line: "Gaon ki khabar", places: ["board", "marriages", "send", "work", "news", "social", "gulf"] },
+  { id: "tools", name: w("Tools", "Tools", "उपयोगी साधन", "उपयोगी साधने", "کارآمد اوزار"), line: "Kaam ke tools", places: ["zakat", "property", "world", "travel", "walk"] },
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "about", "history", "works", "accounts", "members", "village"] },
 ];
 

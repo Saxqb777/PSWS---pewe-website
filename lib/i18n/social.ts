@@ -15,6 +15,10 @@ export interface SocialText {
   waJoin: string;
   updates: string;
   updatesLine: string;
+  ago: (hours: number) => string;
+  seeLatest: (platform: string) => string;
+  latestPosts: string;
+  newest: string;
   pages: string;
   pagesLine: string;
   pagesNone: string;
@@ -56,7 +60,11 @@ export const SOCIAL: Record<Lang, SocialText> = {
     waNote: "This group is only for the people of Pewe. Each request to join is approved by the group's admin.",
     waJoin: "Ask to join the group",
     updates: "Latest videos",
-    updatesLine: "Chosen by the office: roads, travel and news that matter to Pewe.",
+    updatesLine: "The newest from the channels the office follows: roads, travel and news that matter to Pewe. They update by themselves.",
+    ago: (h) => (h < 1 ? "just now" : h < 24 ? `${h} h ago` : h < 48 ? "yesterday" : `${Math.round(h / 24)} days ago`),
+    seeLatest: (p) => `See the latest on ${p}`,
+    latestPosts: "See the latest posts",
+    newest: "Newest",
     pages: "Pewe on social media",
     pagesLine: "Pages, channels and groups of Pewe's people and wadis. The office checks each one before it shows here.",
     pagesNone: "No pages yet. Add the first one below.",
@@ -111,7 +119,11 @@ export const SOCIAL: Record<Lang, SocialText> = {
     waNote: "Yeh group sirf Pewe ke logon ke liye hai. Join ki har request group ke admin dekh kar manzoor karte hain.",
     waJoin: "Group join karne ki request bhejiye",
     updates: "Naye videos",
-    updatesLine: "Office ne chune: sadak, safar aur Pewe ke kaam ki khabrein.",
+    updatesLine: "Office jin channels ko follow karta hai unke naye video: sadak, safar aur Pewe ke kaam ki khabrein. Apne aap naye aate hain.",
+    ago: (h) => (h < 1 ? "abhi" : h < 24 ? `${h} ghante pehle` : h < 48 ? "kal" : `${Math.round(h / 24)} din pehle`),
+    seeLatest: (p) => `${p} par naya dekhiye`,
+    latestPosts: "Naye post dekhiye",
+    newest: "Naya",
     pages: "Social media par Pewe",
     pagesLine: "Pewe ke logon aur waadiyon ke pages, channel aur groups. Har ek office dekhne ke baad yahan dikhta hai.",
     pagesNone: "Abhi koi page nahin. Neeche pehla page jodiye.",
@@ -166,7 +178,11 @@ export const SOCIAL: Record<Lang, SocialText> = {
     waNote: "यह ग्रुप केवल पेवे के लोगों के लिए है। जुड़ने का हर अनुरोध ग्रुप के एडमिन की स्वीकृति से होता है।",
     waJoin: "ग्रुप से जुड़ने का अनुरोध भेजिए",
     updates: "नए वीडियो",
-    updatesLine: "दफ़्तर ने चुने: सड़क, यात्रा और पेवे के काम की ख़बरें।",
+    updatesLine: "दफ़्तर जिन चैनलों को फ़ॉलो करता है उनके नए वीडियो: सड़क, यात्रा और पेवे के काम की ख़बरें। अपने आप नए आते हैं।",
+    ago: (h) => (h < 1 ? "अभी" : h < 24 ? `${h} घंटे पहले` : h < 48 ? "कल" : `${Math.round(h / 24)} दिन पहले`),
+    seeLatest: (p) => `${p} पर नया देखिए`,
+    latestPosts: "नई पोस्ट देखिए",
+    newest: "नया",
     pages: "सोशल मीडिया पर पेवे",
     pagesLine: "पेवे के लोगों और वाड़ियों के पेज, चैनल और ग्रुप। हर एक दफ़्तर की जाँच के बाद यहाँ दिखता है।",
     pagesNone: "अभी कोई पेज नहीं। नीचे पहला पेज जोड़िए।",
@@ -221,7 +237,11 @@ export const SOCIAL: Record<Lang, SocialText> = {
     waNote: "हा ग्रुप फक्त पेवेच्या लोकांसाठी आहे. सामील होण्याची प्रत्येक विनंती ग्रुपच्या ॲडमिनच्या मंजुरीने होते.",
     waJoin: "ग्रुपमध्ये सामील होण्याची विनंती पाठवा",
     updates: "नवे व्हिडिओ",
-    updatesLine: "कार्यालयाने निवडलेले: रस्ते, प्रवास आणि पेवेच्या उपयोगाच्या बातम्या.",
+    updatesLine: "कार्यालय फॉलो करते त्या चॅनेलचे नवे व्हिडिओ: रस्ते, प्रवास आणि पेवेच्या उपयोगाच्या बातम्या. आपोआप नवे येतात.",
+    ago: (h) => (h < 1 ? "आत्ताच" : h < 24 ? `${h} तासांपूर्वी` : h < 48 ? "काल" : `${Math.round(h / 24)} दिवसांपूर्वी`),
+    seeLatest: (p) => `${p} वर नवे पाहा`,
+    latestPosts: "नव्या पोस्ट पाहा",
+    newest: "नवा",
     pages: "सोशल मीडियावर पेवे",
     pagesLine: "पेवेच्या लोकांची आणि वाड्यांची पाने, चॅनेल व ग्रुप. प्रत्येक पान कार्यालयाच्या तपासणीनंतर येथे दिसते.",
     pagesNone: "अजून एकही पान नाही. खाली पहिले पान जोडा.",
@@ -276,7 +296,11 @@ export const SOCIAL: Record<Lang, SocialText> = {
     waNote: "یہ گروپ صرف پیوے کے لوگوں کے لیے ہے۔ شامل ہونے کی ہر درخواست گروپ کے ایڈمن کی منظوری سے ہوتی ہے۔",
     waJoin: "گروپ میں شامل ہونے کی درخواست بھیجیے",
     updates: "نئی ویڈیوز",
-    updatesLine: "دفتر کی چنی ہوئی: سڑک، سفر اور پیوے کے کام کی خبریں۔",
+    updatesLine: "دفتر جن چینلوں کو فالو کرتا ہے ان کی نئی ویڈیو: سڑک، سفر اور پیوے کے کام کی خبریں۔ خود بخود نئی آتی ہیں۔",
+    ago: (h) => (h < 1 ? "ابھی" : h < 24 ? `${h} گھنٹے پہلے` : h < 48 ? "کل" : `${Math.round(h / 24)} دن پہلے`),
+    seeLatest: (p) => `${p} پر نیا دیکھیے`,
+    latestPosts: "نئی پوسٹ دیکھیے",
+    newest: "نیا",
     pages: "سوشل میڈیا پر پیوے",
     pagesLine: "پیوے کے لوگوں اور واڑیوں کے پیج، چینل اور گروپ۔ ہر ایک دفتر کی جانچ کے بعد یہاں دکھتا ہے۔",
     pagesNone: "ابھی کوئی پیج نہیں۔ نیچے پہلا پیج جوڑیے۔",

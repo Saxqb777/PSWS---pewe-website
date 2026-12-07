@@ -1,0 +1,402 @@
+/* Property and land: converters you type into anywhere, a plot drawn beside one guntha, the rate book */
+
+.tools {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 1000px) {
+  .tools {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .plotCard,
+  .ratesCard {
+    grid-column: 1 / -1;
+  }
+}
+
+.card,
+.ratesCard {
+  min-width: 0;
+  padding: 18px 16px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.card {
+  border-top: 5px solid var(--laterite);
+}
+
+.h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.small {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.small a {
+  color: var(--laterite);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.box > span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.box input,
+.box select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 12px;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+.box select {
+  font-family: var(--sans);
+  font-size: 15px;
+}
+
+/* the box being typed in */
+.boxOn input {
+  border-width: 2px;
+  border-color: var(--laterite);
+  background: #fffaf3;
+}
+
+.cheat {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--paper-2);
+}
+
+.cheat b {
+  font-size: 15px;
+}
+
+/* ------------------------------------------------------------ the plot */
+
+.toggle {
+  display: flex;
+  margin-top: 14px;
+}
+
+.toggle button {
+  min-width: 96px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.toggle button + button {
+  border-inline-start: 0;
+}
+
+.toggle button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  min-inline-size: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.side legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.unitBox {
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  background: #fff;
+  border: 1px solid var(--ink);
+}
+
+.unitBox:focus-within {
+  outline: 3px solid var(--laterite);
+  outline-offset: 1px;
+}
+
+.unitBox input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 19px;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.unitBox b {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+  background: var(--paper-2);
+}
+
+.area {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 18px 0 0;
+  border-top: 1.5px solid var(--ink);
+}
+
+@media (min-width: 700px) {
+  .area {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.area div {
+  padding: 10px 8px 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.area dt {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.area dd {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 19px;
+}
+
+/* the drawing: the plot, and one guntha dashed over it */
+.drawing {
+  max-width: 360px;
+  margin: 16px 0 0;
+}
+
+.drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: repeating-linear-gradient(0deg, transparent 0 19px, rgba(24, 32, 29, 0.06) 19px 20px), repeating-linear-gradient(90deg, transparent 0 19px, rgba(24, 32, 29, 0.06) 19px 20px);
+  border: 1px solid var(--rule);
+}
+
+.plotRect {
+  fill: rgba(164, 71, 43, 0.18);
+  stroke: var(--laterite);
+  stroke-width: 2;
+}
+
+.gunthaRect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.gunthaText {
+  font-family: var(--mono);
+  font-size: 12px;
+  fill: var(--ink);
+}
+
+.plotText {
+  font-family: var(--serif);
+  font-size: 15px;
+  fill: var(--laterite);
+}
+
+.drawing figcaption {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.rateRow {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@media (min-width: 700px) {
+  .rateRow {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: end;
+  }
+}
+
+.own {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.worth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 16px 0 0;
+  padding: 14px;
+  background: #fbf3dc;
+  border: 1.5px solid var(--ink);
+  border-inline-start: 6px solid #c79a2a;
+}
+
+.worth span {
+  font-size: 15px;
+}
+
+.worth b {
+  font-family: var(--mono);
+  font-size: 22px;
+}
+
+/* ------------------------------------------------------------ the rate book */
+
+.group {
+  margin-top: 18px;
+}
+
+.group h3 {
+  margin: 0;
+  padding-bottom: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .group ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+}
+
+.group li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rateName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rateName b {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.rateName small,
+.rateVal small {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.rateVal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.rateVal span {
+  font-family: var(--mono);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.group li button {
+  min-height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.group li button:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.reckoner {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 12px;
+  font-weight: 600;
+  color: var(--laterite);
+}

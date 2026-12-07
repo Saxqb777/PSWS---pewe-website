@@ -7,6 +7,10 @@ import { checkCricketWithAI } from "@/lib/erp/cricket";
 import { FUELS, FUEL_RANGE, type FuelKey } from "@/lib/rates";
 import { clean } from "@/lib/erp/labels";
 import type { FormState } from "@/lib/erp/form-state";
+import { checkMarketRates, saveMarketByOffice } from "@/lib/erp/market";
+import { checkPropertyRates, savePropertyByOffice } from "@/lib/erp/property";
+import { MARKET_ITEMS, MARKET_PLACES, cleanBand, type Band, type MarketId, type MarketPlace } from "@/lib/market";
+import { RATE_ROWS } from "@/lib/property";
 
 const fresh = () => {
   revalidatePath("/erp/rates");
@@ -50,4 +54,65 @@ export async function saveFuelAction(_: FormState, data: FormData): Promise<Form
   await saveFuelByOffice(u, prices, place);
   fresh();
   return { done: "Saved. The Rates page shows these now." };
+}
+
+/* ------------------------------------------------------------ market and property rates */
+
+
+/** "30-40", "30 – 40" or "35" → a band in range; "" → null (clear); anything else → false. */
+function band(raw: FormDataEntryValue | null, range: readonly [number, number]): Band | null | false {
+  const s = String(raw ?? "").replace(/[₹,\s]/g, "");
+  if (!s) return null;
+  const m = s.match(/^(\d+(?:\.\d+)?)(?:[-–](\d+(?:\.\d+)?))?$/);
+  if (!m) return false;
+  return cleanBand(Number(m[1]), m[2] ? Number(m[2]) : Number(m[1]), range) ?? false;
+}
+
+export async function checkMarketNowAction(): Promise<FormState> {
+  const u = await requireUser("admin");
+  const r = await checkMarketRates(u);
+  fresh();
+  return r.ok ? { done: `Checked: market rates for ${r.rates.checked_on}.` } : { error: r.why };
+}
+
+export async function checkPropertyNowAction(): Promise<FormState> {
+  const u = await requireUser("admin");
+  const r = await checkPropertyRates(u);
+  revalidatePath("/erp/rates");
+  revalidatePath("/property");
+  return r.ok ? { done: `Checked: property rates for ${r.rates.checked_on}.` } : { error: r.why };
+}
+
+export async function saveMarketAction(_: FormState, data: FormData): Promise<FormState> {
+  const u = await requireUser("admin");
+  const errors: Record<string, string> = {};
+  const rows: Partial<Record<MarketId, Partial<Record<MarketPlace, Band | null>>>> = {};
+  for (const item of MARKET_ITEMS) {
+    for (const place of MARKET_PLACES) {
+      const key = `${item.id}_${place}`;
+      const b = band(data.get(key), item.range);
+      if (b === false) errors[key] = `${item.en}: like 30-40, between ₹${item.range[0]} and ₹${item.range[1]}.`;
+      else (rows[item.id] ??= {})[place] = b;
+    }
+  }
+  if (Object.keys(errors).length) return { errors };
+  await saveMarketByOffice(u, rows);
+  fresh();
+  return { done: "Saved. The Rates page shows these now." };
+}
+
+export async function savePropertyAction(_: FormState, data: FormData): Promise<FormState> {
+  const u = await requireUser("admin");
+  const errors: Record<string, string> = {};
+  const rows: Record<string, [number, number]> = {};
+  for (const r of RATE_ROWS) {
+    const b = band(data.get(r.id), r.range);
+    if (b === false) errors[r.id] = `${r.en}: like 2500-3200, between ₹${r.range[0].toLocaleString("en-IN")} and ₹${r.range[1].toLocaleString("en-IN")}.`;
+    else if (b) rows[r.id] = b;
+  }
+  if (Object.keys(errors).length) return { errors };
+  await savePropertyByOffice(u, rows);
+  revalidatePath("/erp/rates");
+  revalidatePath("/property");
+  return { done: "Saved. The Property and land page shows these now." };
 }
