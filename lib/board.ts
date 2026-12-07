@@ -51,6 +51,7 @@ export const DIRECTORY = {
   electricity: "Electricity (MSEDCL)",
   bus: "ST bus depot",
   transport: "Transport",
+  rto: "Driving school and RTO work",
   electrician: "Electrician",
   plumber: "Plumber",
   carpenter: "Carpenter",
@@ -66,7 +67,7 @@ export type DirectoryKind = keyof typeof DIRECTORY;
 /** The Pewe numbers page, in groups; each kind of number sits in one. */
 export const NUMBER_GROUPS: { id: string; en: string; kinds: DirectoryKind[] }[] = [
   { id: "village", en: "Village office and health", kinds: ["panchayat", "police", "government", "post", "doctor", "hospital", "electricity"] },
-  { id: "travel", en: "Travel", kinds: ["bus", "transport"] },
+  { id: "travel", en: "Travel", kinds: ["bus", "transport", "rto"] },
   { id: "services", en: "Services and shops", kinds: ["electrician", "plumber", "carpenter", "mason", "mechanic", "internet", "business", "service", "other"] },
 ];
 
