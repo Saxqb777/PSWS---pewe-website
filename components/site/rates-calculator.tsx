@@ -12,6 +12,10 @@ const CARATS = [
   { id: "22", label: "22K · 916", purity: 0.916 },
   { id: "18", label: "18K · 750", purity: 0.75 },
 ];
+const SILVERS = [
+  { id: "999", label: "999 · fine", purity: 0.999 },
+  { id: "925", label: "925 · sterling", purity: 0.925 },
+];
 const GULF = ["AED", "SAR", "QAR", "OMR", "KWD", "BHD"];
 
 /** "1234.5" → 1234.5; anything else → 0. */
@@ -40,6 +44,7 @@ export function RatesCalculator({
   gold24,
   silverKg,
   dubaiGold24Aed,
+  dubaiSilverKgAed = null,
 }: {
   lang: Lang;
   /** rupees for one unit of each currency */
@@ -50,6 +55,8 @@ export function RatesCalculator({
   silverKg: number | null;
   /** dirhams a gram, 24 carat, in Dubai */
   dubaiGold24Aed: number | null;
+  /** dirhams a kilo, fine silver, in Dubai */
+  dubaiSilverKgAed?: number | null;
 }) {
   const t = RATES[lang].calc;
   const [tab, setTab] = useState<"money" | "gold" | "silver">("money");
@@ -76,7 +83,12 @@ export function RatesCalculator({
   const goldIndia = gold24 ? plusExtras(gold24 * (purity / 0.999) * grams) : null;
   const goldDubaiAed = dubaiGold24Aed ? dubaiGold24Aed * (purity / 0.999) * grams : null;
   const goldDubai = goldDubaiAed && rate.AED ? goldDubaiAed * rate.AED : null;
-  const silver = silverKg ? plusExtras((silverKg / 1000) * grams) : null;
+  const [fine, setFine] = useState("999");
+  const silverPurity = SILVERS.find((x) => x.id === fine)!.purity / 0.999;
+  const pureSilver = silverKg ? (silverKg / 1000) * grams * silverPurity : null;
+  const silver = pureSilver ? plusExtras(pureSilver) : null;
+  const silverDubaiAed = dubaiSilverKgAed ? (dubaiSilverKgAed / 1000) * grams * silverPurity : null;
+  const silverDubai = silverDubaiAed && rate.AED ? silverDubaiAed * rate.AED : null;
   const pureIndia = gold24 ? gold24 * (purity / 0.999) * grams : null;
 
   const weightBoxes = (
@@ -233,13 +245,35 @@ export function RatesCalculator({
       {tab === "silver" && (
         <div className={c.body}>
           {weightBoxes}
+          <div className={c.carats} role="radiogroup" aria-label={t.carat} style={{ gridTemplateColumns: "1fr 1fr" }}>
+            {SILVERS.map((x) => (
+              <button key={x.id} type="button" role="radio" aria-checked={fine === x.id} className={fine === x.id ? c.tabOn : ""} onClick={() => setFine(x.id)}>
+                {x.label}
+              </button>
+            ))}
+          </div>
           {extras}
           {silver ? (
             <>
               <p className={c.result}>
                 <span>{t.inIndia}</span>
-                <b>{rupees(silver)}</b>
+                <b>{rupees(silver, silver < 100)}</b>
               </p>
+              {silverDubai && silverDubaiAed && pureSilver ? (
+                <>
+                  <p className={c.result}>
+                    <span>
+                      {t.inDubai} · AED {silverDubaiAed.toLocaleString("en-IN", { maximumFractionDigits: silverDubaiAed < 100 ? 2 : 0 })}
+                    </span>
+                    <b>{rupees(silverDubai, silverDubai < 100)}</b>
+                  </p>
+                  <p className={c.diff}>
+                    {pureSilver >= silverDubai
+                      ? t.dearer(rupees(pureSilver - silverDubai, pureSilver - silverDubai < 100), (((pureSilver - silverDubai) / silverDubai) * 100).toFixed(1))
+                      : t.cheaper(rupees(silverDubai - pureSilver, silverDubai - pureSilver < 100), (((silverDubai - pureSilver) / silverDubai) * 100).toFixed(1))}
+                  </p>
+                </>
+              ) : null}
               <p className={c.sub}>{t.inGulf}</p>
               <ul className={c.others}>
                 {GULF.filter((g) => rate[g]).map((g) => (

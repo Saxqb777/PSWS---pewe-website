@@ -1,6 +1,6 @@
 import { sendReminders } from "@/lib/erp/reminders";
 import { checkCricketWithAI } from "@/lib/erp/cricket";
-import { checkRatesWithAI } from "@/lib/erp/rates";
+import { checkRatesWithAI, ensureRatesFresh } from "@/lib/erp/rates";
 
 /**
  * Called by Vercel once each morning, about 9 am in India (vercel.json).
@@ -18,7 +18,8 @@ export async function GET(req: Request) {
   const reminders = await sendReminders().catch(() => null);
   const [cricket, rates] = await Promise.all([
     checkCricketWithAI(null),
-    dayOfMonth === 2 ? checkRatesWithAI(null) : Promise.resolve(null),
+    // on the 2nd, always; any other day only when the prices are missing or old
+    dayOfMonth === 2 ? checkRatesWithAI(null) : ensureRatesFresh().then(() => null),
   ]);
   return Response.json({ ok: true, reminders, cricket: cricket.ok, rates: rates === null ? "not today" : rates.ok });
 }

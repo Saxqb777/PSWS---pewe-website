@@ -332,3 +332,52 @@ export const RATES: Record<Lang, RatesText> = {
     },
   },
 };
+
+/** Silver, the way gold is shown: fine and sterling, by the gram and the kilo, and Dubai against India. */
+export const SILVER: Record<Lang, { plate: string; s999: string; s925: string; dubai: string; dearer: (a: string, p: string) => string; cheaper: (a: string, p: string) => string; note: string }> = {
+  en: {
+    plate: "Silver, 1 kilo",
+    s999: "Silver · 999, fine",
+    s925: "Silver · 925, sterling, for jewellery",
+    dubai: "Dubai and India · silver 999, 1 kilo",
+    dearer: (a, p) => `Silver in India is ${a} (${p}%) dearer than in Dubai for 1 kilo, before GST and making charges.`,
+    cheaper: (a, p) => `Silver in India is ${a} (${p}%) cheaper than in Dubai for 1 kilo, before GST and making charges.`,
+    note: "Approximate, from today's world silver price with India's import duty. GST (3%) and making charges are extra. Your jeweller's rate is final.",
+  },
+  hn: {
+    plate: "Chaandi, 1 kilo",
+    s999: "Chaandi · 999, khaalis",
+    s925: "Chaandi · 925, zevar ke liye",
+    dubai: "Dubai aur India · chaandi 999, 1 kilo",
+    dearer: (a, p) => `India mein chaandi Dubai se ${a} (${p}%) mehengi hai 1 kilo par, GST aur making charge se pehle.`,
+    cheaper: (a, p) => `India mein chaandi Dubai se ${a} (${p}%) sasti hai 1 kilo par, GST aur making charge se pehle.`,
+    note: "Andaaza, aaj ke duniya ke chaandi ke bhaav aur India ki import duty se. GST (3%) aur making charge alag. Jeweller ka bhaav hi pakka.",
+  },
+  hi: {
+    plate: "चाँदी, 1 किलो",
+    s999: "चाँदी · 999, शुद्ध",
+    s925: "चाँदी · 925, ज़ेवर के लिए",
+    dubai: "दुबई और भारत · चाँदी 999, 1 किलो",
+    dearer: (a, p) => `भारत में चाँदी दुबई से ${a} (${p}%) महँगी है 1 किलो पर, GST और मेकिंग चार्ज से पहले।`,
+    cheaper: (a, p) => `भारत में चाँदी दुबई से ${a} (${p}%) सस्ती है 1 किलो पर, GST और मेकिंग चार्ज से पहले।`,
+    note: "अंदाज़ा, आज के दुनिया के चाँदी के भाव और भारत की इम्पोर्ट ड्यूटी से। GST (3%) और मेकिंग चार्ज अलग। ज्वेलर का भाव ही पक्का।",
+  },
+  mr: {
+    plate: "चांदी, 1 किलो",
+    s999: "चांदी · 999, शुद्ध",
+    s925: "चांदी · 925, दागिन्यांसाठी",
+    dubai: "दुबई आणि भारत · चांदी 999, 1 किलो",
+    dearer: (a, p) => `भारतात चांदी दुबईपेक्षा ${a} (${p}%) महाग आहे 1 किलोसाठी, GST आणि घडणावळीपूर्वी.`,
+    cheaper: (a, p) => `भारतात चांदी दुबईपेक्षा ${a} (${p}%) स्वस्त आहे 1 किलोसाठी, GST आणि घडणावळीपूर्वी.`,
+    note: "अंदाजे, आजच्या जागतिक चांदीच्या भावावरून आणि भारताच्या आयात शुल्कासह. GST (3%) आणि घडणावळ वेगळी. सराफाचा भावच अंतिम.",
+  },
+  ur: {
+    plate: "چاندی، 1 کلو",
+    s999: "چاندی · 999، خالص",
+    s925: "چاندی · 925، زیور کے لیے",
+    dubai: "دبئی اور بھارت · چاندی 999، 1 کلو",
+    dearer: (a, p) => `بھارت میں چاندی دبئی سے ${a} (${p}%) مہنگی ہے 1 کلو پر، GST اور میکنگ چارج سے پہلے۔`,
+    cheaper: (a, p) => `بھارت میں چاندی دبئی سے ${a} (${p}%) سستی ہے 1 کلو پر، GST اور میکنگ چارج سے پہلے۔`,
+    note: "اندازہ، آج کے عالمی چاندی کے بھاؤ اور بھارت کی امپورٹ ڈیوٹی سے۔ GST (3%) اور میکنگ چارج الگ۔ سنار کا بھاؤ ہی پکا۔",
+  },
+};

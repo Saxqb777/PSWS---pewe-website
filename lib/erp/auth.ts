@@ -110,6 +110,13 @@ async function wherever(next: string | null): Promise<string | null> {
   }
 }
 
+/** The namaz times: kept by an admin or by the PSWS Accountant. */
+export async function requireNamazKeeper(): Promise<User> {
+  const u = await requireUser("editor");
+  if (u.role !== "accountant" && !canDo(u.role, "admin")) redirect("/erp?denied=1");
+  return u;
+}
+
 export async function requireUser(need: Role = "viewer", next: string | null = null): Promise<User> {
   const u = await currentUser();
   if (!u) redirect(loginPath(await wherever(next)));

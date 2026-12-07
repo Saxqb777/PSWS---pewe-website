@@ -2,6 +2,7 @@ import pewe from "@/components/pewe/pewe.module.css";
 import { SiteBar, PageTurn, BottomSpace } from "@/components/site/bar";
 import { SiteFooter } from "@/components/site/footer";
 import { pageLang } from "@/lib/lang-server";
+import { IdleVillage } from "@/components/site/idle-village";
 
 /** The pages share the front page's paper, bars and footer, in the reader's language. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <PageTurn />
       <SiteFooter lang={lang} />
       <BottomSpace />
+      <IdleVillage lang={lang} />
     </div>
   );
 }

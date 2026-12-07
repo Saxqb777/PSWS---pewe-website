@@ -7,7 +7,7 @@ import styles from "./erp.module.css";
 
 /** The office's menu: a rail on a computer, a sheet behind a button on a phone. */
 
-const GROUPS: { href: string; label: string; admin?: boolean; portal?: boolean; owner?: boolean; money?: boolean }[][] = [
+const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boolean; portal?: boolean; owner?: boolean; money?: boolean }[][] = [
   [
     { href: "/erp", label: "Home" },
     { href: "/erp/dashboard", label: "Dashboard" },
@@ -31,7 +31,8 @@ const GROUPS: { href: string; label: string; admin?: boolean; portal?: boolean; 
     { href: "/erp/history", label: "Who changed what" },
   ],
   [
-    { href: "/erp/namaz", label: "Namaz times", admin: true },
+    // the Accountant keeps the masjid board's times too
+    { href: "/erp/namaz", label: "Namaz times", admin: true, accountant: true },
     { href: "/erp/rates", label: "Rates and cricket", admin: true },
     { href: "/erp/people", label: "People with access", admin: true },
     { href: "/erp/account", label: "My account" },
@@ -50,8 +51,11 @@ export function Nav({
   owner = false,
   board = 0,
   paid = null,
+  accountant = false,
 }: {
   admin: boolean;
+  /** the PSWS Accountant: keeps the namaz times too */
+  accountant?: boolean;
   needsMe?: number;
   /** posts waiting for a committee member on the Pewe board */
   board?: number;
@@ -69,7 +73,7 @@ export function Nav({
         <div key={i}>
           {i > 0 && <div className={styles.navGroup} />}
           {g
-            .filter((l) => (admin || !l.admin) && (portal !== null || !l.portal) && (owner || !l.owner) && (paid !== null || !l.money))
+            .filter((l) => (admin || !l.admin || (accountant && !!l.accountant)) && (portal !== null || !l.portal) && (owner || !l.owner) && (paid !== null || !l.money))
             .map((l) => (
               <Link
                 key={l.href}

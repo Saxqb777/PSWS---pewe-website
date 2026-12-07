@@ -75,7 +75,7 @@ export default async function OfficeLayout({ children }: { children: React.React
       )}
       <div className={styles.frame}>
         <aside className={styles.rail}>
-          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={u.phone === OWNER_PHONE} board={board} paid={paid} />
+          <Nav admin={admin} accountant={accountant} needsMe={needsMe} portal={portal} owner={u.phone === OWNER_PHONE} board={board} paid={paid} />
         </aside>
         <main className={styles.main}>{children}</main>
       </div>

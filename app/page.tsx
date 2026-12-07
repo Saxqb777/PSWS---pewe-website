@@ -18,6 +18,7 @@ import { SiteFooter } from "@/components/site/footer";
 import { PageTools } from "@/components/site/page-tools";
 import { PlaceRedirect } from "@/components/site/place-redirect";
 import { VillageStrip } from "@/components/site/village-strip";
+import { IdleVillage } from "@/components/site/idle-village";
 import { fieldText } from "@/components/site/board-post";
 import pewe from "@/components/pewe/pewe.module.css";
 import h from "@/components/site/home.module.css";
@@ -237,6 +238,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       </main>
       <SiteFooter lang={lang} />
       <BottomSpace />
+      <IdleVillage lang={lang} />
     </div>
   );
 }

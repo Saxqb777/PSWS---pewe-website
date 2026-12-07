@@ -71,6 +71,9 @@ export function VillageStrip({ name, alt, go }: { name: string; alt: string; go:
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
     const id = w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 2500 }) : window.setTimeout(start, 1200);
     const onResize = () => engine?.resize();
+    // the full-screen village is up over the page: this one rests
+    const onIdle = (e: Event) => engine?.setPaused(!!(e as CustomEvent<boolean>).detail);
+    window.addEventListener("pewe:idle", onIdle);
     const io = new IntersectionObserver(([e]) => engine?.setPaused(!e.isIntersecting), { threshold: 0.02 });
     if (box.current) io.observe(box.current);
     window.addEventListener("resize", onResize);
@@ -79,6 +82,7 @@ export function VillageStrip({ name, alt, go }: { name: string; alt: string; go:
       if (!w.requestIdleCallback) window.clearTimeout(id);
       io.disconnect();
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("pewe:idle", onIdle);
       engine?.dispose();
     };
   }, []);

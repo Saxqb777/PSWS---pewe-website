@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/erp/auth";
+import { requireNamazKeeper } from "@/lib/erp/auth";
 import { JAMAAT_LABEL, JAMAAT_NAMES, normalTime, saveJamaat, type Jamaat } from "@/lib/erp/jamaat";
 import type { FormState } from "@/lib/erp/form-state";
 
 /** The office sets the jamaat times; the front page shows them from then on. */
 export async function saveNamaz(_: FormState, data: FormData): Promise<FormState> {
-  const u = await requireUser("admin");
+  const u = await requireNamazKeeper();
   const errors: Record<string, string> = {};
   const j = {} as Jamaat;
   for (const name of JAMAAT_NAMES) {

@@ -4,6 +4,9 @@ import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
 import { PageTools } from "@/components/site/page-tools";
 import type { Metadata } from "next";
 import { cricket } from "@/lib/erp/cricket";
+import { liveCricket } from "@/lib/erp/live-cricket";
+import { AutoRefresh } from "@/components/site/auto-refresh";
+import type { Lang } from "@/lib/lang";
 import { latestPosts } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
 import { holidayDate } from "@/lib/holidays";
@@ -21,12 +24,21 @@ export const dynamic = "force-dynamic";
 
 const ESPN = "https://www.espncricinfo.com/live-cricket-score";
 
+const LIVE: Record<Lang, { title: string; none: string; every: (n: number) => string; detail: string }> = {
+  en: { title: "Live scores", none: "No international match is live right now.", every: (n) => `Updated every ${n} minutes.`, detail: "Ball by ball on ESPNcricinfo ↗" },
+  hn: { title: "Live score", none: "Abhi koi international match live nahin hai.", every: (n) => `Har ${n} minute mein naya.`, detail: "Ball by ball ESPNcricinfo par ↗" },
+  hi: { title: "लाइव स्कोर", none: "अभी कोई अंतरराष्ट्रीय मैच लाइव नहीं है।", every: (n) => `हर ${n} मिनट में नया।`, detail: "गेंद दर गेंद ESPNcricinfo पर ↗" },
+  mr: { title: "थेट धावफलक", none: "आत्ता कोणताही आंतरराष्ट्रीय सामना थेट सुरू नाही.", every: (n) => `दर ${n} मिनिटांनी नवा.`, detail: "चेंडूनुसार ESPNcricinfo वर ↗" },
+  ur: { title: "لائیو اسکور", none: "ابھی کوئی بین الاقوامی میچ لائیو نہیں ہے۔", every: (n) => `ہر ${n} منٹ میں نیا۔`, detail: "گیند بہ گیند ESPNcricinfo پر ↗" },
+};
+
 /** Cricket: today's international matches, India's next match, and Pewe's own tournaments from the notice board. */
 export default async function CricketPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const tx = CRICKET[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const [day, tournaments] = await Promise.all([cricket(), latestPosts(["tournament"], 12)]);
+  const [day, tournaments, live] = await Promise.all([cricket(), latestPosts(["tournament"], 12), liveCricket()]);
+  const lv = LIVE[lang];
   const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   const fresh = day && day.date === today;
   const next = day?.next_india && day.next_india.date >= today ? day.next_india : null;
@@ -42,9 +54,35 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
               {tx.title} <em>{tx.titleEm}</em>
             </h1>
             <p className={pewe.text}>{tx.lead}</p>
+            {live && (
+              <div className={r.live}>
+                <AutoRefresh seconds={120} />
+                <p className={r.liveTitle}>
+                  <span className={r.liveDot} aria-hidden="true" /> {lv.title}
+                </p>
+                {live.matches.length ? (
+                  <ul className={r.liveList}>
+                    {live.matches.slice(0, 6).map((x) => (
+                      <li key={x.id} className={x.india ? r.liveIndia : ""}>
+                        <b>{x.name}</b>
+                        {x.scores.map((sc) => (
+                          <span key={sc.inning} className={r.liveScore}>
+                            {sc.inning.replace(/ Inning 1$/, "").replace(/ Inning 2$/, " (2nd)")}: <b>{sc.r}/{sc.w}</b> ({sc.o} ov)
+                          </span>
+                        ))}
+                        {x.status && <span className={r.liveStatus}>{x.status}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={r.note}>{lv.none}</p>
+                )}
+                <p className={r.note}>{lv.every(live.refreshMinutes)}</p>
+              </div>
+            )}
             <div className={p.headActions}>
-              <a className={pewe.primary} href={ESPN} target="_blank" rel="noopener noreferrer">
-                {tx.h2.live}
+              <a className={live ? pewe.secondary : pewe.primary} href={ESPN} target="_blank" rel="noopener noreferrer">
+                {live ? lv.detail : tx.h2.live}
               </a>
               <a className={pewe.secondary} href="/board/send?kind=tournament">
                 {tx.h2.add}

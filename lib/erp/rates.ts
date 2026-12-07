@@ -36,6 +36,8 @@ export interface Market {
   silverKg: number | null;
   /** gold, 24 carat, in Dubai: dirhams per gram */
   dubaiGold24Aed: number | null;
+  /** fine silver (999) in Dubai: dirhams per kilo, the world price with no import duty */
+  dubaiSilverKgAed: number | null;
   factor: number;
 }
 
@@ -90,6 +92,7 @@ export async function market(): Promise<Market | null> {
     gold24: goldOunce ? (goldOunce / GRAMS_PER_OUNCE) * factor : null,
     silverKg: silverOunce ? (silverOunce / GRAMS_PER_OUNCE) * 1000 * factor : null,
     dubaiGold24Aed: goldOunce && inr.AED ? (goldOunce / GRAMS_PER_OUNCE / inr.AED) * dubai : null,
+    dubaiSilverKgAed: silverOunce && inr.AED ? ((silverOunce / GRAMS_PER_OUNCE) * 1000 / inr.AED) * dubai : null,
     factor,
   };
 }
@@ -100,6 +103,25 @@ export async function fuelPrices(): Promise<FuelPrices | null> {
     return raw ? (JSON.parse(raw) as FuelPrices) : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Fuel prices missing, or more than a month old: check now, at most once
+ * every six hours, so a failed or missed check mends itself the next time
+ * someone opens the Rates page (or the morning job runs). Never throws.
+ */
+export async function ensureRatesFresh(): Promise<void> {
+  try {
+    const fuel = await fuelPrices();
+    const old = !fuel || Date.parse(`${fuel.checked_on}T00:00:00Z`) < Date.now() - 32 * 86400000;
+    if (!old) return;
+    const tried = Number((await setting("rates_tried_at")) ?? 0);
+    if (Date.now() - tried < 6 * 3600 * 1000) return;
+    await setSetting("rates_tried_at", String(Date.now()), null);
+    await checkRatesWithAI(null);
+  } catch {
+    // the next visit tries again after six hours
   }
 }
 

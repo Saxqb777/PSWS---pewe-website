@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/erp/auth";
+import { requireNamazKeeper } from "@/lib/erp/auth";
 import { JAMAAT_LABEL, JAMAAT_NAMES, jamaatTimes } from "@/lib/erp/jamaat";
 import { namazTimes } from "@/lib/namaz";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
@@ -10,7 +10,7 @@ export const metadata = { title: "Namaz times" };
 
 /** The jamaat times at the village, as the board says them. The start times come from the sun on their own. */
 export default async function NamazPage() {
-  await requireUser("admin");
+  await requireNamazKeeper();
   const j = await jamaatTimes();
   const t = namazTimes();
   const starts: Record<string, string> = { fajr: t.fajr, zuhr: t.zuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha, jumuah: t.zuhr };

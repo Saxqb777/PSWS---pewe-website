@@ -8,6 +8,8 @@ import { checkCricketNowAction, checkNowAction, saveFuelAction } from "./actions
 import { cricket } from "@/lib/erp/cricket";
 
 export const metadata = { title: "Rates" };
+// "Ask the AI to check now" searches the web: give it the time it needs
+export const maxDuration = 300;
 
 /** The office's side of the Rates page: the fuel prices the AI found each month, and a box to correct them. */
 export default async function OfficeRatesPage() {

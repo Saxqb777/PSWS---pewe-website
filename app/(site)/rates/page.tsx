@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { fuelPrices, market } from "@/lib/erp/rates";
+import { after } from "next/server";
+import { ensureRatesFresh, fuelPrices, market } from "@/lib/erp/rates";
 import { FUELS, RATE_GROUPS, rupees } from "@/lib/rates";
 import { holidayDate } from "@/lib/holidays";
 import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
-import { RATES } from "@/lib/i18n/rates";
+import { RATES, SILVER } from "@/lib/i18n/rates";
 import { PageTools } from "@/components/site/page-tools";
 import { RatesCalculator } from "@/components/site/rates-calculator";
 import dl from "@/components/site/daily.module.css";
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
   description: "The Gulf currencies, Tanzania and Rwanda, the dollar, pound and Canadian dollar in rupees; gold per 10 grams, 24 and 22 carat; and fuel prices in Maharashtra.",
 };
 export const dynamic = "force-dynamic";
+// the background fuel check (when the prices are missing or old) needs time after the page is sent
+export const maxDuration = 300;
 
 /** "2026-12-05" → "Sat 5 Dec 2026"; anything else as it is. */
 const day = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? holidayDate(iso) : iso);
@@ -25,8 +28,11 @@ const day = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? holidayDate(iso)
 export default async function RatesPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = RATES[lang];
+  const sv = SILVER[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const [m, fuel] = await Promise.all([market(), fuelPrices()]);
+  // missing or old fuel prices: fetch them after the page has gone out
+  after(() => ensureRatesFresh());
   const rate = (code: string) => m?.inr[code] ?? null;
   const currencies = RATE_GROUPS.flatMap((g) => g.currencies.map((x) => ({ code: x.code, name: x.name })));
   return (
@@ -54,6 +60,9 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                 <li>
                   {t.gold10} <b>{m.gold24 ? rupees(m.gold24 * 10) : "—"}</b>
                 </li>
+                <li>
+                  {sv.plate} <b>{m.silverKg ? rupees(m.silverKg) : "—"}</b>
+                </li>
               </ul>
             ) : (
               <p className={r.note}>{t.noRates}</p>
@@ -67,7 +76,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
           <div {...say}>
             <h2 className={pewe.sectionTitle}>{t.calc.title}</h2>
             <div style={{ marginTop: 18 }}>
-              <RatesCalculator lang={lang} inr={m.inr} currencies={currencies} gold24={m.gold24} silverKg={m.silverKg} dubaiGold24Aed={m.dubaiGold24Aed} />
+              <RatesCalculator lang={lang} inr={m.inr} currencies={currencies} gold24={m.gold24} silverKg={m.silverKg} dubaiGold24Aed={m.dubaiGold24Aed} dubaiSilverKgAed={m.dubaiSilverKgAed} />
             </div>
           </div>
         </section>
@@ -126,13 +135,22 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                 </p>
               </div>
               {m.silverKg && (
-                <div className={r.metal}>
-                  <p className={r.metalName}>{t.silver}</p>
-                  <p className={r.metalPrice}>{rupees(m.silverKg)}</p>
-                  <p className={r.metalUnit}>
-                    {t.perKg} · {rupees(m.silverKg / 100)} {t.per10}
-                  </p>
-                </div>
+                <>
+                  <div className={r.metal}>
+                    <p className={r.metalName}>{sv.s999}</p>
+                    <p className={r.metalPrice}>{rupees(m.silverKg)}</p>
+                    <p className={r.metalUnit}>
+                      {t.perKg} · {rupees(m.silverKg / 100)} {t.per10} · {rupees(m.silverKg / 1000, true)} {t.perGram}
+                    </p>
+                  </div>
+                  <div className={r.metal}>
+                    <p className={r.metalName}>{sv.s925}</p>
+                    <p className={r.metalPrice}>{rupees((m.silverKg * 0.925) / 100)}</p>
+                    <p className={r.metalUnit}>
+                      {t.per10} · {rupees((m.silverKg * 0.925) / 1000, true)} {t.perGram}
+                    </p>
+                  </div>
+                </>
               )}
             </div>
           ) : (
@@ -168,6 +186,31 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
               })()}
             </div>
           ) : null}
+          {m?.silverKg && m.dubaiSilverKgAed && m.inr.AED ? (
+            <div className={r.metal} style={{ marginTop: 14, maxWidth: 640 }}>
+              <p className={r.metalName}>{sv.dubai}</p>
+              <ul className={r.rows} style={{ marginTop: 8 }}>
+                <li className={r.row}>
+                  <span>
+                    Dubai
+                    <span className={r.sub}>AED {m.dubaiSilverKgAed.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</span>
+                  </span>
+                  <span className={r.price}>{rupees(m.dubaiSilverKgAed * m.inr.AED)}</span>
+                </li>
+                <li className={r.row}>
+                  <span>India</span>
+                  <span className={r.price}>{rupees(m.silverKg)}</span>
+                </li>
+              </ul>
+              {(() => {
+                const dubai = m.dubaiSilverKgAed * m.inr.AED;
+                const diff = m.silverKg - dubai;
+                const pct = Math.abs((diff / dubai) * 100).toFixed(1);
+                return <p className={r.metalUnit} style={{ marginTop: 10 }}>{diff >= 0 ? sv.dearer(rupees(Math.abs(diff)), pct) : sv.cheaper(rupees(Math.abs(diff)), pct)}</p>;
+              })()}
+            </div>
+          ) : null}
+          <p className={r.note}>{sv.note}</p>
           <p className={r.note}>
             {t.goldNote}{" "}
             <a href="https://ibjarates.com/" target="_blank" rel="noopener noreferrer">
