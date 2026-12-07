@@ -707,3 +707,7 @@ CREATE TABLE IF NOT EXISTS erp_cricket_pick (
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (match_key, phone)
 );
+
+-- ---------------------------------------------------------------- ration shop and driving licence notices, and our people's businesses
+ALTER TABLE erp_post DROP CONSTRAINT IF EXISTS erp_post_kind_check;
+ALTER TABLE erp_post ADD CONSTRAINT erp_post_kind_check CHECK (kind IN ('marriage', 'death', 'function', 'news', 'vacancy', 'seeking', 'graduate', 'sale', 'wanted', 'directory', 'lost', 'scheme', 'blood', 'tournament', 'work', 'ration', 'licence', 'business'));

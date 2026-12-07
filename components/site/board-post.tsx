@@ -22,7 +22,7 @@ export function fieldText(p: Pick<Post, "kind" | "field">, lang: Lang = "en"): s
   if (p.kind === "graduate") return p.field in DEGREES ? BOARD_FORM[lang].degrees[p.field as keyof typeof DEGREES] : p.field;
   if (p.kind === "directory") return p.field in DIRECTORY ? DIRECTORY_IN[lang][p.field as DirectoryKind] : p.field;
   if (p.kind === "death") return `${c.funeral}: ${p.field}`;
-  if (p.kind === "marriage" || p.kind === "function" || p.kind === "lost") return `${c.where}: ${p.field}`;
+  if (p.kind === "marriage" || p.kind === "function" || p.kind === "lost" || p.kind === "ration" || p.kind === "licence") return `${c.where}: ${p.field}`;
   if (p.kind === "tournament") return `${c.ground}: ${p.field}`;
   if (p.kind === "scheme") return `${c.apply}: ${p.field}`;
   if (p.kind === "blood") return `${c.bloodGroup}: ${p.field}`;

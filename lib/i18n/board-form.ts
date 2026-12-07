@@ -95,6 +95,7 @@ const en: BoardFormText = {
     seeking: "Looking for work", graduate: "Graduated or passed", sale: "For sale", wanted: "Wanted or need help",
     directory: "A number for the directory", lost: "Lost and found", scheme: "Scheme or scholarship", blood: "Blood donor",
     tournament: "Pewe tournament or match", work: "Village work needed",
+    ration: "Ration shop notice", licence: "Driving licence and RTO", business: "Pewe business",
   },
   boxes: {
     marriage: { title: "Names of the bride and groom", titleHint: "As on the wedding card", date: "Marriage date", field: "Hall or place", file: "The wedding card" },
@@ -112,6 +113,9 @@ const en: BoardFormText = {
     blood: { title: "Donor's name", titleHint: "The person ready to give blood", field: "Blood group" },
     tournament: { title: "Which tournament or match", titleHint: "Cricket, football, kabaddi; who is playing", date: "Date", field: "Ground", file: "The poster" },
     work: { title: "What needs doing", titleHint: "A broken road light near the school, a leaking water pipe…", field: "What kind of work", file: "A photo of it" },
+    ration: { title: "What is the news", titleHint: "Ration has come, the distribution days, an e-KYC camp…", date: "From which day", field: "Where and what time", file: "The notice or a photo" },
+    licence: { title: "What is it", titleHint: "A learning licence camp, licence renewal, vehicle papers…", date: "Date", field: "Where", file: "The poster or the notice" },
+    business: { title: "The business", titleHint: "The shop or service, and whose it is", field: "What it does, and where", file: "The visiting card or a photo" },
   },
   workKinds: { light: "Road light", water: "Water supply", road: "Road", drain: "Drain or gutter", repair: "Something broken: repair", cleaning: "Cleaning", other: "Other: carpets, mats or anything else" },
   degrees: {
@@ -149,7 +153,7 @@ const en: BoardFormText = {
     receivedLine: "A committee member will check it before it is shown on the notice board. If anything needs checking, they will call you.",
     another: "Send another", board: "The notice board", home: "The front page",
     facts: [
-      ["What can be posted", "Marriages, deaths, functions and meetings, Pewe's news, jobs, people looking for work, graduates, things for sale or needed, village work needed (a road light, water, a repair), and numbers for the directory."],
+      ["What can be posted", "Marriages, deaths, functions and meetings, Pewe's news, jobs, people looking for work, graduates, things for sale or needed, village work needed (a road light, water, a repair), and numbers for the directory, ration shop and driving licence notices, and our people's businesses."],
       ["Who checks it", "A committee member checks every post before it is shown."],
       ["What is shown", "What you write, your name as Sent by, and a number only if you give one to show. Your own mobile is never shown."],
       ["Marriage dates", "Only one marriage is put up for each day, so a date already taken cannot be used again."],
@@ -174,6 +178,7 @@ const hn: BoardFormText = {
     seeking: "Kaam dhoondh rahe hain", graduate: "Degree / pass hue", sale: "Bechna hai", wanted: "Chahiye / madad",
     directory: "Directory ke liye number", lost: "Kho gaya / mila", scheme: "Yojana ya scholarship", blood: "Blood donor",
     tournament: "Pewe tournament ya match", work: "Gaon ka kaam chahiye",
+    ration: "Ration dukaan ki khabar", licence: "Driving licence aur RTO", business: "Pewe ka kaarobaar",
   },
   boxes: {
     marriage: { title: "Dulhan aur dulhe ke naam", titleHint: "Jaise shaadi ke card par hain", date: "Shaadi ki tareekh", field: "Hall ya jagah", file: "Shaadi ka card" },
@@ -191,6 +196,9 @@ const hn: BoardFormText = {
     blood: { title: "Donor ka naam", titleHint: "Jo khoon dene ke liye taiyaar hain", field: "Blood group" },
     tournament: { title: "Kaunsa tournament ya match", titleHint: "Cricket, football, kabaddi; kaun khel raha hai", date: "Tareekh", field: "Maidaan", file: "Poster" },
     work: { title: "Kya kaam karna hai", titleHint: "School ke paas road light kharab, paani ki pipe leak…", field: "Kaam ki kism", file: "Uski photo" },
+    ration: { title: "Kya khabar hai", titleHint: "Ration aaya, vitran ke din, e-KYC camp…", date: "Kis din se", field: "Kahan aur kitne baje", file: "Notice ya photo" },
+    licence: { title: "Kya hai", titleHint: "Learning licence camp, licence renewal, gaadi ke kaagaz…", date: "Tareekh", field: "Kahan", file: "Poster ya notice" },
+    business: { title: "Kaarobaar", titleHint: "Dukaan ya kaam, aur kiska hai", field: "Kya karte hain, aur kahan", file: "Visiting card ya photo" },
   },
   workKinds: { light: "Road light", water: "Paani", road: "Rasta", drain: "Naali / gutter", repair: "Toota hai: marammat", cleaning: "Safai", other: "Kuch aur: carpet, chatai ya aur kuch" },
   degrees: {
@@ -228,7 +236,7 @@ const hn: BoardFormText = {
     receivedLine: "Notice board par lagane se pehle committee ka ek member ise dekhega. Kuch poochhna ho to woh aapko call karenge.",
     another: "Ek aur bhejiye", board: "Notice board", home: "Pehla page",
     facts: [
-      ["Kya bhej sakte hain", "Shaadi, inteqal, function aur meeting, Pewe ki khabar, naukri, kaam dhoondhne wale, pass hone wale, bechne ya chahiye wali cheezein, gaon ka kaam (road light, paani, marammat), aur directory ke number."],
+      ["Kya bhej sakte hain", "Shaadi, inteqal, function aur meeting, Pewe ki khabar, naukri, kaam dhoondhne wale, pass hone wale, bechne ya chahiye wali cheezein, gaon ka kaam (road light, paani, marammat), aur directory ke number, ration dukaan aur driving licence ki khabar, aur hamare logon ka kaarobaar."],
       ["Kaun dekhta hai", "Har post lagne se pehle committee ka ek member dekhta hai."],
       ["Kya dikhta hai", "Jo aap likhte hain, 'Bheja' mein aapka naam, aur number sirf tab jab aap dikhane ke liye dein. Aapka apna mobile kabhi nahin dikhta."],
       ["Shaadi ki tareekhen", "Ek din mein ek hi shaadi lagti hai, isliye li hui tareekh dobara nahin li ja sakti."],
@@ -252,6 +260,7 @@ const hi: BoardFormText = {
     marriage: "शादी / निकाह", death: "इंतक़ाल", function: "समारोह या बैठक", news: "पेवे की ख़बर", vacancy: "नौकरी ख़ाली है",
     seeking: "काम की तलाश", graduate: "डिग्री / पास हुए", sale: "बेचना है", wanted: "चाहिए / मदद", directory: "डायरेक्टरी के लिए नंबर",
     lost: "खोया / मिला", scheme: "योजना या छात्रवृत्ति", blood: "रक्तदाता", tournament: "पेवे टूर्नामेंट या मैच", work: "गाँव का काम चाहिए",
+    ration: "राशन दुकान की सूचना", licence: "ड्राइविंग लाइसेंस और RTO", business: "पेवे का कारोबार",
   },
   boxes: {
     marriage: { title: "दुल्हन और दूल्हे के नाम", titleHint: "जैसे शादी के कार्ड पर हैं", date: "शादी की तारीख़", field: "हॉल या जगह", file: "शादी का कार्ड" },
@@ -269,6 +278,9 @@ const hi: BoardFormText = {
     blood: { title: "रक्तदाता का नाम", titleHint: "जो ख़ून देने के लिए तैयार हैं", field: "ब्लड ग्रुप" },
     tournament: { title: "कौन सा टूर्नामेंट या मैच", titleHint: "क्रिकेट, फ़ुटबॉल, कबड्डी; कौन खेल रहा है", date: "तारीख़", field: "मैदान", file: "पोस्टर" },
     work: { title: "क्या काम करना है", titleHint: "स्कूल के पास रोड लाइट ख़राब, पानी का पाइप लीक…", field: "काम की क़िस्म", file: "उसकी फ़ोटो" },
+    ration: { title: "क्या सूचना है", titleHint: "राशन आया, वितरण के दिन, ई-केवाईसी कैंप…", date: "किस दिन से", field: "कहाँ और कितने बजे", file: "सूचना या फ़ोटो" },
+    licence: { title: "क्या है", titleHint: "लर्निंग लाइसेंस कैंप, लाइसेंस नवीनीकरण, गाड़ी के काग़ज़…", date: "तारीख़", field: "कहाँ", file: "पोस्टर या सूचना" },
+    business: { title: "कारोबार", titleHint: "दुकान या सेवा, और किसकी है", field: "क्या करते हैं, और कहाँ", file: "विज़िटिंग कार्ड या फ़ोटो" },
   },
   workKinds: { light: "रोड लाइट", water: "पानी", road: "रास्ता", drain: "नाली / गटर", repair: "टूटा है: मरम्मत", cleaning: "सफ़ाई", other: "कुछ और: कालीन, चटाई या और कुछ" },
   degrees: {
@@ -306,7 +318,7 @@ const hi: BoardFormText = {
     receivedLine: "सूचना पट पर लगाने से पहले कमेटी का एक सदस्य इसे देखेगा। कुछ पूछना हो तो वे आपको फ़ोन करेंगे।",
     another: "एक और भेजिए", board: "सूचना पट", home: "पहला पेज",
     facts: [
-      ["क्या भेज सकते हैं", "शादी, इंतक़ाल, समारोह और बैठक, पेवे की ख़बर, नौकरी, काम ढूँढने वाले, पास होने वाले, बेचने या चाहिए वाली चीज़ें, गाँव का काम (रोड लाइट, पानी, मरम्मत), और डायरेक्टरी के नंबर।"],
+      ["क्या भेज सकते हैं", "शादी, इंतक़ाल, समारोह और बैठक, पेवे की ख़बर, नौकरी, काम ढूँढने वाले, पास होने वाले, बेचने या चाहिए वाली चीज़ें, गाँव का काम (रोड लाइट, पानी, मरम्मत), और डायरेक्टरी के नंबर, राशन दुकान और ड्राइविंग लाइसेंस की सूचना, और हमारे लोगों का कारोबार।"],
       ["कौन देखता है", "हर पोस्ट लगने से पहले कमेटी का एक सदस्य देखता है।"],
       ["क्या दिखता है", "जो आप लिखते हैं, 'भेजने वाले' में आपका नाम, और नंबर सिर्फ़ तब जब आप दिखाने के लिए दें। आपका अपना मोबाइल कभी नहीं दिखता।"],
       ["शादी की तारीख़ें", "एक दिन में एक ही शादी लगाई जाती है, इसलिए ली हुई तारीख़ दोबारा नहीं ली जा सकती।"],
@@ -330,6 +342,7 @@ const mr: BoardFormText = {
     marriage: "लग्न / निकाह", death: "निधन", function: "कार्यक्रम किंवा बैठक", news: "पेवेची बातमी", vacancy: "नोकरीची जागा",
     seeking: "काम शोधत आहे", graduate: "पदवी / उत्तीर्ण", sale: "विकायचे आहे", wanted: "हवे आहे / मदत", directory: "डिरेक्टरीसाठी नंबर",
     lost: "हरवले / सापडले", scheme: "योजना किंवा शिष्यवृत्ती", blood: "रक्तदाता", tournament: "पेवे स्पर्धा किंवा सामना", work: "गावाचे काम हवे",
+    ration: "रेशन दुकानाची सूचना", licence: "वाहन परवाना व RTO", business: "पेवेचा व्यवसाय",
   },
   boxes: {
     marriage: { title: "वधू आणि वराची नावे", titleHint: "लग्नपत्रिकेवर आहेत तशी", date: "लग्नाची तारीख", field: "हॉल किंवा ठिकाण", file: "लग्नपत्रिका" },
@@ -347,6 +360,9 @@ const mr: BoardFormText = {
     blood: { title: "रक्तदात्याचे नाव", titleHint: "जे रक्त देण्यास तयार आहेत", field: "रक्तगट" },
     tournament: { title: "कोणती स्पर्धा किंवा सामना", titleHint: "क्रिकेट, फुटबॉल, कबड्डी; कोण खेळत आहे", date: "तारीख", field: "मैदान", file: "पोस्टर" },
     work: { title: "कोणते काम करायचे आहे", titleHint: "शाळेजवळचा रस्त्यावरील दिवा बंद, पाण्याची पाइप गळते…", field: "कामाचा प्रकार", file: "त्याचा फोटो" },
+    ration: { title: "काय सूचना आहे", titleHint: "रेशन आले, वाटपाचे दिवस, ई-केवायसी शिबिर…", date: "कोणत्या दिवसापासून", field: "कुठे आणि किती वाजता", file: "सूचना किंवा फोटो" },
+    licence: { title: "काय आहे", titleHint: "लर्निंग लायसन्स शिबिर, परवाना नूतनीकरण, वाहनाची कागदपत्रे…", date: "तारीख", field: "कुठे", file: "पोस्टर किंवा सूचना" },
+    business: { title: "व्यवसाय", titleHint: "दुकान किंवा सेवा, आणि कोणाची आहे", field: "काय करतात, आणि कुठे", file: "व्हिजिटिंग कार्ड किंवा फोटो" },
   },
   workKinds: { light: "रस्त्यावरील दिवा", water: "पाणी", road: "रस्ता", drain: "गटार", repair: "तुटलेले: दुरुस्ती", cleaning: "स्वच्छता", other: "इतर: गालिचे, चटई किंवा आणखी काही" },
   degrees: {
@@ -384,7 +400,7 @@ const mr: BoardFormText = {
     receivedLine: "सूचना फलकावर लावण्यापूर्वी समितीचा एक सदस्य ते तपासेल. काही विचारायचे असल्यास ते तुम्हाला फोन करतील.",
     another: "आणखी एक पाठवा", board: "सूचना फलक", home: "मुख्य पान",
     facts: [
-      ["काय पाठवता येते", "लग्न, निधन, कार्यक्रम आणि बैठका, पेवेच्या बातम्या, नोकऱ्या, काम शोधणारे, उत्तीर्ण झालेले, विकायच्या किंवा हव्या असलेल्या वस्तू, गावाचे काम (रस्त्यावरील दिवा, पाणी, दुरुस्ती), आणि डिरेक्टरीसाठी नंबर."],
+      ["काय पाठवता येते", "लग्न, निधन, कार्यक्रम आणि बैठका, पेवेच्या बातम्या, नोकऱ्या, काम शोधणारे, उत्तीर्ण झालेले, विकायच्या किंवा हव्या असलेल्या वस्तू, गावाचे काम (रस्त्यावरील दिवा, पाणी, दुरुस्ती), आणि डिरेक्टरीसाठी नंबर, रेशन दुकान व वाहन परवान्याच्या सूचना, आणि आपल्या लोकांचे व्यवसाय."],
       ["कोण तपासते", "प्रत्येक पोस्ट लावण्यापूर्वी समितीचा एक सदस्य तपासतो."],
       ["काय दिसते", "तुम्ही जे लिहिता, 'पाठवणारे' म्हणून तुमचे नाव, आणि नंबर फक्त तुम्ही दाखवण्यासाठी दिला तरच. तुमचा स्वतःचा मोबाइल कधीही दिसत नाही."],
       ["लग्नाच्या तारखा", "एका दिवशी एकच लग्न लावले जाते, त्यामुळे घेतलेली तारीख पुन्हा घेता येत नाही."],
@@ -408,6 +424,7 @@ const ur: BoardFormText = {
     marriage: "شادی / نکاح", death: "انتقال", function: "تقریب یا میٹنگ", news: "پیوے کی خبر", vacancy: "نوکری خالی ہے",
     seeking: "کام کی تلاش", graduate: "ڈگری / پاس ہوئے", sale: "بیچنا ہے", wanted: "چاہیے / مدد", directory: "ڈائریکٹری کے لیے نمبر",
     lost: "کھویا / ملا", scheme: "اسکیم یا اسکالرشپ", blood: "خون دینے والا", tournament: "پیوے ٹورنامنٹ یا میچ", work: "گاؤں کا کام چاہیے",
+    ration: "راشن کی دکان کی اطلاع", licence: "ڈرائیونگ لائسنس اور RTO", business: "پیوے کا کاروبار",
   },
   boxes: {
     marriage: { title: "دلہن اور دولہا کے نام", titleHint: "جیسے شادی کے کارڈ پر ہیں", date: "شادی کی تاریخ", field: "ہال یا جگہ", file: "شادی کا کارڈ" },
@@ -425,6 +442,9 @@ const ur: BoardFormText = {
     blood: { title: "خون دینے والے کا نام", titleHint: "جو خون دینے کے لیے تیار ہیں", field: "بلڈ گروپ" },
     tournament: { title: "کون سا ٹورنامنٹ یا میچ", titleHint: "کرکٹ، فٹبال، کبڈی؛ کون کھیل رہا ہے", date: "تاریخ", field: "میدان", file: "پوسٹر" },
     work: { title: "کیا کام کرنا ہے", titleHint: "اسکول کے پاس روڈ لائٹ خراب، پانی کا پائپ لیک…", field: "کام کی قسم", file: "اس کی تصویر" },
+    ration: { title: "کیا اطلاع ہے", titleHint: "راشن آیا، تقسیم کے دن، ای-کے وائی سی کیمپ…", date: "کس دن سے", field: "کہاں اور کتنے بجے", file: "اطلاع یا تصویر" },
+    licence: { title: "کیا ہے", titleHint: "لرننگ لائسنس کیمپ، لائسنس کی تجدید، گاڑی کے کاغذات…", date: "تاریخ", field: "کہاں", file: "پوسٹر یا اطلاع" },
+    business: { title: "کاروبار", titleHint: "دکان یا سروس، اور کس کی ہے", field: "کیا کرتے ہیں، اور کہاں", file: "وزیٹنگ کارڈ یا تصویر" },
   },
   workKinds: { light: "روڈ لائٹ", water: "پانی", road: "راستہ", drain: "نالی / گٹر", repair: "ٹوٹا ہے: مرمت", cleaning: "صفائی", other: "کچھ اور: قالین، چٹائی یا اور کچھ" },
   degrees: {
@@ -462,7 +482,7 @@ const ur: BoardFormText = {
     receivedLine: "نوٹس بورڈ پر لگانے سے پہلے کمیٹی کا ایک رکن اسے دیکھے گا۔ کچھ پوچھنا ہو تو وہ آپ کو فون کریں گے۔",
     another: "ایک اور بھیجیں", board: "نوٹس بورڈ", home: "پہلا صفحہ",
     facts: [
-      ["کیا بھیج سکتے ہیں", "شادی، انتقال، تقریب اور میٹنگ، پیوے کی خبر، نوکری، کام ڈھونڈنے والے، پاس ہونے والے، بیچنے یا چاہیے والی چیزیں، گاؤں کا کام (روڈ لائٹ، پانی، مرمت)، اور ڈائریکٹری کے نمبر۔"],
+      ["کیا بھیج سکتے ہیں", "شادی، انتقال، تقریب اور میٹنگ، پیوے کی خبر، نوکری، کام ڈھونڈنے والے، پاس ہونے والے، بیچنے یا چاہیے والی چیزیں، گاؤں کا کام (روڈ لائٹ، پانی، مرمت)، اور ڈائریکٹری کے نمبر، راشن کی دکان اور ڈرائیونگ لائسنس کی اطلاعات، اور ہمارے لوگوں کا کاروبار۔"],
       ["کون دیکھتا ہے", "ہر پوسٹ لگنے سے پہلے کمیٹی کا ایک رکن دیکھتا ہے۔"],
       ["کیا دکھتا ہے", "جو آپ لکھتے ہیں، 'بھیجنے والے' میں آپ کا نام، اور نمبر صرف تب جب آپ دکھانے کے لیے دیں۔ آپ کا اپنا موبائل کبھی نہیں دکھتا۔"],
       ["شادی کی تاریخیں", "ایک دن میں ایک ہی شادی لگائی جاتی ہے، اس لیے لی ہوئی تاریخ دوبارہ نہیں لی جا سکتی۔"],

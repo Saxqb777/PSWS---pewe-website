@@ -23,6 +23,7 @@ export const dynamic = "force-dynamic";
 
 const ALL: Record<Lang, string> = { en: "All", hn: "Sab", hi: "सब", mr: "सर्व", ur: "سب" };
 const SOON: Record<Lang, string> = { en: "Today and tomorrow", hn: "Aaj aur kal", hi: "आज और कल", mr: "आज आणि उद्या", ur: "آج اور کل" };
+const SERVICES: Record<Lang, string> = { en: "Ration, licence, business", hn: "Ration, licence, kaarobaar", hi: "राशन, लाइसेंस, कारोबार", mr: "रेशन, परवाना, व्यवसाय", ur: "راشن، لائسنس، کاروبار" };
 const NEWEST: Record<Lang, string> = { en: "Newest first", hn: "Sabse naye pehle", hi: "सबसे नए पहले", mr: "सर्वात नवे आधी", ur: "سب سے نئے پہلے" };
 
 /** The filter buttons: each a set of kinds. */
@@ -36,6 +37,7 @@ const FILTERS: { id: string; kinds: PostKind[]; label: (lang: Lang) => string }[
   { id: "help", kinds: ["scheme", "blood"], label: (l) => BOARD[l].jump.help },
   { id: "graduates", kinds: ["graduate"], label: (l) => BOARD[l].jump.graduates },
   { id: "news", kinds: ["news"], label: (l) => BOARD_FORM[l].kinds.news },
+  { id: "services", kinds: ["ration", "licence", "business"], label: (l) => SERVICES[l] },
 ];
 
 /** The Pewe board: what is happening today and tomorrow, then everything newest first, with buttons to narrow it. */

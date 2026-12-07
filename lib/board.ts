@@ -2,7 +2,8 @@
  * The Pewe board: what anyone in Pewe may put up for everyone to see. A
  * marriage, a death, a function, the village's news, a job, someone looking
  * for work, a graduate, something to sell or something needed, and numbers
- * for the directory. Anyone sends a post; one committee member reads it and
+ * for the directory, ration shop and driving licence notices, and our people's
+ * businesses. Anyone sends a post; one committee member reads it and
  * puts it up, as the Pewe board. No server code here, so the form in the
  * browser can use it too.
  */
@@ -23,6 +24,9 @@ export const POST_KINDS = {
   blood: { en: "Blood donor", hi: "Khoon dene ke liye taiyaar", section: "help" },
   tournament: { en: "Pewe tournament or match", hi: "Cricket, football, kabaddi", section: "announce" },
   work: { en: "Village work needed", hi: "Marammat, road light, paani", section: "work" },
+  ration: { en: "Ration shop notice", hi: "Ration aaya, vitran ke din", section: "announce" },
+  licence: { en: "Driving licence and RTO", hi: "Licence camp, RTO ka kaam", section: "announce" },
+  business: { en: "Pewe business", hi: "Hamare logon ka kaarobaar", section: "announce" },
 } as const;
 export type PostKind = keyof typeof POST_KINDS;
 export const isPostKind = (k: unknown): k is PostKind => typeof k === "string" && k in POST_KINDS;
@@ -52,6 +56,7 @@ export const DIRECTORY = {
   bus: "ST bus depot",
   transport: "Transport",
   rto: "Driving school and RTO work",
+  ration: "Ration shop (fair price shop)",
   electrician: "Electrician",
   plumber: "Plumber",
   carpenter: "Carpenter",
@@ -66,7 +71,7 @@ export type DirectoryKind = keyof typeof DIRECTORY;
 
 /** The Pewe numbers page, in groups; each kind of number sits in one. */
 export const NUMBER_GROUPS: { id: string; en: string; kinds: DirectoryKind[] }[] = [
-  { id: "village", en: "Village office and health", kinds: ["panchayat", "police", "government", "post", "doctor", "hospital", "electricity"] },
+  { id: "village", en: "Village office and health", kinds: ["panchayat", "police", "government", "ration", "post", "doctor", "hospital", "electricity"] },
   { id: "travel", en: "Travel", kinds: ["bus", "transport", "rto"] },
   { id: "services", en: "Services and shops", kinds: ["electrician", "plumber", "carpenter", "mason", "mechanic", "internet", "business", "service", "other"] },
 ];
@@ -117,6 +122,9 @@ export const KIND_BOXES: Record<
   blood: { title: "Donor's name", titleHint: "The person ready to give blood", field: "Blood group", fieldNeeded: true },
   tournament: { title: "Which tournament or match", titleHint: "Cricket, football, kabaddi; who is playing", date: "Date", dateNeeded: true, field: "Ground", file: "The poster" },
   work: { title: "What needs doing", titleHint: "A broken road light near the school, a leaking water pipe…", field: "What kind of work", fieldNeeded: true, file: "A photo of it" },
+  ration: { title: "What is the news", titleHint: "Ration has come, the distribution days, an e-KYC camp…", date: "From which day", field: "Where and what time", file: "The notice or a photo" },
+  licence: { title: "What is it", titleHint: "A learning licence camp, licence renewal, vehicle papers…", date: "Date", field: "Where", file: "The poster or the notice" },
+  business: { title: "The business", titleHint: "The shop or service, and whose it is", field: "What it does, and where", fieldNeeded: true, file: "The visiting card or a photo" },
 };
 
 /** How long a post stays up, in days after it goes up (or after its date): none stays for good. */
@@ -136,6 +144,9 @@ export const STAYS: Record<PostKind, { days: number; fromDate?: boolean } | null
   blood: null,
   tournament: { days: 1, fromDate: true },
   work: { days: 60 },
+  ration: { days: 15 },
+  licence: { days: 30 },
+  business: { days: 90 },
 };
 
 /** "2026-12-12" → "Sat 12 Dec 2026". */
