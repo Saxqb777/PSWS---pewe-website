@@ -512,3 +512,243 @@
   background: linear-gradient(to top, rgba(24, 32, 29, 0.7), rgba(24, 32, 29, 0) 45%);
 }
 
+
+/* today's rates: one wide tile, four cells */
+.rates {
+  position: relative;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 12px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 5px solid var(--laterite);
+  text-decoration: none;
+}
+
+.rates:hover {
+  background: var(--paper-2);
+}
+
+.rateCells {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin-top: 8px;
+}
+
+.rateCells > span,
+.holidayRows > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rateCells small,
+.holidayRows small {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.rateCells b {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+/* holidays: banks shut and the next public holiday, side by side */
+.tileWide {
+  grid-column: 1 / -1;
+}
+
+.holidayRows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin-top: 8px;
+}
+
+.holidayRows b {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.holidayRows em {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+/* a death in the last three days: first, in ink */
+.deaths {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  color: var(--paper);
+  background: var(--ink);
+  text-decoration: none;
+}
+
+.deathsDua {
+  font-family: var(--serif);
+  font-size: 17px;
+  opacity: 0.9;
+}
+
+.deathsRow {
+  display: flex;
+  flex-direction: column;
+}
+
+.deathsRow b {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.deathsRow span {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+/* local transport: two rows, call or WhatsApp */
+.transport {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transport li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.transport li > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.transport b {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.transport small {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.callBtn,
+.waBtn {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 14px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+
+.callBtn {
+  background: var(--ink);
+}
+
+.waBtn {
+  background: #1f7a4d;
+}
+
+.map {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (min-width: 900px) {
+  .rateCells {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .rateCells b {
+    font-size: 26px;
+  }
+
+  .tileWide {
+    grid-column: span 2;
+  }
+
+  .map {
+    aspect-ratio: 16 / 7;
+  }
+}
+
+/* the village work tile's line */
+.workLine {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* Pewe on the phone like an app */
+.install {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.install img {
+  flex: none;
+  border-radius: 12px;
+}
+
+.install b {
+  display: block;
+  font-size: 18px;
+}
+
+.install p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.install button {
+  margin-top: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  cursor: pointer;
+}

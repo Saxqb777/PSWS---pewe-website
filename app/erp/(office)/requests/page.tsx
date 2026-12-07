@@ -131,6 +131,12 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 ) : (
                   <span className={styles.muted}> · asked for themselves</span>
                 )}
+                {sees && e.email && (
+                  <span className={styles.muted}>
+                    {" "}
+                    · <a href={`mailto:${e.email}`}>{e.email}</a>
+                  </span>
+                )}
                 {e.asked_before > 0 && <span className={styles.tag}>asked {e.asked_before} time{e.asked_before === 1 ? "" : "s"} before</span>}
               </p>
               <p style={{ margin: "10px 0 0", whiteSpace: "pre-line" }}>{e.details}</p>

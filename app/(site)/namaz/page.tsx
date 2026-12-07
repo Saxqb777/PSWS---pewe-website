@@ -7,6 +7,7 @@ import { pageLang } from "@/lib/lang-server";
 import { DAILY, SHARE } from "@/lib/i18n/daily";
 import { LIVE_URL } from "@/lib/site";
 import { NamazToday } from "@/components/site/namaz";
+import { NextNamaz } from "@/components/site/next-namaz";
 import { PageTools } from "@/components/site/page-tools";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -40,16 +41,11 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
           <h1 className={p.title}>
             {t.title} <em>{t.titleEm}</em>
           </h1>
-          <p className={dl.date}>
-            {dateIn(lang, todayInPewe(), { long: true })} · {ramadan().hijri}
-          </p>
-          <div className={dl.answer}>
-            <span className={dl.answerLabel}>{t.next}</span>
-            <b>
-              {next.name} {next.at}
-            </b>
-            {left && <span>{t.in(left)}</span>}
-          </div>
+          <NextNamaz
+            lang={lang}
+            jamaat={jamaat}
+            first={{ date: dateIn(lang, todayInPewe(), { long: true }), hijri: ramadan().hijri, name: next.name, at: next.at, left }}
+          />
           <a className={dl.share} href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer">
             {SHARE[lang]}
           </a>

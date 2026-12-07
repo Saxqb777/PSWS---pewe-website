@@ -680,3 +680,12 @@ ALTER TABLE erp_post ADD CONSTRAINT erp_post_kind_check CHECK (kind IN ('marriag
 -- seen only by the office.
 ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
 ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry', 'cv', 'paid', 'post'));
+
+-- ---------------------------------------------------------------- village work, and an email to reply to
+-- Village work needed (a road light, water, a repair) goes on the board like
+-- any post: the committee checks it first. A request for help and a post may
+-- carry the sender's email, for the office only: the note that it came, and the reply.
+ALTER TABLE erp_post DROP CONSTRAINT IF EXISTS erp_post_kind_check;
+ALTER TABLE erp_post ADD CONSTRAINT erp_post_kind_check CHECK (kind IN ('marriage', 'death', 'function', 'news', 'vacancy', 'seeking', 'graduate', 'sale', 'wanted', 'directory', 'lost', 'scheme', 'blood', 'tournament', 'work'));
+ALTER TABLE erp_post    ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE erp_enquiry ADD COLUMN IF NOT EXISTS email text;

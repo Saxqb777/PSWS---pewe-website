@@ -6,6 +6,8 @@ import { EMERGENCY, SOCIETY } from "@/lib/site";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { BAR_WORDS, DESKTOP_BAR, DESKTOP_BAR_NARROW, NAV_GROUPS, PLACES_NAV, isHere, type Place } from "@/lib/nav";
 import { NUMBERS } from "@/lib/i18n/numbers";
+import type { Highlight } from "@/lib/erp/notices";
+import { NoticeBell, NoticeFlash } from "./notices";
 import n from "./nav.module.css";
 import p from "./pages.module.css";
 
@@ -112,7 +114,7 @@ function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; 
  * Pewe and Donate, and a bar fixed at the bottom holds Home, the board, Ask
  * for help, the numbers and the Menu, one tap from anywhere.
  */
-export function SiteBar({ lang = "en", bottom = true }: { lang?: Lang; bottom?: boolean }) {
+export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: Lang; bottom?: boolean; notices?: Highlight[] }) {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   const t = BAR_WORDS[lang];
@@ -148,6 +150,7 @@ export function SiteBar({ lang = "en", bottom = true }: { lang?: Lang; bottom?: 
             </a>
           ))}
         </nav>
+        <NoticeBell items={notices} lang={lang} />
         <button type="button" className={n.menuButton} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? t.close : t.menu}
         </button>
@@ -158,6 +161,7 @@ export function SiteBar({ lang = "en", bottom = true }: { lang?: Lang; bottom?: 
           {PLACES_NAV.give.name[lang]}
         </a>
       </header>
+      <NoticeFlash items={notices} lang={lang} />
 
       {open && (
         <>

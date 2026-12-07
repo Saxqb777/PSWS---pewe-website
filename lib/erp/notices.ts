@@ -1,0 +1,65 @@
+import "server-only";
+import { db } from "./db";
+import { livePosts } from "./board";
+import type { User } from "./auth";
+import { logChange } from "./db";
+
+/**
+ * What the website calls out: the office's own message (an urgent one
+ * flashes in red on every page until its last day), deaths of the last
+ * three days, and the newest posts. The bell lists them; the newest one the
+ * reader has not seen slides in for five seconds when a page opens.
+ */
+
+export interface Highlight {
+  id: string;
+  kind: "urgent" | "message" | "death" | "post";
+  text: string;
+  href: string;
+}
+
+export interface SiteMessage {
+  text: string;
+  urgent: boolean;
+  /** last day it shows, YYYY-MM-DD */
+  until: string;
+  at: string;
+}
+
+const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+
+export async function siteMessage(): Promise<SiteMessage | null> {
+  try {
+    const rows = await db()`SELECT value FROM erp_setting WHERE key = 'site_message'`;
+    const m = rows[0]?.value ? (JSON.parse(String(rows[0].value)) as SiteMessage) : null;
+    return m && m.until >= today() ? m : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSiteMessage(u: User, m: SiteMessage | null): Promise<void> {
+  const value = m ? JSON.stringify(m) : null;
+  await db()`
+    INSERT INTO erp_setting (key, value, updated_at, updated_by) VALUES ('site_message', ${value}, now(), ${u.id})
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`;
+  await logChange(u.id, "changed", "site_message", null, m ? `Website message${m.urgent ? " (urgent)" : ""}: "${m.text}" until ${m.until}` : "Took the website message down");
+}
+
+/** For the bell and the five-second message. Never fails a page. */
+export async function siteHighlights(): Promise<Highlight[]> {
+  try {
+    const [msg, posts] = await Promise.all([siteMessage(), livePosts()]);
+    const out: Highlight[] = [];
+    if (msg) out.push({ id: `msg-${msg.at}`, kind: msg.urgent ? "urgent" : "message", text: msg.text, href: "/" });
+    const recent = new Date(Date.now() - 3 * 86400000).toISOString();
+    const fresh = posts
+      .filter((p) => p.kind !== "directory" && (p.decided_at ?? "") >= recent)
+      .sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""));
+    for (const p of fresh.filter((x) => x.kind === "death")) out.push({ id: `post-${p.id}`, kind: "death", text: p.title, href: "/board?f=death" });
+    for (const p of fresh.filter((x) => x.kind !== "death").slice(0, 5)) out.push({ id: `post-${p.id}`, kind: "post", text: p.title, href: "/board" });
+    return out;
+  } catch {
+    return [];
+  }
+}

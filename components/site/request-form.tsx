@@ -49,6 +49,9 @@ export function RequestForm({ lang }: { lang: Lang }) {
       <Field label={me ? t.yourMobile : t.theirMobile} hint={me ? `${t.ringsThis} · ${t.required}` : t.optional} name="phone">
         <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} />
       </Field>
+      <Field label={t.email} hint={t.emailHint} name="email">
+        <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={120} />
+      </Field>
       <PlaceField t={t} me={me} />
       <Chips name="kind" legend={t.kind} options={kinds} />
       <Field label={t.what} hint={t.whatHint} name="details" wide>
@@ -65,6 +68,7 @@ export function RequestForm({ lang }: { lang: Lang }) {
         aria-hidden="true"
         style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
       />
+      <p className={d.approval}>{t.approval}</p>
       <Submit busy={t.sending}>{t.send}</Submit>
     </ErpForm>
   );

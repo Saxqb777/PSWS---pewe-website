@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { ipHash } from "@/lib/erp/enquiry";
 import { MOST_PAPER } from "@/lib/erp/request-read";
@@ -11,6 +12,7 @@ import { KIND_BOXES } from "@/lib/board";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { dateIn } from "@/lib/lang";
 import type { FormState } from "@/lib/erp/form-state";
+import { sendAck } from "@/lib/erp/mail";
 
 /**
  * A post for the Pewe board, from anyone, with no login. It waits until one
@@ -54,5 +56,7 @@ export async function sendPost(_: FormState, data: FormData): Promise<FormState>
     if (bad) return { errors: { cv: bad } };
   }
   if (hasPic) await keepPostFile(pic, id, null);
+  // "received, and under review", to the email they gave (once the Society's Gmail is set)
+  after(() => sendAck(f.email, lang, "post"));
   redirect(done);
 }

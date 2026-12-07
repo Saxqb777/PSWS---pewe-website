@@ -1,3 +1,4 @@
+import { siteHighlights } from "@/lib/erp/notices";
 import { BottomSpace, SiteBar } from "@/components/site/bar";
 import { pageLang } from "@/lib/lang-server";
 import type { Lang } from "@/lib/lang";
@@ -35,7 +36,7 @@ export async function Door({
   const bars = navLang ?? (await pageLang());
   return (
     <div className={`${pewe.site} ${d.door}`}>
-      <SiteBar lang={bars} />
+      <SiteBar lang={bars} notices={await siteHighlights()} />
       <main>
         <section className={`${pewe.section} ${pg.head} ${d.head}`}>
           <div className={`${pg.headGrid} ${d.grid}`} lang={lang} dir={dir}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, POST_KINDS, type DirectoryKind, type PostKind } from "@/lib/board";
+import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, POST_KINDS, WORK_KINDS, type DirectoryKind, type PostKind, type WorkKind } from "@/lib/board";
 import { dateIn, type Lang } from "@/lib/lang";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { DIRECTORY_IN } from "@/lib/i18n/directory";
@@ -20,7 +20,7 @@ const kindOptions = (lang: Lang) =>
     lang === "en" ? { value, en: POST_KINDS[value].en, hi: POST_KINDS[value].hi } : { value, en: BOARD_FORM[lang].kinds[value] },
   );
 
-const MAIN_KINDS: PostKind[] = ["death", "marriage", "function", "vacancy", "sale", "lost"];
+const MAIN_KINDS: PostKind[] = ["death", "marriage", "function", "work", "vacancy", "sale", "lost", "news"];
 const MORE: Record<Lang, string> = { en: "More kinds", hn: "Aur kism", hi: "और प्रकार", mr: "आणखी प्रकार", ur: "مزید قسمیں" };
 
 /** The optional boxes, folded away; opened by the person, or by itself when one of them has a problem to fix. */
@@ -116,6 +116,19 @@ export function BoardForm({
           ))}
         </select>
       </Field>
+    ) : box?.field && kind === "work" ? (
+      <Field label={box.field} hint={w.required} name="field">
+        <select name="field" defaultValue="">
+          <option value="" disabled>
+            {w.pickOne}
+          </option>
+          {(Object.keys(WORK_KINDS) as WorkKind[]).map((k) => (
+            <option key={k} value={k}>
+              {t.workKinds[k]}
+            </option>
+          ))}
+        </select>
+      </Field>
     ) : box?.field ? (
       <Field label={box.field} hint={box.fieldNeeded ? w.required : w.optional} name="field" wide>
         <input name="field" autoComplete="off" maxLength={120} />
@@ -127,7 +140,7 @@ export function BoardForm({
       <Field label={w.more} hint={w.fewLines} name="body" wide>
         <textarea name="body" rows={4} maxLength={1500} />
       </Field>
-      <Field label={w.village} hint={w.optional} name="place">
+      <Field label={kind === "work" ? w.where : w.village} hint={kind === "work" ? w.whereHint : w.optional} name="place">
         <input name="place" list="board-places" autoComplete="off" maxLength={80} />
       </Field>
       <datalist id="board-places">
@@ -168,6 +181,14 @@ export function BoardForm({
       >
         <input name="phone" type="tel" inputMode="numeric" autoComplete={office ? "off" : "tel"} />
       </Field>
+      <Field label={office ? "Their email" : w.email} hint={office ? "Optional. Not shown" : w.emailHint} name="email">
+        <input name="email" type="email" inputMode="email" autoComplete={office ? "off" : "email"} maxLength={120} />
+      </Field>
+      {!office && kind === "work" && (
+        <p className={d.small} style={{ margin: "4px 0 14px", fontWeight: 600 }}>
+          {w.note}
+        </p>
+      )}
     </>
   );
 

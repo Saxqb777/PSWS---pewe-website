@@ -58,6 +58,12 @@ async function PostBody({ p }: { p: Post }) {
             · <a href={smsLink(p.phone, hello)}>SMS</a>
           </>
         )}
+        {p.email && (
+          <>
+            {" · "}
+            <a href={`mailto:${p.email}`}>{p.email}</a>
+          </>
+        )}
         {p.cv && (
           <>
             <br />

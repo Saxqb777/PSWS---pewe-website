@@ -25,6 +25,8 @@ export interface PostFields {
   contact: string | null;
   name: string;
   phone: string | null;
+  /** the sender's email, for the office only: the note that it came, and the reply */
+  email: string | null;
 }
 
 export interface Post extends PostFields {
@@ -42,7 +44,7 @@ export interface Post extends PostFields {
 }
 
 const COLS = `
-  p.id, p.kind, p.title, p.body, to_char(p.event_on, 'YYYY-MM-DD') AS event_on, p.field, p.place, p.contact, p.name, p.phone,
+  p.id, p.kind, p.title, p.body, to_char(p.event_on, 'YYYY-MM-DD') AS event_on, p.field, p.place, p.contact, p.name, p.phone, p.email,
   p.status, p.source, p.created_at, p.decided_at, du.name AS decided_by_name, p.decision_note,
   to_char(p.ends_on, 'YYYY-MM-DD') AS ends_on,
   (SELECT f.id FROM erp_file f WHERE f.post_id = p.id AND f.kind = 'cv' AND f.removed_at IS NULL ORDER BY f.id LIMIT 1) AS cv,
@@ -64,6 +66,7 @@ const toPost = (r: Record<string, unknown>): Post => ({
   contact: (r.contact as string) ?? null,
   name: String(r.name),
   phone: (r.phone as string) ?? null,
+  email: (r.email as string) ?? null,
   status: r.status as PostStatus,
   source: r.source as Post["source"],
   created_at: new Date(r.created_at as string).toISOString(),
@@ -87,9 +90,9 @@ function endsOn(kind: PostKind, eventOn: string | null): string | null {
 export async function addPost(f: PostFields, ip: string | null, by: User | null): Promise<number> {
   const live = !!by;
   const rows = await db()`
-    INSERT INTO erp_post (kind, title, body, event_on, field, place, contact, name, phone, status, source, ip_hash, created_by,
+    INSERT INTO erp_post (kind, title, body, event_on, field, place, contact, name, phone, email, status, source, ip_hash, created_by,
                           decided_at, decided_by, ends_on)
-    VALUES (${f.kind}, ${f.title}, ${f.body}, ${f.event_on}::date, ${f.field}, ${f.place}, ${f.contact}, ${f.name}, ${f.phone},
+    VALUES (${f.kind}, ${f.title}, ${f.body}, ${f.event_on}::date, ${f.field}, ${f.place}, ${f.contact}, ${f.name}, ${f.phone}, ${f.email},
             ${live ? "live" : "waiting"}, ${live ? "office" : "website"}, ${ip}, ${by?.id ?? null},
             ${live ? new Date().toISOString() : null}::timestamptz, ${by?.id ?? null}, ${live ? endsOn(f.kind, f.event_on) : null}::date)
     RETURNING id`;

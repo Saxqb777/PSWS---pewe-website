@@ -32,6 +32,7 @@ const FILTERS: { id: string; kinds: PostKind[]; label: (lang: Lang) => string }[
   { id: "function", kinds: ["function", "tournament"], label: (l) => BOARD_FORM[l].kinds.function },
   { id: "jobs", kinds: ["vacancy", "seeking"], label: (l) => BOARD[l].jump.jobs },
   { id: "market", kinds: ["sale", "wanted", "lost"], label: (l) => BOARD[l].jump.market },
+  { id: "work", kinds: ["work"], label: (l) => BOARD_FORM[l].kinds.work },
   { id: "help", kinds: ["scheme", "blood"], label: (l) => BOARD[l].jump.help },
   { id: "graduates", kinds: ["graduate"], label: (l) => BOARD[l].jump.graduates },
   { id: "news", kinds: ["news"], label: (l) => BOARD_FORM[l].kinds.news },

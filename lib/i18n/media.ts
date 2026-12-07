@@ -1,0 +1,321 @@
+import type { Lang } from "@/lib/lang";
+import type { Guide } from "@/components/site/page-tools";
+import type { MusicGroup } from "@/lib/music";
+
+/** The Music and Quran pages in five languages. */
+
+export interface MusicText {
+  eyebrow: string;
+  title: string;
+  titleEm: string;
+  groups: Record<MusicGroup, string>;
+  group: string;
+  song: string;
+  next: string;
+  find: string;
+  findHint: string;
+  search: string;
+  more: string;
+  offline: string;
+  guide: Guide;
+}
+
+export const MUSIC: Record<Lang, MusicText> = {
+  en: {
+    eyebrow: "Pewe · Music",
+    title: "Music",
+    titleEm: "to play here",
+    groups: { driver: "Driver and Jhankar songs", old: "Old is gold", new: "New Bollywood", other: "More" },
+    group: "Kind of songs",
+    song: "Choose a song",
+    next: "Next",
+    find: "Find any song",
+    findHint: "A song, a film or a singer",
+    search: "Search on YouTube",
+    more: "Also on",
+    offline: "Music needs the internet. Namaz times, the numbers and saved Quran surahs work without it.",
+    guide: {
+      title: "How to use Music",
+      steps: [
+        "Pick the kind of songs: driver and Jhankar songs, old songs or new Bollywood.",
+        "Choose a song from the list. It starts playing here.",
+        "Tap Next for the next one in the list.",
+        "Want something else? Type it under Find any song and search on YouTube.",
+      ],
+    },
+  },
+  hn: {
+    eyebrow: "Pewe · Gaane",
+    title: "Gaane",
+    titleEm: "yahin suniye",
+    groups: { driver: "Driver aur Jhankar gaane", old: "Purane sadabahar gaane", new: "Naye Bollywood gaane", other: "Aur" },
+    group: "Kaunse gaane",
+    song: "Gaana chuniye",
+    next: "Agla",
+    find: "Koi bhi gaana dhoondiye",
+    findHint: "Gaana, film ya singer",
+    search: "YouTube par dhoondiye",
+    more: "Yahan bhi",
+    offline: "Gaanon ke liye internet chahiye. Namaz ka waqt, number aur save ki hui Quran surah bina internet ke chalti hain.",
+    guide: {
+      title: "Gaane kaise sunein",
+      steps: [
+        "Gaanon ki kism chuniye: driver aur Jhankar, purane ya naye Bollywood.",
+        "List se gaana chuniye. Yahin bajne lagega.",
+        "Agla gaana sunne ke liye Agla dabaiye.",
+        "Kuch aur chahiye? Koi bhi gaana dhoondiye mein likhiye aur YouTube par dhoondiye.",
+      ],
+    },
+  },
+  hi: {
+    eyebrow: "पेवे · गाने",
+    title: "गाने",
+    titleEm: "यहीं सुनिए",
+    groups: { driver: "ड्राइवर और झंकार गाने", old: "पुराने सदाबहार गाने", new: "नए बॉलीवुड गाने", other: "और" },
+    group: "कौन से गाने",
+    song: "गाना चुनिए",
+    next: "अगला",
+    find: "कोई भी गाना ढूँढिए",
+    findHint: "गाना, फ़िल्म या गायक",
+    search: "यूट्यूब पर ढूँढिए",
+    more: "यहाँ भी",
+    offline: "गानों के लिए इंटरनेट चाहिए। नमाज़ का वक़्त, नंबर और सेव की हुई क़ुरआन सूरह बिना इंटरनेट के चलती हैं।",
+    guide: {
+      title: "गाने कैसे सुनें",
+      steps: [
+        "गानों की क़िस्म चुनिए: ड्राइवर और झंकार, पुराने या नए बॉलीवुड।",
+        "सूची से गाना चुनिए। यहीं बजने लगेगा।",
+        "अगला गाना सुनने के लिए अगला दबाइए।",
+        "कुछ और चाहिए? कोई भी गाना ढूँढिए में लिखिए और यूट्यूब पर ढूँढिए।",
+      ],
+    },
+  },
+  mr: {
+    eyebrow: "पेवे · गाणी",
+    title: "गाणी",
+    titleEm: "इथेच ऐका",
+    groups: { driver: "ड्रायव्हर आणि झंकार गाणी", old: "जुनी सदाबहार गाणी", new: "नवी बॉलीवुड गाणी", other: "आणखी" },
+    group: "कोणती गाणी",
+    song: "गाणे निवडा",
+    next: "पुढचे",
+    find: "कोणतेही गाणे शोधा",
+    findHint: "गाणे, चित्रपट किंवा गायक",
+    search: "यूट्यूबवर शोधा",
+    more: "इथेही",
+    offline: "गाण्यांसाठी इंटरनेट लागते. नमाजच्या वेळा, नंबर आणि सेव्ह केलेल्या कुरआन सूरा इंटरनेटशिवाय चालतात.",
+    guide: {
+      title: "गाणी कशी ऐकावी",
+      steps: [
+        "गाण्यांचा प्रकार निवडा: ड्रायव्हर आणि झंकार, जुनी किंवा नवी बॉलीवुड.",
+        "यादीतून गाणे निवडा. ते इथेच वाजू लागेल.",
+        "पुढचे गाणे ऐकण्यासाठी पुढचे दाबा.",
+        "दुसरे काही हवे? कोणतेही गाणे शोधा मध्ये लिहा आणि यूट्यूबवर शोधा.",
+      ],
+    },
+  },
+  ur: {
+    eyebrow: "پیوے · گانے",
+    title: "گانے",
+    titleEm: "یہیں سنیے",
+    groups: { driver: "ڈرائیور اور جھنکار گانے", old: "پرانے سدابہار گانے", new: "نئے بالی وڈ گانے", other: "مزید" },
+    group: "کون سے گانے",
+    song: "گانا چنیے",
+    next: "اگلا",
+    find: "کوئی بھی گانا ڈھونڈیے",
+    findHint: "گانا، فلم یا گلوکار",
+    search: "یوٹیوب پر ڈھونڈیے",
+    more: "یہاں بھی",
+    offline: "گانوں کے لیے انٹرنیٹ چاہیے۔ نماز کے اوقات، نمبر اور محفوظ کی ہوئی قرآن سورتیں بغیر انٹرنیٹ کے چلتی ہیں۔",
+    guide: {
+      title: "گانے کیسے سنیں",
+      steps: [
+        "گانوں کی قسم چنیے: ڈرائیور اور جھنکار، پرانے یا نئے بالی وڈ۔",
+        "فہرست سے گانا چنیے۔ یہیں بجنے لگے گا۔",
+        "اگلا گانا سننے کے لیے اگلا دبائیے۔",
+        "کچھ اور چاہیے؟ کوئی بھی گانا ڈھونڈیے میں لکھیے اور یوٹیوب پر ڈھونڈیے۔",
+      ],
+    },
+  },
+};
+
+export interface QuranText {
+  eyebrow: string;
+  title: string;
+  titleEm: string;
+  surah: string;
+  reciter: string;
+  translation: string;
+  trNames: { none: string; ur: string; hi: string; en: string };
+  save: string;
+  saving: string;
+  saved: string;
+  remove: string;
+  savedList: string;
+  noneSaved: string;
+  notSaved: string;
+  loading: string;
+  failed: string;
+  readOn: string;
+  ayahs: string;
+  prev: string;
+  next: string;
+  guide: Guide;
+}
+
+export const QURAN: Record<Lang, QuranText> = {
+  en: {
+    eyebrow: "Pewe · Quran",
+    title: "The Holy Quran",
+    titleEm: "listen and read",
+    surah: "Choose a surah",
+    reciter: "Recitation: Mishary Rashid Alafasy",
+    translation: "Translation",
+    trNames: { none: "Arabic only", ur: "Urdu", hi: "Hindi", en: "English" },
+    save: "Save on this phone",
+    saving: "Saving…",
+    saved: "Saved on this phone: plays with no internet",
+    remove: "Remove from this phone",
+    savedList: "Saved on this phone",
+    noneSaved: "None yet. Save a surah to listen and read it with no internet.",
+    notSaved: "No internet, and this surah is not saved on this phone. Choose a saved one:",
+    loading: "Loading…",
+    failed: "Could not load. Check the internet and try again.",
+    readOn: "Read on quran.com",
+    ayahs: "ayahs",
+    prev: "Previous surah",
+    next: "Next surah",
+    guide: {
+      title: "How to use the Quran page",
+      steps: [
+        "Choose a surah from the list. The recitation and the text come up.",
+        "Tap play to listen. Pick a translation to read beside the Arabic.",
+        "Tap Save on this phone: that surah then plays and reads with no internet.",
+        "Saved surahs are listed at the bottom; remove one any time.",
+      ],
+    },
+  },
+  hn: {
+    eyebrow: "Pewe · Quran",
+    title: "Quran Shareef",
+    titleEm: "suniye aur padhiye",
+    surah: "Surah chuniye",
+    reciter: "Tilawat: Mishary Rashid Alafasy",
+    translation: "Tarjuma",
+    trNames: { none: "Sirf Arabi", ur: "Urdu", hi: "Hindi", en: "English" },
+    save: "Is phone par save kariye",
+    saving: "Save ho raha hai…",
+    saved: "Is phone par save hai: bina internet ke chalegi",
+    remove: "Is phone se hataiye",
+    savedList: "Is phone par save",
+    noneSaved: "Abhi koi nahin. Surah save kariye, bina internet ke sunne aur padhne ke liye.",
+    notSaved: "Internet nahin hai, aur yeh surah is phone par save nahin. Save ki hui chuniye:",
+    loading: "Aa raha hai…",
+    failed: "Nahin khula. Internet dekhiye aur phir koshish kariye.",
+    readOn: "quran.com par padhiye",
+    ayahs: "ayaat",
+    prev: "Pichhli surah",
+    next: "Agli surah",
+    guide: {
+      title: "Quran page kaise use karein",
+      steps: [
+        "List se surah chuniye. Tilawat aur text aa jaayega.",
+        "Sunne ke liye play dabaiye. Arabi ke saath padhne ke liye tarjuma chuniye.",
+        "Is phone par save kariye dabaiye: phir woh surah bina internet ke chalegi.",
+        "Save ki hui surah neeche hain; jab chahein hata sakte hain.",
+      ],
+    },
+  },
+  hi: {
+    eyebrow: "पेवे · क़ुरआन",
+    title: "क़ुरआन शरीफ़",
+    titleEm: "सुनिए और पढ़िए",
+    surah: "सूरह चुनिए",
+    reciter: "तिलावत: मिशारी राशिद अलअफ़ासी",
+    translation: "तर्जुमा",
+    trNames: { none: "सिर्फ़ अरबी", ur: "उर्दू", hi: "हिंदी", en: "अंग्रेज़ी" },
+    save: "इस फ़ोन पर सेव कीजिए",
+    saving: "सेव हो रहा है…",
+    saved: "इस फ़ोन पर सेव है: बिना इंटरनेट के चलेगी",
+    remove: "इस फ़ोन से हटाइए",
+    savedList: "इस फ़ोन पर सेव",
+    noneSaved: "अभी कोई नहीं। सूरह सेव कीजिए, बिना इंटरनेट के सुनने और पढ़ने के लिए।",
+    notSaved: "इंटरनेट नहीं है, और यह सूरह इस फ़ोन पर सेव नहीं। सेव की हुई चुनिए:",
+    loading: "आ रहा है…",
+    failed: "नहीं खुला। इंटरनेट देखिए और फिर कोशिश कीजिए।",
+    readOn: "quran.com पर पढ़िए",
+    ayahs: "आयतें",
+    prev: "पिछली सूरह",
+    next: "अगली सूरह",
+    guide: {
+      title: "क़ुरआन पेज कैसे इस्तेमाल करें",
+      steps: [
+        "सूची से सूरह चुनिए। तिलावत और पाठ आ जाएगा।",
+        "सुनने के लिए प्ले दबाइए। अरबी के साथ पढ़ने के लिए तर्जुमा चुनिए।",
+        "इस फ़ोन पर सेव कीजिए दबाइए: फिर वह सूरह बिना इंटरनेट के चलेगी।",
+        "सेव की हुई सूरह नीचे हैं; जब चाहें हटा सकते हैं।",
+      ],
+    },
+  },
+  mr: {
+    eyebrow: "पेवे · कुरआन",
+    title: "कुरआन शरीफ",
+    titleEm: "ऐका आणि वाचा",
+    surah: "सूरा निवडा",
+    reciter: "तिलावत: मिशारी राशिद अलअफासी",
+    translation: "भाषांतर",
+    trNames: { none: "फक्त अरबी", ur: "उर्दू", hi: "हिंदी", en: "इंग्रजी" },
+    save: "या फोनवर सेव्ह करा",
+    saving: "सेव्ह होत आहे…",
+    saved: "या फोनवर सेव्ह आहे: इंटरनेटशिवाय चालेल",
+    remove: "या फोनवरून काढा",
+    savedList: "या फोनवर सेव्ह",
+    noneSaved: "अजून काही नाही. इंटरनेटशिवाय ऐकण्यासाठी आणि वाचण्यासाठी सूरा सेव्ह करा.",
+    notSaved: "इंटरनेट नाही, आणि ही सूरा या फोनवर सेव्ह नाही. सेव्ह केलेली निवडा:",
+    loading: "येत आहे…",
+    failed: "उघडले नाही. इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.",
+    readOn: "quran.com वर वाचा",
+    ayahs: "आयती",
+    prev: "मागील सूरा",
+    next: "पुढील सूरा",
+    guide: {
+      title: "कुरआन पान कसे वापरावे",
+      steps: [
+        "यादीतून सूरा निवडा. तिलावत आणि मजकूर येईल.",
+        "ऐकण्यासाठी प्ले दाबा. अरबीसोबत वाचण्यासाठी भाषांतर निवडा.",
+        "या फोनवर सेव्ह करा दाबा: मग ती सूरा इंटरनेटशिवाय चालेल.",
+        "सेव्ह केलेल्या सूरा खाली आहेत; कधीही काढता येतात.",
+      ],
+    },
+  },
+  ur: {
+    eyebrow: "پیوے · قرآن",
+    title: "قرآن شریف",
+    titleEm: "سنیے اور پڑھیے",
+    surah: "سورت چنیے",
+    reciter: "تلاوت: مشاری راشد العفاسی",
+    translation: "ترجمہ",
+    trNames: { none: "صرف عربی", ur: "اردو", hi: "ہندی", en: "انگریزی" },
+    save: "اس فون پر محفوظ کیجیے",
+    saving: "محفوظ ہو رہا ہے…",
+    saved: "اس فون پر محفوظ ہے: بغیر انٹرنیٹ کے چلے گی",
+    remove: "اس فون سے ہٹائیے",
+    savedList: "اس فون پر محفوظ",
+    noneSaved: "ابھی کوئی نہیں۔ بغیر انٹرنیٹ کے سننے اور پڑھنے کے لیے سورت محفوظ کیجیے۔",
+    notSaved: "انٹرنیٹ نہیں ہے، اور یہ سورت اس فون پر محفوظ نہیں۔ محفوظ کی ہوئی چنیے:",
+    loading: "آ رہا ہے…",
+    failed: "نہیں کھلا۔ انٹرنیٹ دیکھیے اور پھر کوشش کیجیے۔",
+    readOn: "quran.com پر پڑھیے",
+    ayahs: "آیات",
+    prev: "پچھلی سورت",
+    next: "اگلی سورت",
+    guide: {
+      title: "قرآن صفحہ کیسے استعمال کریں",
+      steps: [
+        "فہرست سے سورت چنیے۔ تلاوت اور متن آ جائے گا۔",
+        "سننے کے لیے پلے دبائیے۔ عربی کے ساتھ پڑھنے کے لیے ترجمہ چنیے۔",
+        "اس فون پر محفوظ کیجیے دبائیے: پھر وہ سورت بغیر انٹرنیٹ کے چلے گی۔",
+        "محفوظ سورتیں نیچے ہیں؛ جب چاہیں ہٹا سکتے ہیں۔",
+      ],
+    },
+  },
+};

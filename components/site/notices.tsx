@@ -1,0 +1,157 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Lang } from "@/lib/lang";
+import { HTML_LANG, RTL } from "@/lib/lang";
+import type { Highlight } from "@/lib/erp/notices";
+import n from "./notices.module.css";
+
+const WORDS: Record<Lang, { bell: string; none: string; welcome: string; urgent: string; death: string; post: string; message: string; close: string }> = {
+  en: { bell: "Notices", none: "Nothing new in the last three days.", welcome: "Assalamu Alaikum! Welcome to Pewe.", urgent: "Urgent", death: "Death", post: "New on the board", message: "From the Society", close: "Close" },
+  hn: { bell: "Notice", none: "Pichhle teen din mein kuch naya nahin.", welcome: "Assalamu Alaikum! Pewe mein aapka swagat hai.", urgent: "Zaroori", death: "Inteqal", post: "Board par naya", message: "Society se", close: "Band" },
+  hi: { bell: "सूचनाएँ", none: "पिछले तीन दिन में कुछ नया नहीं।", welcome: "अस्सलामु अलैकुम! पेवे में आपका स्वागत है।", urgent: "ज़रूरी", death: "इंतक़ाल", post: "बोर्ड पर नया", message: "सोसाइटी से", close: "बंद" },
+  mr: { bell: "सूचना", none: "मागील तीन दिवसांत काही नवे नाही.", welcome: "अस्सलामु अलैकुम! पेवेत आपले स्वागत आहे.", urgent: "तातडीचे", death: "निधन", post: "फलकावर नवे", message: "संस्थेकडून", close: "बंद" },
+  ur: { bell: "نوٹس", none: "پچھلے تین دن میں کچھ نیا نہیں۔", welcome: "السلام علیکم! پیوے میں آپ کا خیر مقدم ہے۔", urgent: "ضروری", death: "انتقال", post: "بورڈ پر نیا", message: "سوسائٹی سے", close: "بند" },
+};
+
+const read = (k: string) => {
+  try {
+    return window.localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const write = (k: string, v: string) => {
+  try {
+    window.localStorage.setItem(k, v);
+  } catch {
+    // private window: it simply shows again next time
+  }
+};
+
+const tagsOf = (w: (typeof WORDS)[Lang]): Record<Highlight["kind"], string> => ({ urgent: w.urgent, message: w.message, death: w.death, post: w.post });
+
+/** The bell in the top bar: how many are new to this phone, and the list. */
+export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) {
+  const w = WORDS[lang];
+  const [open, setOpen] = useState(false);
+  const [unseen, setUnseen] = useState(0);
+  useEffect(() => {
+    const seen = new Set((read("pewe:bell-seen") ?? "").split(",").filter(Boolean));
+    setUnseen(items.filter((x) => !seen.has(x.id)).length);
+  }, [items]);
+  const tags = tagsOf(w);
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  return (
+    <>
+      <button
+        type="button"
+        className={n.bell}
+        onClick={() => {
+          setOpen((o) => !o);
+          write("pewe:bell-seen", items.map((x) => x.id).join(","));
+          setUnseen(0);
+        }}
+        aria-expanded={open}
+        aria-label={w.bell}
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20a2 2 0 0 0 4 0" />
+        </svg>
+        {unseen > 0 && <span className={n.count}>{unseen}</span>}
+      </button>
+      {open && (
+        <div className={n.panel} {...say}>
+          <div className={n.panelHead}>
+            <b>{w.bell}</b>
+            <button type="button" onClick={() => setOpen(false)}>
+              {w.close}
+            </button>
+          </div>
+          {items.length ? (
+            <ul>
+              {items.map((x) => (
+                <li key={x.id} className={x.kind === "urgent" ? n.itemUrgent : x.kind === "death" ? n.itemDeath : ""}>
+                  <a href={x.href} onClick={() => setOpen(false)}>
+                    <small>{tags[x.kind]}</small>
+                    {x.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={n.none}>{w.none}</p>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Under the top bar: an urgent message in red, gently flashing, until its
+ * last day (or until closed on this phone); and for five seconds when a page
+ * opens, a welcome on the first visit of the day, else the newest thing this
+ * phone has not seen yet.
+ */
+export function NoticeFlash({ items, lang }: { items: Highlight[]; lang: Lang }) {
+  const w = WORDS[lang];
+  const [toast, setToast] = useState<{ text: string; tag: string; href?: string } | null>(null);
+  const [urgentClosed, setUrgentClosed] = useState(true);
+  const urgent = items.find((x) => x.kind === "urgent");
+  useEffect(() => {
+    setUrgentClosed(!!urgent && read("pewe:urgent-closed") === urgent.id);
+    const seen = new Set((read("pewe:toast-seen") ?? "").split(",").filter(Boolean));
+    const first = items.find((x) => !seen.has(x.id));
+    const day = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+    let show: { text: string; tag: string; href?: string } | null = null;
+    if (read("pewe:welcomed") !== day) {
+      write("pewe:welcomed", day);
+      show = { text: w.welcome, tag: "Pewe" };
+    } else if (first) {
+      show = { text: first.text, tag: tagsOf(w)[first.kind], href: first.href };
+      seen.add(first.id);
+      write("pewe:toast-seen", [...seen].slice(-40).join(","));
+    }
+    if (!show) return;
+    setToast(show);
+    const id = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(id);
+    // the list is the server's for this page; it does not change while the page is open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  return (
+    <>
+      {urgent && !urgentClosed && (
+        <div className={n.urgent} role="alert" {...say}>
+          <b>{w.urgent}</b> <span>{urgent.text}</span>
+          <button
+            type="button"
+            aria-label={w.close}
+            onClick={() => {
+              write("pewe:urgent-closed", urgent.id);
+              setUrgentClosed(true);
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+      {toast && (
+        <a
+          className={n.toast}
+          href={toast.href ?? "#"}
+          onClick={(e) => !toast.href && e.preventDefault()}
+          // gone when its fade ends, even on a phone too busy for the timer to be on time
+          onAnimationEnd={(e) => /toastOut/.test(e.animationName) && setToast(null)}
+          role="status"
+          {...say}
+        >
+          <small>{toast.tag}</small>
+          {toast.text}
+        </a>
+      )}
+    </>
+  );
+}

@@ -1,7 +1,7 @@
 import "server-only";
 import { clean, cleanLong, isKey, todayIST } from "./labels";
 import type { PostFields } from "./board";
-import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, indianMobile, indianNumber, isPostKind } from "@/lib/board";
+import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, WORK_KINDS, indianMobile, indianNumber, isPostKind } from "@/lib/board";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { isLang, type Lang } from "@/lib/lang";
 
@@ -10,6 +10,13 @@ import { isLang, type Lang } from "@/lib/lang";
  * each kind's boxes are in lib/board. From the website the sender's own
  * mobile is needed, so a committee member can ring before putting it up.
  */
+/** An email box: empty is fine (null); a wrong one is false. */
+export function readEmail(raw: unknown): string | null | false {
+  const v = String(raw ?? "").trim().toLowerCase();
+  if (!v) return null;
+  return v.length <= 120 && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v) ? v : false;
+}
+
 export function readPost(data: FormData, office: boolean): { f: PostFields; errors: Record<string, string>; lang: Lang } {
   const errors: Record<string, string> = {};
   // the website's form says which language it was filled in; the office's is English
@@ -42,11 +49,14 @@ export function readPost(data: FormData, office: boolean): { f: PostFields; erro
     if (kind === "graduate" && field && !isKey(DEGREES, field)) field = null;
     if (kind === "directory" && field && !isKey(DIRECTORY, field)) field = null;
     if (kind === "blood" && field && !(BLOOD_GROUPS as readonly string[]).includes(field)) field = null;
-    const picked = kind === "graduate" || kind === "directory" || kind === "blood";
+    if (kind === "work" && field && !isKey(WORK_KINDS, field)) field = null;
+    const picked = kind === "graduate" || kind === "directory" || kind === "blood" || kind === "work";
     if (!field && box.fieldNeeded) errors.field = picked ? e.fieldPick(box.field) : e.fieldWrite(box.field);
   }
 
   const place = clean(data.get("place"), 80);
+  // village work: where exactly, so the committee can find it
+  if (kind === "work" && !place) errors.place = e.where;
 
   // the number shown on the post: Indian only; the directory takes a landline too
   const contactRaw = String(data.get("contact") ?? "").trim();
@@ -61,6 +71,8 @@ export function readPost(data: FormData, office: boolean): { f: PostFields; erro
   const phone = phoneRaw ? indianMobile(phoneRaw) : null;
   if (phoneRaw && !phone) errors.phone = e.mobile;
   if (!phoneRaw && !office) errors.phone = e.phoneNeeded;
+  const email = readEmail(data.get("email"));
+  if (email === false) errors.email = e.email;
 
-  return { f: { kind, title: title ?? "", body, event_on, field, place, contact, name: name ?? "", phone }, errors, lang };
+  return { f: { kind, title: title ?? "", body, event_on, field, place, contact, name: name ?? "", phone, email: email || null }, errors, lang };
 }

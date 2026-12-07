@@ -1,4 +1,4 @@
-import type { Degree, PostKind } from "@/lib/board";
+import type { Degree, PostKind, WorkKind } from "@/lib/board";
 import type { Lang } from "@/lib/lang";
 import type { Guide } from "@/components/site/page-tools";
 
@@ -14,6 +14,7 @@ export interface BoardFormText {
   kinds: Record<PostKind, string>;
   boxes: Record<PostKind, Box>;
   degrees: Record<Degree, string>;
+  workKinds: Record<WorkKind, string>;
   w: {
     what: string;
     pickOne: string;
@@ -45,6 +46,11 @@ export interface BoardFormText {
     taken: (day: string) => string;
     takenList: (days: string) => string;
     noneTaken: string;
+    email: string;
+    emailHint: string;
+    where: string;
+    whereHint: string;
+    note: string;
   };
   e: {
     kind: string;
@@ -65,6 +71,8 @@ export interface BoardFormText {
     file: string;
     marriageTaken: (day: string, title: string) => string;
     tooMany: string;
+    email: string;
+    where: string;
   };
   page: {
     eyebrow: string;
@@ -86,7 +94,7 @@ const en: BoardFormText = {
     marriage: "Marriage / Nikah", death: "Death", function: "Function or meeting", news: "Pewe news", vacancy: "Job vacancy",
     seeking: "Looking for work", graduate: "Graduated or passed", sale: "For sale", wanted: "Wanted or need help",
     directory: "A number for the directory", lost: "Lost and found", scheme: "Scheme or scholarship", blood: "Blood donor",
-    tournament: "Pewe tournament or match",
+    tournament: "Pewe tournament or match", work: "Village work needed",
   },
   boxes: {
     marriage: { title: "Names of the bride and groom", titleHint: "As on the wedding card", date: "Marriage date", field: "Hall or place", file: "The wedding card" },
@@ -103,7 +111,9 @@ const en: BoardFormText = {
     scheme: { title: "Which scheme or scholarship", titleHint: "Its name, and who can apply", date: "Last date to apply", field: "Where to apply", file: "The notice or the form" },
     blood: { title: "Donor's name", titleHint: "The person ready to give blood", field: "Blood group" },
     tournament: { title: "Which tournament or match", titleHint: "Cricket, football, kabaddi; who is playing", date: "Date", field: "Ground", file: "The poster" },
+    work: { title: "What needs doing", titleHint: "A broken road light near the school, a leaking water pipe…", field: "What kind of work", file: "A photo of it" },
   },
+  workKinds: { light: "Road light", water: "Water supply", road: "Road", drain: "Drain or gutter", repair: "Something broken: repair", cleaning: "Cleaning", other: "Other" },
   degrees: {
     doctor: "Doctor (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "Engineer", nurse: "Nurse or pharmacist", teacher: "Teacher (B.Ed, D.Ed)",
     other: "Other degree or diploma", school: "SSC or HSC",
@@ -119,6 +129,8 @@ const en: BoardFormText = {
     taken: (d) => `${d} is already taken. Please choose another day.`,
     takenList: (l) => `Dates already taken: ${l}. Only one marriage is put up for each day.`,
     noneTaken: "No dates are taken yet. Only one marriage is put up for each day.",
+    email: "Your email", emailHint: "Optional. For the committee's reply", where: "Where exactly", whereHint: "Required. The wadi, and near what",
+    note: "All requests are approved by the management after checking. We reply on WhatsApp and by email.",
   },
   e: {
     kind: "What is it? Pick one.", title: (b) => `${b}: write it in a line.`, datePick: "Pick the date from the calendar.",
@@ -130,13 +142,14 @@ const en: BoardFormText = {
     file: "Choose a photo or a PDF.",
     marriageTaken: (d, t) => `${d} already has a marriage on the board (${t}). Please pick another date, or talk to the office.`,
     tooMany: "Ten posts have come from here today. Please send more tomorrow.",
+    email: "Write the email in full, like name@gmail.com.", where: "Where exactly: the wadi, and near what.",
   },
   page: {
     eyebrow: "Pewe board · Send a post", title: "Send a post", titleEm: "to the notice board", received: "Received.",
     receivedLine: "A committee member will check it before it is shown on the notice board. If anything needs checking, they will call you.",
     another: "Send another", board: "The notice board", home: "The front page",
     facts: [
-      ["What can be posted", "Marriages, deaths, functions and meetings, Pewe's news, jobs, people looking for work, graduates, things for sale or needed, and numbers for the directory."],
+      ["What can be posted", "Marriages, deaths, functions and meetings, Pewe's news, jobs, people looking for work, graduates, things for sale or needed, village work needed (a road light, water, a repair), and numbers for the directory."],
       ["Who checks it", "A committee member checks every post before it is shown."],
       ["What is shown", "What you write, your name as Sent by, and a number only if you give one to show. Your own mobile is never shown."],
       ["Marriage dates", "Only one marriage is put up for each day, so a date already taken cannot be used again."],
@@ -160,7 +173,7 @@ const hn: BoardFormText = {
     marriage: "Shaadi / Nikah", death: "Inteqal", function: "Function ya meeting", news: "Pewe ki khabar", vacancy: "Naukri khaali hai",
     seeking: "Kaam dhoondh rahe hain", graduate: "Degree / pass hue", sale: "Bechna hai", wanted: "Chahiye / madad",
     directory: "Directory ke liye number", lost: "Kho gaya / mila", scheme: "Yojana ya scholarship", blood: "Blood donor",
-    tournament: "Pewe tournament ya match",
+    tournament: "Pewe tournament ya match", work: "Gaon ka kaam chahiye",
   },
   boxes: {
     marriage: { title: "Dulhan aur dulhe ke naam", titleHint: "Jaise shaadi ke card par hain", date: "Shaadi ki tareekh", field: "Hall ya jagah", file: "Shaadi ka card" },
@@ -177,7 +190,9 @@ const hn: BoardFormText = {
     scheme: { title: "Kaunsi yojana ya scholarship", titleHint: "Naam, aur kaun apply kar sakta hai", date: "Apply ki aakhri tareekh", field: "Kahan apply karein", file: "Notice ya form" },
     blood: { title: "Donor ka naam", titleHint: "Jo khoon dene ke liye taiyaar hain", field: "Blood group" },
     tournament: { title: "Kaunsa tournament ya match", titleHint: "Cricket, football, kabaddi; kaun khel raha hai", date: "Tareekh", field: "Maidaan", file: "Poster" },
+    work: { title: "Kya kaam karna hai", titleHint: "School ke paas road light kharab, paani ki pipe leak…", field: "Kaam ki kism", file: "Uski photo" },
   },
+  workKinds: { light: "Road light", water: "Paani", road: "Rasta", drain: "Naali / gutter", repair: "Toota hai: marammat", cleaning: "Safai", other: "Kuch aur" },
   degrees: {
     doctor: "Doctor (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "Engineer", nurse: "Nurse ya pharmacist", teacher: "Teacher (B.Ed, D.Ed)",
     other: "Doosri degree ya diploma", school: "SSC ya HSC",
@@ -193,6 +208,8 @@ const hn: BoardFormText = {
     taken: (d) => `${d} pehle se le li gayi hai. Koi doosra din chuniye.`,
     takenList: (l) => `Yeh tareekhen le li gayi hain: ${l}. Ek din mein ek hi shaadi lagti hai.`,
     noneTaken: "Abhi koi tareekh nahin li gayi. Ek din mein ek hi shaadi lagti hai.",
+    email: "Aapka email", emailHint: "Agar chahein. Committee ke jawab ke liye", where: "Theek kahan", whereHint: "Zaroori. Wadi, aur kis ke paas",
+    note: "Har darkhwast management check karke manzoor karta hai. Jawab WhatsApp aur email par diya jaata hai.",
   },
   e: {
     kind: "Kya hai? Ek chuniye.", title: (b) => `${b}: ek line mein likhiye.`, datePick: "Calendar se tareekh chuniye.",
@@ -204,13 +221,14 @@ const hn: BoardFormText = {
     file: "Photo ya PDF chuniye.",
     marriageTaken: (d, t) => `${d} ko board par pehle se ek shaadi hai (${t}). Doosri tareekh chuniye, ya office se baat kijiye.`,
     tooMany: "Yahan se aaj das post aa chuke hain. Baaki kal bhejiye.",
+    email: "Email poora likhiye, jaise name@gmail.com.", where: "Theek kahan: wadi, aur kis ke paas.",
   },
   page: {
     eyebrow: "Pewe board · Post bhejiye", title: "Post bhejiye", titleEm: "notice board par", received: "Mil gaya.",
     receivedLine: "Notice board par lagane se pehle committee ka ek member ise dekhega. Kuch poochhna ho to woh aapko call karenge.",
     another: "Ek aur bhejiye", board: "Notice board", home: "Pehla page",
     facts: [
-      ["Kya bhej sakte hain", "Shaadi, inteqal, function aur meeting, Pewe ki khabar, naukri, kaam dhoondhne wale, pass hone wale, bechne ya chahiye wali cheezein, aur directory ke number."],
+      ["Kya bhej sakte hain", "Shaadi, inteqal, function aur meeting, Pewe ki khabar, naukri, kaam dhoondhne wale, pass hone wale, bechne ya chahiye wali cheezein, gaon ka kaam (road light, paani, marammat), aur directory ke number."],
       ["Kaun dekhta hai", "Har post lagne se pehle committee ka ek member dekhta hai."],
       ["Kya dikhta hai", "Jo aap likhte hain, 'Bheja' mein aapka naam, aur number sirf tab jab aap dikhane ke liye dein. Aapka apna mobile kabhi nahin dikhta."],
       ["Shaadi ki tareekhen", "Ek din mein ek hi shaadi lagti hai, isliye li hui tareekh dobara nahin li ja sakti."],
@@ -233,7 +251,7 @@ const hi: BoardFormText = {
   kinds: {
     marriage: "शादी / निकाह", death: "इंतक़ाल", function: "समारोह या बैठक", news: "पेवे की ख़बर", vacancy: "नौकरी ख़ाली है",
     seeking: "काम की तलाश", graduate: "डिग्री / पास हुए", sale: "बेचना है", wanted: "चाहिए / मदद", directory: "डायरेक्टरी के लिए नंबर",
-    lost: "खोया / मिला", scheme: "योजना या छात्रवृत्ति", blood: "रक्तदाता", tournament: "पेवे टूर्नामेंट या मैच",
+    lost: "खोया / मिला", scheme: "योजना या छात्रवृत्ति", blood: "रक्तदाता", tournament: "पेवे टूर्नामेंट या मैच", work: "गाँव का काम चाहिए",
   },
   boxes: {
     marriage: { title: "दुल्हन और दूल्हे के नाम", titleHint: "जैसे शादी के कार्ड पर हैं", date: "शादी की तारीख़", field: "हॉल या जगह", file: "शादी का कार्ड" },
@@ -250,7 +268,9 @@ const hi: BoardFormText = {
     scheme: { title: "कौन सी योजना या छात्रवृत्ति", titleHint: "उसका नाम, और कौन आवेदन कर सकता है", date: "आवेदन की आख़िरी तारीख़", field: "कहाँ आवेदन करें", file: "नोटिस या फ़ॉर्म" },
     blood: { title: "रक्तदाता का नाम", titleHint: "जो ख़ून देने के लिए तैयार हैं", field: "ब्लड ग्रुप" },
     tournament: { title: "कौन सा टूर्नामेंट या मैच", titleHint: "क्रिकेट, फ़ुटबॉल, कबड्डी; कौन खेल रहा है", date: "तारीख़", field: "मैदान", file: "पोस्टर" },
+    work: { title: "क्या काम करना है", titleHint: "स्कूल के पास रोड लाइट ख़राब, पानी का पाइप लीक…", field: "काम की क़िस्म", file: "उसकी फ़ोटो" },
   },
+  workKinds: { light: "रोड लाइट", water: "पानी", road: "रास्ता", drain: "नाली / गटर", repair: "टूटा है: मरम्मत", cleaning: "सफ़ाई", other: "कुछ और" },
   degrees: {
     doctor: "डॉक्टर (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "इंजीनियर", nurse: "नर्स या फ़ार्मासिस्ट", teacher: "शिक्षक (B.Ed, D.Ed)",
     other: "दूसरी डिग्री या डिप्लोमा", school: "SSC या HSC",
@@ -266,6 +286,8 @@ const hi: BoardFormText = {
     taken: (d) => `${d} पहले से ली जा चुकी है। कृपया कोई दूसरा दिन चुनिए।`,
     takenList: (l) => `ये तारीख़ें ली जा चुकी हैं: ${l}। एक दिन में एक ही शादी लगाई जाती है।`,
     noneTaken: "अभी कोई तारीख़ नहीं ली गई। एक दिन में एक ही शादी लगाई जाती है।",
+    email: "आपका ईमेल", emailHint: "अगर चाहें। कमेटी के जवाब के लिए", where: "ठीक कहाँ", whereHint: "ज़रूरी। वाडी, और किसके पास",
+    note: "हर दरख़्वास्त मैनेजमेंट जाँच कर मंज़ूर करता है। जवाब व्हाट्सऐप और ईमेल पर दिया जाता है।",
   },
   e: {
     kind: "क्या है? एक चुनिए।", title: (b) => `${b}: एक पंक्ति में लिखिए।`, datePick: "कैलेंडर से तारीख़ चुनिए।",
@@ -277,13 +299,14 @@ const hi: BoardFormText = {
     file: "फ़ोटो या PDF चुनिए।",
     marriageTaken: (d, t) => `${d} को बोर्ड पर पहले से एक शादी है (${t})। कोई दूसरी तारीख़ चुनिए, या दफ़्तर से बात कीजिए।`,
     tooMany: "यहाँ से आज दस पोस्ट आ चुकी हैं। बाक़ी कल भेजिए।",
+    email: "ईमेल पूरा लिखिए, जैसे name@gmail.com।", where: "ठीक कहाँ: वाडी, और किसके पास।",
   },
   page: {
     eyebrow: "पेवे बोर्ड · पोस्ट भेजिए", title: "पोस्ट भेजिए", titleEm: "सूचना पट पर", received: "मिल गया।",
     receivedLine: "सूचना पट पर लगाने से पहले कमेटी का एक सदस्य इसे देखेगा। कुछ पूछना हो तो वे आपको फ़ोन करेंगे।",
     another: "एक और भेजिए", board: "सूचना पट", home: "पहला पेज",
     facts: [
-      ["क्या भेज सकते हैं", "शादी, इंतक़ाल, समारोह और बैठक, पेवे की ख़बर, नौकरी, काम ढूँढने वाले, पास होने वाले, बेचने या चाहिए वाली चीज़ें, और डायरेक्टरी के नंबर।"],
+      ["क्या भेज सकते हैं", "शादी, इंतक़ाल, समारोह और बैठक, पेवे की ख़बर, नौकरी, काम ढूँढने वाले, पास होने वाले, बेचने या चाहिए वाली चीज़ें, गाँव का काम (रोड लाइट, पानी, मरम्मत), और डायरेक्टरी के नंबर।"],
       ["कौन देखता है", "हर पोस्ट लगने से पहले कमेटी का एक सदस्य देखता है।"],
       ["क्या दिखता है", "जो आप लिखते हैं, 'भेजने वाले' में आपका नाम, और नंबर सिर्फ़ तब जब आप दिखाने के लिए दें। आपका अपना मोबाइल कभी नहीं दिखता।"],
       ["शादी की तारीख़ें", "एक दिन में एक ही शादी लगाई जाती है, इसलिए ली हुई तारीख़ दोबारा नहीं ली जा सकती।"],
@@ -306,7 +329,7 @@ const mr: BoardFormText = {
   kinds: {
     marriage: "लग्न / निकाह", death: "निधन", function: "कार्यक्रम किंवा बैठक", news: "पेवेची बातमी", vacancy: "नोकरीची जागा",
     seeking: "काम शोधत आहे", graduate: "पदवी / उत्तीर्ण", sale: "विकायचे आहे", wanted: "हवे आहे / मदत", directory: "डिरेक्टरीसाठी नंबर",
-    lost: "हरवले / सापडले", scheme: "योजना किंवा शिष्यवृत्ती", blood: "रक्तदाता", tournament: "पेवे स्पर्धा किंवा सामना",
+    lost: "हरवले / सापडले", scheme: "योजना किंवा शिष्यवृत्ती", blood: "रक्तदाता", tournament: "पेवे स्पर्धा किंवा सामना", work: "गावाचे काम हवे",
   },
   boxes: {
     marriage: { title: "वधू आणि वराची नावे", titleHint: "लग्नपत्रिकेवर आहेत तशी", date: "लग्नाची तारीख", field: "हॉल किंवा ठिकाण", file: "लग्नपत्रिका" },
@@ -323,7 +346,9 @@ const mr: BoardFormText = {
     scheme: { title: "कोणती योजना किंवा शिष्यवृत्ती", titleHint: "तिचे नाव, आणि कोण अर्ज करू शकतो", date: "अर्जाची शेवटची तारीख", field: "कुठे अर्ज करावा", file: "सूचना किंवा अर्ज" },
     blood: { title: "रक्तदात्याचे नाव", titleHint: "जे रक्त देण्यास तयार आहेत", field: "रक्तगट" },
     tournament: { title: "कोणती स्पर्धा किंवा सामना", titleHint: "क्रिकेट, फुटबॉल, कबड्डी; कोण खेळत आहे", date: "तारीख", field: "मैदान", file: "पोस्टर" },
+    work: { title: "कोणते काम करायचे आहे", titleHint: "शाळेजवळचा रस्त्यावरील दिवा बंद, पाण्याची पाइप गळते…", field: "कामाचा प्रकार", file: "त्याचा फोटो" },
   },
+  workKinds: { light: "रस्त्यावरील दिवा", water: "पाणी", road: "रस्ता", drain: "गटार", repair: "तुटलेले: दुरुस्ती", cleaning: "स्वच्छता", other: "इतर" },
   degrees: {
     doctor: "डॉक्टर (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "अभियंता", nurse: "परिचारिका किंवा फार्मासिस्ट", teacher: "शिक्षक (B.Ed, D.Ed)",
     other: "इतर पदवी किंवा पदविका", school: "SSC किंवा HSC",
@@ -339,6 +364,8 @@ const mr: BoardFormText = {
     taken: (d) => `${d} आधीच घेतली आहे. कृपया दुसरा दिवस निवडा.`,
     takenList: (l) => `या तारखा आधीच घेतल्या आहेत: ${l}. एका दिवशी एकच लग्न लावले जाते.`,
     noneTaken: "अजून कोणतीही तारीख घेतलेली नाही. एका दिवशी एकच लग्न लावले जाते.",
+    email: "तुमचा ईमेल", emailHint: "हवे असल्यास. समितीच्या उत्तरासाठी", where: "नेमके कुठे", whereHint: "आवश्यक. वाडी, आणि कशाजवळ",
+    note: "प्रत्येक विनंती व्यवस्थापन तपासून मंजूर करते. उत्तर व्हॉट्सॲप आणि ईमेलवर दिले जाते.",
   },
   e: {
     kind: "काय आहे? एक निवडा.", title: (b) => `${b}: एका ओळीत लिहा.`, datePick: "दिनदर्शिकेतून तारीख निवडा.",
@@ -350,13 +377,14 @@ const mr: BoardFormText = {
     file: "फोटो किंवा PDF निवडा.",
     marriageTaken: (d, t) => `${d} रोजी बोर्डवर आधीच एक लग्न आहे (${t}). दुसरी तारीख निवडा, किंवा कार्यालयाशी बोला.`,
     tooMany: "इथून आज दहा पोस्ट आल्या आहेत. बाकीच्या उद्या पाठवा.",
+    email: "ईमेल पूर्ण लिहा, जसे name@gmail.com.", where: "नेमके कुठे: वाडी, आणि कशाजवळ.",
   },
   page: {
     eyebrow: "पेवे फलक · पोस्ट पाठवा", title: "पोस्ट पाठवा", titleEm: "सूचना फलकावर", received: "मिळाले.",
     receivedLine: "सूचना फलकावर लावण्यापूर्वी समितीचा एक सदस्य ते तपासेल. काही विचारायचे असल्यास ते तुम्हाला फोन करतील.",
     another: "आणखी एक पाठवा", board: "सूचना फलक", home: "मुख्य पान",
     facts: [
-      ["काय पाठवता येते", "लग्न, निधन, कार्यक्रम आणि बैठका, पेवेच्या बातम्या, नोकऱ्या, काम शोधणारे, उत्तीर्ण झालेले, विकायच्या किंवा हव्या असलेल्या वस्तू, आणि डिरेक्टरीसाठी नंबर."],
+      ["काय पाठवता येते", "लग्न, निधन, कार्यक्रम आणि बैठका, पेवेच्या बातम्या, नोकऱ्या, काम शोधणारे, उत्तीर्ण झालेले, विकायच्या किंवा हव्या असलेल्या वस्तू, गावाचे काम (रस्त्यावरील दिवा, पाणी, दुरुस्ती), आणि डिरेक्टरीसाठी नंबर."],
       ["कोण तपासते", "प्रत्येक पोस्ट लावण्यापूर्वी समितीचा एक सदस्य तपासतो."],
       ["काय दिसते", "तुम्ही जे लिहिता, 'पाठवणारे' म्हणून तुमचे नाव, आणि नंबर फक्त तुम्ही दाखवण्यासाठी दिला तरच. तुमचा स्वतःचा मोबाइल कधीही दिसत नाही."],
       ["लग्नाच्या तारखा", "एका दिवशी एकच लग्न लावले जाते, त्यामुळे घेतलेली तारीख पुन्हा घेता येत नाही."],
@@ -379,7 +407,7 @@ const ur: BoardFormText = {
   kinds: {
     marriage: "شادی / نکاح", death: "انتقال", function: "تقریب یا میٹنگ", news: "پیوے کی خبر", vacancy: "نوکری خالی ہے",
     seeking: "کام کی تلاش", graduate: "ڈگری / پاس ہوئے", sale: "بیچنا ہے", wanted: "چاہیے / مدد", directory: "ڈائریکٹری کے لیے نمبر",
-    lost: "کھویا / ملا", scheme: "اسکیم یا اسکالرشپ", blood: "خون دینے والا", tournament: "پیوے ٹورنامنٹ یا میچ",
+    lost: "کھویا / ملا", scheme: "اسکیم یا اسکالرشپ", blood: "خون دینے والا", tournament: "پیوے ٹورنامنٹ یا میچ", work: "گاؤں کا کام چاہیے",
   },
   boxes: {
     marriage: { title: "دلہن اور دولہا کے نام", titleHint: "جیسے شادی کے کارڈ پر ہیں", date: "شادی کی تاریخ", field: "ہال یا جگہ", file: "شادی کا کارڈ" },
@@ -396,7 +424,9 @@ const ur: BoardFormText = {
     scheme: { title: "کون سی اسکیم یا اسکالرشپ", titleHint: "اس کا نام، اور کون درخواست دے سکتا ہے", date: "درخواست کی آخری تاریخ", field: "کہاں درخواست دیں", file: "نوٹس یا فارم" },
     blood: { title: "خون دینے والے کا نام", titleHint: "جو خون دینے کے لیے تیار ہیں", field: "بلڈ گروپ" },
     tournament: { title: "کون سا ٹورنامنٹ یا میچ", titleHint: "کرکٹ، فٹبال، کبڈی؛ کون کھیل رہا ہے", date: "تاریخ", field: "میدان", file: "پوسٹر" },
+    work: { title: "کیا کام کرنا ہے", titleHint: "اسکول کے پاس روڈ لائٹ خراب، پانی کا پائپ لیک…", field: "کام کی قسم", file: "اس کی تصویر" },
   },
+  workKinds: { light: "روڈ لائٹ", water: "پانی", road: "راستہ", drain: "نالی / گٹر", repair: "ٹوٹا ہے: مرمت", cleaning: "صفائی", other: "کچھ اور" },
   degrees: {
     doctor: "ڈاکٹر (MBBS, BUMS, BAMS, BDS, BHMS)", engineer: "انجینئر", nurse: "نرس یا فارماسسٹ", teacher: "استاد (B.Ed, D.Ed)",
     other: "دوسری ڈگری یا ڈپلوما", school: "SSC یا HSC",
@@ -412,6 +442,8 @@ const ur: BoardFormText = {
     taken: (d) => `${d} پہلے سے لی جا چکی ہے۔ براہ کرم کوئی دوسرا دن چنیں۔`,
     takenList: (l) => `یہ تاریخیں لی جا چکی ہیں: ${l}۔ ایک دن میں ایک ہی شادی لگائی جاتی ہے۔`,
     noneTaken: "ابھی کوئی تاریخ نہیں لی گئی۔ ایک دن میں ایک ہی شادی لگائی جاتی ہے۔",
+    email: "آپ کا ای میل", emailHint: "اگر چاہیں۔ کمیٹی کے جواب کے لیے", where: "ٹھیک کہاں", whereHint: "ضروری۔ واڑی، اور کس کے پاس",
+    note: "ہر درخواست انتظامیہ جانچ کر منظور کرتی ہے۔ جواب واٹس ایپ اور ای میل پر دیا جاتا ہے۔",
   },
   e: {
     kind: "کیا ہے؟ ایک چنیں۔", title: (b) => `${b}: ایک سطر میں لکھیں۔`, datePick: "کیلنڈر سے تاریخ چنیں۔",
@@ -423,13 +455,14 @@ const ur: BoardFormText = {
     file: "تصویر یا PDF چنیں۔",
     marriageTaken: (d, t) => `${d} کو بورڈ پر پہلے سے ایک شادی ہے (${t})۔ کوئی دوسری تاریخ چنیں، یا دفتر سے بات کریں۔`,
     tooMany: "یہاں سے آج دس پوسٹ آ چکی ہیں۔ باقی کل بھیجیں۔",
+    email: "ای میل پورا لکھیں، جیسے name@gmail.com۔", where: "ٹھیک کہاں: واڑی، اور کس کے پاس۔",
   },
   page: {
     eyebrow: "پیوے بورڈ · پوسٹ بھیجیں", title: "پوسٹ بھیجیں", titleEm: "نوٹس بورڈ پر", received: "مل گیا۔",
     receivedLine: "نوٹس بورڈ پر لگانے سے پہلے کمیٹی کا ایک رکن اسے دیکھے گا۔ کچھ پوچھنا ہو تو وہ آپ کو فون کریں گے۔",
     another: "ایک اور بھیجیں", board: "نوٹس بورڈ", home: "پہلا صفحہ",
     facts: [
-      ["کیا بھیج سکتے ہیں", "شادی، انتقال، تقریب اور میٹنگ، پیوے کی خبر، نوکری، کام ڈھونڈنے والے، پاس ہونے والے، بیچنے یا چاہیے والی چیزیں، اور ڈائریکٹری کے نمبر۔"],
+      ["کیا بھیج سکتے ہیں", "شادی، انتقال، تقریب اور میٹنگ، پیوے کی خبر، نوکری، کام ڈھونڈنے والے، پاس ہونے والے، بیچنے یا چاہیے والی چیزیں، گاؤں کا کام (روڈ لائٹ، پانی، مرمت)، اور ڈائریکٹری کے نمبر۔"],
       ["کون دیکھتا ہے", "ہر پوسٹ لگنے سے پہلے کمیٹی کا ایک رکن دیکھتا ہے۔"],
       ["کیا دکھتا ہے", "جو آپ لکھتے ہیں، 'بھیجنے والے' میں آپ کا نام، اور نمبر صرف تب جب آپ دکھانے کے لیے دیں۔ آپ کا اپنا موبائل کبھی نہیں دکھتا۔"],
       ["شادی کی تاریخیں", "ایک دن میں ایک ہی شادی لگائی جاتی ہے، اس لیے لی ہوئی تاریخ دوبارہ نہیں لی جا سکتی۔"],

@@ -1,4 +1,4 @@
-import { DEGREES, DIRECTORY, POST_KINDS, boardDate, showIndian } from "@/lib/board";
+import { DEGREES, DIRECTORY, POST_KINDS, WORK_KINDS, boardDate, showIndian } from "@/lib/board";
 import { dateIn, HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { BOARD } from "@/lib/i18n/board";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
@@ -26,6 +26,7 @@ export function fieldText(p: Pick<Post, "kind" | "field">, lang: Lang = "en"): s
   if (p.kind === "tournament") return `${c.ground}: ${p.field}`;
   if (p.kind === "scheme") return `${c.apply}: ${p.field}`;
   if (p.kind === "blood") return `${c.bloodGroup}: ${p.field}`;
+  if (p.kind === "work") return p.field in WORK_KINDS ? BOARD_FORM[lang].workKinds[p.field as keyof typeof WORK_KINDS] : p.field;
   return p.field;
 }
 

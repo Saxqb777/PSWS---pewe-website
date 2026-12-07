@@ -1,3 +1,4 @@
+import { siteHighlights } from "@/lib/erp/notices";
 import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { isPublicLaunch } from "@/lib/preview";
@@ -8,6 +9,9 @@ import { todayFacts, type TodayFacts } from "@/lib/erp/today";
 import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { HOME } from "@/lib/i18n/home";
+import { HOME2 } from "@/lib/i18n/home2";
+import { showIndian } from "@/lib/board";
+import { SALAM, waLink } from "@/components/site/contact-links";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { PLACES_NAV } from "@/lib/nav";
 import { Holding } from "@/components/pewe/holding";
@@ -19,6 +23,7 @@ import { PageTools } from "@/components/site/page-tools";
 import { PlaceRedirect } from "@/components/site/place-redirect";
 import { VillageStrip } from "@/components/site/village-strip";
 import { IdleVillage } from "@/components/site/idle-village";
+import { InstallPewe, OfflineReady } from "@/components/site/offline-ready";
 import { fieldText } from "@/components/site/board-post";
 import pewe from "@/components/pewe/pewe.module.css";
 import h from "@/components/site/home.module.css";
@@ -118,6 +123,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (p && p in PLACE_BY_ID) redirect(`/village?p=${encodeURIComponent(p)}`);
   const lang = await pageLang(fromLink);
   const t = HOME[lang];
+  const t2 = HOME2[lang];
   const kinds = BOARD_FORM[lang].kinds;
   const f = await todayFacts();
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
@@ -128,7 +134,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <div className={pewe.site}>
       {isPublicLaunch() && <Structured />}
       <PlaceRedirect ids={Object.keys(PLACE_BY_ID)} />
-      <SiteBar lang={lang} />
+      <SiteBar lang={lang} notices={await siteHighlights()} />
       <main>
         <VillageStrip name={SOCIETY.name} alt={SOCIETY.nameMarathi} go={t.village} />
 
@@ -141,28 +147,114 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </p>
               <PageTools lang={lang} guide={t.guide} />
             </div>
+            {f.deaths.length > 0 && (
+              <a className={h.deaths} href="/board?f=death" {...say}>
+                <span className={h.deathsDua} lang="ar">
+                  {t2.death}
+                </span>
+                {f.deaths.slice(0, 3).map((x) => (
+                  <span key={x.id} className={h.deathsRow}>
+                    <b>{x.title}</b>
+                    {fieldText(x, lang) && <span>{fieldText(x, lang)}</span>}
+                  </span>
+                ))}
+              </a>
+            )}
             <div className={h.tiles} {...say}>
               <Tile href="/namaz" label={t.tiles.namaz} value={`${f.namaz.name} ${f.namaz.at}`} />
               <Tile href="/bus" label={t.tiles.bus} value={f.buses[0] ? bus(f.buses[0]) : "—"} sub={f.buses[1] ? bus(f.buses[1]) : null} />
               <Tile href="/board" label={t.tiles.board} value={f.boardUp ? t.postsUp(f.boardUp) : t.noPosts} sub={f.boardNow[0]?.title} />
               <Tile href="/numbers" label={t.tiles.numbers} value={t.callOrWa} sub={t.numbersLine} strong />
-              <Tile href="/rates" label={t.tiles.dirham} value={f.dirham ?? t.noRate} sub={f.gold10 ? `${t.gold10}: ${f.gold10}` : null} />
-              <Tile
-                href="/calendar"
-                label={t.tiles.holiday}
-                value={f.holiday ? (f.holiday.date === f.date ? t.today : day(f.holiday.date)) : "—"}
-                sub={f.holiday?.name}
-              />
+              <a className={h.rates} href="/rates">
+                <span className={h.tileLabel}>{t2.rates}</span>
+                <span className={h.tileGo} aria-hidden="true">
+                  →
+                </span>
+                <span className={h.rateCells}>
+                  <span>
+                    <small>{t2.dirham}</small>
+                    <b>{f.dirham ?? "—"}</b>
+                  </span>
+                  <span>
+                    <small>{t2.dollar}</small>
+                    <b>{f.dollar ?? "—"}</b>
+                  </span>
+                  <span>
+                    <small>{t2.gold}</small>
+                    <b>{f.gold10 ?? "—"}</b>
+                  </span>
+                  <span>
+                    <small>{t2.petrol}</small>
+                    <b>{f.petrol ?? t2.soon}</b>
+                  </span>
+                </span>
+              </a>
+              <a className={`${h.tile} ${h.tileWide}`} href="/calendar">
+                <span className={h.tileLabel}>{t2.holidays}</span>
+                <span className={h.tileGo} aria-hidden="true">
+                  →
+                </span>
+                <span className={h.holidayRows}>
+                  {f.bankShut && (
+                    <span>
+                      <small>{t2.bankShut}</small>
+                      <b>{f.bankShut.date === f.date ? t.today : day(f.bankShut.date)}</b>
+                      <em>{f.bankShut.saturday ? `${f.bankShut.name}: ${t2.bankOnly}` : f.bankShut.name}</em>
+                    </span>
+                  )}
+                  {f.holiday && (
+                    <span>
+                      <small>{t2.publicHoliday}</small>
+                      <b>{f.holiday.date === f.date ? t.today : day(f.holiday.date)}</b>
+                      <em>{f.holiday.name}</em>
+                    </span>
+                  )}
+                </span>
+              </a>
               <Tile
                 href="/cricket"
-                label={t.tiles.cricket}
-                value={f.cricket ? f.cricket.teams : t.cricketNone}
-                sub={f.cricket ? (f.cricket.today ? t.today : day(f.cricket.date)) : null}
+                label={f.cricket?.score ? `${t.tiles.cricket} · ${t2.live}` : t.tiles.cricket}
+                value={f.cricket ? (f.cricket.score ?? f.cricket.teams) : t.cricketNone}
+                sub={f.cricket ? (f.cricket.score ? f.cricket.teams : f.cricket.today ? t.today : day(f.cricket.date)) : null}
               />
               <Tile href="/news" label={t.tiles.news} value={f.news ?? t.newsNone} />
+              <Tile href="/quran" label={t2.quran} value={t2.quranLine} />
+              <Tile href="/music" label={t2.music} value={t2.musicLine} />
+              <a className={`${h.tile} ${h.tileWide}`} href="/board/send?kind=work">
+                <span className={h.tileLabel}>{t2.work}</span>
+                <span className={h.tileGo} aria-hidden="true">
+                  →
+                </span>
+                <span className={h.workLine}>{t2.workLine}</span>
+              </a>
             </div>
           </div>
         </section>
+
+        {f.transport.length > 0 && (
+          <section className={`${h.part} ${h.alt}`}>
+            <div className={h.wrap} {...say}>
+              <h2 className={h.title}>{t2.transport}</h2>
+              <p className={h.empty}>{t2.transportLine}</p>
+              <ul className={h.transport}>
+                {f.transport.map((x) => (
+                  <li key={x.id}>
+                    <span>
+                      <b>{x.title}</b>
+                      <small>{showIndian(x.contact)}</small>
+                    </span>
+                    <a className={h.callBtn} href={`tel:+${x.contact}`}>
+                      {t2.call}
+                    </a>
+                    <a className={h.waBtn} href={waLink(x.contact!, `${SALAM}\n\nI need a vehicle.`)} target="_blank" rel="noopener noreferrer">
+                      {t2.wa}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         <section className={h.part}>
           <div className={h.wrap} {...say}>
@@ -235,10 +327,28 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </p>
           </div>
         </section>
+        <section className={`${h.part} ${h.alt}`}>
+          <div className={h.wrap} {...say}>
+            <h2 className={h.title}>{t2.map}</h2>
+            <div className={h.map}>
+              <iframe
+                title={t2.map}
+                src="https://www.google.com/maps?q=17.559,73.2427&z=14&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+            <a className={h.bigInk} href="https://www.google.com/maps/search/?api=1&query=17.559,73.2427" target="_blank" rel="noopener noreferrer">
+              {t2.openMap} <span aria-hidden="true">↗</span>
+            </a>
+            <InstallPewe lang={lang} className={h.install} />
+          </div>
+        </section>
       </main>
       <SiteFooter lang={lang} />
       <BottomSpace />
       <IdleVillage lang={lang} />
+      <OfflineReady />
     </div>
   );
 }

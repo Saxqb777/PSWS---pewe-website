@@ -4,6 +4,7 @@ import { keepPicture } from "./files";
 import { KINDS, REQUEST_BANKS, clean, cleanLong, isCountry, isKey, normalPhone, toPaise } from "./labels";
 import { normalState } from "@/lib/states";
 import { TEXT, type Lang } from "@/lib/request-text";
+import { readEmail } from "./board-read";
 
 /** Reading a request from a form, and keeping its papers: shared by the website's and the office's actions. */
 
@@ -48,6 +49,8 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
   const pay_ifsc = clean(data.get("pay_ifsc"), 11)?.toUpperCase() ?? null;
   if (pay_ifsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(pay_ifsc)) errors.pay_ifsc = t.eIfsc;
   if ((pay_bank || pay_account || pay_ifsc) && !pay_to) errors.pay_to = t.ePayTo;
+  const email = readEmail(data.get("email"));
+  if (email === false) errors.email = t.eEmail;
   let asked_paise: number | null = null;
   if (office) {
     asked_paise = toPaise(data.get("asked"));
@@ -70,6 +73,7 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
       pay_ifsc,
       asked_paise,
       lang,
+      email: email || null,
     },
     errors,
   };

@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { addEnquiry, closedToday, ipHash, tooMany } from "@/lib/erp/enquiry";
 import { MOST_PAPER, keepPapers, readRequest } from "@/lib/erp/request-read";
@@ -8,6 +9,7 @@ import { checkRequest } from "@/lib/erp/request-check";
 import type { FormState } from "@/lib/erp/form-state";
 import { TEXT, isLang, type Lang } from "@/lib/request-text";
 import { istDay, todayCount } from "./limit";
+import { sendAck } from "@/lib/erp/mail";
 
 /** How many times today the check has asked this phone for more: once, then the request goes to the office to look at. */
 const ASKED_TODAY = "psws_rq_asked";
@@ -64,5 +66,7 @@ export async function sendRequest(_: FormState, data: FormData): Promise<FormSta
   if (bad) return { errors: { photo1: bad } };
 
   jar.delete(ASKED_TODAY);
+  // "received, and under review", to the email they gave (once the Society's Gmail is set)
+  after(() => sendAck(f.email, lang, "help"));
   redirect(done);
 }

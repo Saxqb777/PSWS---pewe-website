@@ -1,7 +1,8 @@
 import "server-only";
 import { livePosts, type Post } from "./board";
 import { jamaatTimes } from "./jamaat";
-import { market } from "./rates";
+import { fuelPrices, market } from "./rates";
+import { liveCricket } from "./live-cricket";
 import { cricket } from "./cricket";
 import { rupees } from "@/lib/rates";
 import { minutesNowIST, namazTimes, nextOfFive, ramadan } from "@/lib/namaz";
@@ -24,9 +25,17 @@ export interface TodayFacts {
   boardNow: Post[];
   numbers: number;
   dirham: string | null;
+  dollar: string | null;
   gold10: string | null;
+  petrol: string | null;
+  /** the next day banks are shut (a 2nd or 4th Saturday counts), and the next public holiday */
+  bankShut: { date: string; name: string; saturday: boolean } | null;
   holiday: { date: string; name: string } | null;
-  cricket: { teams: string; date: string; today: boolean } | null;
+  cricket: { teams: string; date: string; today: boolean; score?: string } | null;
+  /** deaths put up in the last three days, newest first */
+  deaths: Post[];
+  /** the two local transport numbers, for the front page */
+  transport: Post[];
   news: string | null;
 }
 
@@ -34,11 +43,13 @@ const soft = <T,>(p: Promise<T>, none: T) => p.catch(() => none);
 
 export async function todayFacts(): Promise<TodayFacts> {
   const date = todayInPewe();
-  const [posts, jamaat, m, day] = await Promise.all([
+  const [posts, jamaat, m, day, fuel, live] = await Promise.all([
     soft(livePosts(), [] as Post[]),
     soft(jamaatTimes(), undefined),
     soft(market(), null),
     soft(cricket(), null),
+    soft(fuelPrices(), null),
+    soft(liveCricket(), null),
   ]);
   const minute = minutesNowIST();
   const next = nextOfFive(namazTimes(), jamaat, minute);
@@ -51,13 +62,21 @@ export async function todayFacts(): Promise<TodayFacts> {
   const newest = [...onBoard].sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""));
   const boardNow = [...newest.filter(soon), ...newest.filter((p) => !soon(p))].slice(0, 3);
 
-  const { bank } = nextHolidays(date);
+  const { bank, holiday } = nextHolidays(date);
   let match: TodayFacts["cricket"] = null;
   if (day) {
     const indiaToday = day.date === date ? day.today.find((x) => /\bIndia\b/.test(x.teams) && !/women/i.test(x.kind)) : undefined;
     if (indiaToday) match = { teams: indiaToday.teams, date, today: true };
     else if (day.next_india && day.next_india.date >= date) match = { teams: day.next_india.teams, date: day.next_india.date, today: false };
   }
+
+  // India playing right now: the score itself
+  const playing = live?.matches.find((x) => x.india);
+  if (playing) {
+    const last = playing.scores[playing.scores.length - 1];
+    match = { teams: playing.name.split(",")[0], date, today: true, score: last ? `${last.inning.replace(/ Inning \d$/, "")} ${last.r}/${last.w} (${last.o} ov)` : playing.status };
+  }
+  const recent = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
 
   return {
     date,
@@ -68,8 +87,13 @@ export async function todayFacts(): Promise<TodayFacts> {
     boardNow,
     numbers: posts.filter((p) => p.kind === "directory").length,
     dirham: m?.inr.AED ? rupees(m.inr.AED, true) : null,
+    dollar: m?.inr.USD ? rupees(m.inr.USD, true) : null,
     gold10: m?.gold24 ? rupees(m.gold24 * 10) : null,
-    holiday: bank ? { date: bank.date, name: bank.name } : null,
+    petrol: fuel?.prices.petrol ? rupees(fuel.prices.petrol, true) : null,
+    bankShut: bank ? { date: bank.date, name: bank.name, saturday: !!bank.saturday } : null,
+    holiday: holiday ? { date: holiday.date, name: holiday.name } : null,
+    deaths: newest.filter((p) => p.kind === "death" && (p.decided_at ?? "").slice(0, 10) >= recent),
+    transport: posts.filter((p) => p.kind === "directory" && p.field === "transport" && p.contact),
     cricket: match,
     news: newest.find((p) => p.kind === "news")?.title ?? null,
   };

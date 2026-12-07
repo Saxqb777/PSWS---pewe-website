@@ -22,6 +22,7 @@ export const POST_KINDS = {
   scheme: { en: "Scheme or scholarship", hi: "Sarkari yojana, scholarship", section: "help" },
   blood: { en: "Blood donor", hi: "Khoon dene ke liye taiyaar", section: "help" },
   tournament: { en: "Pewe tournament or match", hi: "Cricket, football, kabaddi", section: "announce" },
+  work: { en: "Village work needed", hi: "Marammat, road light, paani", section: "work" },
 } as const;
 export type PostKind = keyof typeof POST_KINDS;
 export const isPostKind = (k: unknown): k is PostKind => typeof k === "string" && k in POST_KINDS;
@@ -34,6 +35,7 @@ export const SECTIONS = {
   market: { en: "Buy, sell and needs", hi: "Khareed, bech, zaroorat" },
   directory: { en: "Numbers", hi: "Zaroori number" },
   help: { en: "Schemes and blood donors", hi: "Yojana aur blood donors" },
+  work: { en: "Village work", hi: "Gaon ka kaam" },
   year: { en: "This year in Pewe", hi: "Is saal" },
 } as const;
 export type Section = keyof typeof SECTIONS;
@@ -79,6 +81,18 @@ export const DEGREES = {
 } as const;
 export type Degree = keyof typeof DEGREES;
 
+/** What village work is needed: the committee sees it, and once checked it is on the board for all. */
+export const WORK_KINDS = {
+  light: "Road light",
+  water: "Water supply",
+  road: "Road",
+  drain: "Drain or gutter",
+  repair: "Something broken: repair",
+  cleaning: "Cleaning",
+  other: "Other",
+} as const;
+export type WorkKind = keyof typeof WORK_KINDS;
+
 /** Blood groups, for a donor on the board. */
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 
@@ -101,6 +115,7 @@ export const KIND_BOXES: Record<
   scheme: { title: "Which scheme or scholarship", titleHint: "Its name, and who can apply", date: "Last date to apply", field: "Where to apply", file: "The notice or the form" },
   blood: { title: "Donor's name", titleHint: "The person ready to give blood", field: "Blood group", fieldNeeded: true },
   tournament: { title: "Which tournament or match", titleHint: "Cricket, football, kabaddi; who is playing", date: "Date", dateNeeded: true, field: "Ground", file: "The poster" },
+  work: { title: "What needs doing", titleHint: "A broken road light near the school, a leaking water pipe…", field: "What kind of work", fieldNeeded: true, file: "A photo of it" },
 };
 
 /** How long a post stays up, in days after it goes up (or after its date): none stays for good. */
@@ -119,6 +134,7 @@ export const STAYS: Record<PostKind, { days: number; fromDate?: boolean } | null
   scheme: { days: 7, fromDate: true },
   blood: null,
   tournament: { days: 1, fromDate: true },
+  work: { days: 60 },
 };
 
 /** "2026-12-12" → "Sat 12 Dec 2026". */

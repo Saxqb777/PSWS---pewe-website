@@ -26,6 +26,8 @@ const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boole
     { href: "/erp/portal", label: "Members' portal", portal: true },
     { href: "/erp/requests", label: "Requests" },
     { href: "/erp/board", label: "Pewe board" },
+    { href: "/erp/message", label: "Website message" },
+    { href: "/erp/music", label: "Music list" },
     { href: "/erp/approvals", label: "Approvals" },
     { href: "/erp/reports", label: "Reports and Excel" },
     { href: "/erp/history", label: "Who changed what" },
