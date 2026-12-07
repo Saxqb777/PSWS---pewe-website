@@ -28,6 +28,15 @@ export function FacebookBox({ lang }: { lang: Lang }) {
   const t = FACEBOOK[lang];
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  // Facebook loads only when someone scrolls near the box: no data spent, and nothing from Facebook, for those who never do
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver((seen) => seen.some((x) => x.isIntersecting) && setNear(true), { rootMargin: "300px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -42,7 +51,7 @@ export function FacebookBox({ lang }: { lang: Lang }) {
     return () => ro.disconnect();
   }, []);
   const src =
-    width > 0
+    near && width > 0
       ? `https://www.facebook.com/plugins/page.php?${new URLSearchParams({
           href: FACEBOOK_URL,
           tabs: "timeline",
@@ -69,7 +78,6 @@ export function FacebookBox({ lang }: { lang: Lang }) {
           src={src}
           width={width}
           height={HEIGHT}
-          loading="lazy"
           allow="encrypted-media; picture-in-picture; web-share"
           className={fb.frame}
         />
