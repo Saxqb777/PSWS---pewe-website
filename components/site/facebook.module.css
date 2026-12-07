@@ -1,0 +1,138 @@
+/* "PSWS on Facebook" on the front page: our words and buttons beside Facebook's own page box */
+
+.grid {
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) 500px;
+    gap: 40px;
+    align-items: start;
+  }
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title svg {
+  flex: none;
+  padding: 5px;
+  color: #fff;
+  background: #1877f2;
+  border-radius: 50%;
+}
+
+.bio {
+  max-width: 54ch;
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.line {
+  max-width: 54ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+@media (min-width: 520px) {
+  .buttons {
+    grid-template-columns: max-content max-content;
+  }
+}
+
+.follow,
+.photos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 22px;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.follow {
+  color: #fff;
+  background: #1877f2;
+}
+
+.follow:hover {
+  background: #0f63d6;
+}
+
+.photos {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.photos:hover {
+  background: var(--paper-2);
+}
+
+/* the box: Facebook draws on top; our card is underneath, for when Facebook is blocked */
+.box {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 5px solid #1877f2;
+}
+
+.behind {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px 24px;
+  text-align: center;
+}
+
+.behind img {
+  border-radius: 50%;
+}
+
+.behind b {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.behind p {
+  max-width: 36ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.loading {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+}

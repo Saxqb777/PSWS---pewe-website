@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { isPublicLaunch } from "@/lib/preview";
 import { canSeePreview } from "@/lib/front-gate";
-import { SOCIETY } from "@/lib/site";
+import { FACEBOOK_URL, SOCIETY } from "@/lib/site";
 import { officeContacts } from "@/lib/erp/contacts";
 import { todayFacts, type TodayFacts } from "@/lib/erp/today";
 import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
@@ -28,6 +28,9 @@ import { InstallPewe, OfflineReady } from "@/components/site/offline-ready";
 import { fieldText } from "@/components/site/board-post";
 import pewe from "@/components/pewe/pewe.module.css";
 import h from "@/components/site/home.module.css";
+import fbs from "@/components/site/facebook.module.css";
+import { FacebookBox, FacebookIcon } from "@/components/site/facebook-box";
+import { FACEBOOK } from "@/lib/i18n/facebook";
 
 /** The sky as a small picture, beside the words. */
 const SKY_ICON: Record<Sky, string> = { clear: "☀️", partly: "⛅", cloudy: "☁️", mist: "🌫️", drizzle: "🌦️", rain: "🌧️", storm: "⛈️" };
@@ -289,6 +292,29 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <span className={h.workLine}>{t2.learnLine}</span>
               </a>
             </div>
+          </div>
+        </section>
+
+        <section id="facebook" className={f.transport.length ? h.part : `${h.part} ${h.alt}`}>
+          <div className={`${h.wrap} ${fbs.grid}`} {...say}>
+            <div>
+              <h2 className={`${h.title} ${fbs.title}`}>
+                <FacebookIcon size={34} />
+                {FACEBOOK[lang].title}
+              </h2>
+              {/* Facebook's box already shows the bio in English */}
+              {lang !== "en" && <p className={fbs.bio}>{FACEBOOK[lang].bio}</p>}
+              <p className={fbs.line}>{FACEBOOK[lang].line}</p>
+              <div className={fbs.buttons}>
+                <a className={fbs.follow} href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">
+                  <FacebookIcon /> {FACEBOOK[lang].follow} <span aria-hidden="true">↗</span>
+                </a>
+                <a className={fbs.photos} href={`${FACEBOOK_URL}/photos`} target="_blank" rel="noopener noreferrer">
+                  {FACEBOOK[lang].photos} <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+            <FacebookBox lang={lang} />
           </div>
         </section>
 
