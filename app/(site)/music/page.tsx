@@ -5,6 +5,7 @@ import { MUSIC } from "@/lib/i18n/media";
 import { musicList } from "@/lib/erp/music";
 import { PageTools } from "@/components/site/page-tools";
 import { MusicPlayer } from "@/components/site/music-player";
+import { RadioPlayer } from "@/components/site/radio-player";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -12,7 +13,7 @@ import m from "@/components/site/media.module.css";
 
 export const metadata: Metadata = {
   title: "Music",
-  description: "Driver and Jhankar songs, old Hindi songs and new Bollywood, to play on the Pewe website.",
+  description: "Live Akashvani radio, Driver and Jhankar songs, old Hindi songs and new Bollywood, to play on the Pewe website.",
 };
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ export default async function MusicPage({ searchParams }: { searchParams: Promis
         <h1 className={p.title}>
           {t.title} <em>{t.titleEm}</em>
         </h1>
+        <RadioPlayer lang={lang} t={t.radio} />
         <MusicPlayer songs={songs} t={t} />
         <p className={m.note}>{t.offline}</p>
       </div>

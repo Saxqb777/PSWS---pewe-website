@@ -1,0 +1,115 @@
+/* Today's news: two papers side by side, each under its own masthead */
+
+.box:hover {
+  background: var(--paper);
+}
+
+.head {
+  color: inherit;
+  text-decoration: none;
+}
+
+.papers {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+@media (min-width: 700px) {
+  .papers {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+}
+
+.paper {
+  min-width: 0;
+}
+
+/* a rule under each masthead, like the top of a newspaper */
+.masthead {
+  display: block;
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 3px double var(--ink);
+}
+
+.mastUrdu {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 30px;
+  line-height: 1.5;
+}
+
+.mastUrdu small {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.lines a {
+  display: block;
+  padding: 8px 0;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lines a:hover {
+  color: var(--laterite);
+}
+
+/* Urdu in Nastaliq needs room above and below the line */
+.urdu .lines a {
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 2.05;
+  padding: 4px 0;
+}
+
+.read {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 14px;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  text-decoration: none;
+}
+
+.all {
+  align-self: flex-start;
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--laterite);
+  text-decoration: none;
+}
+
+/* on a laptop the two papers take the whole row, so the boxes beside are not stretched */
+@media (min-width: 700px) {
+  .box.box {
+    grid-column: 1 / -1;
+  }
+}

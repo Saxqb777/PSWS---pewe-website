@@ -9,6 +9,7 @@ import { NUMBERS } from "@/lib/i18n/numbers";
 import type { Highlight } from "@/lib/erp/notices";
 import { NoticeBell, NoticeFlash } from "./notices";
 import n from "./nav.module.css";
+import { PlaceIcon, type IconName } from "./place-icon";
 import p from "./pages.module.css";
 
 /** The pages of the book, in order. The front page is the cover. */
@@ -107,7 +108,10 @@ function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; 
                   aria-current={pathname === x.href ? "page" : undefined}
                   onClick={onClose}
                 >
-                  <b>{x.name[lang]}</b>
+                  <b>
+                    <PlaceIcon name={k as IconName} size={18} />
+                    {x.name[lang]}
+                  </b>
                   {lang === "en" && x.line && <span>{x.line}</span>}
                 </a>
               );

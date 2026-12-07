@@ -29,9 +29,11 @@ export interface Home2Text {
   quranLine: string;
   music: string;
   musicLine: string;
+  radioLine: string;
   work: string;
   workLine: string;
   weather: string;
+  papers: { title: string; all: string; read: string };
   today: string;
   rain: string;
   sky: Record<Sky, string>;
@@ -69,9 +71,11 @@ export const HOME2: Record<Lang, Home2Text> = {
     quranLine: "Listen and read · works offline",
     music: "Music",
     musicLine: "Driver, Jhankar, Bollywood",
+    radioLine: "● Live radio: Akashvani Ratnagiri",
     work: "Village work needed?",
     workLine: "Road light, water, a repair: tell the committee",
     weather: "Weather in Pewe, Guhagar",
+    papers: { title: "Today's news", all: "All the papers", read: "Read today's paper" },
     today: "Today",
     rain: "Rain",
     sky: { clear: "Clear sky", partly: "Some clouds", cloudy: "Cloudy", mist: "Mist", drizzle: "Light rain", rain: "Rain", storm: "Thunderstorm" },
@@ -107,9 +111,11 @@ export const HOME2: Record<Lang, Home2Text> = {
     quranLine: "Suniye aur padhiye · bina internet bhi",
     music: "Gaane",
     musicLine: "Driver, Jhankar, Bollywood",
+    radioLine: "● Live radio: Akashvani Ratnagiri",
     work: "Gaon mein kaam chahiye?",
     workLine: "Road light, paani, marammat: committee ko bataiye",
     weather: "Pewe (Guhagar) ka mausam",
+    papers: { title: "Aaj ki khabrein", all: "Saare akhbaar", read: "Aaj ka akhbaar padhiye" },
     today: "Aaj",
     rain: "Baarish",
     sky: { clear: "Saaf aasmaan", partly: "Thode baadal", cloudy: "Baadal", mist: "Dhund", drizzle: "Halki baarish", rain: "Baarish", storm: "Toofaan" },
@@ -145,9 +151,11 @@ export const HOME2: Record<Lang, Home2Text> = {
     quranLine: "सुनिए और पढ़िए · बिना इंटरनेट भी",
     music: "गाने",
     musicLine: "ड्राइवर, झंकार, बॉलीवुड",
+    radioLine: "● लाइव रेडियो: आकाशवाणी रत्नागिरी",
     work: "गाँव में काम चाहिए?",
     workLine: "रोड लाइट, पानी, मरम्मत: कमेटी को बताइए",
     weather: "पेवे (गुहागर) का मौसम",
+    papers: { title: "आज की ख़बरें", all: "सारे अख़बार", read: "आज का अख़बार पढ़िए" },
     today: "आज",
     rain: "बारिश",
     sky: { clear: "साफ़ आसमान", partly: "थोड़े बादल", cloudy: "बादल", mist: "धुंध", drizzle: "हल्की बारिश", rain: "बारिश", storm: "तूफ़ान" },
@@ -183,9 +191,11 @@ export const HOME2: Record<Lang, Home2Text> = {
     quranLine: "ऐका आणि वाचा · इंटरनेटशिवायही",
     music: "गाणी",
     musicLine: "ड्रायव्हर, झंकार, बॉलीवुड",
+    radioLine: "● थेट रेडिओ: आकाशवाणी रत्नागिरी",
     work: "गावात काम हवे?",
     workLine: "रस्त्यावरील दिवा, पाणी, दुरुस्ती: समितीला सांगा",
     weather: "पेवे (गुहागर) हवामान",
+    papers: { title: "आजच्या बातम्या", all: "सर्व वृत्तपत्रे", read: "आजचे वृत्तपत्र वाचा" },
     today: "आज",
     rain: "पाऊस",
     sky: { clear: "निरभ्र आकाश", partly: "थोडे ढग", cloudy: "ढगाळ", mist: "धुके", drizzle: "रिमझिम", rain: "पाऊस", storm: "वादळ" },
@@ -221,9 +231,11 @@ export const HOME2: Record<Lang, Home2Text> = {
     quranLine: "سنیے اور پڑھیے · بغیر انٹرنیٹ بھی",
     music: "گانے",
     musicLine: "ڈرائیور، جھنکار، بالی وڈ",
+    radioLine: "● لائیو ریڈیو: آکاش وانی رتناگری",
     work: "گاؤں میں کام چاہیے؟",
     workLine: "روڈ لائٹ، پانی، مرمت: کمیٹی کو بتائیے",
     weather: "پیوے (گوہاگر) کا موسم",
+    papers: { title: "آج کی خبریں", all: "سارے اخبار", read: "آج کا اخبار پڑھیے" },
     today: "آج",
     rain: "بارش",
     sky: { clear: "صاف آسمان", partly: "کچھ بادل", cloudy: "بادل", mist: "دھند", drizzle: "ہلکی بارش", rain: "بارش", storm: "طوفان" },

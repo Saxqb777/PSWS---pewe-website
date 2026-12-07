@@ -1,0 +1,203 @@
+/* Live radio on the Music page: station buttons, the one playing lit up */
+
+.radio {
+  margin: 22px 0 30px;
+  padding: 18px 16px 16px;
+  color: var(--paper);
+  background: #1b2420;
+  border-top: 5px solid var(--laterite);
+}
+
+.head {
+  margin-bottom: 14px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+  background: #e5483b;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(229, 72, 59, 0.22);
+}
+
+.line {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: rgba(238, 241, 238, 0.78);
+}
+
+.stations {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 700px) {
+  .stations {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.station {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name act" "what act";
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px;
+  font: inherit;
+  text-align: start;
+  color: var(--paper);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+}
+
+.station:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.station:focus-visible {
+  outline: 3px solid var(--laterite);
+  outline-offset: 2px;
+}
+
+.on {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--paper);
+}
+
+.on:hover {
+  background: var(--paper);
+}
+
+.name {
+  grid-area: name;
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.what {
+  grid-area: what;
+  font-size: 13.5px;
+  opacity: 0.75;
+}
+
+.act {
+  grid-area: act;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.play {
+  padding: 7px 12px;
+  border: 1px solid currentColor;
+}
+
+.wait {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.live {
+  color: #c8372b;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.stop {
+  padding: 7px 10px;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* four bars that move while it plays */
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+}
+
+.bars i {
+  width: 3px;
+  height: 100%;
+  background: var(--laterite);
+  transform-origin: bottom;
+  animation: bar 0.9s ease-in-out infinite;
+}
+
+.bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.bars i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.bars i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+
+@keyframes bar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars i,
+  .live {
+    animation: none;
+  }
+}
+
+.problem {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border-left: 3px solid var(--laterite);
+}
+
+.problem a {
+  font-weight: 600;
+  color: var(--laterite);
+}
+
+.from {
+  margin: 12px 0 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: rgba(238, 241, 238, 0.6);
+}

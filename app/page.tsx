@@ -31,6 +31,14 @@ import h from "@/components/site/home.module.css";
 import fbs from "@/components/site/facebook.module.css";
 import { FacebookBox, FacebookIcon } from "@/components/site/facebook-box";
 import { FACEBOOK } from "@/lib/i18n/facebook";
+import { PapersBox } from "@/components/site/papers-box";
+import { HISTORY } from "@/lib/i18n/history";
+import { PlaceIcon, type IconName } from "@/components/site/place-icon";
+import { Noto_Nastaliq_Urdu, UnifrakturMaguntia } from "next/font/google";
+
+// the two papers' own feel: an old masthead for the Times of India, Nastaliq for Inquilab
+const toiFont = UnifrakturMaguntia({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
+const urduFont = Noto_Nastaliq_Urdu({ weight: ["400", "700"], subsets: ["arabic"], display: "swap", preload: false });
 
 /** The sky as a small picture, beside the words. */
 const SKY_ICON: Record<Sky, string> = { clear: "☀️", partly: "⛅", cloudy: "☁️", mist: "🌫️", drizzle: "🌦️", rain: "🌧️", storm: "⛈️" };
@@ -105,10 +113,13 @@ function Structured() {
 }
 
 /** One tile on the front page: what it is, the answer itself, a line under it, and where it leads. */
-function Tile({ href, label, value, sub, strong = false }: { href: string; label: string; value: string; sub?: string | null; strong?: boolean }) {
+function Tile({ href, icon, label, value, sub, strong = false }: { href: string; icon: IconName; label: string; value: string; sub?: string | null; strong?: boolean }) {
   return (
     <a className={`${h.tile} ${strong ? h.tileStrong : ""}`} href={href}>
-      <span className={h.tileLabel}>{label}</span>
+      <span className={h.tileLabel}>
+        <PlaceIcon name={icon} />
+        {label}
+      </span>
       <span className={h.tileValue}>{value}</span>
       {sub && <span className={h.tileSub}>{sub}</span>}
       <span className={h.tileGo} aria-hidden="true">
@@ -133,6 +144,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t2 = HOME2[lang];
   const kinds = BOARD_FORM[lang].kinds;
   const f = await todayFacts();
+  // the day in India, for the fact of the day
+  const dayNumber = Math.floor((Date.now() + 330 * 60000) / 86400000);
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const day = (iso: string) => dateIn(lang, iso, { year: false });
   const weekday = (iso: string) =>
@@ -170,13 +183,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </a>
             )}
             <div className={h.tiles} {...say}>
-              <Tile href="/namaz" label={t.tiles.namaz} value={`${f.namaz.name} ${f.namaz.at}`} />
-              <Tile href="/quran" label={t2.quran} value={t2.quranLine} />
-              <Tile href="/bus" label={t.tiles.bus} value={f.buses[0] ? bus(f.buses[0]) : "—"} sub={f.buses[1] ? bus(f.buses[1]) : null} />
-              <Tile href="/board" label={t.tiles.board} value={f.boardUp ? t.postsUp(f.boardUp) : t.noPosts} sub={f.boardNow[0]?.title} />
+              <Tile href="/namaz" icon="namaz" label={t.tiles.namaz} value={`${f.namaz.name} ${f.namaz.at}`} />
+              <Tile href="/quran" icon="quran" label={t2.quran} value={t2.quranLine} />
+              <Tile href="/bus" icon="bus" label={t.tiles.bus} value={f.buses[0] ? bus(f.buses[0]) : "—"} sub={f.buses[1] ? bus(f.buses[1]) : null} />
+              <Tile href="/board" icon="board" label={t.tiles.board} value={f.boardUp ? t.postsUp(f.boardUp) : t.noPosts} sub={f.boardNow[0]?.title} />
               {f.weather && (
                 <a className={`${h.tile} ${h.tileWide}`} href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">
-                  <span className={h.tileLabel}>{t2.weather}</span>
+                  <span className={h.tileLabel}>
+                  <PlaceIcon name="weather" />
+                  {t2.weather}
+                </span>
                   <span className={h.tileGo} aria-hidden="true">
                     ↗
                   </span>
@@ -208,7 +224,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </a>
               )}
               <a className={`${h.tile} ${h.tileWide}`} href="/calendar">
-                <span className={h.tileLabel}>{t2.holidays}</span>
+                <span className={h.tileLabel}>
+                  <PlaceIcon name="holidays" />
+                  {t2.holidays}
+                </span>
                 <span className={h.tileGo} aria-hidden="true">
                   →
                 </span>
@@ -236,17 +255,22 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   )}
                 </span>
               </a>
-              <Tile href="/numbers" label={t.tiles.numbers} value={t.callOrWa} sub={t.numbersLine} strong />
-              <Tile href="/news" label={t.tiles.news} value={f.news ?? t.newsNone} />
+              <PapersBox toi={f.papers.toi} inquilab={f.papers.inquilab} words={t2.papers} toiFont={toiFont.className} urduFont={urduFont.className} />
+              <Tile href="/numbers" icon="numbers" label={t.tiles.numbers} value={t.callOrWa} sub={t.numbersLine} strong />
+              <Tile href="/news" icon="news" label={t.tiles.news} value={f.news ?? t.newsNone} />
               <Tile
                 href="/cricket"
+                icon="cricket"
                 label={f.cricket?.score ? `${t.tiles.cricket} · ${t2.live}` : t.tiles.cricket}
                 value={f.cricket ? (f.cricket.score ?? f.cricket.teams) : t.cricketNone}
                 sub={f.guessOpen ? `🏆 ${t2.guess}` : f.cricket ? (f.cricket.score ? f.cricket.teams : f.cricket.today ? t.today : day(f.cricket.date)) : null}
               />
-              <Tile href="/music" label={t2.music} value={t2.musicLine} />
+              <Tile href="/music" icon="music" label={t2.music} value={t2.musicLine} sub={t2.radioLine} />
               <a className={h.rates} href="/rates">
-                <span className={h.tileLabel}>{t2.rates}</span>
+                <span className={h.tileLabel}>
+                  <PlaceIcon name="rates" />
+                  {t2.rates}
+                </span>
                 <span className={h.tileGo} aria-hidden="true">
                   →
                 </span>
@@ -290,18 +314,36 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </span>
               </a>
               <a className={`${h.tile} ${h.tileWide}`} href="/board/send?kind=work">
-                <span className={h.tileLabel}>{t2.work}</span>
+                <span className={h.tileLabel}>
+                  <PlaceIcon name="work" />
+                  {t2.work}
+                </span>
                 <span className={h.tileGo} aria-hidden="true">
                   →
                 </span>
                 <span className={h.workLine}>{t2.workLine}</span>
               </a>
               <a className={`${h.tile} ${h.tileWide}`} href="/learn">
-                <span className={h.tileLabel}>{t2.learn}</span>
+                <span className={h.tileLabel}>
+                  <PlaceIcon name="learn" />
+                  {t2.learn}
+                </span>
                 <span className={h.tileGo} aria-hidden="true">
                   →
                 </span>
                 <span className={h.workLine}>{t2.learnLine}</span>
+              </a>
+              {/* one fact from Pewe's history a day, leading to the History page */}
+              <a className={`${h.tile} ${h.tileWide} ${h.history}`} href="/history">
+                <span className={h.tileLabel}>
+                  <PlaceIcon name="history" />
+                  {HISTORY[lang].didYouKnow.label}
+                </span>
+                <span className={h.tileGo} aria-hidden="true">
+                  →
+                </span>
+                <span className={h.historyFact}>{HISTORY[lang].didYouKnow.facts[dayNumber % HISTORY[lang].didYouKnow.facts.length]}</span>
+                <span className={h.tileSub}>{PLACES_NAV.history.name[lang]}</span>
               </a>
             </div>
           </div>
@@ -418,7 +460,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               ))}
             </ul>
             <p className={h.links}>
-              {(["about", "works", "accounts", "members", "village"] as const).map((k) => (
+              {(["about", "history", "works", "accounts", "members", "village"] as const).map((k) => (
                 <a key={k} href={PLACES_NAV[k].href}>
                   {PLACES_NAV[k].name[lang]} →
                 </a>

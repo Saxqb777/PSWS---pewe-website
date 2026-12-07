@@ -500,3 +500,21 @@
     display: none;
   }
 }
+
+/* each menu tile: its small picture before the name */
+.tile b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tile b svg {
+  flex: none;
+  color: var(--laterite);
+}
+
+.tileOn b svg,
+.tileHelp b svg,
+.tileGive b svg {
+  color: inherit;
+}

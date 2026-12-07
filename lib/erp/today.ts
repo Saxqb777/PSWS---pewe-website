@@ -1,4 +1,5 @@
 import "server-only";
+import { inquilabHeadlines, toiHeadlines, type Headline } from "./papers";
 import { livePosts, type Post } from "./board";
 import { jamaatTimes } from "./jamaat";
 import { fuelPrices, market } from "./rates";
@@ -34,6 +35,8 @@ export interface TodayFacts {
   petrol: string | null;
   diesel: string | null;
   cng: string | null;
+  /** today's headlines: the Times of India and Inquilab */
+  papers: { toi: Headline[]; inquilab: Headline[] };
   lpg: string | null;
   /** the next day banks are shut (a 2nd or 4th Saturday counts), and the next public holiday */
   bankShut: { date: string; name: string; saturday: boolean } | null;
@@ -56,7 +59,7 @@ const soft = <T,>(p: Promise<T>, none: T) => p.catch(() => none);
 
 export async function todayFacts(): Promise<TodayFacts> {
   const date = todayInPewe();
-  const [posts, jamaat, m, day, fuel, live, weather, guessable] = await Promise.all([
+  const [posts, jamaat, m, day, fuel, live, weather, guessable, toi, inquilab] = await Promise.all([
     soft(livePosts(), [] as Post[]),
     soft(jamaatTimes(), undefined),
     soft(market(), null),
@@ -65,6 +68,8 @@ export async function todayFacts(): Promise<TodayFacts> {
     soft(liveCricket(), null),
     soft(peweWeather(), null),
     soft(pickMatches(), []),
+    soft(toiHeadlines(), [] as Headline[]),
+    soft(inquilabHeadlines(), [] as Headline[]),
   ]);
   const minute = minutesNowIST();
   const next = nextOfFive(namazTimes(), jamaat, minute);
@@ -114,6 +119,7 @@ export async function todayFacts(): Promise<TodayFacts> {
     holiday: holiday ? { date: holiday.date, name: holiday.name } : null,
     festival: nextFestival(date),
     weather,
+    papers: { toi, inquilab },
     guessOpen: guessable.some((x) => x.open),
     deaths: newest.filter((p) => p.kind === "death" && (p.decided_at ?? "").slice(0, 10) >= recent),
     transport: [

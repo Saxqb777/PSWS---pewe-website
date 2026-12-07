@@ -17,6 +17,7 @@ export interface MusicText {
   search: string;
   more: string;
   offline: string;
+  radio: { title: string; line: string; live: string; play: string; stop: string; wait: string; failed: string; computer: string; from: string };
   guide: Guide;
 }
 
@@ -34,6 +35,7 @@ export const MUSIC: Record<Lang, MusicText> = {
     search: "Search on YouTube",
     more: "Also on",
     offline: "Music needs the internet. Namaz times, the numbers and saved Quran surahs work without it.",
+    radio: { title: "Live radio", line: "Akashvani, live. Tap a station to listen; tap again to stop.", live: "Live", play: "Listen", stop: "Stop", wait: "Tuning in…", failed: "This station is not answering just now. Try again in a little while.", computer: "On a computer this station plays on Akashvani's own page:", from: "Live radio from Akashvani (Prasar Bharati)." },
     guide: {
       title: "How to use Music",
       steps: [
@@ -57,6 +59,7 @@ export const MUSIC: Record<Lang, MusicText> = {
     search: "YouTube par dhoondiye",
     more: "Yahan bhi",
     offline: "Gaanon ke liye internet chahiye. Namaz ka waqt, number aur save ki hui Quran surah bina internet ke chalti hain.",
+    radio: { title: "Live radio", line: "Akashvani, live. Station dabaiye aur suniye; dobara dabaiye to band.", live: "Live", play: "Suniye", stop: "Band", wait: "Lag raha hai…", failed: "Yeh station abhi nahin chal raha. Thodi der baad phir try kariye.", computer: "Computer par yeh station Akashvani ke page par chalta hai:", from: "Akashvani (Prasar Bharati) ka live radio." },
     guide: {
       title: "Gaane kaise sunein",
       steps: [
@@ -80,6 +83,7 @@ export const MUSIC: Record<Lang, MusicText> = {
     search: "यूट्यूब पर ढूँढिए",
     more: "यहाँ भी",
     offline: "गानों के लिए इंटरनेट चाहिए। नमाज़ का वक़्त, नंबर और सेव की हुई क़ुरआन सूरह बिना इंटरनेट के चलती हैं।",
+    radio: { title: "लाइव रेडियो", line: "आकाशवाणी, लाइव। स्टेशन दबाइए और सुनिए; दोबारा दबाने पर बंद।", live: "लाइव", play: "सुनिए", stop: "बंद", wait: "लग रहा है…", failed: "यह स्टेशन अभी नहीं चल रहा। थोड़ी देर बाद फिर कोशिश कीजिए।", computer: "कंप्यूटर पर यह स्टेशन आकाशवाणी के पेज पर चलता है:", from: "आकाशवाणी (प्रसार भारती) का लाइव रेडियो।" },
     guide: {
       title: "गाने कैसे सुनें",
       steps: [
@@ -103,6 +107,7 @@ export const MUSIC: Record<Lang, MusicText> = {
     search: "यूट्यूबवर शोधा",
     more: "इथेही",
     offline: "गाण्यांसाठी इंटरनेट लागते. नमाजच्या वेळा, नंबर आणि सेव्ह केलेल्या कुरआन सूरा इंटरनेटशिवाय चालतात.",
+    radio: { title: "थेट रेडिओ", line: "आकाशवाणी, थेट. केंद्र दाबा आणि ऐका; पुन्हा दाबल्यावर बंद.", live: "थेट", play: "ऐका", stop: "बंद", wait: "लागत आहे…", failed: "हे केंद्र आत्ता चालत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.", computer: "संगणकावर हे केंद्र आकाशवाणीच्या पानावर चालते:", from: "आकाशवाणी (प्रसार भारती) चे थेट रेडिओ." },
     guide: {
       title: "गाणी कशी ऐकावी",
       steps: [
@@ -126,6 +131,7 @@ export const MUSIC: Record<Lang, MusicText> = {
     search: "یوٹیوب پر ڈھونڈیے",
     more: "یہاں بھی",
     offline: "گانوں کے لیے انٹرنیٹ چاہیے۔ نماز کے اوقات، نمبر اور محفوظ کی ہوئی قرآن سورتیں بغیر انٹرنیٹ کے چلتی ہیں۔",
+    radio: { title: "لائیو ریڈیو", line: "آکاش وانی، لائیو۔ اسٹیشن دبائیے اور سنیے؛ دوبارہ دبانے پر بند۔", live: "لائیو", play: "سنیے", stop: "بند", wait: "لگ رہا ہے…", failed: "یہ اسٹیشن ابھی نہیں چل رہا۔ تھوڑی دیر بعد پھر کوشش کیجیے۔", computer: "کمپیوٹر پر یہ اسٹیشن آکاش وانی کے صفحے پر چلتا ہے:", from: "آکاش وانی (پرسار بھارتی) کا لائیو ریڈیو۔" },
     guide: {
       title: "گانے کیسے سنیں",
       steps: [
