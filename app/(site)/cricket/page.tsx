@@ -65,10 +65,12 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
                   <ul className={r.liveList}>
                     {live.matches.slice(0, 6).map((x) => (
                       <li key={x.id} className={x.india ? r.liveIndia : ""}>
-                        <b>{x.name}</b>
+                        <b>{x.name.split(",")[0]}</b>
+                        <span className={r.liveStatus}>{x.name.split(",").slice(1).join(",").trim()}</span>
                         {x.scores.map((sc) => (
                           <span key={sc.inning} className={r.liveScore}>
-                            {sc.inning.replace(/ Inning 1$/, "").replace(/ Inning 2$/, " (2nd)")}: <b>{sc.r}/{sc.w}</b> ({sc.o} ov)
+                            {sc.team}
+                            {sc.n === 2 ? " (2nd)" : ""}: <b>{sc.r}/{sc.w}</b> ({sc.o} ov)
                           </span>
                         ))}
                         {x.status && <span className={r.liveStatus}>{x.status}</span>}

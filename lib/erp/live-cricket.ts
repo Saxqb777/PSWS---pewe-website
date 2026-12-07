@@ -12,6 +12,10 @@ import "server-only";
 
 export interface LiveInnings {
   inning: string;
+  /** the batting side, by its proper name (the feed can say "kuwait" or "Kuwait,Jersey") */
+  team: string;
+  /** 1 or 2: a Test's second innings */
+  n: number;
   r: number;
   w: number;
   o: number;
@@ -25,6 +29,8 @@ export interface LiveMatch {
   venue: string;
   scores: LiveInnings[];
   india: boolean;
+  /** 0 India, 1 India A, 2 India Women, 3 the rest */
+  rank: number;
 }
 
 export interface LiveCricket {
@@ -33,6 +39,41 @@ export interface LiveCricket {
 }
 
 const OVER = /\b(won|drawn|draw|tied|abandoned|no result|match ended)\b/i;
+
+/**
+ * Countries that play international cricket (the ICC's full and associate
+ * members who play), so the box shows only international matches: no
+ * leagues, no softball, no "A" sides or Lions.
+ */
+const COUNTRIES = new Set(
+  [
+    "India", "Pakistan", "Australia", "England", "South Africa", "New Zealand", "Sri Lanka", "Bangladesh", "Afghanistan",
+    "West Indies", "Zimbabwe", "Ireland", "Scotland", "Netherlands", "Nepal", "Oman", "United Arab Emirates", "UAE",
+    "United States of America", "USA", "Namibia", "Canada", "Kuwait", "Jersey", "Italy", "Uganda", "Bahrain", "Maldives",
+    "Thailand", "Bhutan", "Hong Kong", "Kenya", "Papua New Guinea", "Qatar", "Saudi Arabia", "Singapore", "Malaysia",
+    "Germany", "Denmark", "Tanzania", "Rwanda", "Nigeria", "Japan", "Vanuatu", "Fiji", "Samoa", "Cayman Islands",
+    "Bermuda", "Argentina", "Austria", "Belgium", "France", "Spain", "Sweden", "Norway", "Finland", "Guernsey",
+    "Isle of Man", "Cyprus", "Gibraltar", "Iran", "China", "Cambodia", "Indonesia", "Philippines", "Myanmar", "Mongolia",
+  ].map((c) => c.toLowerCase()),
+);
+const country = (team: string) => COUNTRIES.has(team.toLowerCase().replace(/\s+women$/, "").trim());
+
+/** Which side batted in each innings, by its proper name: the feed writes "kuwait Inning 1", or "Kuwait,Jersey Inning 1" for the side batting second. */
+function sides(raw: Record<string, unknown>[], teams: string[]): LiveInnings[] {
+  const proper = (x: string) => teams.find((t) => t.toLowerCase() === x.trim().toLowerCase()) ?? x.trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  const out: LiveInnings[] = [];
+  for (const s of raw) {
+    const inning = String(s.inning ?? "");
+    if (!inning) continue;
+    const m = inning.match(/^(.*?)\s+Inning\s+(\d)$/i);
+    const names = (m ? m[1] : inning).split(",").map(proper).filter(Boolean);
+    // two names: the one that has not just batted is batting now
+    const prev = out[out.length - 1]?.team;
+    const team = names.length > 1 ? (names.find((x) => x !== prev) ?? names[0]) : (names[0] ?? inning);
+    out.push({ inning, team, n: m ? Number(m[2]) : 1, r: Number(s.r ?? 0), w: Number(s.w ?? 0), o: Number(s.o ?? 0) });
+  }
+  return out;
+}
 
 export const liveCricketOn = () => !!process.env.CRICKETDATA_API_KEY;
 
@@ -49,17 +90,16 @@ export async function liveCricket(): Promise<LiveCricket | null> {
     const matches: LiveMatch[] = [];
     for (const raw of j.data) {
       const m = raw as Record<string, unknown>;
-      const scores = Array.isArray(m.score)
-        ? (m.score as Record<string, unknown>[])
-            .map((s) => ({ inning: String(s.inning ?? ""), r: Number(s.r ?? 0), w: Number(s.w ?? 0), o: Number(s.o ?? 0) }))
-            .filter((s) => s.inning)
-        : [];
+      const teams = Array.isArray(m.teams) ? (m.teams as unknown[]).map(String) : [];
+      // international matches only (both sides countries), and India A's
+      const indiaA = teams.some((t) => /^India A$/i.test(t));
+      if (teams.length !== 2 || !(teams.every(country) || indiaA)) continue;
+      const scores = Array.isArray(m.score) ? sides(m.score as Record<string, unknown>[], teams) : [];
       const status = String(m.status ?? "");
       const started = m.matchStarted === undefined ? scores.length > 0 : !!m.matchStarted;
       const ended = m.matchEnded === undefined ? OVER.test(status) : !!m.matchEnded;
       if (!started || ended) continue;
       const name = String(m.name ?? "");
-      const teams = Array.isArray(m.teams) ? (m.teams as unknown[]).map(String) : [];
       matches.push({
         id: String(m.id ?? name),
         name,
@@ -67,11 +107,12 @@ export async function liveCricket(): Promise<LiveCricket | null> {
         status,
         venue: String(m.venue ?? ""),
         scores,
-        india: teams.some((t) => /^India( Women)?$/i.test(t)) || /\bIndia\b/.test(name),
+        india: teams.some((t) => /^India( A)?( Women)?$/i.test(t)),
+        rank: teams.some((t) => /^India$/i.test(t)) ? 0 : indiaA ? 1 : teams.some((t) => /^India Women$/i.test(t)) ? 2 : 3,
       });
     }
-    // India's first, then the rest as the feed gives them
-    matches.sort((a, b) => Number(b.india) - Number(a.india));
+    // India first, then India A, then India Women, then the other international matches as the feed gives them
+    matches.sort((a, b) => a.rank - b.rank);
     return { matches, refreshMinutes: Math.round(seconds / 60) };
   } catch {
     return null;

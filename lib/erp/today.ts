@@ -73,10 +73,11 @@ export async function todayFacts(): Promise<TodayFacts> {
   }
 
   // India playing right now: the score itself
+  // India's own first, else India A, else India Women (the list is in that order)
   const playing = live?.matches.find((x) => x.india);
   if (playing) {
     const last = playing.scores[playing.scores.length - 1];
-    match = { teams: playing.name.split(",")[0], date, today: true, score: last ? `${last.inning.replace(/ Inning \d$/, "")} ${last.r}/${last.w} (${last.o} ov)` : playing.status };
+    match = { teams: playing.name.split(",")[0], date, today: true, score: last ? `${last.team} ${last.r}/${last.w} (${last.o} ov)` : playing.status };
   }
   const recent = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
 
