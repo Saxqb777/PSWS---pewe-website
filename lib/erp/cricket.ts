@@ -44,7 +44,7 @@ export async function cricket(): Promise<CricketDay | null> {
 
 /** Ask Claude, with web search, for today's matches and India's next one; saves them. */
 export async function checkCricketWithAI(u: User | null): Promise<{ ok: true; day: CricketDay } | { ok: false; why: string }> {
-  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, why: "The AI key is not set." };
+  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, why: "The cricket check is not set up yet." };
   const client = new Anthropic({ timeout: 240_000, maxRetries: 1 });
   try {
     const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -63,7 +63,7 @@ export async function checkCricketWithAI(u: User | null): Promise<{ ok: true; da
       if (res.stop_reason !== "pause_turn") break;
       messages.push({ role: "assistant", content: res.content });
     }
-    if (!res || res.stop_reason === "refusal" || !res.parsed_output) return { ok: false, why: "The AI could not answer this time." };
+    if (!res || res.stop_reason === "refusal" || !res.parsed_output) return { ok: false, why: "The check found no answer this time. Try again later." };
     const d = res.parsed_output;
     const day: CricketDay = {
       date: today,
@@ -75,11 +75,11 @@ export async function checkCricketWithAI(u: User | null): Promise<{ ok: true; da
     await db()`
       INSERT INTO erp_setting (key, value, updated_at, updated_by) VALUES ('cricket_day', ${JSON.stringify(day)}, now(), ${u?.id ?? null})
       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`;
-    if (u) await logChange(u.id, "changed", "rates", null, "Checked today's cricket with the AI");
+    if (u) await logChange(u.id, "changed", "rates", null, "Checked today's cricket");
     return { ok: true, day };
   } catch (e) {
     if (e instanceof Anthropic.APIError) console.error("cricket check", e.status, e.message);
     else console.error("cricket check", e);
-    return { ok: false, why: "The AI could not be reached. Try again later." };
+    return { ok: false, why: "The check could not be done just now. Try again later." };
   }
 }

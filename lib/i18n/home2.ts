@@ -10,6 +10,8 @@ export interface Home2Text {
   gold: string;
   petrol: string;
   diesel: string;
+  cng: string;
+  lpg: string;
   soon: string;
   holidays: string;
   bankShut: string;
@@ -48,6 +50,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     gold: "Gold 24K, 10 g",
     petrol: "Petrol, 1 litre",
     diesel: "Diesel, 1 litre",
+    cng: "CNG, 1 kg",
+    lpg: "LPG cylinder, home",
     soon: "Coming soon",
     holidays: "Holidays",
     bankShut: "Banks shut",
@@ -84,6 +88,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     gold: "Sona 24K, 10 g",
     petrol: "Petrol, 1 litre",
     diesel: "Diesel, 1 litre",
+    cng: "CNG, 1 kg",
+    lpg: "LPG cylinder, ghar ka",
     soon: "Jald aayega",
     holidays: "Chhuttiyan",
     bankShut: "Bank band",
@@ -120,6 +126,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     gold: "सोना 24K, 10 ग्राम",
     petrol: "पेट्रोल, 1 लीटर",
     diesel: "डीज़ल, 1 लीटर",
+    cng: "CNG, 1 किलो",
+    lpg: "LPG सिलेंडर, घरेलू",
     soon: "जल्द आएगा",
     holidays: "छुट्टियाँ",
     bankShut: "बैंक बंद",
@@ -156,6 +164,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     gold: "सोने 24K, 10 ग्रॅम",
     petrol: "पेट्रोल, 1 लिटर",
     diesel: "डिझेल, 1 लिटर",
+    cng: "CNG, 1 किलो",
+    lpg: "LPG सिलिंडर, घरगुती",
     soon: "लवकरच",
     holidays: "सुट्ट्या",
     bankShut: "बँका बंद",
@@ -192,6 +202,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     gold: "سونا 24K، 10 گرام",
     petrol: "پیٹرول، 1 لیٹر",
     diesel: "ڈیزل، 1 لیٹر",
+    cng: "CNG، 1 کلو",
+    lpg: "LPG سلنڈر، گھریلو",
     soon: "جلد آئے گا",
     holidays: "چھٹیاں",
     bankShut: "بینک بند",

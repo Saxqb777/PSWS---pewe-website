@@ -293,29 +293,7 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
             <p className={r.note}>{fresh ? "No international match is being played today." : "Today's matches are checked each morning. Please look again a little later."}</p>
           )}
           <p className={r.note}>
-            Checked each morning by the AI from cricket websites
-            {day?.sources.length ? (
-              <>
-                {" "}
-                (
-                {day.sources.slice(0, 3).map((s, i) => (
-                  <span key={s.url}>
-                    {i > 0 && ", "}
-                    <a href={s.url} target="_blank" rel="noopener noreferrer">
-                      {(() => {
-                        try {
-                          return new URL(s.url).hostname.replace(/^www\./, "");
-                        } catch {
-                          return "source";
-                        }
-                      })()}
-                    </a>
-                  </span>
-                ))}
-                )
-              </>
-            ) : null}
-            . Times are Indian time. {live ? "Ball by ball on" : "For live scores, open"}{" "}
+            Checked each morning. Times are Indian time. {live ? "Ball by ball on" : "For live scores, open"}{" "}
             <a href={ESPN} target="_blank" rel="noopener noreferrer">
               ESPNcricinfo ↗
             </a>

@@ -19,7 +19,7 @@ export default async function OfficeRatesPage() {
     <>
       <PageHead
         title="Rates"
-        sub="Money and gold rates update by themselves each day. Fuel prices are checked by the AI on the 2nd of every month, and cricket every morning. You can correct any fuel price here."
+        sub="Money and gold rates update by themselves each day. Fuel prices are checked by themselves on the 2nd of every month, and cricket every morning. You can correct any fuel price here."
       />
       <section className={styles.card}>
         <h2 className={styles.h2} style={{ marginTop: 0 }}>
@@ -28,10 +28,10 @@ export default async function OfficeRatesPage() {
         {fuel ? (
           <>
             <p className={styles.muted} style={{ marginTop: 0 }}>
-              For {fuel.place}, checked {fuel.checked_on} {fuel.by === "ai" ? "by the AI" : "by the office"}
+              For {fuel.place}, checked {fuel.checked_on} {fuel.by === "ai" ? "by itself" : "by the office"}
               {fuel.as_of ? `; the newest price found was from ${fuel.as_of}` : ""}.
             </p>
-            {fuel.note && <p className={`${styles.banner} ${styles.note}`}>AI&rsquo;s note: {fuel.note}</p>}
+            {fuel.note && <p className={`${styles.banner} ${styles.note}`}>Note from the check: {fuel.note}</p>}
             <ul>
               {FUELS.map((f) => (
                 <li key={f.key}>
@@ -54,10 +54,10 @@ export default async function OfficeRatesPage() {
             )}
           </>
         ) : (
-          <p>No fuel prices yet. Ask the AI now, or type them below.</p>
+          <p>No fuel prices yet. Check now, or type them below.</p>
         )}
         <ErpForm action={checkNowAction} className={styles.form}>
-          <Submit busy="The AI is searching… (up to a minute)">Ask the AI to check now</Submit>
+          <Submit busy="Searching… (up to a minute)">Check now</Submit>
         </ErpForm>
       </section>
 
@@ -83,11 +83,11 @@ export default async function OfficeRatesPage() {
           Cricket
         </h2>
         <p className={styles.muted} style={{ marginTop: 0 }}>
-          Checked by the AI each morning at about 9 am.
+          Checked by itself each morning at about 9 am.
           {day ? ` Last checked ${new Date(day.checked_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}: ${day.today.length} match${day.today.length === 1 ? "" : "es"} that day.` : " Not checked yet."}
         </p>
         <ErpForm action={checkCricketNowAction} className={styles.form}>
-          <Submit busy="The AI is searching… (up to a minute)">Check cricket now</Submit>
+          <Submit busy="Searching… (up to a minute)">Check cricket now</Submit>
         </ErpForm>
       </section>
 

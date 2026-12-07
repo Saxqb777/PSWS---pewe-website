@@ -209,3 +209,71 @@
     animation: none;
   }
 }
+
+/* fuel and gas: Guhagar side and Mumbai side by side */
+.fuelTable {
+  max-width: 720px;
+}
+
+.fuelHead,
+.fuelRow,
+.fuelRowOne {
+  display: grid;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fuelHead,
+.fuelRow {
+  grid-template-columns: minmax(0, 1fr) minmax(92px, auto) minmax(92px, auto);
+}
+
+.fuelRowOne {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.fuelHead {
+  padding-top: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.fuelHead span,
+.fuelRow b,
+.fuelRowOne b {
+  text-align: end;
+}
+
+.fuelRow > span,
+.fuelRowOne > span {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.fuelRow small,
+.fuelRowOne small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.fuelRow b,
+.fuelRowOne b {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+  .fuelRow b {
+    font-size: 17px;
+  }
+}

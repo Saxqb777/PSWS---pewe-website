@@ -222,48 +222,30 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
 
       <section id="fuel" className={pewe.section}>
         <div {...say}>
-          <h2 className={pewe.sectionTitle}>{t.fuel(fuel?.place ?? "Maharashtra")}</h2>
+          <h2 className={pewe.sectionTitle}>{fuel?.mumbai ? t.fuelBoth : t.fuel(fuel?.place ?? "Maharashtra")}</h2>
           {fuel ? (
             <>
-              <ul className={r.rows} style={{ maxWidth: 640, marginTop: 22 }}>
-                {FUELS.filter((f) => fuel.prices[f.key] != null).map((f) => (
-                  <li key={f.key} className={r.row}>
-                    <span>{f.name}</span>
-                    <span className={r.price}>
-                      {rupees(fuel.prices[f.key]!, true)}
-                      <span className={r.sub}>a {f.unit}</span>
+              {/* Guhagar side and Mumbai, side by side; Mumbai once a check has found it */}
+              <div className={r.fuelTable} style={{ marginTop: 22 }}>
+                {fuel.mumbai && (
+                  <div className={r.fuelHead}>
+                    <span />
+                    <span>{t.nearUs}</span>
+                    <span>{t.mumbai}</span>
+                  </div>
+                )}
+                {FUELS.filter((f) => fuel.prices[f.key] != null || fuel.mumbai?.[f.key] != null).map((f) => (
+                  <div key={f.key} className={fuel.mumbai ? r.fuelRow : r.fuelRowOne}>
+                    <span>
+                      {f.name}
+                      <small>a {f.unit}</small>
                     </span>
-                  </li>
+                    <b>{fuel.prices[f.key] != null ? rupees(fuel.prices[f.key]!, true) : "—"}</b>
+                    {fuel.mumbai && <b>{fuel.mumbai[f.key] != null ? rupees(fuel.mumbai[f.key]!, true) : "—"}</b>}
+                  </div>
                 ))}
-              </ul>
-              <p className={r.note}>
-                Checked {day(fuel.checked_on)}
-                {fuel.by === "ai" ? " by AI from fuel price websites, once a month" : " by the office"}
-                {fuel.as_of ? `; the newest price found was from ${day(fuel.as_of)}` : ""}.
-                {fuel.sources.length > 0 && (
-                  <>
-                    {" "}
-                    From:{" "}
-                    {fuel.sources.slice(0, 3).map((s, i) => (
-                      <span key={s.url}>
-                        {i > 0 && " · "}
-                        <a href={s.url} target="_blank" rel="noopener noreferrer">
-                          {(() => {
-                            try {
-                              return new URL(s.url).hostname.replace(/^www\./, "");
-                            } catch {
-                              return "source";
-                            }
-                          })()}{" "}
-                          ↗
-                        </a>
-                      </span>
-                    ))}
-                    .
-                  </>
-                )}{" "}
-                The price at the pump is final. LPG prices change on the 1st of each month.
-              </p>
+              </div>
+              <p className={r.note}>{t.fuelSeen(day(fuel.checked_on))}</p>
             </>
           ) : (
             <p className={r.note}>{t.fuelWait}</p>

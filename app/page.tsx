@@ -275,6 +275,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     <small>{t2.diesel}</small>
                     <b>{f.diesel ?? t2.soon}</b>
                   </span>
+                  {f.cng && (
+                    <span>
+                      <small>{t2.cng}</small>
+                      <b>{f.cng}</b>
+                    </span>
+                  )}
+                  {f.lpg && (
+                    <span>
+                      <small>{t2.lpg}</small>
+                      <b>{f.lpg}</b>
+                    </span>
+                  )}
                 </span>
               </a>
               <a className={`${h.tile} ${h.tileWide}`} href="/board/send?kind=work">

@@ -45,7 +45,10 @@ export interface RatesText {
   dubai: string;
   goldNote: string;
   fuel: (place: string) => string;
-  fuelNote: string;
+  fuelSeen: (d: string) => string;
+  nearUs: string;
+  mumbai: string;
+  fuelBoth: string;
   fuelWait: string;
   guide: Guide;
 }
@@ -94,7 +97,10 @@ export const RATES: Record<Lang, RatesText> = {
     dubai: "Dubai and India · 24 carat, 10 grams",
     goldNote: "Approximate, from today's world gold price, checked each month against the IBJA rate. GST (3%) and making charges are extra. Bringing gold into India has customs limits and duty.",
     fuel: (p) => `Fuel prices in ${p}`,
-    fuelNote: "Checked once a month by AI from fuel price websites. The price at the pump is final. LPG prices change on the 1st of each month.",
+    fuelSeen: (d) => `Checked ${d}. The price at the pump is final.`,
+    nearUs: "Guhagar side",
+    mumbai: "Mumbai",
+    fuelBoth: "Fuel and gas prices",
     fuelWait: "Fuel prices are checked on the 2nd of each month. The first check is on its way.",
     guide: {
       title: "How to use Rates",
@@ -150,7 +156,10 @@ export const RATES: Record<Lang, RatesText> = {
     dubai: "Dubai aur India · 24 carat, 10 gram",
     goldNote: "Andaaza, aaj ke duniya ke sone ke bhaav se, har mahine IBJA se milaya. GST (3%) aur making charge alag. India mein sona laane par customs ki had aur duty hai.",
     fuel: (p) => `${p} mein petrol-diesel ka bhaav`,
-    fuelNote: "Mahine mein ek baar AI websites se dekhta hai. Pump ka bhaav hi pakka hai. LPG ka bhaav har mahine ki 1 tareekh ko badalta hai.",
+    fuelSeen: (d) => `${d} ko dekha. Pump ka bhaav hi pakka hai.`,
+    nearUs: "Guhagar taraf",
+    mumbai: "Mumbai",
+    fuelBoth: "Petrol, diesel aur gas ka bhaav",
     fuelWait: "Petrol-diesel ka bhaav har mahine ki 2 tareekh ko dekha jaata hai. Pehli baar jald aayega.",
     guide: {
       title: "Bhaav kaise dekhein",
@@ -206,7 +215,10 @@ export const RATES: Record<Lang, RatesText> = {
     dubai: "दुबई और भारत · 24 कैरेट, 10 ग्राम",
     goldNote: "अंदाज़ा, आज के दुनिया के सोने के भाव से, हर महीने IBJA से मिलाया। GST (3%) और मेकिंग चार्ज अलग। भारत में सोना लाने पर कस्टम की सीमा और ड्यूटी है।",
     fuel: (p) => `${p} में ईंधन के भाव`,
-    fuelNote: "महीने में एक बार AI वेबसाइटों से देखता है। पंप का भाव ही पक्का है। LPG का भाव हर महीने की 1 तारीख़ को बदलता है।",
+    fuelSeen: (d) => `${d} को देखा। पंप का भाव ही पक्का है।`,
+    nearUs: "गुहागर की ओर",
+    mumbai: "मुंबई",
+    fuelBoth: "पेट्रोल, डीज़ल और गैस के भाव",
     fuelWait: "ईंधन के भाव हर महीने की 2 तारीख़ को देखे जाते हैं। पहली बार जल्द आएगा।",
     guide: {
       title: "भाव कैसे देखें",
@@ -262,7 +274,10 @@ export const RATES: Record<Lang, RatesText> = {
     dubai: "दुबई आणि भारत · 24 कॅरेट, 10 ग्रॅम",
     goldNote: "अंदाजे, आजच्या जागतिक सोन्याच्या भावावरून, दर महिन्याला IBJA शी जुळवलेले. GST (3%) आणि घडणावळ वेगळी. भारतात सोने आणताना सीमाशुल्काच्या मर्यादा आणि शुल्क आहे.",
     fuel: (p) => `${p} मधील इंधनाचे भाव`,
-    fuelNote: "महिन्यातून एकदा AI संकेतस्थळांवरून पाहतो. पंपावरचा भावच अंतिम. LPG चा भाव दर महिन्याच्या 1 तारखेला बदलतो.",
+    fuelSeen: (d) => `${d} रोजी पाहिले. पंपावरचा भावच अंतिम.`,
+    nearUs: "गुहागर भाग",
+    mumbai: "मुंबई",
+    fuelBoth: "पेट्रोल, डिझेल व गॅसचे भाव",
     fuelWait: "इंधनाचे भाव दर महिन्याच्या 2 तारखेला पाहिले जातात. पहिली तपासणी लवकरच.",
     guide: {
       title: "भाव कसे पाहावे",
@@ -318,7 +333,10 @@ export const RATES: Record<Lang, RatesText> = {
     dubai: "دبئی اور بھارت · 24 قیراط، 10 گرام",
     goldNote: "اندازہ، آج کے عالمی سونے کے بھاؤ سے، ہر مہینے IBJA سے ملایا۔ GST (3%) اور میکنگ چارج الگ۔ بھارت میں سونا لانے پر کسٹم کی حد اور ڈیوٹی ہے۔",
     fuel: (p) => `${p} میں ایندھن کے بھاؤ`,
-    fuelNote: "مہینے میں ایک بار AI ویب سائٹوں سے دیکھتا ہے۔ پمپ کا بھاؤ ہی پکا ہے۔ LPG کا بھاؤ ہر مہینے کی 1 تاریخ کو بدلتا ہے۔",
+    fuelSeen: (d) => `${d} کو دیکھا۔ پمپ کا بھاؤ ہی پکا ہے۔`,
+    nearUs: "گوہاگر کی طرف",
+    mumbai: "ممبئی",
+    fuelBoth: "پیٹرول، ڈیزل اور گیس کے بھاؤ",
     fuelWait: "ایندھن کے بھاؤ ہر مہینے کی 2 تاریخ کو دیکھے جاتے ہیں۔ پہلی بار جلد آئے گا۔",
     guide: {
       title: "بھاؤ کیسے دیکھیں",

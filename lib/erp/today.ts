@@ -33,6 +33,8 @@ export interface TodayFacts {
   gold10: string | null;
   petrol: string | null;
   diesel: string | null;
+  cng: string | null;
+  lpg: string | null;
   /** the next day banks are shut (a 2nd or 4th Saturday counts), and the next public holiday */
   bankShut: { date: string; name: string; saturday: boolean } | null;
   holiday: { date: string; name: string } | null;
@@ -106,6 +108,8 @@ export async function todayFacts(): Promise<TodayFacts> {
     gold10: m?.gold24 ? rupees(m.gold24 * 10) : null,
     petrol: fuel?.prices.petrol ? rupees(fuel.prices.petrol, true) : null,
     diesel: fuel?.prices.diesel ? rupees(fuel.prices.diesel, true) : null,
+    cng: fuel?.prices.cng ? rupees(fuel.prices.cng, true) : null,
+    lpg: fuel?.prices.lpg_domestic ? rupees(fuel.prices.lpg_domestic, true) : null,
     bankShut: bank ? { date: bank.date, name: bank.name, saturday: !!bank.saturday } : null,
     holiday: holiday ? { date: holiday.date, name: holiday.name } : null,
     festival: nextFestival(date),

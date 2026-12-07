@@ -56,6 +56,8 @@ export const FUEL_RANGE: Record<FuelKey, [number, number]> = {
 
 export interface FuelPrices {
   prices: Partial<Record<FuelKey, number>>;
+  /** the same prices in Mumbai, for families there and to compare */
+  mumbai?: Partial<Record<FuelKey, number>>;
   /** where the prices are for: Ratnagiri, or Mumbai when Ratnagiri's were not found */
   place: string;
   /** the day the prices were checked, YYYY-MM-DD */
