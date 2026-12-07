@@ -9,6 +9,7 @@ export interface MarketText {
   kg: string;
   dozen: string;
   seen: (d: string) => string;
+  vegSeen: (d: string) => string;
   wait: string;
   names: Record<MarketId, string>;
 }
@@ -20,7 +21,8 @@ export const MARKET: Record<Lang, MarketText> = {
     groups: { veg: "Vegetables", fish: "Fish", meat: "Chicken, mutton and eggs" },
     kg: "a kg",
     dozen: "a dozen",
-    seen: (d) => `Checked ${d}. Checked again every week.`,
+    seen: (d) => `Fish, chicken, mutton and eggs: checked ${d}, again every week.`,
+    vegSeen: (d) => `Vegetables: shop prices for ${d}, updated daily, from`,
     wait: "Being checked now. The first rates show here soon.",
     names: {
       onion: "Onion",
@@ -48,7 +50,8 @@ export const MARKET: Record<Lang, MarketText> = {
     groups: { veg: "Sabzi", fish: "Machhli", meat: "Chicken, mutton aur ande" },
     kg: "ek kilo",
     dozen: "ek darjan",
-    seen: (d) => `${d} ko dekha gaya. Har hafte phir dekha jaata hai.`,
+    seen: (d) => `Machhli, chicken, mutton aur ande: ${d} ko dekha, har hafte phir.`,
+    vegSeen: (d) => `Sabzi: ${d} ke dukaan ke bhaav, roz naye, yahan se:`,
     wait: "Abhi dekha ja raha hai. Pehle bhaav jald yahan dikhenge.",
     names: {
       onion: "Pyaaz (kanda)",
@@ -76,7 +79,8 @@ export const MARKET: Record<Lang, MarketText> = {
     groups: { veg: "सब्ज़ियाँ", fish: "मछली", meat: "चिकन, मटन और अंडे" },
     kg: "प्रति किलो",
     dozen: "प्रति दर्जन",
-    seen: (d) => `${d} को देखा गया। हर हफ़्ते फिर देखा जाता है।`,
+    seen: (d) => `मछली, चिकन, मटन और अंडे: ${d} को देखा, हर हफ़्ते फिर।`,
+    vegSeen: (d) => `सब्ज़ियाँ: ${d} के दुकान के भाव, रोज़ नए, यहाँ से:`,
     wait: "अभी देखा जा रहा है। पहले भाव जल्द यहाँ दिखेंगे।",
     names: {
       onion: "प्याज़",
@@ -104,7 +108,8 @@ export const MARKET: Record<Lang, MarketText> = {
     groups: { veg: "भाज्या", fish: "मासे", meat: "चिकन, मटण आणि अंडी" },
     kg: "प्रति किलो",
     dozen: "प्रति डझन",
-    seen: (d) => `${d} रोजी तपासले. दर आठवड्याला पुन्हा तपासले जाते.`,
+    seen: (d) => `मासे, चिकन, मटण आणि अंडी: ${d} रोजी तपासले, दर आठवड्याला पुन्हा.`,
+    vegSeen: (d) => `भाज्या: ${d} चे दुकानातील भाव, रोज नवे, येथून:`,
     wait: "आत्ता तपासले जात आहे. पहिले भाव लवकरच इथे दिसतील.",
     names: {
       onion: "कांदा",
@@ -132,7 +137,8 @@ export const MARKET: Record<Lang, MarketText> = {
     groups: { veg: "سبزیاں", fish: "مچھلی", meat: "چکن، مٹن اور انڈے" },
     kg: "فی کلو",
     dozen: "فی درجن",
-    seen: (d) => `${d} کو دیکھا گیا۔ ہر ہفتے پھر دیکھا جاتا ہے۔`,
+    seen: (d) => `مچھلی، چکن، مٹن اور انڈے: ${d} کو دیکھا، ہر ہفتے پھر۔`,
+    vegSeen: (d) => `سبزیاں: ${d} کے دکان کے بھاؤ، روز نئے، یہاں سے:`,
     wait: "ابھی دیکھا جا رہا ہے۔ پہلے بھاؤ جلد یہاں دکھیں گے۔",
     names: {
       onion: "پیاز",

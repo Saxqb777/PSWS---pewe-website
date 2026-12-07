@@ -87,7 +87,7 @@ export async function saveMarketAction(_: FormState, data: FormData): Promise<Fo
   const u = await requireUser("admin");
   const errors: Record<string, string> = {};
   const rows: Partial<Record<MarketId, Partial<Record<MarketPlace, Band | null>>>> = {};
-  for (const item of MARKET_ITEMS) {
+  for (const item of MARKET_ITEMS.filter((x) => x.group !== "veg")) {
     for (const place of MARKET_PLACES) {
       const key = `${item.id}_${place}`;
       const b = band(data.get(key), item.range);

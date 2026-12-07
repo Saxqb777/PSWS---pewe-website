@@ -22,7 +22,7 @@ const Found = z.object({
     .array(z.object({ id: z.string().describe("the row's id exactly as listed"), low: z.number().nullable(), high: z.number().nullable() }))
     .describe("one entry per row listed, in rupees per the row's unit"),
   note: z.string().describe("one or two short sentences for the office: how fresh the figures are, and anything uncertain"),
-  sources: z.array(z.object({ title: z.string(), url: z.string() })).describe("the pages the figures came from"),
+  sources: z.array(z.object({ title: z.string(), url: z.string() })).describe("every page a number came from: its title and full https:// address, taken from your search results or the pages you opened. Never leave this empty when a number is given"),
 });
 
 const unitWord = { sqft: "per square foot", guntha: "per guntha", acre: "per acre" } as const;
@@ -36,6 +36,9 @@ export async function checkPropertyRates(u: User | null): Promise<{ ok: true; ra
   const was = await propertyRates();
   const r = await searchTheWeb(ASK(was), Found, 12);
   if (!r.ok) return r;
+  // a change with no page behind it is not trusted: keep last month's figures
+  const sources = cleanSources(r.found.sources);
+  if (!sources.length) return { ok: false, why: "The check gave no sources this time, so nothing was changed." };
   const rows = { ...was.rows };
   let found = 0;
   for (const row of RATE_ROWS) {
@@ -48,7 +51,7 @@ export async function checkPropertyRates(u: User | null): Promise<{ ok: true; ra
     found++;
   }
   if (!found) return { ok: false, why: "No property rate was found this time." };
-  const rates: PropertyRates = { checked_on: todayIST(), by: "ai", rows, sources: cleanSources(r.found.sources), note: r.found.note.slice(0, 600) };
+  const rates: PropertyRates = { checked_on: todayIST(), by: "ai", rows, sources, note: r.found.note.slice(0, 600) };
   await setSetting(KEY, JSON.stringify(rates), u?.id ?? null);
   if (u) await logChange(u.id, "changed", "rates", null, "Checked the property rates");
   return { ok: true, rates };

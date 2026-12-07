@@ -101,7 +101,7 @@ export default async function OfficeRatesPage() {
           Market rates
         </h2>
         <p className={styles.muted} style={{ marginTop: 0 }}>
-          Vegetables, fish, chicken, mutton and eggs on the Rates page, for the Ratnagiri side and Mumbai. Checked by themselves every week.
+          On the Rates page, for the Ratnagiri side and Mumbai. Vegetables come by themselves every day from vegetablemarketprice.com. Fish, chicken, mutton and eggs are checked by themselves every week.
           {mk ? ` Last checked ${mk.checked_on} ${mk.by === "ai" ? "by itself" : "by the office"}.` : " Not checked yet."}
         </p>
         {mk?.note && <p className={`${styles.banner} ${styles.note}`}>Note from the check: {mk.note}</p>}
@@ -112,7 +112,7 @@ export default async function OfficeRatesPage() {
           <summary>Correct the market rates</summary>
           <ErpForm action={saveMarketAction} className={styles.form}>
             <p className={styles.muted}>Type a range like 30-40, or one price like 35. Leave a box empty to show nothing.</p>
-            {MARKET_ITEMS.map((x) => (
+            {MARKET_ITEMS.filter((x) => x.group !== "veg").map((x) => (
               <div key={x.id} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 <Field label={`${x.en}, Ratnagiri side`} hint={`₹ a ${x.unit}`} name={`${x.id}_konkan`}>
                   <input name={`${x.id}_konkan`} defaultValue={range(mk?.rows[x.id]?.konkan)} />

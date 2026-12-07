@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { after } from "next/server";
 import { ensureRatesFresh, fuelPrices, market } from "@/lib/erp/rates";
 import { ensureMarketFresh, marketRates } from "@/lib/erp/market";
+import { VEG_SOURCE, vegPrices } from "@/lib/erp/veg-prices";
 import { MARKET_ITEMS, bandText } from "@/lib/market";
 import { MARKET } from "@/lib/i18n/market";
 import { FUELS, RATE_GROUPS, rupees } from "@/lib/rates";
@@ -33,7 +34,9 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   const t = RATES[lang];
   const sv = SILVER[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const [m, fuel, mk] = await Promise.all([market(), fuelPrices(), marketRates()]);
+  const [m, fuel, saved, veg] = await Promise.all([market(), fuelPrices(), marketRates(), vegPrices()]);
+  // vegetables from today's page, fish and meat from the weekly check
+  const mk = saved || veg ? { ...(saved ?? { checked_on: veg!.date, by: "ai" as const, sources: [] }), rows: { ...(saved?.rows ?? {}), ...(veg?.rows ?? {}) } } : null;
   const mt = MARKET[lang];
   // missing or old fuel prices, or market rates a week old: fetch them after the page has gone out
   after(() => Promise.all([ensureRatesFresh(), ensureMarketFresh()]));
@@ -286,7 +289,15 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                   </div>
                 );
               })}
-              <p className={r.note}>{mt.seen(day(mk.checked_on))}</p>
+              {veg && (
+                <p className={r.note}>
+                  {mt.vegSeen(day(veg.date))}{" "}
+                  <a href={VEG_SOURCE} target="_blank" rel="noopener noreferrer">
+                    vegetablemarketprice.com
+                  </a>
+                </p>
+              )}
+              {saved && <p className={r.note}>{mt.seen(day(saved.checked_on))}</p>}
             </>
           ) : (
             <p className={r.note}>{mt.wait}</p>
