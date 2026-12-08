@@ -1,0 +1,255 @@
+import type { Lang } from "@/lib/lang";
+
+/** Walking groups on the Walk page, in five languages. */
+export interface WalkGroupText {
+  title: string;
+  line: string;
+  start: string;
+  join: string;
+  yourName: string;
+  yourNameHint: string;
+  groupName: string;
+  groupHint: string;
+  code: string;
+  codeHint: string;
+  make: string;
+  joinIt: string;
+  back: string;
+  invited: (group: string) => string;
+  errors: Record<"name" | "code" | "busy" | "nobody" | "nogroup" | "full" | "toomany" | "down", string>;
+  invite: string;
+  inviteMsg: (group: string, code: string, url: string) => string;
+  periods: Record<"day" | "week" | "month" | "year", string>;
+  earlier: string;
+  later: string;
+  steps: string;
+  daysWalked: (n: number) => string;
+  you: string;
+  empty: string;
+  leave: string;
+  leaveSure: string;
+  another: string;
+  members: (n: number) => string;
+  total: string;
+  shared: string;
+  codeIs: string;
+  working: string;
+}
+
+export const WALK_GROUPS: Record<Lang, WalkGroupText> = {
+  en: {
+    title: "Walk together",
+    line: "Make a group for your family or friends. After each walk your steps go to the group, and the board shows who walked most today, this week, this month and this year.",
+    start: "Start a group",
+    join: "Join with a code",
+    yourName: "Your name",
+    yourNameHint: "The group sees only this",
+    groupName: "Group name",
+    groupHint: "For example: Khan family, Pewe morning walk",
+    code: "Group code",
+    codeHint: "Six letters and numbers, from whoever made the group",
+    make: "Make the group",
+    joinIt: "Join the group",
+    back: "Back",
+    invited: (g) => `You are invited to walk with “${g}”.`,
+    errors: {
+      name: "Write a name of at least 2 letters.",
+      code: "The code is six letters and numbers.",
+      busy: "Too many new walkers from this connection today. Try again tomorrow.",
+      nobody: "This phone's walking name was lost. Start again with your name.",
+      nogroup: "No group has this code. Check it with the person who sent it.",
+      full: "This group is full (200 people).",
+      toomany: "You are in 10 groups already. Leave one first.",
+      down: "That did not work just now. Try again in a little while.",
+    },
+    invite: "Invite on WhatsApp",
+    inviteMsg: (g, c, u) => `Walk with me in the “${g}” group on Pewe. Open ${u} or put in the code ${c}.`,
+    periods: { day: "Today", week: "Week", month: "Month", year: "Year" },
+    earlier: "Earlier",
+    later: "Later",
+    steps: "steps",
+    daysWalked: (n) => `${n} day${n === 1 ? "" : "s"} walked`,
+    you: "you",
+    empty: "No steps here yet. Go for a walk!",
+    leave: "Leave this group",
+    leaveSure: "Leave this group? Your own steps stay on your phone.",
+    another: "Make or join another group",
+    members: (n) => `${n} ${n === 1 ? "person" : "people"}`,
+    total: "Group total",
+    shared: "Your steps go to your groups after each walk.",
+    codeIs: "Code",
+    working: "One moment…",
+  },
+  hn: {
+    title: "Saath chaliye",
+    line: "Ghar waalon ya doston ka group banaiye. Har walk ke baad aapke steps group mein jaate hain, aur board dikhata hai ki aaj, is hafte, is mahine aur is saal sabse zyada kaun chala.",
+    start: "Group banaiye",
+    join: "Code se judiye",
+    yourName: "Aapka naam",
+    yourNameHint: "Group ko sirf yahi dikhta hai",
+    groupName: "Group ka naam",
+    groupHint: "Jaise: Khan family, Pewe subah ki walk",
+    code: "Group code",
+    codeHint: "Chhe akshar aur ank, group banane waale se",
+    make: "Group banaiye",
+    joinIt: "Group mein judiye",
+    back: "Wapas",
+    invited: (g) => `Aapko “${g}” ke saath chalne ka nyota hai.`,
+    errors: {
+      name: "Kam se kam 2 akshar ka naam likhiye.",
+      code: "Code chhe akshar aur ank ka hota hai.",
+      busy: "Aaj is connection se bahut naye log. Kal phir try kariye.",
+      nobody: "Is phone ka walk naam kho gaya. Apne naam se phir shuru kariye.",
+      nogroup: "Is code ka koi group nahin. Bhejne waale se poochhiye.",
+      full: "Yeh group bhar gaya hai (200 log).",
+      toomany: "Aap pehle se 10 group mein hain. Pehle ek chhodiye.",
+      down: "Abhi nahin hua. Thodi der baad phir try kariye.",
+    },
+    invite: "WhatsApp par bulaiye",
+    inviteMsg: (g, c, u) => `Pewe par mere group “${g}” mein saath chaliye. ${u} kholiye ya code ${c} daaliye.`,
+    periods: { day: "Aaj", week: "Hafta", month: "Mahina", year: "Saal" },
+    earlier: "Pehle",
+    later: "Baad",
+    steps: "steps",
+    daysWalked: (n) => `${n} din chale`,
+    you: "aap",
+    empty: "Abhi koi steps nahin. Walk par jaaiye!",
+    leave: "Group chhodiye",
+    leaveSure: "Group chhodna hai? Aapke steps aapke phone mein rahenge.",
+    another: "Aur group banaiye ya judiye",
+    members: (n) => `${n} log`,
+    total: "Group ka total",
+    shared: "Har walk ke baad aapke steps aapke groups mein jaate hain.",
+    codeIs: "Code",
+    working: "Ek pal…",
+  },
+  hi: {
+    title: "साथ चलिए",
+    line: "परिवार या दोस्तों का ग्रुप बनाइए। हर वॉक के बाद आपके क़दम ग्रुप में जाते हैं, और बोर्ड दिखाता है कि आज, इस हफ़्ते, इस महीने और इस साल सबसे ज़्यादा कौन चला।",
+    start: "ग्रुप बनाइए",
+    join: "कोड से जुड़िए",
+    yourName: "आपका नाम",
+    yourNameHint: "ग्रुप को सिर्फ़ यही दिखता है",
+    groupName: "ग्रुप का नाम",
+    groupHint: "जैसे: ख़ान परिवार, पेवे सुबह की सैर",
+    code: "ग्रुप कोड",
+    codeHint: "छह अक्षर और अंक, ग्रुप बनाने वाले से",
+    make: "ग्रुप बनाइए",
+    joinIt: "ग्रुप से जुड़िए",
+    back: "वापस",
+    invited: (g) => `आपको “${g}” के साथ चलने का न्योता है।`,
+    errors: {
+      name: "कम से कम 2 अक्षर का नाम लिखिए।",
+      code: "कोड छह अक्षर और अंकों का होता है।",
+      busy: "आज इस कनेक्शन से बहुत नए लोग। कल फिर कोशिश कीजिए।",
+      nobody: "इस फ़ोन का वॉक नाम खो गया। अपने नाम से फिर शुरू कीजिए।",
+      nogroup: "इस कोड का कोई ग्रुप नहीं। भेजने वाले से पूछिए।",
+      full: "यह ग्रुप भर गया है (200 लोग)।",
+      toomany: "आप पहले से 10 ग्रुप में हैं। पहले एक छोड़िए।",
+      down: "अभी नहीं हुआ। थोड़ी देर बाद फिर कोशिश कीजिए।",
+    },
+    invite: "व्हाट्सऐप पर बुलाइए",
+    inviteMsg: (g, c, u) => `पेवे पर मेरे ग्रुप “${g}” में साथ चलिए। ${u} खोलिए या कोड ${c} डालिए।`,
+    periods: { day: "आज", week: "हफ़्ता", month: "महीना", year: "साल" },
+    earlier: "पहले",
+    later: "बाद",
+    steps: "क़दम",
+    daysWalked: (n) => `${n} दिन चले`,
+    you: "आप",
+    empty: "अभी कोई क़दम नहीं। सैर पर जाइए!",
+    leave: "ग्रुप छोड़िए",
+    leaveSure: "ग्रुप छोड़ना है? आपके क़दम आपके फ़ोन में रहेंगे।",
+    another: "और ग्रुप बनाइए या जुड़िए",
+    members: (n) => `${n} लोग`,
+    total: "ग्रुप का कुल",
+    shared: "हर वॉक के बाद आपके क़दम आपके ग्रुपों में जाते हैं।",
+    codeIs: "कोड",
+    working: "एक पल…",
+  },
+  mr: {
+    title: "सोबत चाला",
+    line: "कुटुंबाचा किंवा मित्रांचा गट बनवा. प्रत्येक चालण्यानंतर तुमची पावले गटात जातात, आणि फलक दाखवतो की आज, या आठवड्यात, या महिन्यात आणि या वर्षी सर्वात जास्त कोण चालले.",
+    start: "गट बनवा",
+    join: "कोडने सामील व्हा",
+    yourName: "तुमचे नाव",
+    yourNameHint: "गटाला फक्त हेच दिसते",
+    groupName: "गटाचे नाव",
+    groupHint: "उदा.: खान कुटुंब, पेवे सकाळचे चालणे",
+    code: "गट कोड",
+    codeHint: "सहा अक्षरे आणि अंक, गट बनवणाऱ्याकडून",
+    make: "गट बनवा",
+    joinIt: "गटात सामील व्हा",
+    back: "मागे",
+    invited: (g) => `तुम्हाला “${g}” सोबत चालण्याचे आमंत्रण आहे.`,
+    errors: {
+      name: "किमान 2 अक्षरांचे नाव लिहा.",
+      code: "कोड सहा अक्षरे आणि अंकांचा असतो.",
+      busy: "आज या कनेक्शनवरून खूप नवीन लोक. उद्या पुन्हा प्रयत्न करा.",
+      nobody: "या फोनचे चालण्याचे नाव हरवले. तुमच्या नावाने पुन्हा सुरू करा.",
+      nogroup: "या कोडचा गट नाही. पाठवणाऱ्याकडे विचारा.",
+      full: "हा गट भरला आहे (200 लोक).",
+      toomany: "तुम्ही आधीच 10 गटांत आहात. आधी एक सोडा.",
+      down: "आत्ता झाले नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+    },
+    invite: "व्हॉट्सॲपवर बोलवा",
+    inviteMsg: (g, c, u) => `पेवेवर माझ्या “${g}” गटात सोबत चाला. ${u} उघडा किंवा कोड ${c} टाका.`,
+    periods: { day: "आज", week: "आठवडा", month: "महिना", year: "वर्ष" },
+    earlier: "आधी",
+    later: "नंतर",
+    steps: "पावले",
+    daysWalked: (n) => `${n} दिवस चालले`,
+    you: "तुम्ही",
+    empty: "अजून पावले नाहीत. चालायला जा!",
+    leave: "गट सोडा",
+    leaveSure: "गट सोडायचा? तुमची पावले तुमच्या फोनमध्ये राहतील.",
+    another: "आणखी गट बनवा किंवा सामील व्हा",
+    members: (n) => `${n} लोक`,
+    total: "गटाची एकूण",
+    shared: "प्रत्येक चालण्यानंतर तुमची पावले तुमच्या गटांत जातात.",
+    codeIs: "कोड",
+    working: "एक क्षण…",
+  },
+  ur: {
+    title: "ساتھ چلیے",
+    line: "گھر والوں یا دوستوں کا گروپ بنائیے۔ ہر واک کے بعد آپ کے قدم گروپ میں جاتے ہیں، اور بورڈ دکھاتا ہے کہ آج، اس ہفتے، اس مہینے اور اس سال سب سے زیادہ کون چلا۔",
+    start: "گروپ بنائیے",
+    join: "کوڈ سے جڑیے",
+    yourName: "آپ کا نام",
+    yourNameHint: "گروپ کو صرف یہی دکھتا ہے",
+    groupName: "گروپ کا نام",
+    groupHint: "جیسے: خان فیملی، پیوے صبح کی سیر",
+    code: "گروپ کوڈ",
+    codeHint: "چھ حروف اور ہندسے، گروپ بنانے والے سے",
+    make: "گروپ بنائیے",
+    joinIt: "گروپ سے جڑیے",
+    back: "واپس",
+    invited: (g) => `آپ کو “${g}” کے ساتھ چلنے کی دعوت ہے۔`,
+    errors: {
+      name: "کم از کم 2 حروف کا نام لکھیے۔",
+      code: "کوڈ چھ حروف اور ہندسوں کا ہوتا ہے۔",
+      busy: "آج اس کنکشن سے بہت نئے لوگ۔ کل پھر کوشش کیجیے۔",
+      nobody: "اس فون کا واک نام کھو گیا۔ اپنے نام سے پھر شروع کیجیے۔",
+      nogroup: "اس کوڈ کا کوئی گروپ نہیں۔ بھیجنے والے سے پوچھیے۔",
+      full: "یہ گروپ بھر گیا ہے (200 لوگ)۔",
+      toomany: "آپ پہلے سے 10 گروپوں میں ہیں۔ پہلے ایک چھوڑیے۔",
+      down: "ابھی نہیں ہوا۔ تھوڑی دیر بعد پھر کوشش کیجیے۔",
+    },
+    invite: "واٹس ایپ پر بلائیے",
+    inviteMsg: (g, c, u) => `پیوے پر میرے گروپ “${g}” میں ساتھ چلیے۔ ${u} کھولیے یا کوڈ ${c} ڈالیے۔`,
+    periods: { day: "آج", week: "ہفتہ", month: "مہینہ", year: "سال" },
+    earlier: "پہلے",
+    later: "بعد",
+    steps: "قدم",
+    daysWalked: (n) => `${n} دن چلے`,
+    you: "آپ",
+    empty: "ابھی کوئی قدم نہیں۔ سیر پر جائیے!",
+    leave: "گروپ چھوڑیے",
+    leaveSure: "گروپ چھوڑنا ہے؟ آپ کے قدم آپ کے فون میں رہیں گے۔",
+    another: "اور گروپ بنائیے یا جڑیے",
+    members: (n) => `${n} لوگ`,
+    total: "گروپ کا کل",
+    shared: "ہر واک کے بعد آپ کے قدم آپ کے گروپوں میں جاتے ہیں۔",
+    codeIs: "کوڈ",
+    working: "ایک پل…",
+  },
+};

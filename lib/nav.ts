@@ -48,6 +48,7 @@ export const PLACES_NAV = {
   gulf: { id: "gulf", href: "/gulf", name: w("Gulf and Hormuz", "Gulf aur Hormuz", "खाड़ी और होर्मुज़", "आखात आणि होर्मुझ", "خلیج اور ہرمز"), line: "Jahaaz aur khabar" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
   work: { id: "work", href: "/board/send?kind=work", name: w("Village work needed", "Gaon ka kaam", "गाँव का काम", "गावाचे काम", "گاؤں کا کام"), line: "Road light, paani, marammat" },
+  card: { id: "card", href: "/card", name: w("PSWS business card", "PSWS business card", "PSWS बिज़नेस कार्ड", "PSWS व्हिजिटिंग कार्ड", "PSWS بزنس کارڈ"), line: "Pewe ke logon ke liye" },
   village: { id: "village", href: "/village", name: w("3D village", "Pewe 3D mein", "पेवे 3D में", "पेवे 3D मध्ये", "پیوے 3D میں"), line: "Pewe 3D mein" },
 } satisfies Record<string, Place>;
 
@@ -58,7 +59,7 @@ export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceK
   { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "numbers", "rates", "holidays", "cricket", "music", "learn"] },
   { id: "pewe", name: w("Pewe news", "Gaon ki khabar", "गाँव की ख़बर", "गावच्या बातम्या", "گاؤں کی خبر"), line: "Gaon ki khabar", places: ["board", "marriages", "send", "work", "news", "social", "gulf"] },
   { id: "tools", name: w("Tools", "Tools", "उपयोगी साधन", "उपयोगी साधने", "کارآمد اوزار"), line: "Kaam ke tools", places: ["zakat", "property", "world", "travel", "walk"] },
-  { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "about", "history", "works", "accounts", "members", "village"] },
+  { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "card", "about", "history", "works", "accounts", "members", "village"] },
 ];
 
 /** The top bar on a wide screen, between the name and the two buttons; the narrower bar keeps the first ones. */

@@ -53,7 +53,9 @@ export function digestsMatch(a: string, b: string): boolean {
 export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
   // the public website
-  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/walk", "/gulf"].includes(pathname)) return true;
+  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/walk", "/gulf", "/card"].includes(pathname)) return true;
+  // a PSWS business card, opened by its own link; the page checks the card was made
+  if (/^\/card\/[a-z0-9]{8}(\/vcf)?$/.test(pathname)) return true;
   // the helper that keeps pages for no internet
   if (pathname === "/sw.js") return true;
   // the panchang PDFs on the Calendar page

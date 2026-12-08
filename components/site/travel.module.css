@@ -218,3 +218,188 @@
   border: 1px solid var(--ink);
   border-radius: 0;
 }
+
+/* Mumbai ⇄ Konkan buses: which way, which stop, then the route */
+.konkan {
+  gap: 12px;
+}
+
+.ask {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+}
+
+.stops button {
+  min-height: 48px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.stops button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--laterite);
+  border-color: var(--laterite);
+}
+
+.route {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-inline-start: 6px solid var(--laterite);
+}
+
+.routeName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.arrow {
+  color: var(--laterite);
+}
+
+.routeFacts {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.via {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  background: var(--paper-2);
+  border-inline-start: 3px solid var(--ink);
+}
+
+.book {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.book a {
+  flex: 1 1 200px;
+}
+
+.small {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.phone {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.phoneHead {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.phoneAsk {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.phoneAsk input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 15px;
+  background: #fff;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+.offices {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offices li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px 54px;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 8px 8px 12px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+.officeName {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.officeName b {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.officeName small {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.officeCall,
+.officeWa {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  color: #fff;
+}
+
+.officeCall {
+  background: var(--ink);
+}
+
+.officeWa {
+  background: #1f7a4d;
+}
+
+/* the red ST bus, after the Konkan buses */
+.after {
+  margin: 16px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}

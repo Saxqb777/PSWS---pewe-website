@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
+import { CARD } from "@/lib/i18n/card";
+import { LIVE_URL } from "@/lib/site";
+import { showIndian } from "@/lib/board";
+import { wadiName } from "@/lib/wadis";
+import { cardByCode } from "@/lib/erp/cards";
+import { qrRows, qrSvg } from "@/lib/qr";
+import { BizCard } from "@/components/site/biz-card";
+import { CardTools } from "@/components/site/card-tools";
+import pewe from "@/components/pewe/pewe.module.css";
+import k from "@/components/site/card-page.module.css";
+
+export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ code: string }>; searchParams: Promise<{ lang?: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const card = await cardByCode((await params).code).catch(() => null);
+  return {
+    title: card ? `${card.name} · PSWS card` : "PSWS card",
+    description: card ? [card.title, card.business, "Pewe Social Welfare Society"].filter(Boolean).join(" · ") : undefined,
+    // a person's card is for whoever they send it to, not for search engines
+    robots: { index: false, follow: false },
+  };
+}
+
+/** One person's PSWS business card, by its own link. */
+export default async function OneCard({ params, searchParams }: Props) {
+  const [{ code }, sp] = await Promise.all([params, searchParams]);
+  const card = await cardByCode(code).catch(() => null);
+  if (!card) notFound();
+  const lang = await pageLang(sp.lang);
+  const t = CARD[lang];
+  const url = `${LIVE_URL}/card/${code}`;
+  const [qr, rows] = [await qrSvg(url), qrRows(url)];
+  const place = (l: "en" | "mr") => [wadiName(card.wadi, l), card.city ? `${l === "mr" ? "राहणे" : "Lives in"} ${card.city}` : null].filter(Boolean).join(" · ");
+  return (
+    <section className={pewe.section} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+      <CardTools
+        lang={lang}
+        code={code}
+        url={url}
+        qr={rows}
+        phone={card.phone}
+        wa={card.whatsapp ?? card.phone}
+        draw={{
+          name: card.name,
+          nameMr: card.name_mr ?? card.name,
+          role: [card.title, card.business].filter(Boolean).join(" · "),
+          roleMr: [card.title_mr ?? card.title, card.business].filter(Boolean).join(" · "),
+          phone: showIndian(card.phone),
+          whatsapp: card.whatsapp ? showIndian(card.whatsapp) : null,
+          email: card.email,
+          where: place("en"),
+          whereMr: place("mr"),
+        }}
+        faces={{ en: <BizCard card={card} face="en" qr={qr} />, mr: <BizCard card={card} face="mr" qr={qr} /> }}
+      />
+      <p style={{ textAlign: "center", marginTop: 24 }}>
+        <a className={k.askYours} href="/card">
+          {t.page.askYours} →
+        </a>
+      </p>
+    </section>
+  );
+}

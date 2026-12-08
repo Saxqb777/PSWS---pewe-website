@@ -1,0 +1,202 @@
+/* The Card pages: the cards beside the words on a wide screen, under them on a phone */
+
+.top {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
+.samples {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+
+/* the Marathi sample tucked behind the English one, a little lower */
+@media (min-width: 560px) {
+  .samples {
+    grid-template-areas: "stack";
+    /* room on the right for the card tucked behind, so nothing runs off the page */
+    padding: 0 44px 46px 0;
+  }
+
+  .samples > * {
+    grid-area: stack;
+  }
+
+  .samples > *:last-child {
+    transform: translate(28px, 46px) rotate(2deg);
+    z-index: 0;
+    opacity: 0.96;
+  }
+
+  .samples > *:first-child {
+    z-index: 1;
+  }
+}
+
+.ask {
+  margin: 0 0 14px;
+  font-family: var(--serif);
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 500;
+}
+
+.plate {
+  max-width: 900px;
+}
+
+/* the wadi list looks like the boxes around it */
+.form select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+
+/* the card's own page */
+.cardTop {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+
+.faces {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+.faces [data-face][hidden] {
+  display: none;
+}
+
+.toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+}
+
+.toggle button {
+  min-height: 44px;
+  min-width: 110px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  cursor: pointer;
+}
+
+.toggle button + button {
+  border-inline-start: 1.5px solid var(--ink);
+}
+
+.toggle button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 520px);
+}
+
+@media (min-width: 620px) {
+  .actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.actions a,
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.actions .call {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.actions .wa {
+  color: #fff;
+  background: #1f7a4d;
+  border-color: #1f7a4d;
+}
+
+.actions a:focus-visible,
+.actions button:focus-visible,
+.toggle button:focus-visible {
+  outline: 3px solid var(--laterite);
+  outline-offset: 2px;
+}
+
+.scan {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.askYours {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+/* printing: only the two faces, each at a real card's size */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .printArea,
+  .printArea * {
+    visibility: visible;
+  }
+
+  .printArea {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: grid !important;
+    gap: 8mm;
+  }
+
+  .printArea [data-face] {
+    display: grid !important;
+    width: 85mm !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}

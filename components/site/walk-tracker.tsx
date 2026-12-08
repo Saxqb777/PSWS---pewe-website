@@ -34,6 +34,8 @@ function save(s: Store) {
   } catch {
     // it still counts, it just will not be remembered
   }
+  // walking groups (walk-groups.tsx) share the new steps
+  window.dispatchEvent(new Event("psws:walk"));
 }
 
 /** Metres between two points on the earth. */

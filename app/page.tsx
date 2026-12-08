@@ -6,7 +6,7 @@ import { canSeePreview } from "@/lib/front-gate";
 import { FACEBOOK_URL, SOCIETY } from "@/lib/site";
 import { officeContacts } from "@/lib/erp/contacts";
 import { todayFacts, type TodayFacts } from "@/lib/erp/today";
-import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
+import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import type { Sky } from "@/lib/erp/weather";
 import { pageLang } from "@/lib/lang-server";
 import { HOME } from "@/lib/i18n/home";
@@ -30,6 +30,17 @@ import { DeathLine, fieldText } from "@/components/site/board-post";
 import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
 import { PeweAlertsCard } from "@/components/site/pewe-alerts";
 import { pushPublicKey } from "@/lib/erp/push";
+import { walkerOfTheMonth } from "@/lib/erp/walk";
+import { WALK_GROUPS } from "@/lib/i18n/walk-groups";
+
+/** The front page's Walker of the month, in five languages. */
+const WALKER: Record<Lang, string> = {
+  en: "Walker of the month",
+  hn: "Is mahine sabse zyada chale",
+  hi: "इस महीने सबसे ज़्यादा चले",
+  mr: "या महिन्यात सर्वाधिक चालले",
+  ur: "اس مہینے سب سے زیادہ چلے",
+};
 import pewe from "@/components/pewe/pewe.module.css";
 import h from "@/components/site/home.module.css";
 import fbs from "@/components/site/facebook.module.css";
@@ -150,7 +161,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t = HOME[lang];
   const t2 = HOME2[lang];
   const kinds = BOARD_FORM[lang].kinds;
-  const f = await todayFacts();
+  const [f, walker] = await Promise.all([todayFacts(), walkerOfTheMonth()]);
   // one line over every death notice when they all carry the same words
   const oneWords = new Set(f.deaths.slice(0, 3).map((x) => deathWords(x.words))).size <= 1;
   // the day in India, for the fact of the day
@@ -371,6 +382,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     </a>
                   ))}
                 </span>
+                {walker && (
+                  <a className={h.walker} href="/walk#together">
+                    <span>{WALKER[lang]}</span>
+                    <b>{walker.name}</b>
+                    <span className={h.walkerSteps}>
+                      {walker.steps.toLocaleString("en-IN")} {WALK_GROUPS[lang].steps}
+                    </span>
+                  </a>
+                )}
               </nav>
             </div>
           </div>

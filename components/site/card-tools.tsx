@@ -1,0 +1,274 @@
+"use client";
+
+import { useState } from "react";
+import { CARD } from "@/lib/i18n/card";
+import type { Lang } from "@/lib/lang";
+import { GREETING, SOCIETY } from "@/lib/site";
+import { waLink } from "./contact-links";
+import { CallIcon, WaIcon } from "./contact-buttons";
+import k from "./card-page.module.css";
+
+/** What the picture of the card needs, already in words. */
+export interface CardDraw {
+  name: string;
+  nameMr: string;
+  role: string;
+  roleMr: string;
+  phone: string;
+  whatsapp: string | null;
+  email: string | null;
+  where: string;
+  whereMr: string;
+}
+
+const W = 1700;
+const H = 1100;
+
+const cssFont = (v: string, fallback: string) => {
+  const f = getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  return f || fallback;
+};
+
+function image(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((done) => {
+    const i = new Image();
+    i.onload = () => done(i);
+    i.onerror = () => done(null);
+    i.src = src;
+  });
+}
+
+/** The longest text that fits, with "…" when it has to be cut. */
+function fit(ctx: CanvasRenderingContext2D, text: string, width: number): string {
+  if (ctx.measureText(text).width <= width) return text;
+  let t = text;
+  while (t.length > 1 && ctx.measureText(`${t}…`).width > width) t = t.slice(0, -1);
+  return `${t}…`;
+}
+
+/** The card as a picture, drawn the way the page shows it: twice a phone screen's sharpness. */
+async function draw(face: "en" | "mr", c: CardDraw, qr: string[]): Promise<Blob | null> {
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const serif = cssFont(face === "mr" ? "--font-tiro-marathi" : "--font-newsreader", "Georgia, serif");
+  const sans = cssFont(face === "mr" ? "--font-tiro-marathi" : "--font-plex-sans", "sans-serif");
+  const mono = cssFont("--font-plex-mono", "monospace");
+  await document.fonts?.ready;
+
+  const padL = 153;
+  const padR = 102;
+  const padT = 94;
+  const padB = 85;
+  const cq = (W - padL - padR) / 100;
+  const ink = "#18201d";
+  const red = "#a4472b";
+
+  ctx.fillStyle = "#fbfaf6";
+  ctx.fillRect(0, 0, W, H);
+  // the laterite edge
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#b4532f");
+  g.addColorStop(0.55, "#a4472b");
+  g.addColorStop(1, "#8a3a22");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W * 0.032, H);
+  // Pewe's contour lines in the corner
+  ctx.save();
+  ctx.strokeStyle = "rgba(164, 71, 43, 0.16)";
+  ctx.lineWidth = 3;
+  const sx = (W * 0.58) / 200;
+  const sy = (H * 0.72) / 130;
+  const ox = W - W * 0.58;
+  for (let i = 0; i < 7; i++) {
+    ctx.beginPath();
+    ctx.moveTo(ox + (200 - i * 3) * sx, (-10 + i * 2) * sy);
+    ctx.bezierCurveTo(ox + (170 - i * 9) * sx, (12 + i * 7) * sy, ox + (150 - i * 12) * sx, (28 + i * 11) * sy, ox + (120 - i * 14) * sx, (18 + i * 15) * sy);
+    ctx.quadraticCurveTo(ox + (70 - i * 6) * sx, (60 + i * 10) * sy, ox + (40 - i * 4) * sx, 130 * sy);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // the seal and the Society's name
+  const seal = await image("/images/psws-seal.jpg");
+  const sealSize = 8.5 * cq;
+  if (seal) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(padL + sealSize / 2, padT + sealSize / 2, sealSize / 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.drawImage(seal, padL, padT, sealSize, sealSize);
+    ctx.restore();
+  }
+  const hx = padL + sealSize + 3 * cq;
+  ctx.fillStyle = ink;
+  ctx.textBaseline = "alphabetic";
+  ctx.font = face === "mr" ? `400 ${3.4 * cq}px ${serif}` : `600 ${2.9 * cq}px ${sans}`;
+  if (face === "en" && "letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${0.08 * 2.9 * cq}px`;
+  ctx.fillText(face === "mr" ? SOCIETY.nameMarathi : SOCIETY.name.toUpperCase(), hx, padT + sealSize * 0.48);
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+  ctx.fillStyle = "#6b6f66";
+  ctx.font = `400 ${2.3 * cq}px ${mono}`;
+  ctx.fillText(face === "mr" ? "पेवे · गुहागर · रत्नागिरी" : "Pewe · Guhagar · Ratnagiri", hx, padT + sealSize * 0.86);
+
+  // the QR on the right, the name and work beside it
+  const qrSize = 19 * cq;
+  const footTop = H - padB - 3 * 3.5 * cq - 2 * cq;
+  const bodyMid = (padT + sealSize + footTop) / 2;
+  const qx = W - padR - qrSize;
+  const qy = bodyMid - qrSize / 2;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(qx, qy, qrSize, qrSize);
+  ctx.strokeStyle = "#d9d4c6";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(qx, qy, qrSize, qrSize);
+  const inner = qrSize - 2.4 * cq;
+  const cell = inner / qr.length;
+  ctx.fillStyle = ink;
+  qr.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) if (row[x] === "1") ctx.fillRect(qx + 1.2 * cq + x * cell, qy + 1.2 * cq + y * cell, cell + 0.5, cell + 0.5);
+  });
+
+  const textW = qx - padL - 4 * cq;
+  const name = face === "mr" ? c.nameMr : c.name;
+  let size = (face === "mr" ? 6.8 : 7.4) * cq;
+  ctx.font = `500 ${size}px ${serif}`;
+  while (ctx.measureText(name).width > textW && size > 3.6 * cq) {
+    size -= 2;
+    ctx.font = `500 ${size}px ${serif}`;
+  }
+  ctx.fillStyle = ink;
+  ctx.fillText(fit(ctx, name, textW), padL, bodyMid + size * 0.2);
+  const role = face === "mr" ? c.roleMr : c.role;
+  if (role) {
+    ctx.fillStyle = red;
+    ctx.font = `400 ${3.1 * cq}px ${sans}`;
+    ctx.fillText(fit(ctx, role, textW), padL, bodyMid + size * 0.2 + 5 * cq);
+  }
+
+  // the foot: a rule, the number, the email, the wadi
+  ctx.strokeStyle = "#d9d4c6";
+  ctx.beginPath();
+  ctx.moveTo(padL, footTop);
+  ctx.lineTo(W - padR, footTop);
+  ctx.stroke();
+  let y = footTop + 2 * cq + 3.5 * cq;
+  ctx.fillStyle = ink;
+  ctx.font = `500 ${3.5 * cq}px ${mono}`;
+  ctx.fillText(fit(ctx, `☎ ${c.phone}${c.whatsapp ? `  ·  WA ${c.whatsapp}` : ""}`, W - padL - padR), padL, y);
+  ctx.fillStyle = "#4a4f48";
+  ctx.font = `400 ${2.7 * cq}px ${sans}`;
+  for (const line of [c.email, face === "mr" ? c.whereMr : c.where]) {
+    if (!line) continue;
+    y += 4 * cq;
+    ctx.fillText(fit(ctx, line, W - padL - padR), padL, y);
+  }
+  return new Promise((done) => canvas.toBlob(done, "image/png"));
+}
+
+/**
+ * The card's page: English or Marathi, and what to do with it: call,
+ * WhatsApp, save the contact, share the link, save it as a picture, print.
+ */
+export function CardTools({
+  lang,
+  code,
+  url,
+  draw: data,
+  qr,
+  phone,
+  wa,
+  faces,
+}: {
+  lang: Lang;
+  code: string;
+  url: string;
+  draw: CardDraw;
+  qr: string[];
+  /** digits, with the country code */
+  phone: string;
+  wa: string;
+  faces: { en: React.ReactNode; mr: React.ReactNode };
+}) {
+  // the words are looked up here: a server page cannot hand a component a function
+  const t = CARD[lang].page;
+  const [face, setFace] = useState<"en" | "mr">("en");
+  const [busy, setBusy] = useState(false);
+  const shareText = t.shareText(data.name);
+
+  const share = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: shareText, text: shareText, url });
+        return;
+      }
+    } catch {
+      return; // closed by the person
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${url}`)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const picture = async () => {
+    setBusy(true);
+    try {
+      const blob = await draw(face, data, qr);
+      if (!blob) return;
+      const file = new File([blob], `PSWS-card-${data.name.replace(/[^\w]+/g, "-")}-${face}.png`, { type: "image/png" });
+      // on a phone: straight to WhatsApp, the gallery, anywhere; on a computer: a download
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: shareText }).catch(() => undefined);
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className={k.cardTop}>
+      <div className={k.toggle} role="group">
+        <button type="button" aria-pressed={face === "en"} onClick={() => setFace("en")}>
+          {t.english}
+        </button>
+        <button type="button" aria-pressed={face === "mr"} onClick={() => setFace("mr")} lang="mr">
+          {t.marathi}
+        </button>
+      </div>
+      <div className={`${k.faces} ${k.printArea}`}>
+        <div data-face="en" hidden={face !== "en"} style={{ width: "100%", display: face === "en" ? "grid" : undefined, justifyItems: "center" }}>
+          {faces.en}
+        </div>
+        <div data-face="mr" hidden={face !== "mr"} style={{ width: "100%", display: face === "mr" ? "grid" : undefined, justifyItems: "center" }}>
+          {faces.mr}
+        </div>
+      </div>
+      <p className={k.scan}>{t.scan}</p>
+      <div className={k.actions}>
+        <a className={k.call} href={`tel:+${phone}`}>
+          <CallIcon /> {t.call}
+        </a>
+        <a className={k.wa} href={waLink(wa, `${GREETING}\n\nI have your PSWS card.`)} target="_blank" rel="noopener noreferrer">
+          <WaIcon /> {t.wa}
+        </a>
+        <a href={`/card/${code}/vcf`}>{t.save}</a>
+        <button type="button" onClick={share}>
+          {t.share}
+        </button>
+        <button type="button" onClick={picture} disabled={busy}>
+          {t.image}
+        </button>
+        <button type="button" onClick={() => window.print()}>
+          {t.print}
+        </button>
+      </div>
+    </div>
+  );
+}

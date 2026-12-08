@@ -4,6 +4,7 @@ import { pageLang } from "@/lib/lang-server";
 import { WALK } from "@/lib/i18n/walk";
 import { PageTools } from "@/components/site/page-tools";
 import { WalkTracker } from "@/components/site/walk-tracker";
+import { WalkGroups } from "@/components/site/walk-groups";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -34,6 +35,11 @@ export default async function WalkPage({ searchParams }: { searchParams: Promise
       <section className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div {...say}>
           <WalkTracker lang={lang} />
+        </div>
+      </section>
+      <section className={pewe.section} id="together">
+        <div {...say}>
+          <WalkGroups lang={lang} />
         </div>
       </section>
     </>

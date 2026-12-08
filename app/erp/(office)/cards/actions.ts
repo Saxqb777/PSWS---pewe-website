@@ -1,0 +1,31 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/erp/auth";
+import { decideCard } from "@/lib/erp/cards";
+import { clean } from "@/lib/erp/labels";
+import { toId, type FormState } from "@/lib/erp/form-state";
+import { GREETING, LIVE_URL } from "@/lib/site";
+
+/** Make a card (it gets its link, to send on WhatsApp), say no, or take one down. */
+export async function decideCardAction(_: FormState, data: FormData): Promise<FormState> {
+  const u = await requireUser("editor");
+  const id = toId(String(data.get("id") ?? ""));
+  if (!id) return { error: "Which card?" };
+  const raw = data.get("to");
+  const to = raw === "made" ? "made" : raw === "removed" ? "removed" : "declined";
+  const card = await decideCard(u, id, to, clean(data.get("note"), 200));
+  if (!card) return { error: "Already done by someone else. Refresh the page." };
+  // a made card keeps its place until the page is opened again, so the WhatsApp button to send its link stays in view
+  if (to !== "made") revalidatePath("/erp/cards");
+  if (to !== "made" || !card.code) return { done: to === "removed" ? `Taken down: ${card.name}. The link no longer opens.` : `Not made: ${card.name}.` };
+  const url = `${LIVE_URL}/card/${card.code}`;
+  return {
+    done: `Made: ${card.name}. Send the link to them.`,
+    share: {
+      url,
+      phone: card.whatsapp ?? card.phone,
+      text: `${GREETING}\n\nYour PSWS business card is ready, in English and Marathi. Open it to share it, save it as a picture or print it:\n${url}`,
+    },
+  };
+}

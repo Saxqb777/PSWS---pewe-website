@@ -752,3 +752,64 @@ CREATE TABLE IF NOT EXISTS erp_push_public (
   last_ok_at timestamptz,
   failed     int         NOT NULL DEFAULT 0
 );
+
+-- ---------------------------------------------------------------- walking groups (no login)
+-- A walker is a phone that walks with a group: the name the group sees and
+-- the hash of a secret only that phone keeps. A group has a six-letter code to
+-- join by. The phone shares its steps per day; the group's board ranks them.
+CREATE TABLE IF NOT EXISTS erp_walker (
+  id         bigserial   PRIMARY KEY,
+  name       text        NOT NULL,
+  token_hash text        NOT NULL UNIQUE,
+  ip_hash    text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS erp_walk_group (
+  id         bigserial   PRIMARY KEY,
+  code       text        NOT NULL UNIQUE,
+  name       text        NOT NULL,
+  created_by bigint      REFERENCES erp_walker(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS erp_walk_member (
+  group_id   bigint      NOT NULL REFERENCES erp_walk_group(id) ON DELETE CASCADE,
+  walker_id  bigint      NOT NULL REFERENCES erp_walker(id) ON DELETE CASCADE,
+  joined_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (group_id, walker_id)
+);
+CREATE INDEX IF NOT EXISTS erp_walk_member_walker ON erp_walk_member (walker_id);
+CREATE TABLE IF NOT EXISTS erp_walk_day (
+  walker_id  bigint      NOT NULL REFERENCES erp_walker(id) ON DELETE CASCADE,
+  day        date        NOT NULL,
+  steps      int         NOT NULL CHECK (steps BETWEEN 0 AND 80000),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (walker_id, day)
+);
+CREATE INDEX IF NOT EXISTS erp_walk_day_day ON erp_walk_day (day);
+
+-- ---------------------------------------------------------------- PSWS business cards (Pewe's people only)
+-- Asked for from the Card page; a committee member checks the person is from
+-- Pewe and makes it, which gives it its own link (code). The note is for the
+-- office only. A card shows nowhere until it is made.
+CREATE TABLE IF NOT EXISTS erp_card (
+  id            bigserial   PRIMARY KEY,
+  code          text        UNIQUE,
+  name          text        NOT NULL,
+  name_mr       text,
+  title         text,
+  title_mr      text,
+  business      text,
+  phone         text        NOT NULL,
+  whatsapp      text,
+  email         text,
+  wadi          text        NOT NULL,
+  city          text,
+  note          text,
+  status        text        NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'made', 'declined', 'removed')),
+  ip_hash       text,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  decided_at    timestamptz,
+  decided_by    bigint      REFERENCES erp_user(id),
+  decision_note text
+);
+CREATE INDEX IF NOT EXISTS erp_card_status ON erp_card (status, created_at);

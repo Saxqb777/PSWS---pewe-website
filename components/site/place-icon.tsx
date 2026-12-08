@@ -7,7 +7,7 @@ export type IconName =
   | "home" | "board" | "numbers" | "request" | "give" | "namaz" | "bus" | "rates" | "holidays" | "cricket" | "news"
   | "marriages" | "send" | "about" | "works" | "accounts" | "members" | "quran" | "music" | "learn" | "work" | "village"
   | "weather" | "papers" | "facebook" | "history" | "social"
-  | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight";
+  | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
@@ -163,6 +163,14 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <rect x="3.5" y="7" width="17" height="13" rx="2" />
       <path d="M9 7V4.5h6V7M3.5 12.5h17" />
+    </>
+  ),
+  // a business card with a face and lines
+  card: (
+    <>
+      <rect x="2.5" y="5.5" width="19" height="13" rx="1" />
+      <circle cx="8" cy="11" r="2.2" />
+      <path d="M4.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M13.5 9.5h5M13.5 12.5h5M13.5 15.5h3" />
     </>
   ),
   // two footprints

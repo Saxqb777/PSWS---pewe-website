@@ -3,6 +3,9 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { TRAIN_PLAN, TRAVEL } from "@/lib/i18n/travel";
 import { TrainPlanner } from "@/components/site/train-planner";
+import { KonkanBus, type BusOffice } from "@/components/site/konkan-bus";
+import { KONKAN } from "@/lib/i18n/konkan-bus";
+import { livePosts } from "@/lib/erp/board";
 import { PageTools } from "@/components/site/page-tools";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -17,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 type Btn = { label: string; href: string; own?: boolean; main?: boolean };
-type Card = { id: string; icon: IconName; title: string; line: string; fact?: string; buttons: Btn[]; extra?: React.ReactNode };
+type Card = { id: string; icon: IconName; title: string; line: string; fact?: string; buttons: Btn[]; extra?: React.ReactNode; after?: string };
 
 /** Travel: ride, train, bus and flight, each a card of buttons to the company's own app or site. */
 export default async function TravelPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
@@ -26,6 +29,11 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const q = lang === "en" ? "" : `?lang=${lang}`;
   const tp = TRAIN_PLAN[lang];
+  const k = KONKAN[lang];
+  // the Konkan bus offices on the Pewe numbers list, to ring or WhatsApp
+  const offices: BusOffice[] = (await livePosts().catch(() => []))
+    .filter((x) => x.kind === "directory" && x.field === "konkanbus" && x.contact)
+    .map((x) => ({ id: x.id, name: x.title, digits: x.contact!, line: x.body ?? x.place }));
   const cards: Card[] = [
     {
       id: "ride",
@@ -57,12 +65,14 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
     {
       id: "bus",
       icon: "bus",
-      title: t.bus.title,
-      line: t.bus.line,
+      title: k.title,
+      line: k.line,
+      extra: <KonkanBus lang={lang} offices={offices} />,
+      // the red ST bus stays, below the Konkan buses
+      after: k.st,
       buttons: [
-        { label: t.bus.book, href: "https://npublic.msrtcors.com/", main: true },
+        { label: t.bus.book, href: "https://npublic.msrtcors.com/" },
         { label: t.bus.timings, href: `/bus${q}`, own: true },
-        { label: t.bus.private, href: "https://www.redbus.in/" },
       ],
     },
     {
@@ -113,6 +123,7 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
               <p className={s.line}>{c.line}</p>
               {c.fact && <p className={s.fact}>{c.fact}</p>}
               {c.extra}
+              {c.after && <p className={s.after}>{c.after}</p>}
               <div className={s.buttons}>
                 {c.buttons.map((b) => (
                   <a
