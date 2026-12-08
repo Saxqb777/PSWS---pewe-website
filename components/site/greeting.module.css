@@ -1,4 +1,4 @@
-/* The greeting choice: three big buttons, asked once */
+/* The greeting choice: three big buttons, before each message */
 
 .dialog {
   width: min(420px, calc(100vw - 32px));
@@ -53,4 +53,44 @@
   font-size: 14px;
   line-height: 1.5;
   color: #3a4541;
+}
+
+/* the greeting chosen last time: first, and marked */
+.choices .last {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-width: 2.5px;
+  border-color: #a4472b;
+}
+
+.choices .last small {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #a4472b;
+}
+
+.choices .last:hover small,
+.choices .last:focus-visible small {
+  color: #eef1ef;
+}
+
+.keep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.keep input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: #a4472b;
 }

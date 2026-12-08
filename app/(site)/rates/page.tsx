@@ -35,11 +35,11 @@ const day = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? holidayDate(iso)
 /** Rates: today's dirham, riyal and gold first; the calculator; then every rate. */
 /** the jump buttons under today's rates, and "Show all" on the long lists */
 const JUMP: Record<Lang, { money: string; gold: string; fuel: string; market: string; all: (n: number) => string }> = {
-  en: { money: "Money", gold: "Gold and silver", fuel: "Fuel", market: "Vegetables, fish, meat", all: (n) => `Show all ${n}` },
-  hn: { money: "Paisa", gold: "Sona chaandi", fuel: "Petrol", market: "Sabzi, machhli, gosht", all: (n) => `Sab ${n} dikhaiye` },
-  hi: { money: "पैसा", gold: "सोना चाँदी", fuel: "पेट्रोल", market: "सब्ज़ी, मछली, गोश्त", all: (n) => `सभी ${n} दिखाइए` },
-  mr: { money: "पैसे", gold: "सोने चांदी", fuel: "इंधन", market: "भाजी, मासे, मटण", all: (n) => `सर्व ${n} दाखवा` },
-  ur: { money: "پیسہ", gold: "سونا چاندی", fuel: "پیٹرول", market: "سبزی، مچھلی، گوشت", all: (n) => `سب ${n} دکھائیے` },
+  en: { money: "Money", gold: "Gold and silver", fuel: "Fuel", market: "Vegetables, fish, meat, groceries", all: (n) => `Show all ${n}` },
+  hn: { money: "Paisa", gold: "Sona chaandi", fuel: "Petrol", market: "Sabzi, machhli, gosht, kirana", all: (n) => `Sab ${n} dikhaiye` },
+  hi: { money: "पैसा", gold: "सोना चाँदी", fuel: "पेट्रोल", market: "सब्ज़ी, मछली, गोश्त, किराना", all: (n) => `सभी ${n} दिखाइए` },
+  mr: { money: "पैसे", gold: "सोने चांदी", fuel: "इंधन", market: "भाजी, मासे, मटण, किराणा", all: (n) => `सर्व ${n} दाखवा` },
+  ur: { money: "پیسہ", gold: "سونا چاندی", fuel: "پیٹرول", market: "سبزی، مچھلی، گوشت، کریانہ", all: (n) => `سب ${n} دکھائیے` },
 };
 
 /** beside a price: "wholesale" when that is what was found; under a vegetable, the market price */
@@ -58,7 +58,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   const sv = SILVER[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const [m, fuel, saved, veg] = await Promise.all([market(), fuelPrices(), marketRates(), vegPrices()]);
-  // vegetables from today's page, fish and meat from the weekly check
+  // vegetables from today's page, fish and meat from the weekly check, groceries from the daily one
   const mk = saved || veg ? { ...(saved ?? { checked_on: veg!.date, by: "ai" as const, sources: [] }), rows: { ...(saved?.rows ?? {}), ...(veg?.rows ?? {}) } } : null;
   const mt = MARKET[lang];
   // missing or old fuel prices, or market rates a week old: fetch them after the page has gone out
@@ -325,7 +325,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
             <p className={r.note}>{mt.line}</p>
             {mk ? (
               <>
-                {(["veg", "fish", "meat"] as const).map((g) => {
+                {(["veg", "fish", "meat", "grocery"] as const).map((g) => {
                   const items = MARKET_ITEMS.filter((x) => x.group === g && (mk.rows[x.id]?.konkan || mk.rows[x.id]?.mumbai));
                   if (!items.length) return null;
                   return (
@@ -339,7 +339,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                         <div key={x.id} className={r.fuelRow}>
                           <span>
                             {mt.names[x.id]}
-                            <small>{x.unit === "dozen" ? mt.dozen : mt.kg}</small>
+                            <small>{x.unit === "dozen" ? mt.dozen : x.unit === "litre" ? mt.litre : x.unit === "piece" ? mt.piece : mt.kg}</small>
                           </span>
                           {(["konkan", "mumbai"] as const).map((place) => {
                             const band = mk.rows[x.id]?.[place];
@@ -367,6 +367,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                   </p>
                 )}
                 {saved && <p className={r.note}>{mt.seen(day(saved.checked_on))}</p>}
+                {saved?.grocery_on && <p className={r.note}>{mt.grocerySeen(day(saved.grocery_on))}</p>}
               </>
             ) : (
               <p className={r.note}>{mt.wait}</p>

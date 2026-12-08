@@ -6,14 +6,16 @@ import g from "./greeting.module.css";
 
 type Choice = keyof typeof GREETINGS;
 const KEY = "psws-greeting";
+/** set when someone ticks "Don't ask again": their greeting then goes on by itself */
+const FIXED = "psws-greeting-fixed";
 const MESSAGE = /^(https:\/\/wa\.me\/|https:\/\/api\.whatsapp\.com\/send|whatsapp:\/\/send|sms:)/i;
 
-const WORDS: Record<string, { title: string; line: string; change: string }> = {
-  en: { title: "Start your messages with", line: "Chosen once, kept on this phone. You can change it at the bottom of any page.", change: "Message greeting" },
-  hn: { title: "Message kis salaam se shuru ho", line: "Ek baar chuniye, is phone mein yaad rahega. Kisi bhi page ke neeche badal sakte hain.", change: "Message ka salaam" },
-  hi: { title: "संदेश किस अभिवादन से शुरू हो", line: "एक बार चुनिए, इस फ़ोन में याद रहेगा। किसी भी पेज के नीचे बदल सकते हैं।", change: "संदेश का अभिवादन" },
-  mr: { title: "संदेश कोणत्या अभिवादनाने सुरू व्हावा", line: "एकदा निवडा, या फोनमध्ये लक्षात राहील. कोणत्याही पानाच्या खाली बदलता येईल.", change: "संदेशाचे अभिवादन" },
-  ur: { title: "پیغام کس سلام سے شروع ہو", line: "ایک بار چنیے، اس فون میں یاد رہے گا۔ کسی بھی صفحے کے نیچے بدل سکتے ہیں۔", change: "پیغام کا سلام" },
+const WORDS: Record<string, { title: string; line: string; change: string; fixed: string; last: string }> = {
+  en: { title: "Start this message with", line: "Asked before each message. Tick below to keep one greeting; change it any time at the bottom of a page.", change: "Message greeting", fixed: "Don't ask again on this phone", last: "last time" },
+  hn: { title: "Message kis salaam se shuru ho", line: "Har message se pehle poochha jaata hai. Ek hi rakhna ho to neeche tick kariye; kisi bhi page ke neeche badal sakte hain.", change: "Message ka salaam", fixed: "Is phone par phir mat poochhiye", last: "pichhli baar" },
+  hi: { title: "यह संदेश किस अभिवादन से शुरू हो", line: "हर संदेश से पहले पूछा जाता है। एक ही रखना हो तो नीचे टिक कीजिए; किसी भी पेज के नीचे बदल सकते हैं।", change: "संदेश का अभिवादन", fixed: "इस फ़ोन पर फिर मत पूछिए", last: "पिछली बार" },
+  mr: { title: "हा संदेश कोणत्या अभिवादनाने सुरू व्हावा", line: "प्रत्येक संदेशाआधी विचारले जाते. एकच ठेवायचे असल्यास खाली टिक करा; कोणत्याही पानाच्या खाली बदलता येईल.", change: "संदेशाचे अभिवादन", fixed: "या फोनवर पुन्हा विचारू नका", last: "मागच्या वेळी" },
+  ur: { title: "یہ پیغام کس سلام سے شروع ہو", line: "ہر پیغام سے پہلے پوچھا جاتا ہے۔ ایک ہی رکھنا ہو تو نیچے ٹک کیجیے؛ کسی بھی صفحے کے نیچے بدل سکتے ہیں۔", change: "پیغام کا سلام", fixed: "اس فون پر پھر مت پوچھیے", last: "پچھلی بار" },
 };
 
 const LABELS: Record<Choice, string> = {
@@ -36,16 +38,24 @@ function saved(): Choice | null {
   }
 }
 
+function fixed(): boolean {
+  try {
+    return localStorage.getItem(FIXED) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** The same link with its message opening with the chosen greeting. */
 function withGreeting(href: string, choice: Choice): string {
-  if (choice === "hello") return href;
+  const greet = GREETINGS[choice];
   try {
     const u = new URL(href);
-    const key = u.searchParams.has("text") ? "text" : u.searchParams.has("body") ? "body" : null;
-    if (!key) return href;
-    const text = u.searchParams.get(key) ?? "";
-    if (!text.startsWith(GREETING)) return href;
-    u.searchParams.set(key, GREETINGS[choice] + text.slice(GREETING.length));
+    const key = /^sms:/i.test(href) ? "body" : "text";
+    const text = u.searchParams.get(key) ?? u.searchParams.get(key === "text" ? "body" : "text") ?? "";
+    // the default greeting is swapped; a shared message gets the greeting above it; a bare chat gets it as its first words
+    const next = !text ? greet : text.startsWith(GREETING) ? greet + text.slice(GREETING.length) : text.startsWith(greet) ? text : `${greet}\n\n${text}`;
+    u.searchParams.set(key, next);
     // keep spaces as %20, which every app reads
     return u.toString().replace(/\+/g, "%20");
   } catch {
@@ -53,47 +63,46 @@ function withGreeting(href: string, choice: Choice): string {
   }
 }
 
-/** Does this link send a message that opens with the default greeting? */
-function opensWithHello(href: string): boolean {
-  if (!MESSAGE.test(href)) return false;
-  try {
-    const u = new URL(href);
-    return (u.searchParams.get("text") ?? u.searchParams.get("body") ?? "").startsWith(GREETING);
-  } catch {
-    return false;
-  }
-}
+/** Is this a WhatsApp or SMS message from the site? */
+const isMessage = (href: string) => MESSAGE.test(href);
 
 /**
- * Every WhatsApp and SMS message from the site opens with "Hello". The first
- * time someone sends one, this asks how they greet (Assalamu alaikum,
- * Namaskar or Hello), remembers it on the phone, and puts it in that message
- * and every one after. On every page, office included.
+ * Every WhatsApp and SMS message from the site, to a person or shared to a
+ * group, first asks how to greet: Assalamu alaikum, Namaskar or Hello, the
+ * last one chosen on top. One tap opens WhatsApp with it. "Don't ask again"
+ * keeps that greeting and stops asking; the footer's "Message greeting"
+ * asks again. On every page, office included.
  */
 export function GreetingPicker() {
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef<{ href: string; blank: boolean } | null>(null);
   const [w, setW] = useState(WORDS.en);
+  const [last, setLast] = useState<Choice | null>(null);
+  const [keep, setKeep] = useState(false);
 
   useEffect(() => {
     setW(WORDS[lang()]);
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || !opensWithHello(a.href)) return;
+      if (!a || !isMessage(a.href)) return;
       const choice = saved();
-      if (choice) {
+      if (choice && fixed()) {
         a.href = withGreeting(a.href, choice);
         return;
       }
       e.preventDefault();
       pending.current = { href: a.href, blank: a.target === "_blank" };
       setW(WORDS[lang()]);
+      setLast(choice);
+      setKeep(false);
       dialog.current?.showModal();
     };
     const ask = () => {
       pending.current = null;
       setW(WORDS[lang()]);
+      setLast(saved());
+      setKeep(fixed());
       dialog.current?.showModal();
     };
     document.addEventListener("click", onClick, true);
@@ -107,6 +116,8 @@ export function GreetingPicker() {
   const pick = (c: Choice) => {
     try {
       localStorage.setItem(KEY, c);
+      if (keep) localStorage.setItem(FIXED, "1");
+      else localStorage.removeItem(FIXED);
     } catch {
       // not kept, but this message still goes with it
     }
@@ -123,12 +134,20 @@ export function GreetingPicker() {
     <dialog ref={dialog} className={g.dialog} aria-labelledby="greet-title" onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
       <h2 id="greet-title">{w.title}</h2>
       <div className={g.choices}>
-        {(Object.keys(GREETINGS) as Choice[]).map((c) => (
-          <button key={c} type="button" onClick={() => pick(c)} lang={c === "salam" ? "ar" : undefined}>
-            {LABELS[c]}
-          </button>
-        ))}
+        {/* the one chosen last time first, so a single tap sends as before */}
+        {(Object.keys(GREETINGS) as Choice[])
+          .sort((x, y) => Number(y === last) - Number(x === last))
+          .map((c) => (
+            <button key={c} type="button" className={c === last ? g.last : undefined} onClick={() => pick(c)} lang={c === "salam" ? "ar" : undefined}>
+              {LABELS[c]}
+              {c === last && <small>{w.last}</small>}
+            </button>
+          ))}
       </div>
+      <label className={g.keep}>
+        <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+        <span>{w.fixed}</span>
+      </label>
       <p>{w.line}</p>
     </dialog>
   );
