@@ -196,7 +196,7 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
           <Icon name="numbers" size={22} />
         </a>
         <NoticeBell items={notices} lang={lang} />
-        <button type="button" className={n.menuButton} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <button type="button" className={n.menuButton} onClick={() => setOpen((o) => !o)} aria-expanded={open} data-tour="menu">
           {t.menu}
         </button>
         <a className={n.help} href="/request" aria-current={pathname === "/request" ? "page" : undefined}>
@@ -219,7 +219,7 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
 
       {bottom && (
         <>
-          <nav className={n.bottom} aria-label="Main" lang={HTML_LANG[lang]}>
+          <nav className={n.bottom} aria-label="Main" lang={HTML_LANG[lang]} data-tour="bar">
             <a href="/" className={here("/") ? n.bottomOn : ""} aria-current={pathname === "/" ? "page" : undefined}>
               <Icon name="home" />
               <span>{t.home}</span>

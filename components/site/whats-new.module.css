@@ -1,0 +1,265 @@
+/*
+ * What's new: a sheet that rises from the bottom on a phone and sits in the
+ * middle on a wide screen; then the tour, a ring around each new thing with
+ * the rest of the page dimmed, and a note card out of its way.
+ */
+
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  align-items: end;
+  background: rgba(15, 20, 18, 0.55);
+  animation: fade 0.25s ease-out;
+}
+
+.sheet {
+  position: relative;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
+  color: var(--ink, #18201d);
+  background: var(--paper, #eef1ef);
+  border-top: 4px solid var(--laterite, #a4472b);
+  box-shadow: 0 -10px 40px rgba(15, 20, 18, 0.3);
+  animation: rise 0.32s ease-out;
+}
+
+.x {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 44px;
+  height: 44px;
+  font: inherit;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink-2, #3a4541);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--laterite, #a4472b);
+}
+
+.title {
+  margin: 4px 0 6px;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.lead {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-2, #3a4541);
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--rule, rgba(24, 32, 29, 0.18));
+}
+
+.list li:last-child {
+  border-bottom: 1px solid var(--rule, rgba(24, 32, 29, 0.18));
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--laterite, #a4472b);
+  background: #fff;
+  border: 1px solid var(--rule, rgba(24, 32, 29, 0.18));
+}
+
+.list b {
+  display: block;
+  font-size: 16px;
+}
+
+.list small {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-3, #5d6964);
+}
+
+.actions,
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primary,
+.quiet {
+  min-height: 48px;
+  padding: 0 20px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  flex: 1 1 auto;
+  color: #fff;
+  background: var(--laterite, #a4472b);
+  border: 0;
+}
+
+.quiet {
+  color: var(--ink, #18201d);
+  background: transparent;
+  border: 1.5px solid var(--ink, #18201d);
+}
+
+.primary:focus-visible,
+.quiet:focus-visible,
+.x:focus-visible {
+  outline: 3px solid var(--ink, #18201d);
+  outline-offset: 2px;
+}
+
+/* the tour */
+
+.ring {
+  position: fixed;
+  z-index: 90;
+  border: 3px solid var(--laterite, #a4472b);
+  border-radius: 10px;
+  box-shadow: 0 0 0 9999px rgba(15, 20, 18, 0.5);
+  pointer-events: none;
+  transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease;
+  animation: fade 0.3s ease-out;
+}
+
+.dim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 20, 18, 0.35);
+  pointer-events: none;
+}
+
+.card {
+  position: fixed;
+  z-index: 91;
+  inset-inline: 12px;
+  bottom: calc(64px + env(safe-area-inset-bottom) + 12px);
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 14px 16px 14px;
+  color: var(--ink, #18201d);
+  background: var(--paper, #eef1ef);
+  border-top: 4px solid var(--laterite, #a4472b);
+  box-shadow: 0 10px 34px rgba(15, 20, 18, 0.35);
+  animation: rise 0.3s ease-out;
+}
+
+.cardTop {
+  bottom: auto;
+  top: calc(var(--bar, 64px) + 12px);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--laterite, #a4472b);
+}
+
+.cardIcon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.cardTitle {
+  margin: 4px 0 4px;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.note {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-2, #3a4541);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (min-width: 600px) {
+  .shade {
+    align-items: center;
+    justify-items: center;
+    padding: 24px;
+  }
+  .sheet {
+    width: min(480px, 100%);
+    padding-bottom: 20px;
+  }
+}
+
+/* from 840px there is no bottom bar */
+@media (min-width: 840px) {
+  .card {
+    inset-inline: auto 24px;
+    bottom: 24px;
+    width: 400px;
+  }
+  .cardTop {
+    bottom: auto;
+    top: calc(64px + 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shade,
+  .sheet,
+  .ring,
+  .card {
+    animation: none;
+    transition: none;
+  }
+}

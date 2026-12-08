@@ -236,7 +236,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 ))}
               </a>
             )}
-            <FindBox lang={lang} />
+            <div data-tour="find">
+              <FindBox lang={lang} />
+            </div>
             <PeweNow lang={lang} jamaat={f.jamaat} weather={nowWeather} />
             <SinceLast lang={lang} aed={f.raw.aed} gold10={f.raw.gold10} posts={f.raw.posts} />
             <PeweAlertsCard lang={lang} publicKey={pushPublicKey()} />

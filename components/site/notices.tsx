@@ -1,5 +1,6 @@
 "use client";
 
+import { NEW_WORDS } from "@/lib/whats-new";
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/lang";
 import { HTML_LANG, RTL } from "@/lib/lang";
@@ -89,6 +90,17 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
           ) : (
             <p className={n.none}>{w.none}</p>
           )}
+          {/* the list of what is new on the site after the last update, and its tour */}
+          <button
+            type="button"
+            className={n.newOnSite}
+            onClick={() => {
+              setOpen(false);
+              window.dispatchEvent(new Event("pewe:whats-new"));
+            }}
+          >
+            {NEW_WORDS[lang].bell} →
+          </button>
         </div>
       )}
     </>

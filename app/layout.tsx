@@ -3,6 +3,7 @@ import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono, Tiro_Devanagari_Marathi } fro
 import { SOCIETY } from "@/lib/site";
 import { GreetingPicker } from "@/components/site/greeting";
 import { DualScreen } from "@/components/site/dual-screen";
+import { WhatsNew } from "@/components/site/whats-new";
 import { TEXT_SIZE_BOOT } from "@/lib/text-size";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -108,6 +109,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <GreetingPicker />
         <DualScreen />
+        <WhatsNew />
       </body>
     </html>
   );

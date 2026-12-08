@@ -404,7 +404,7 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
           {meaning} · {count} {t.ayahs} · {t.reciter}
         </p>
 
-        <div className={k.look} data-look={look.night ? "night" : "day"} style={{ ["--ar" as string]: `${look.size}px`, marginTop: 14 }}>
+        <div className={k.look} data-tour="quran" data-look={look.night ? "night" : "day"} style={{ ["--ar" as string]: `${look.size}px`, marginTop: 14 }}>
           {friday && n !== 18 && (
             <div className={k.card}>
               <p>

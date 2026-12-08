@@ -113,6 +113,24 @@
   color: var(--ink-2);
 }
 
+/* under the list: what is new on the site itself, and its tour */
+.newOnSite {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: start;
+  color: var(--laterite);
+  background: #fff;
+  border: 1.5px solid var(--laterite);
+  cursor: pointer;
+}
+
 /* urgent: a red strip under the bar, gently flashing, on every page until its last day */
 .urgent {
   position: sticky;

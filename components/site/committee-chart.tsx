@@ -15,7 +15,7 @@ export function CommitteeChart() {
     { post: "Head, Advisory Committee", name: post("Head, Advisory Committee"), does: "Advises the committee on its decisions.", tone: s.advice },
   ];
   return (
-    <figure className={s.chart} aria-label="The management committee">
+    <figure className={s.chart} aria-label="The management committee" data-tour="committee">
       <div className={s.level}>
         <div className={`${s.card} ${s.top}`}>
           <span className={s.role}>President</span>

@@ -157,7 +157,7 @@ export function PeweChat({ lang, first, firstMod }: { lang: Lang; first: ChatMes
   const wadiOf = (w: string | null) => (w === "out" ? t.wadiOther : w ? wadiName(w, lang) : null);
 
   return (
-    <div className={s.room} {...say}>
+    <div className={s.room} {...say} data-tour="chat">
       {mod && <p className={s.modNote}>{t.mod.note}</p>}
       <div className={s.logWrap}>
         <div ref={log} className={s.log} role="log" aria-label={t.title + " " + t.titleEm} onScroll={onScroll} tabIndex={0}>
