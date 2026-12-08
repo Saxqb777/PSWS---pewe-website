@@ -5,7 +5,7 @@
  * every word from here. Urdu runs right to left.
  */
 
-import { SALAM } from "@/lib/site";
+import { GREETING } from "@/lib/site";
 
 import { LANGS, LANG_NAMES, RTL, isLang, type Lang } from "@/lib/lang";
 
@@ -544,5 +544,5 @@ export const TEXT: Record<Lang, RequestText> = { en, hn, hi, mr, ur };
 export function toldMessage(lang: Lang, yes: boolean, no: string, kind: keyof RequestText["kinds"]): string {
   const t = TEXT[lang];
   const line = (yes ? t.toldYes : t.toldNo).replace("{no}", no).replace("{kind}", t.kinds[kind]);
-  return `${SALAM}\n\n${line}\n\nPSWS`;
+  return `${GREETING}\n\n${line}\n\nPSWS`;
 }

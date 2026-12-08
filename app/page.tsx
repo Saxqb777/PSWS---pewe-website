@@ -11,8 +11,8 @@ import type { Sky } from "@/lib/erp/weather";
 import { pageLang } from "@/lib/lang-server";
 import { HOME } from "@/lib/i18n/home";
 import { HOME2 } from "@/lib/i18n/home2";
-import { showIndian } from "@/lib/board";
-import { SALAM, waLink } from "@/components/site/contact-links";
+import { deathWords, showIndian } from "@/lib/board";
+import { GREETING, waLink } from "@/components/site/contact-links";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { NAV_GROUPS, PLACES_NAV } from "@/lib/nav";
 import { Holding } from "@/components/pewe/holding";
@@ -24,8 +24,12 @@ import { PageTools } from "@/components/site/page-tools";
 import { PlaceRedirect } from "@/components/site/place-redirect";
 import { VillageStrip } from "@/components/site/village-strip";
 import { IdleVillage } from "@/components/site/idle-village";
+import { LiveClock } from "@/components/site/live-clock";
 import { InstallPewe, OfflineReady } from "@/components/site/offline-ready";
-import { fieldText } from "@/components/site/board-post";
+import { DeathLine, fieldText } from "@/components/site/board-post";
+import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
+import { PeweAlertsCard } from "@/components/site/pewe-alerts";
+import { pushPublicKey } from "@/lib/erp/push";
 import pewe from "@/components/pewe/pewe.module.css";
 import h from "@/components/site/home.module.css";
 import fbs from "@/components/site/facebook.module.css";
@@ -147,6 +151,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t2 = HOME2[lang];
   const kinds = BOARD_FORM[lang].kinds;
   const f = await todayFacts();
+  // one line over every death notice when they all carry the same words
+  const oneWords = new Set(f.deaths.slice(0, 3).map((x) => deathWords(x.words))).size <= 1;
   // the day in India, for the fact of the day
   const dayNumber = Math.floor((Date.now() + 330 * 60000) / 86400000);
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
@@ -167,24 +173,27 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div className={h.wrap}>
             <div className={h.dateRow}>
               <p className={h.date} {...say}>
-                <b>{dateIn(lang, f.date, { long: true, year: false })}</b>
+                <b>
+                  {dateIn(lang, f.date, { long: true, year: false })}
+                  <LiveClock lang={lang} label={PLACES_NAV.world.name[lang]} />
+                </b>
                 <span>{f.hijri}</span>
               </p>
               <PageTools lang={lang} guide={t.guide} />
             </div>
             {f.deaths.length > 0 && (
               <a className={h.deaths} href="/board?f=death" {...say}>
-                <span className={h.deathsDua} lang="ar">
-                  {t2.death}
-                </span>
+                {oneWords && <DeathLine words={f.deaths[0].words} lang={lang} className={h.deathsDua} />}
                 {f.deaths.slice(0, 3).map((x) => (
                   <span key={x.id} className={h.deathsRow}>
+                    {!oneWords && <DeathLine words={x.words} lang={lang} className={h.deathsDua} />}
                     <b>{x.title}</b>
                     {fieldText(x, lang) && <span>{fieldText(x, lang)}</span>}
                   </span>
                 ))}
               </a>
             )}
+            <PeweAlertsCard lang={lang} publicKey={pushPublicKey()} />
             <div className={h.tiles} {...say}>
               <Tile href="/namaz" icon="namaz" label={t.tiles.namaz} value={`${f.namaz.name} ${f.namaz.at}`} />
               <Tile href="/quran" icon="quran" label={t2.quran} value={t2.quranLine} />
@@ -416,9 +425,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                       <small>{showIndian(x.contact)}</small>
                     </span>
                     <a className={h.callBtn} href={`tel:+${x.contact}`}>
+                      <CallIcon />
                       {t2.call}
                     </a>
-                    <a className={h.waBtn} href={waLink(x.contact!, `${SALAM}\n\n${x.field === "rto" ? "I need help with driving school or RTO work." : "I need a vehicle."}`)} target="_blank" rel="noopener noreferrer">
+                    <a className={h.waBtn} href={waLink(x.contact!, `${GREETING}\n\n${x.field === "rto" ? "I need help with driving school or RTO work." : "I need a vehicle."}`)} target="_blank" rel="noopener noreferrer">
+                      <WaIcon />
                       {t2.wa}
                     </a>
                   </li>
@@ -436,8 +447,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 {f.boardNow.map((x) => {
                   const line = fieldText(x);
                   return (
-                    <li key={x.id}>
-                      <a href="/board" className={`${h.post} ${x.kind === "death" ? h.postDeath : ""}`}>
+                    <li key={x.id} className={x.contact ? h.postReach : undefined}>
+                      <a href={`/board#post-${x.id}`} className={`${h.post} ${x.kind === "death" ? h.postDeath : ""}`}>
                         <span className={h.postKind}>
                           {kinds[x.kind]}
                           {x.event_on ? ` · ${day(x.event_on)}` : ""}
@@ -445,6 +456,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                         <b>{x.title}</b>
                         {line && <span className={h.postLine}>{line}</span>}
                       </a>
+                      {x.contact && (
+                        <span className={h.postButtons}>
+                          <a className={h.callBtn} href={`tel:+${x.contact}`} aria-label={`${t2.call} ${x.title}`}>
+                            <CallIcon size={22} />
+                          </a>
+                          {/^91[6-9]/.test(x.contact) && (
+                            <a className={h.waBtn} href={waLink(x.contact, `${GREETING}\n\nI saw this on the Pewe board: ${x.title}`)} target="_blank" rel="noopener noreferrer" aria-label={`${t2.wa} ${x.title}`}>
+                              <WaIcon size={22} />
+                            </a>
+                          )}
+                        </span>
+                      )}
                     </li>
                   );
                 })}

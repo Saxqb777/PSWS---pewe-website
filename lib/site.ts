@@ -48,8 +48,17 @@ export const SOCIETY = {
 /** The financial year the public pages speak of. */
 export const FISCAL_YEAR = "2026–27";
 
-/** The salam every message from the office opens with, as it is written. */
-export const SALAM = "السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ";
+/**
+ * How a message opens. Pewe is home to many faiths, so it opens with "Hello"
+ * until the sender picks their own greeting once (components/site/greeting.tsx
+ * remembers it on the phone and puts it in every message from then on).
+ */
+export const GREETING = "Hello";
+export const GREETINGS = {
+  salam: "السَّلاَمُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ",
+  namaskar: "नमस्कार 🙏",
+  hello: GREETING,
+} as const;
 
 /** The website's address today, for links shared on WhatsApp. Change it when pewe-sws.org is connected. */
 export const LIVE_URL = "https://psws-pewe-website.vercel.app";

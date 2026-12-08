@@ -65,6 +65,8 @@ export function isOpenPath(pathname: string): boolean {
   if (pathname === "/enter" || pathname === "/api/enter") return true;
   // the morning job (reminders, cricket, monthly rates): Vercel calls it with the project's secret, which the route checks itself
   if (pathname === "/api/cron/daily") return true;
+  // the morning note to phones that asked for it: the same secret, checked by the route
+  if (pathname === "/api/cron/morning") return true;
   if (pathname === "/minutes") return true;
   // The details form is opened from a WhatsApp link, so members are not sent
   // hunting for a password to fill it. Its report is held, like everything else.

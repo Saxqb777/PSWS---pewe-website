@@ -8,7 +8,8 @@ import { NUMBERS } from "@/lib/i18n/numbers";
 import { DIRECTORY_IN } from "@/lib/i18n/directory";
 import { PageTools } from "@/components/site/page-tools";
 import { EMERGENCY } from "@/lib/site";
-import { ContactLines, SALAM, waLink } from "@/components/site/contact-links";
+import { ContactLines, GREETING, waLink } from "@/components/site/contact-links";
+import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import n from "@/components/site/numbers.module.css";
@@ -43,7 +44,7 @@ const MAHAVITARAN_PAY = "https://wss.mahadiscom.in/wss/wss";
 function NumberRow({ name, kind, line, digits, lang, bill = false }: { name: string; kind: string; line?: string | null; digits: string | null; lang: Lang; bill?: boolean }) {
   const t = NUMBERS[lang];
   const mobile = !!digits && /^91[6-9]/.test(digits);
-  const hello = `${SALAM}\n\nI got your number from the Pewe numbers page.`;
+  const hello = `${GREETING}\n\nI got your number from the Pewe numbers page.`;
   return (
     <li className={n.row}>
       <div className={n.who}>
@@ -60,10 +61,12 @@ function NumberRow({ name, kind, line, digits, lang, bill = false }: { name: str
       {digits && (
         <div className={n.buttons}>
           <a className={n.call} href={`tel:+${digits}`} aria-label={`${t.call} ${name}`}>
+            <CallIcon />
             {t.call}
           </a>
           {mobile && (
             <a className={n.wa} href={waLink(digits, hello)} target="_blank" rel="noopener noreferrer" aria-label={`${t.wa} ${name}`}>
+              <WaIcon />
               {t.wa}
             </a>
           )}
@@ -168,7 +171,7 @@ export default async function NumbersPage({ searchParams }: { searchParams: Prom
             </a>
           </div>
           <p className={pewe.text} style={{ marginTop: 18 }}>
-            {t.office} <ContactLines contacts={office} text={`${SALAM}\n\nA number on the Pewe numbers page needs changing:`} />
+            {t.office} <ContactLines contacts={office} text={`${GREETING}\n\nA number on the Pewe numbers page needs changing:`} />
           </p>
         </div>
       </section>

@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/erp/auth";
 import { decidedPosts, marriageDates, marriageOn, waitingPosts, type Post } from "@/lib/erp/board";
 import { POST_KINDS, boardDate, showIndian } from "@/lib/board";
 import { canDo, showWhen } from "@/lib/erp/labels";
-import { smsLink, waLink, SALAM } from "@/components/site/contact-links";
+import { smsLink, waLink, GREETING } from "@/components/site/contact-links";
 import { fieldText, shareLink } from "@/components/site/board-post";
 import { BoardForm } from "@/components/site/board-form";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
@@ -22,7 +22,7 @@ const STATUS: Record<Post["status"], string> = { waiting: "Waiting", live: "Up",
 async function PostBody({ p }: { p: Post }) {
   const clash = p.kind === "marriage" && p.event_on && p.status === "waiting" ? await marriageOn(p.event_on, p.id) : null;
   const field = fieldText(p);
-  const hello = `${SALAM}\n\nAbout your post for the Pewe board: ${p.title}`;
+  const hello = `${GREETING}\n\nAbout your post for the Pewe board: ${p.title}`;
   return (
     <>
       <p style={{ margin: 0 }}>

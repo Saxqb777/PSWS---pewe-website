@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, POST_KINDS, WORK_KINDS, type DirectoryKind, type PostKind, type WorkKind } from "@/lib/board";
+import { BLOOD_GROUPS, DEATH_ASK, DEATH_WORDS, DEGREES, DIRECTORY, KIND_BOXES, POST_KINDS, WORK_KINDS, type DeathWords, type DirectoryKind, type PostKind, type WorkKind } from "@/lib/board";
 import { dateIn, type Lang } from "@/lib/lang";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { DIRECTORY_IN } from "@/lib/i18n/directory";
@@ -70,6 +70,8 @@ export function BoardForm({
   // the six people send most, as big tiles; "More kinds" opens all fourteen
   const [allKinds, setAllKinds] = useState(false);
   const [date, setDate] = useState(initialDate ?? "");
+  // a death notice: the words the family wants on it
+  const [words, setWords] = useState<DeathWords | "">("");
   const rule = kind ? KIND_BOXES[kind] : null;
   // the words of the boxes in the reader's language; what is needed comes from the rules in lib/board
   const box = kind && rule ? { ...rule, ...t.boxes[kind] } : null;
@@ -129,6 +131,29 @@ export function BoardForm({
           ))}
         </select>
       </Field>
+    ) : box?.field && kind === "death" ? (
+      <>
+        <Chips
+          name="words"
+          legend={DEATH_ASK[lang].legend}
+          hint={w.required}
+          options={[
+            { value: "muslim", en: DEATH_WORDS.muslim.line[lang] },
+            { value: "hindu", en: DEATH_WORDS.hindu.line[lang] },
+            { value: "general", en: DEATH_WORDS.general.line[lang], hi: DEATH_ASK[lang].anyone },
+          ]}
+          value={words}
+          onChange={(v) => setWords(v as DeathWords)}
+        />
+        <Field
+          label={words ? `${DEATH_WORDS[words].funeral[lang]}: ${DEATH_ASK[lang].when}` : box.field}
+          hint={box.fieldNeeded ? w.required : w.optional}
+          name="field"
+          wide
+        >
+          <input name="field" autoComplete="off" maxLength={120} />
+        </Field>
+      </>
     ) : box?.field ? (
       <Field label={box.field} hint={box.fieldNeeded ? w.required : w.optional} name="field" wide>
         <input name="field" autoComplete="off" maxLength={120} />

@@ -1,6 +1,6 @@
-import { SALAM, SOCIETY } from "@/lib/site";
+import { GREETING, LIVE_URL, SOCIETY } from "@/lib/site";
 
-export { SALAM };
+export { GREETING };
 
 /**
  * The office's numbers, each to call or to WhatsApp. The numbers come from
@@ -16,11 +16,14 @@ export interface Contact {
   wa: string | null;
 }
 
-/** A WhatsApp chat with this number, with the message typed in. */
-export const waLink = (digits: string, text?: string) => `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+/** The message, ending with the website, unless it already has it. */
+const withSite = (text: string) => (text.includes(LIVE_URL) ? text : `${text}\n\n${LIVE_URL}`);
+
+/** A WhatsApp chat with this number, with the message typed in, ending with the website. */
+export const waLink = (digits: string, text?: string) => `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(withSite(text))}` : ""}`;
 
 /** The usual opening, for a chat with the office. */
-export const WA_HELLO = `${SALAM}\n\nI am writing to the ${SOCIETY.shortName} office.`;
+export const WA_HELLO = `${GREETING}\n\nI am writing to the ${SOCIETY.shortName} office.`;
 
 /** An SMS to this number, with the message typed in. */
 export const smsLink = (digits: string, text?: string) => `sms:+${digits}${text ? `?body=${encodeURIComponent(text)}` : ""}`;

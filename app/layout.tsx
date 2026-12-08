@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono, Tiro_Devanagari_Marathi } from "next/font/google";
 import { SOCIETY } from "@/lib/site";
+import { GreetingPicker } from "@/components/site/greeting";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -92,7 +93,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} ${tiroMarathi.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <GreetingPicker />
+      </body>
     </html>
   );
 }

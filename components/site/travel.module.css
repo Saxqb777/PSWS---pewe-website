@@ -134,3 +134,87 @@
 .other:hover {
   background: var(--paper-2);
 }
+
+/* the train planner: which way, which stations, which day, then the trains */
+.planner {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--paper-2);
+  border: 1.5px solid var(--ink);
+}
+
+.way,
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.way button,
+.days button {
+  flex: 1 1 0;
+  min-height: 46px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.way button + button,
+.days button + button {
+  border-inline-start: 0;
+}
+
+.way button[aria-pressed="true"],
+.days button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.days input {
+  flex: 1.3 1 0;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 15px;
+  background: #fff;
+  border: 1px solid var(--ink);
+  border-inline-start: 0;
+}
+
+.stations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pick span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.pick select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 15px;
+  background: #fff;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}

@@ -19,7 +19,7 @@ import k from "@/components/site/cricket.module.css";
 import { after } from "next/server";
 import { cricketPrize, pickCounts, pickMatches, pickTable, recentResults, settlePicks } from "@/lib/erp/cricket-pick";
 import { officeWhatsApp } from "@/lib/erp/bank";
-import { SALAM, waLink } from "@/components/site/contact-links";
+import { GREETING, waLink } from "@/components/site/contact-links";
 import { PICK } from "@/lib/i18n/cricket-pick";
 import { CricketPickForm } from "@/components/site/cricket-pick-form";
 
@@ -159,7 +159,7 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
             ) : (
               <p className={k.noPrize}>
                 {pt.noPrize}{" "}
-                <a href={waLink(officeWhatsApp() ?? office[0]?.wa ?? "", `${SALAM}\n\n${pt.sponsorText}`)} target="_blank" rel="noopener noreferrer">
+                <a href={waLink(officeWhatsApp() ?? office[0]?.wa ?? "", `${GREETING}\n\n${pt.sponsorText}`)} target="_blank" rel="noopener noreferrer">
                   {pt.sponsorAsk} ↗
                 </a>
               </p>

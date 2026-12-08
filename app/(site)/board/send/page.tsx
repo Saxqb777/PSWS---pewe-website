@@ -7,7 +7,7 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { PageTools } from "@/components/site/page-tools";
-import { ContactLines, SALAM } from "@/components/site/contact-links";
+import { ContactLines, GREETING } from "@/components/site/contact-links";
 import { sendPost } from "../actions";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -65,7 +65,7 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
               ))}
             </dl>
             <p className={d.small}>
-              {t.office} <ContactLines contacts={officeContacts()} text={`${SALAM}\n\nI want to put this on the Pewe board:`} />
+              {t.office} <ContactLines contacts={officeContacts()} text={`${GREETING}\n\nI want to put this on the Pewe board:`} />
             </p>
           </div>
         </div>

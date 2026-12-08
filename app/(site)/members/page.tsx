@@ -4,7 +4,7 @@ import { MEMBERS_TEXT } from "@/lib/i18n/society";
 import { PageTools } from "@/components/site/page-tools";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { officeContacts } from "@/lib/erp/contacts";
-import { SALAM } from "@/components/site/contact-links";
+import { GREETING } from "@/components/site/contact-links";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 
@@ -157,7 +157,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 <WhatsAppChooser
                   contacts={contacts}
                   label="Message the office on WhatsApp"
-                  text={`${SALAM}\n\nI would like to join the PSWS members' portal. Name: ____  House in Pewe: ____  Mobile: ____`}
+                  text={`${GREETING}\n\nI would like to join the PSWS members' portal. Name: ____  House in Pewe: ____  Mobile: ____`}
                   className={pewe.secondary}
                   itemClass={pewe.secondary}
                 />

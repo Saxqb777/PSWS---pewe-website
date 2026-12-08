@@ -1,9 +1,10 @@
 import "server-only";
 import { db, logChange, num } from "./db";
 import type { User } from "./auth";
-import { tellCommittee } from "./push";
+import { tellCommittee, tellPewe } from "./push";
 import { keepPicture } from "./files";
-import { POST_KINDS, STAYS, boardDate, type PostKind } from "@/lib/board";
+import { DEATH_WORDS, POST_KINDS, STAYS, boardDate, deathWords, type DeathWords, type PostKind } from "@/lib/board";
+import { BOARD_FORM } from "@/lib/i18n/board-form";
 
 /**
  * The Pewe board in the database: posts sent from the website wait until one
@@ -27,6 +28,8 @@ export interface PostFields {
   phone: string | null;
   /** the sender's email, for the office only: the note that it came, and the reply */
   email: string | null;
+  /** a death notice's words, as the family chose; null on any other post, or a notice from before the choice */
+  words: DeathWords | null;
 }
 
 export interface Post extends PostFields {
@@ -44,7 +47,7 @@ export interface Post extends PostFields {
 }
 
 const COLS = `
-  p.id, p.kind, p.title, p.body, to_char(p.event_on, 'YYYY-MM-DD') AS event_on, p.field, p.place, p.contact, p.name, p.phone, p.email,
+  p.id, p.kind, p.title, p.body, to_char(p.event_on, 'YYYY-MM-DD') AS event_on, p.field, p.place, p.contact, p.name, p.phone, p.email, p.words,
   p.status, p.source, p.created_at, p.decided_at, du.name AS decided_by_name, p.decision_note,
   to_char(p.ends_on, 'YYYY-MM-DD') AS ends_on,
   (SELECT f.id FROM erp_file f WHERE f.post_id = p.id AND f.kind = 'cv' AND f.removed_at IS NULL ORDER BY f.id LIMIT 1) AS cv,
@@ -67,6 +70,7 @@ const toPost = (r: Record<string, unknown>): Post => ({
   name: String(r.name),
   phone: (r.phone as string) ?? null,
   email: (r.email as string) ?? null,
+  words: (r.words as DeathWords) ?? null,
   status: r.status as PostStatus,
   source: r.source as Post["source"],
   created_at: new Date(r.created_at as string).toISOString(),
@@ -90,15 +94,17 @@ function endsOn(kind: PostKind, eventOn: string | null): string | null {
 export async function addPost(f: PostFields, ip: string | null, by: User | null): Promise<number> {
   const live = !!by;
   const rows = await db()`
-    INSERT INTO erp_post (kind, title, body, event_on, field, place, contact, name, phone, email, status, source, ip_hash, created_by,
+    INSERT INTO erp_post (kind, title, body, event_on, field, place, contact, name, phone, email, words, status, source, ip_hash, created_by,
                           decided_at, decided_by, ends_on)
-    VALUES (${f.kind}, ${f.title}, ${f.body}, ${f.event_on}::date, ${f.field}, ${f.place}, ${f.contact}, ${f.name}, ${f.phone}, ${f.email},
+    VALUES (${f.kind}, ${f.title}, ${f.body}, ${f.event_on}::date, ${f.field}, ${f.place}, ${f.contact}, ${f.name}, ${f.phone}, ${f.email}, ${f.words},
             ${live ? "live" : "waiting"}, ${live ? "office" : "website"}, ${ip}, ${by?.id ?? null},
             ${live ? new Date().toISOString() : null}::timestamptz, ${by?.id ?? null}, ${live ? endsOn(f.kind, f.event_on) : null}::date)
     RETURNING id`;
   const id = num(rows[0].id);
-  if (by) await logChange(by.id, "added", "post", id, `Put up on the Pewe board: ${POST_KINDS[f.kind].en}, "${f.title}"`);
-  else
+  if (by) {
+    await logChange(by.id, "added", "post", id, `Put up on the Pewe board: ${POST_KINDS[f.kind].en}, "${f.title}"`);
+    announcePost({ id, ...f });
+  } else
     tellCommittee({
       title: "A post for the Pewe board",
       body: `${POST_KINDS[f.kind].en}: waiting for a committee member to check it.`,
@@ -106,6 +112,22 @@ export async function addPost(f: PostFields, ip: string | null, by: User | null)
       tag: `post-${id}`,
     });
   return id;
+}
+
+/**
+ * A post just went up: Pewe is told on the phones that asked. Deaths and
+ * meetings go to everyone who turned notifications on; the rest to those who
+ * want every post. A number for the directory is not news.
+ */
+function announcePost(p: Pick<Post, "id" | "kind" | "title" | "words">) {
+  if (p.kind === "directory") return;
+  const village = p.kind === "death" || p.kind === "function";
+  tellPewe(village ? "village" : "all", (lang) => ({
+    title: `${BOARD_FORM[lang].kinds[p.kind]} · Pewe`,
+    body: p.kind === "death" ? `${p.title}\n${DEATH_WORDS[deathWords(p.words)].line[lang]}` : p.title,
+    url: `/board#post-${p.id}`,
+    tag: `post-${p.id}`,
+  }));
 }
 
 /** Up to ten a day from one connection (many phones share one), so nobody floods the committee. */
@@ -226,6 +248,7 @@ export async function decidePost(u: User, id: number, up: boolean, note: string 
         ends_on = ${endsOn(p.kind, p.event_on)}::date
       WHERE id = ${id} AND status = 'waiting'`;
     await logChange(u.id, "decided", "post", id, `Put up on the Pewe board: ${POST_KINDS[p.kind].en}, "${p.title}"`);
+    announcePost(p);
   } else {
     await db()`
       UPDATE erp_post SET status = 'declined', decided_at = now(), decided_by = ${u.id}, decision_note = ${note}

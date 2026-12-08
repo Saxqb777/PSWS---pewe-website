@@ -6,7 +6,7 @@ import { useState } from "react";
 import { rupees } from "@/lib/rates";
 import { UpiButtons } from "@/components/erp/upi-buttons";
 import { Copy } from "@/components/site/copy";
-import { SALAM, waLink, type Contact } from "@/components/site/contact-links";
+import { GREETING, waLink, type Contact } from "@/components/site/contact-links";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { PaidForm } from "@/components/site/paid-form";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -48,7 +48,7 @@ export function GiveBox({
 }) {
   const t = GIVE[lang];
   const [fund, setFund] = useState<GiveFund>(initial);
-  const text = `${SALAM}\n\nI have sent a contribution to PSWS. Here is the screenshot.\nName: \nFor: ${GIVE_FUNDS[fund].en}`;
+  const text = `${GREETING}\n\nI have sent a contribution to PSWS. Here is the screenshot.\nName: \nFor: ${GIVE_FUNDS[fund].en}`;
   return (
     <ol className={g.box}>
       <li className={g.step}>

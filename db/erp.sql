@@ -731,3 +731,24 @@ CREATE TABLE IF NOT EXISTS erp_social (
   decided_by  bigint      REFERENCES erp_user(id)
 );
 CREATE INDEX IF NOT EXISTS erp_social_live ON erp_social (status, kind, decided_at DESC);
+
+-- ---------------------------------------------------------------- the words on a death notice
+-- The family chooses: Inna lillahi (muslim), Om Shanti (hindu) or
+-- भावपूर्ण श्रद्धांजली (general). Empty on notices from before: they read Inna lillahi.
+ALTER TABLE erp_post ADD COLUMN IF NOT EXISTS words text CHECK (words IN ('muslim', 'hindu', 'general'));
+
+-- ---------------------------------------------------------------- notifications for anyone with the Pewe app
+-- No login: a phone's address, what it wants to hear (every new post, or
+-- only deaths and meetings; the morning note or not) and its language.
+CREATE TABLE IF NOT EXISTS erp_push_public (
+  id         bigserial   PRIMARY KEY,
+  endpoint   text        NOT NULL UNIQUE,
+  p256dh     text        NOT NULL,
+  auth       text        NOT NULL,
+  posts      text        NOT NULL DEFAULT 'all' CHECK (posts IN ('all', 'village', 'none')),
+  morning    boolean     NOT NULL DEFAULT true,
+  lang       text        NOT NULL DEFAULT 'en' CHECK (lang IN ('en', 'hn', 'hi', 'mr', 'ur')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_ok_at timestamptz,
+  failed     int         NOT NULL DEFAULT 0
+);

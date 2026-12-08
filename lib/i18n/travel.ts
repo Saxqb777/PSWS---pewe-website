@@ -77,3 +77,12 @@ export const TRAVEL: Record<Lang, TravelText> = {
     guide: { title: "سفر کیسے چلائیں", steps: ["رائیڈ، ٹرین، بس یا فلائٹ چنیے۔", "بٹن دبائیے: کمپنی کی اپنی ایپ یا ویب سائٹ کھلے گی۔", "وہیں بک اور ادائیگی کیجیے، جیسے ہمیشہ کرتے ہیں۔"] },
   },
 };
+
+/** The train planner's words. */
+export const TRAIN_PLAN: Record<Lang, { toMumbai: string; fromMumbai: string; from: string; to: string; date: string; today: string; tomorrow: string; show: string; status: string; pnr: string; irctc: string }> = {
+  en: { toMumbai: "To Mumbai", fromMumbai: "From Mumbai", from: "From", to: "To", date: "Day", today: "Today", tomorrow: "Tomorrow", show: "Show trains and seats", status: "Live train status", pnr: "PNR status", irctc: "IRCTC (official site)" },
+  hn: { toMumbai: "Mumbai jaana", fromMumbai: "Mumbai se aana", from: "Kahan se", to: "Kahan tak", date: "Din", today: "Aaj", tomorrow: "Kal", show: "Train aur seat dekhiye", status: "Train abhi kahan hai", pnr: "PNR status", irctc: "IRCTC (sarkari site)" },
+  hi: { toMumbai: "मुंबई जाना", fromMumbai: "मुंबई से आना", from: "कहाँ से", to: "कहाँ तक", date: "दिन", today: "आज", tomorrow: "कल", show: "ट्रेन और सीट देखिए", status: "ट्रेन अभी कहाँ है", pnr: "PNR स्थिति", irctc: "IRCTC (सरकारी साइट)" },
+  mr: { toMumbai: "मुंबईला जाणे", fromMumbai: "मुंबईहून येणे", from: "कुठून", to: "कुठपर्यंत", date: "दिवस", today: "आज", tomorrow: "उद्या", show: "गाड्या आणि जागा पाहा", status: "गाडी आत्ता कुठे आहे", pnr: "PNR स्थिती", irctc: "IRCTC (सरकारी साइट)" },
+  ur: { toMumbai: "ممبئی جانا", fromMumbai: "ممبئی سے آنا", from: "کہاں سے", to: "کہاں تک", date: "دن", today: "آج", tomorrow: "کل", show: "ٹرین اور سیٹ دیکھیے", status: "ٹرین ابھی کہاں ہے", pnr: "PNR اسٹیٹس", irctc: "IRCTC (سرکاری سائٹ)" },
+};

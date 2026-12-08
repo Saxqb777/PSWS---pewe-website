@@ -1,10 +1,12 @@
-import { DEGREES, DIRECTORY, POST_KINDS, WORK_KINDS, boardDate, showIndian } from "@/lib/board";
+import { DEATH_WORDS, DEGREES, DIRECTORY, POST_KINDS, WORK_KINDS, boardDate, deathWords, showIndian } from "@/lib/board";
 import { dateIn, HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { BOARD } from "@/lib/i18n/board";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { DIRECTORY_IN } from "@/lib/i18n/directory";
 import type { DirectoryKind } from "@/lib/board";
-import { ContactLines, SALAM, type Contact } from "@/components/site/contact-links";
+import { ContactLines, GREETING, type Contact } from "@/components/site/contact-links";
+import { ContactButtons } from "@/components/site/contact-buttons";
+import { NUMBERS } from "@/lib/i18n/numbers";
 import { LIVE_URL } from "@/lib/site";
 import type { Post } from "@/lib/erp/board";
 import b from "./board.module.css";
@@ -16,12 +18,12 @@ export function postContact(digits: string): Contact {
 }
 
 /** What a post's field says, in words: a graduate's degree or a directory number's kind, else as typed. */
-export function fieldText(p: Pick<Post, "kind" | "field">, lang: Lang = "en"): string | null {
+export function fieldText(p: Pick<Post, "kind" | "field"> & { words?: Post["words"] }, lang: Lang = "en"): string | null {
   if (!p.field) return null;
   const c = BOARD[lang].card;
   if (p.kind === "graduate") return p.field in DEGREES ? BOARD_FORM[lang].degrees[p.field as keyof typeof DEGREES] : p.field;
   if (p.kind === "directory") return p.field in DIRECTORY ? DIRECTORY_IN[lang][p.field as DirectoryKind] : p.field;
-  if (p.kind === "death") return `${c.funeral}: ${p.field}`;
+  if (p.kind === "death") return `${DEATH_WORDS[deathWords(p.words)].funeral[lang]}: ${p.field}`;
   if (p.kind === "marriage" || p.kind === "function" || p.kind === "lost" || p.kind === "ration" || p.kind === "licence") return `${c.where}: ${p.field}`;
   if (p.kind === "tournament") return `${c.ground}: ${p.field}`;
   if (p.kind === "scheme") return `${c.apply}: ${p.field}`;
@@ -31,11 +33,12 @@ export function fieldText(p: Pick<Post, "kind" | "field">, lang: Lang = "en"): s
 }
 
 /** A WhatsApp message to share a post, to a person or a group: what it is, the headline, and the board's link. */
-export function shareText(p: Pick<Post, "kind" | "title" | "event_on" | "field">): string {
+export function shareText(p: Pick<Post, "kind" | "title" | "event_on" | "field"> & { words?: Post["words"] }): string {
   const field = fieldText(p);
   return [
     `*${POST_KINDS[p.kind].en}*${p.event_on ? ` · ${boardDate(p.event_on)}` : ""}`,
     p.title,
+    p.kind === "death" ? DEATH_WORDS[deathWords(p.words)].line.en : null,
     field,
     "",
     `On the Pewe board: ${LIVE_URL}/board`,
@@ -45,13 +48,13 @@ export function shareText(p: Pick<Post, "kind" | "title" | "event_on" | "field">
 }
 
 /** wa.me with no number: WhatsApp asks whom to send it to, a person or a group. */
-export const shareLink = (p: Pick<Post, "kind" | "title" | "event_on" | "field">) => `https://wa.me/?text=${encodeURIComponent(shareText(p))}`;
+export const shareLink = (p: Pick<Post, "kind" | "title" | "event_on" | "field"> & { words?: Post["words"] }) => `https://wa.me/?text=${encodeURIComponent(shareText(p))}`;
 
 /** One post on the board, as a card: what it is and when, the headline, the lines, and whom to ask. */
 export function PostCard({ p, office, lang = "en" }: { p: Post; office: Contact[]; lang?: Lang }) {
   const field = fieldText(p, lang);
   const c = BOARD[lang].card;
-  const hello = `${SALAM}\n\nI saw this on the Pewe board: ${p.title}`;
+  const hello = `${GREETING}\n\nI saw this on the Pewe board: ${p.title}`;
   return (
     <li className={`${b.card} ${p.kind === "death" ? b.cardDeath : ""}`} id={`post-${p.id}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <p className={b.meta}>
@@ -60,11 +63,7 @@ export function PostCard({ p, office, lang = "en" }: { p: Post; office: Contact[
         {p.place && <span>{p.place}</span>}
       </p>
       <h3 className={b.cardTitle}>{p.title}</h3>
-      {p.kind === "death" && (
-        <p className={b.dua} lang="ar">
-          Inna lillahi wa inna ilayhi raji&lsquo;un
-        </p>
-      )}
+      {p.kind === "death" && <DeathLine words={p.words} lang={lang} className={b.dua} />}
       {field && <p className={b.field}>{field}</p>}
       {p.body && <p className={b.body}>{p.body}</p>}
       {p.file &&
@@ -78,15 +77,24 @@ export function PostCard({ p, office, lang = "en" }: { p: Post; office: Contact[
             <img src={`/board/file/${p.file.id}`} alt={`With the post: ${p.title}`} loading="lazy" />
           </a>
         ))}
+      {p.contact && (
+        <ContactButtons
+          digits={p.contact}
+          shown={showIndian(p.contact)}
+          text={hello}
+          call={NUMBERS[lang].call}
+          wa={NUMBERS[lang].wa}
+          who={p.title}
+          className={b.reach}
+        />
+      )}
       <p className={b.foot}>
-        {p.contact ? (
-          <ContactLines contacts={[postContact(p.contact)]} text={hello} />
-        ) : (
+        {!p.contact && (
           <>
             {c.askOffice} <ContactLines contacts={office} text={hello} />
+            <br />
           </>
         )}
-        <br />
         <span style={{ opacity: 0.75 }}>
           {c.sentBy} {p.name}
         </span>
@@ -96,5 +104,17 @@ export function PostCard({ p, office, lang = "en" }: { p: Post; office: Contact[
         </a>
       </p>
     </li>
+  );
+}
+
+/** The words on a death notice, in the reader's language, as the family chose. */
+export function DeathLine({ words, lang, className }: { words: Post["words"]; lang: Lang; className?: string }) {
+  const w = deathWords(words);
+  const line = DEATH_WORDS[w].line[lang];
+  const said = /[\u0600-\u06FF]/.test(line) ? "ar" : /[\u0900-\u097F]/.test(line) ? (w === "general" || lang === "mr" ? "mr" : "hi") : undefined;
+  return (
+    <span className={className} lang={said} dir={said === "ar" ? "rtl" : undefined}>
+      {line}
+    </span>
   );
 }

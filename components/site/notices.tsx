@@ -7,11 +7,18 @@ import type { Highlight } from "@/lib/erp/notices";
 import n from "./notices.module.css";
 
 const WORDS: Record<Lang, { bell: string; none: string; welcome: string; urgent: string; death: string; post: string; message: string; close: string }> = {
-  en: { bell: "Notices", none: "Nothing new in the last three days.", welcome: "Assalamu Alaikum! Welcome to Pewe.", urgent: "Urgent", death: "Death", post: "New on the board", message: "From the Society", close: "Close" },
-  hn: { bell: "Notice", none: "Pichhle teen din mein kuch naya nahin.", welcome: "Assalamu Alaikum! Pewe mein aapka swagat hai.", urgent: "Zaroori", death: "Inteqal", post: "Board par naya", message: "Society se", close: "Band" },
-  hi: { bell: "सूचनाएँ", none: "पिछले तीन दिन में कुछ नया नहीं।", welcome: "अस्सलामु अलैकुम! पेवे में आपका स्वागत है।", urgent: "ज़रूरी", death: "इंतक़ाल", post: "बोर्ड पर नया", message: "सोसाइटी से", close: "बंद" },
-  mr: { bell: "सूचना", none: "मागील तीन दिवसांत काही नवे नाही.", welcome: "अस्सलामु अलैकुम! पेवेत आपले स्वागत आहे.", urgent: "तातडीचे", death: "निधन", post: "फलकावर नवे", message: "संस्थेकडून", close: "बंद" },
-  ur: { bell: "نوٹس", none: "پچھلے تین دن میں کچھ نیا نہیں۔", welcome: "السلام علیکم! پیوے میں آپ کا خیر مقدم ہے۔", urgent: "ضروری", death: "انتقال", post: "بورڈ پر نیا", message: "سوسائٹی سے", close: "بند" },
+  en: { bell: "Notices", none: "Nothing new in the last three days.", welcome: "Welcome to Pewe.", urgent: "Urgent", death: "Death", post: "New on the board", message: "From the Society", close: "Close" },
+  hn: { bell: "Notice", none: "Pichhle teen din mein kuch naya nahin.", welcome: "Pewe mein aapka swagat hai.", urgent: "Zaroori", death: "Inteqal", post: "Board par naya", message: "Society se", close: "Band" },
+  hi: { bell: "सूचनाएँ", none: "पिछले तीन दिन में कुछ नया नहीं।", welcome: "पेवे में आपका स्वागत है।", urgent: "ज़रूरी", death: "इंतक़ाल", post: "बोर्ड पर नया", message: "सोसाइटी से", close: "बंद" },
+  mr: { bell: "सूचना", none: "मागील तीन दिवसांत काही नवे नाही.", welcome: "पेवेत आपले स्वागत आहे.", urgent: "तातडीचे", death: "निधन", post: "फलकावर नवे", message: "संस्थेकडून", close: "बंद" },
+  ur: { bell: "نوٹس", none: "پچھلے تین دن میں کچھ نیا نہیں۔", welcome: "پیوے میں آپ کا خیر مقدم ہے۔", urgent: "ضروری", death: "انتقال", post: "بورڈ پر نیا", message: "سوسائٹی سے", close: "بند" },
+};
+
+/** The welcome opens with the greeting this phone chose for its messages (components/site/greeting); Hello until then. */
+const GREET: Record<"salam" | "namaskar" | "hello", Record<Lang, string>> = {
+  salam: { en: "Assalamu Alaikum", hn: "Assalamu Alaikum", hi: "अस्सलामु अलैकुम", mr: "अस्सलामु अलैकुम", ur: "السلام علیکم" },
+  namaskar: { en: "Namaskar", hn: "Namaskar", hi: "नमस्कार", mr: "नमस्कार", ur: "نمسکار" },
+  hello: { en: "Hello", hn: "Hello", hi: "नमस्कार", mr: "नमस्कार", ur: "آداب" },
 };
 
 const read = (k: string) => {
@@ -107,7 +114,9 @@ export function NoticeFlash({ items, lang }: { items: Highlight[]; lang: Lang })
     let show: { text: string; tag: string; href?: string } | null = null;
     if (read("pewe:welcomed") !== day) {
       write("pewe:welcomed", day);
-      show = { text: w.welcome, tag: "Pewe" };
+      const g = read("psws-greeting");
+      const greet = GREET[g === "salam" || g === "namaskar" ? g : "hello"][lang];
+      show = { text: `${greet}! ${w.welcome}`, tag: "Pewe" };
     } else if (first) {
       show = { text: first.text, tag: tagsOf(w)[first.kind], href: first.href };
       seen.add(first.id);

@@ -6,7 +6,8 @@
  * Every page still comes fresh whenever there is internet. Nobody's name or
  * money is on these pages. The office (/erp) keeps its own helper.
  * Saved Quran surahs live in their own store (lib/quran.ts), which this
- * never clears.
+ * never clears. It also shows what Pewe is told (a death, a meeting, a new
+ * post, the morning note: lib/erp/push.ts), and a tap opens that page.
  */
 
 /** The pages kept on the phone. */
@@ -45,6 +46,26 @@ self.addEventListener("activate", (e) => {
       .then((names) => Promise.all(names.filter((n) => n.startsWith("pewe-site-") && n !== PAGES).map((n) => caches.delete(n))))
       .then(() => self.clients.claim()),
   );
+});
+
+// what Pewe is told, shown as the phone shows any notification
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch {}
+  const opts = { body: d.body || "", icon: "/erp/icons/icon-192.png", badge: "/erp/icons/icon-192.png", data: { url: d.url || "/" } };
+  if (d.tag) { opts.tag = d.tag; opts.renotify = true; }
+  e.waitUntil(self.registration.showNotification(d.title || "Pewe", opts));
+});
+
+// a tap opens the page it is about, in the app if it is already open
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((all) => {
+    const open = all.find((c) => "focus" in c && new URL(c.url).origin === self.location.origin);
+    if (open) return (open.navigate ? open.navigate(url) : Promise.resolve()).then(() => open.focus());
+    return self.clients.openWindow(url);
+  }));
 });
 
 self.addEventListener("fetch", (e) => {

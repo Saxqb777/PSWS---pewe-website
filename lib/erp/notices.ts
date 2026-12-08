@@ -3,6 +3,16 @@ import { db } from "./db";
 import { livePosts } from "./board";
 import type { User } from "./auth";
 import { logChange } from "./db";
+import { tellPewe } from "./push";
+import type { Lang } from "@/lib/lang";
+
+const FROM_PSWS: Record<Lang, { urgent: string; message: string }> = {
+  en: { urgent: "Urgent: from PSWS", message: "From PSWS" },
+  hn: { urgent: "Zaroori: PSWS se", message: "PSWS se" },
+  hi: { urgent: "ज़रूरी: PSWS से", message: "PSWS से" },
+  mr: { urgent: "तातडीचे: PSWS कडून", message: "PSWS कडून" },
+  ur: { urgent: "ضروری: PSWS سے", message: "PSWS سے" },
+};
 
 /**
  * What the website calls out: the office's own message (an urgent one
@@ -43,6 +53,8 @@ export async function saveSiteMessage(u: User, m: SiteMessage | null): Promise<v
   await db()`
     INSERT INTO erp_setting (key, value, updated_at, updated_by) VALUES ('site_message', ${value}, now(), ${u.id})
     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`;
+  // a new message from the Society: told on every phone that turned notifications on
+  if (m) tellPewe("village", (lang) => ({ title: m.urgent ? FROM_PSWS[lang].urgent : FROM_PSWS[lang].message, body: m.text, url: "/", tag: `msg-${m.at}` }));
   await logChange(u.id, "changed", "site_message", null, m ? `Website message${m.urgent ? " (urgent)" : ""}: "${m.text}" until ${m.until}` : "Took the website message down");
 }
 

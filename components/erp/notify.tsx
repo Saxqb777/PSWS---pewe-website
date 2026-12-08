@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { subscribePush } from "@/app/erp/push-actions";
+import { subscribePush, testMyPhone } from "@/app/erp/push-actions";
 
 /**
  * Turning notifications on, on this phone. Shown once the app can take
- * them (on an iPhone, only from the home screen) and until they are on or
- * put away. Once they are on, the phone's address is kept fresh quietly.
+ * them (on an iPhone, only from the home screen) until they are on, or put
+ * away for a week. Once they are on: a quiet line with "Send me a test", and
+ * the phone's address is kept fresh.
  */
 
 type State = "unknown" | "cannot" | "off" | "busy" | "on" | "denied";
@@ -57,12 +58,14 @@ export function NotifyCard({
   const [state, setState] = useState<State>("unknown");
   const [away, setAway] = useState(true);
   const [problem, setProblem] = useState<string | null>(null);
+  const [tested, setTested] = useState<string | null>(null);
 
   useEffect(() => {
     if (!publicKey || !canPush()) return setState("cannot");
     if (Notification.permission === "denied") return setState("denied");
     try {
-      setAway(localStorage.getItem(NOT_NOW) === "1");
+      // "Not now" puts it away for a week, not for good
+      setAway(Number(localStorage.getItem(NOT_NOW) || 0) > Date.now());
     } catch {
       setAway(false);
     }
@@ -88,7 +91,26 @@ export function NotifyCard({
     };
   }, [publicKey]);
 
-  if (state !== "off" && state !== "busy" || away || !publicKey) return null;
+  if (!publicKey) return null;
+  if (state === "on")
+    return (
+      <p className={className} data-on>
+        <span>Notifications are on, on this phone.</span>{" "}
+        <button
+          type="button"
+          data-quiet
+          onClick={async () => {
+            setTested("Sending…");
+            const r = await testMyPhone().catch(() => ({ error: "That did not work just now." }));
+            setTested("error" in r ? r.error : "Sent. It shows in a moment.");
+          }}
+        >
+          Send me a test
+        </button>
+        {tested && <span role="status"> {tested}</span>}
+      </p>
+    );
+  if ((state !== "off" && state !== "busy") || away) return null;
 
   const turnOn = async () => {
     setState("busy");
@@ -120,7 +142,7 @@ export function NotifyCard({
   const putAway = () => {
     setAway(true);
     try {
-      localStorage.setItem(NOT_NOW, "1");
+      localStorage.setItem(NOT_NOW, String(Date.now() + 7 * 864e5));
     } catch {}
   };
 
@@ -128,12 +150,12 @@ export function NotifyCard({
     <aside className={className} aria-label="Notifications on this phone">
       <Bell />
       <div>
-        <b>Get told on this phone</b>
+        <b>Turn on notifications on this phone</b>
         <span>{line}</span>
         {problem && <span role="alert">{problem}</span>}
         <span>
           <button type="button" className={button} onClick={turnOn} disabled={state === "busy"}>
-            {state === "busy" ? "Turning on…" : "Turn on"}
+            {state === "busy" ? "Turning on…" : "Turn on notifications"}
           </button>
           <button type="button" onClick={putAway} data-quiet>
             Not now

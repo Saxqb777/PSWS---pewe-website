@@ -4,7 +4,7 @@ import { paidNotes, type PaidNote } from "@/lib/erp/paid";
 import { PAID_FUNDS } from "@/lib/paid";
 import { boardDate } from "@/lib/board";
 import { inr, showPhone, showWhen } from "@/lib/erp/labels";
-import { SALAM, smsLink, waLink } from "@/components/site/contact-links";
+import { GREETING, smsLink, waLink } from "@/components/site/contact-links";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { Empty, PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
@@ -16,7 +16,7 @@ const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTim
 
 /** What the donor is told when their payment cannot be found. */
 const notFoundText = (n: PaidNote) =>
-  `${SALAM}\n\nThank you for your gift to PSWS. We could not find your payment of ${inr(n.amount_paise)} (reference ${n.reference}) in the PSWS bank account yet. Please send the payment screenshot here, or call the office.`;
+  `${GREETING}\n\nThank you for your gift to PSWS. We could not find your payment of ${inr(n.amount_paise)} (reference ${n.reference}) in the PSWS bank account yet. Please send the payment screenshot here, or call the office.`;
 
 /** "I have paid" from the Donate page: the Accountant finds each in the bank and makes the receipt, or marks it not found. */
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
@@ -55,7 +55,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               </p>
               <p style={{ margin: "6px 0 0" }}>
                 {n.name} · <a href={`tel:+${n.phone}`}>{showPhone(n.phone)}</a> ·{" "}
-                <a href={waLink(n.phone, `${SALAM}\n\n`)} target="_blank" rel="noopener noreferrer">
+                <a href={waLink(n.phone, `${GREETING}\n\n`)} target="_blank" rel="noopener noreferrer">
                   WhatsApp
                 </a>
                 {n.shot && (

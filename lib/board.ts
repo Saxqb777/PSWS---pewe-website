@@ -29,6 +29,46 @@ export const POST_KINDS = {
   business: { en: "Pewe business", hi: "Hamare logon ka kaarobaar", section: "announce" },
 } as const;
 export type PostKind = keyof typeof POST_KINDS;
+
+/**
+ * The words a death notice carries, as the family chooses: Inna lillahi, Om
+ * Shanti, or भावपूर्ण श्रद्धांजली for anyone. A notice from before the choice
+ * (no words kept) reads Inna lillahi, as it always did.
+ */
+type Five = { en: string; hn: string; hi: string; mr: string; ur: string };
+export const DEATH_WORDS: Record<"muslim" | "hindu" | "general", { line: Five; funeral: Five }> = {
+  muslim: {
+    line: {
+      en: "Inna lillahi wa inna ilayhi raji‘un",
+      hn: "Inna lillahi wa inna ilayhi raji‘un",
+      hi: "इन्ना लिल्लाहि व इन्ना इलैहि राजिऊन",
+      mr: "इन्ना लिल्लाहि व इन्ना इलैहि राजिऊन",
+      ur: "إِنَّا لِلَّٰهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ",
+    },
+    funeral: { en: "Funeral (janaza)", hn: "Janaza", hi: "जनाज़ा", mr: "जनाजा", ur: "جنازہ" },
+  },
+  hindu: {
+    line: { en: "Om Shanti", hn: "Om Shanti", hi: "ॐ शान्ति", mr: "ॐ शांती", ur: "اوم شانتی" },
+    funeral: { en: "Funeral", hn: "Antim yatra", hi: "अंतिम यात्रा", mr: "अंत्ययात्रा", ur: "آخری رسومات" },
+  },
+  general: {
+    line: { en: "भावपूर्ण श्रद्धांजली", hn: "भावपूर्ण श्रद्धांजली", hi: "भावपूर्ण श्रद्धांजलि", mr: "भावपूर्ण श्रद्धांजली", ur: "دلی خراجِ عقیدت" },
+    funeral: { en: "Funeral", hn: "Antim yatra", hi: "अंतिम यात्रा", mr: "अंत्ययात्रा", ur: "آخری رسومات" },
+  },
+};
+export type DeathWords = keyof typeof DEATH_WORDS;
+export const isDeathWords = (w: unknown): w is DeathWords => typeof w === "string" && w in DEATH_WORDS;
+/** The words a notice shows: as chosen, or Inna lillahi for one sent before there was a choice. */
+export const deathWords = (w: DeathWords | null | undefined): DeathWords => w ?? "muslim";
+
+/** "Words on the notice", the box on the form, in five languages. */
+export const DEATH_ASK: Record<keyof Five, { legend: string; when: string; pick: string; anyone: string }> = {
+  en: { legend: "Words on the notice", when: "where and when", pick: "Pick the words for the notice.", anyone: "Heartfelt tribute, for anyone" },
+  hn: { legend: "Notice par kya likha jaaye", when: "kahan aur kab", pick: "Notice ke shabd chuniye.", anyone: "Sab ke liye" },
+  hi: { legend: "सूचना पर कौन से शब्द", when: "कहाँ और कब", pick: "सूचना के शब्द चुनिए।", anyone: "सबके लिए" },
+  mr: { legend: "सूचनेवर कोणते शब्द", when: "कुठे आणि कधी", pick: "सूचनेचे शब्द निवडा.", anyone: "सर्वांसाठी" },
+  ur: { legend: "اعلان پر کون سے الفاظ", when: "کہاں اور کب", pick: "اعلان کے الفاظ چنیے۔", anyone: "سب کے لیے" },
+};
 export const isPostKind = (k: unknown): k is PostKind => typeof k === "string" && k in POST_KINDS;
 
 export const SECTIONS = {

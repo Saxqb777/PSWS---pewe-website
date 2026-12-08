@@ -1,0 +1,192 @@
+/* "Pewe news on this phone": the front page's card, and the settings at the foot of every page */
+
+.card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  padding: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-inline-start: 6px solid var(--laterite);
+}
+
+.bell {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--paper);
+  background: var(--laterite);
+}
+
+.body {
+  min-width: 0;
+}
+
+.body b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.body p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.main,
+.quiet {
+  min-height: 48px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main {
+  color: var(--paper);
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+.main:hover {
+  background: var(--laterite);
+  border-color: var(--laterite);
+}
+
+.main:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.quiet {
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink-3);
+}
+
+.quiet:hover {
+  border-color: var(--ink);
+}
+
+.main:focus-visible,
+.quiet:focus-visible,
+.close:focus-visible {
+  outline: 3px solid var(--laterite);
+  outline-offset: 2px;
+}
+
+.said {
+  font-weight: 600;
+  color: var(--ink) !important;
+}
+
+/* the settings */
+.dialog {
+  width: min(460px, calc(100vw - 32px));
+  margin: auto;
+  max-height: calc(100dvh - 48px);
+  padding: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 6px solid var(--laterite);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.dialog::backdrop {
+  background: rgba(10, 14, 12, 0.55);
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialogHead h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.close {
+  min-height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.note {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.choices {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 50px;
+  padding: 8px 12px;
+  font-size: 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.choices label:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.choices input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--laterite);
+}
+
+/* the settings open from the footer: its column layout must not reach in here */
+.dialog {
+  text-align: start;
+}
+
+.dialog .dialogHead,
+.dialog .row {
+  flex-direction: row;
+  gap: 8px 12px;
+}
+
+.dialog .row {
+  gap: 8px;
+}

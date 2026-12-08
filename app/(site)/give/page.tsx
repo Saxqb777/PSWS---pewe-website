@@ -3,7 +3,7 @@ import { pageLang } from "@/lib/lang-server";
 import { ZAKAT } from "@/lib/i18n/zakat";
 import { GIVE } from "@/lib/i18n/society";
 import { PageTools } from "@/components/site/page-tools";
-import { SALAM } from "@/components/site/contact-links";
+import { GREETING } from "@/components/site/contact-links";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { officeContacts } from "@/lib/erp/contacts";
 import { GiveBox, type GiveFund } from "@/components/site/give-box";
@@ -171,7 +171,7 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
               <a className={pewe.primary} href="/request">
                 Ask for help
               </a>
-              <WhatsAppChooser contacts={contacts} text={`${SALAM}\n\nI want to ask PSWS for help.`} className={pewe.secondary} itemClass={pewe.secondary} />
+              <WhatsAppChooser contacts={contacts} text={`${GREETING}\n\nI want to ask PSWS for help.`} className={pewe.secondary} itemClass={pewe.secondary} />
             </div>
           </div>
           <div>

@@ -133,6 +133,7 @@
 }
 
 .dua {
+  display: block;
   margin: 0;
   font-style: italic;
   opacity: 0.85;
@@ -421,4 +422,14 @@
 /* today and tomorrow: set apart at the top */
 .soon {
   border-top: 5px solid var(--laterite);
+}
+
+/* Call and WhatsApp on a post with its own number: big, above the line of who sent it */
+.reach {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.reach + .foot {
+  margin-top: 0;
 }

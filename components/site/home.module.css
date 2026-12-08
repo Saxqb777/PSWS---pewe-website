@@ -667,6 +667,8 @@
 .waBtn {
   display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 46px;
   padding: 0 14px;
   font-weight: 600;
@@ -845,6 +847,7 @@
 
 /* the tools: six small doors in one wide tile */
 .tools.tools {
+  grid-column: 1 / -1;
   cursor: default;
 }
 
@@ -871,8 +874,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 52px;
+  min-width: 0;
+  min-height: 56px;
   padding: 8px 10px;
+  overflow-wrap: anywhere;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
@@ -894,4 +899,81 @@
 
 .toolRow a:hover svg {
   color: var(--paper);
+}
+
+/* Pewe's time beside the date, ticking; the Gulf's under it */
+.date .clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  min-width: 7.5ch;
+  margin-inline-start: 12px;
+  padding: 1px 10px 2px;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+  vertical-align: 3px;
+  background: var(--ink);
+}
+
+.date .clock small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.date .clockDot {
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 6px;
+  background: #5fd38d;
+  border-radius: 50%;
+  animation: clockBeat 1s steps(2, start) infinite;
+}
+
+@keyframes clockBeat {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .date .clockDot {
+    animation: none;
+  }
+}
+
+.date .gulfTime {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--laterite);
+  text-decoration: none;
+}
+
+.date .gulfTime span {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* a board post with its own number: Call and WhatsApp beside it, big enough for a thumb */
+.postReach {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.postButtons {
+  display: flex;
+  flex-direction: column;
+}
+
+.postButtons a {
+  flex: 1;
+  min-width: 58px;
+  padding: 0;
 }

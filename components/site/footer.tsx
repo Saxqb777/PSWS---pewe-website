@@ -1,6 +1,9 @@
 import { EMERGENCY, FACEBOOK_URL, SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import { ContactLines } from "@/components/site/contact-links";
+import { GreetingChange } from "@/components/site/greeting";
+import { PeweAlertsSettings } from "@/components/site/pewe-alerts";
+import { pushPublicKey } from "@/lib/erp/push";
 import { officeContacts } from "@/lib/erp/contacts";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { BAR_WORDS, NAV_GROUPS, PLACES_NAV, type Place } from "@/lib/nav";
@@ -92,6 +95,8 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
             <a href="/about#committee">The committee</a>
             <a href="/minutes">Minutes</a>
             <a href="/erp/login">{t.signIn}</a>
+            <PeweAlertsSettings lang={lang} publicKey={pushPublicKey()} className={f.greet} />
+            <GreetingChange className={f.greet} />
           </div>
         </nav>
       </div>

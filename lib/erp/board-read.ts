@@ -1,7 +1,7 @@
 import "server-only";
 import { clean, cleanLong, isKey, todayIST } from "./labels";
 import type { PostFields } from "./board";
-import { BLOOD_GROUPS, DEGREES, DIRECTORY, KIND_BOXES, WORK_KINDS, indianMobile, indianNumber, isPostKind } from "@/lib/board";
+import { BLOOD_GROUPS, DEATH_ASK, DEGREES, DIRECTORY, KIND_BOXES, WORK_KINDS, indianMobile, indianNumber, isDeathWords, isPostKind } from "@/lib/board";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { isLang, type Lang } from "@/lib/lang";
 
@@ -54,6 +54,11 @@ export function readPost(data: FormData, office: boolean): { f: PostFields; erro
     if (!field && box.fieldNeeded) errors.field = picked ? e.fieldPick(box.field) : e.fieldWrite(box.field);
   }
 
+  // a death notice: the words the family wants on it
+  const wordsRaw = data.get("words");
+  const words = kind === "death" && isDeathWords(wordsRaw) ? wordsRaw : null;
+  if (kind === "death" && !words) errors.words = DEATH_ASK[lang].pick;
+
   const place = clean(data.get("place"), 80);
   // village work: where exactly, so the committee can find it
   if (kind === "work" && !place) errors.place = e.where;
@@ -74,5 +79,5 @@ export function readPost(data: FormData, office: boolean): { f: PostFields; erro
   const email = readEmail(data.get("email"));
   if (email === false) errors.email = e.email;
 
-  return { f: { kind, title: title ?? "", body, event_on, field, place, contact, name: name ?? "", phone, email: email || null }, errors, lang };
+  return { f: { kind, title: title ?? "", body, event_on, field, place, contact, name: name ?? "", phone, email: email || null, words }, errors, lang };
 }

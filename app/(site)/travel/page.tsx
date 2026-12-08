@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
-import { TRAVEL } from "@/lib/i18n/travel";
+import { TRAIN_PLAN, TRAVEL } from "@/lib/i18n/travel";
+import { TrainPlanner } from "@/components/site/train-planner";
 import { PageTools } from "@/components/site/page-tools";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 type Btn = { label: string; href: string; own?: boolean; main?: boolean };
+type Card = { id: string; icon: IconName; title: string; line: string; fact?: string; buttons: Btn[]; extra?: React.ReactNode };
 
 /** Travel: ride, train, bus and flight, each a card of buttons to the company's own app or site. */
 export default async function TravelPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
@@ -23,7 +25,8 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
   const t = TRAVEL[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const q = lang === "en" ? "" : `?lang=${lang}`;
-  const cards: { id: string; icon: IconName; title: string; line: string; fact?: string; buttons: Btn[] }[] = [
+  const tp = TRAIN_PLAN[lang];
+  const cards: Card[] = [
     {
       id: "ride",
       icon: "ride",
@@ -42,10 +45,12 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
       title: t.train.title,
       line: t.train.line,
       fact: t.train.near,
+      // the government's own pages are often slow or shut on phones: ConfirmTkt (an IRCTC partner) opens reliably
+      extra: <TrainPlanner w={tp} />,
       buttons: [
-        { label: t.train.book, href: "https://www.irctc.co.in/nget/train-search", main: true },
-        { label: t.train.status, href: "https://enquiry.indianrail.gov.in/mntes/" },
-        { label: t.train.pnr, href: "https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html" },
+        { label: tp.status, href: "https://www.confirmtkt.com/train-running-status" },
+        { label: tp.pnr, href: "https://www.confirmtkt.com/pnr-status" },
+        { label: tp.irctc, href: "https://www.irctc.co.in/nget/train-search" },
         { label: t.train.kr, href: "https://konkanrailway.com/" },
       ],
     },
@@ -107,6 +112,7 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
               </h2>
               <p className={s.line}>{c.line}</p>
               {c.fact && <p className={s.fact}>{c.fact}</p>}
+              {c.extra}
               <div className={s.buttons}>
                 {c.buttons.map((b) => (
                   <a
