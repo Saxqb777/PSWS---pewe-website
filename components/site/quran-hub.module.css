@@ -194,6 +194,9 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .continue small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   grid-column: 1;
   font-size: 12px;
   font-weight: 700;
@@ -229,6 +232,9 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .quickLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   grid-column: 1 / -1;
   margin: 2px 0 2px;
   font-size: 12px;
@@ -285,6 +291,9 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .khatamTitle b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--serif);
   font-size: 20px;
   font-weight: 500;

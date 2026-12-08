@@ -78,6 +78,7 @@ import { PlatformIcon } from "@/components/site/platform-icon";
 import { PapersBox } from "@/components/site/papers-box";
 import { HISTORY } from "@/lib/i18n/history";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
+import { KIND_ICON, ThingIcon } from "@/components/site/thing-icon";
 import { Amiri_Quran, Noto_Nastaliq_Urdu, UnifrakturMaguntia } from "next/font/google";
 
 // the two papers' own feel: an old masthead for the Times of India, Nastaliq for Inquilab
@@ -229,6 +230,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
             {f.deaths.length > 0 && (
               <a className={h.deaths} href="/board?f=death" {...say}>
+                <ThingIcon name="dua" size={24} className={h.deathsIcon} />
                 {oneWords && <DeathLine words={f.deaths[0].words} lang={lang} className={h.deathsDua} />}
                 {f.deaths.slice(0, 3).map((x) => (
                   <span key={x.id} className={h.deathsRow}>
@@ -263,7 +265,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className={h.part}>
           <div className={h.wrap} {...say}>
             <div className={bn.head}>
-              <h2 className={h.title}>{t.boardNow}</h2>
+              <h2 className={h.title}>
+                <PlaceIcon name="board" size={28} />
+                {t.boardNow}
+              </h2>
               <a className={bn.all} href="/board">
                 {t.seeBoard} <span aria-hidden="true">{RTL[lang] ? "←" : "→"}</span>
               </a>
@@ -289,6 +294,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                     <li key={x.id} className={`${bn.card} ${x.kind === "death" ? bn.death : ""}`} data-section={POST_KINDS[x.kind].section}>
                       <a href={`/board#post-${x.id}`} className={bn.body}>
                         <span className={bn.kind}>
+                          <ThingIcon name={KIND_ICON[x.kind] ?? "paper"} size={15} />
                           {kinds[x.kind]}
                           {x.event_on ? ` · ${day(x.event_on)}` : ""}
                         </span>
@@ -327,13 +333,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <section className={`${h.part} ${h.alt}`}>
           <div className={h.wrap} {...say}>
-            <h2 className={h.title}>{t.society}</h2>
+            <h2 className={h.title}>
+              <ThingIcon name="society" size={28} />
+              {t.society}
+            </h2>
             <div className={h.doors}>
               <a className={h.doorHelp} href="/request">
+                <PlaceIcon name="request" size={34} className={h.doorIcon} />
                 <b>{t.help}</b>
                 <span>{t.helpLine}</span>
               </a>
               <a className={h.doorGive} href="/give">
+                <PlaceIcon name="give" size={34} className={h.doorIcon} />
                 <b>{t.donate}</b>
                 <span>{t.donateLine}</span>
               </a>
@@ -564,7 +575,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         {f.transport.length > 0 && (
           <section className={`${h.part} ${h.alt}`}>
             <div className={h.wrap} {...say}>
-              <h2 className={h.title}>{t2.transport}</h2>
+              <h2 className={h.title}>
+                <PlaceIcon name="ride" size={28} />
+                {t2.transport}
+              </h2>
               <p className={h.empty}>{t2.transportLine}</p>
               <ul className={h.transport}>
                 {f.transport.map((x) => (
@@ -592,7 +606,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <section className={h.part}>
           <div className={h.wrap} {...say}>
-            <h2 className={h.title}>{t.about}</h2>
+            <h2 className={h.title}>
+              <PlaceIcon name="about" size={28} />
+              {t.about}
+            </h2>
             <p className={h.aboutLine}>{t.aboutLine}</p>
             <ul className={h.figures}>
               {THREE_HEADS.map((x) => (
@@ -613,7 +630,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </section>
         <section className={`${h.part} ${h.alt}`}>
           <div className={h.wrap} {...say}>
-            <h2 className={h.title}>{t2.map}</h2>
+            <h2 className={h.title}>
+              <PlaceIcon name="village" size={28} />
+              {t2.map}
+            </h2>
             <div className={h.map}>
               <iframe
                 title={t2.map}

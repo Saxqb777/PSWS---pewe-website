@@ -1191,3 +1191,23 @@
     align-items: start;
   }
 }
+
+/* every title and door with its own small mark */
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title > svg {
+  flex: none;
+  color: #1f5b3a;
+}
+
+.doorIcon {
+  opacity: 0.9;
+}
+
+.deathsIcon {
+  color: #cfc6b6;
+}

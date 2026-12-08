@@ -6,6 +6,8 @@ import { LIVE_URL } from "@/lib/site";
 import type { Lang } from "@/lib/lang";
 import type { AyahOfDay } from "@/lib/ayah-of-day";
 import { Khatam } from "./khatam";
+import { ThingIcon } from "./thing-icon";
+import { WaIcon } from "./contact-buttons";
 import s from "./quran-hub.module.css";
 
 const W: Record<Lang, { name: string; today: string; listen: string; pause: string; share: string; go: string; open: string; start: string; page: string; friday: string; quick: string }> = {
@@ -105,6 +107,7 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
               </button>
               {share && (
                 <a className={s.share} href={share} target="_blank" rel="noopener noreferrer">
+                  <WaIcon size={16} />
                   {w.share}
                 </a>
               )}
@@ -120,14 +123,20 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
       {/* beside the page: back to where this phone left the book, the surahs read most, the village's Khatam */}
       <div className={s.aside}>
         <a className={s.continue} href={href}>
-          <small>{kahf ? w.friday : last ? w.go : w.start}</small>
+          <small>
+            <ThingIcon name="book" size={15} />
+            {kahf ? w.friday : last ? w.go : w.start}
+          </small>
           <b>{kahf ? `18. ${surahName(lang, 18)}` : (lastLine ?? `1. ${surahName(lang, 1)}`)}</b>
           <span className={s.continueGo} aria-hidden="true">
             {arrow}
           </span>
         </a>
         <nav className={s.quick} aria-label={w.quick}>
-          <span className={s.quickLabel}>{w.quick}</span>
+          <span className={s.quickLabel}>
+            <ThingIcon name="bookmark" size={14} />
+            {w.quick}
+          </span>
           {QUICK.map((n) => (
             <a key={n} href={`/quran#${n}`} className={n === 18 && friday ? s.quickOn : undefined}>
               {surahName(lang, n)}

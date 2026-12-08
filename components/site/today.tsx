@@ -5,6 +5,8 @@ import { minutesOf, namazTimes, ramadan, todaysFive, type Jamaat } from "@/lib/n
 import { CITIES, PEWE_TZ, wallClock } from "@/lib/world";
 import { durationIn, type Lang } from "@/lib/lang";
 import { NAMAZ_WORDS, namazName } from "@/lib/i18n/namaz-words";
+import { ThingIcon, type ThingName } from "./thing-icon";
+import { PlaceIcon } from "./place-icon";
 import s from "./today.module.css";
 
 const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN" };
@@ -54,7 +56,10 @@ export function TodayHead({ lang, iso, hijri, worldLabel }: { lang: Lang; iso: s
   return (
     <div className={s.head}>
       <p className={s.leaf}>
-        <span className={s.weekday}>{fmt({ weekday: "long" })}</span>
+        <span className={s.weekday}>
+          <ThingIcon name="calendar" size={15} />
+          {fmt({ weekday: "long" })}
+        </span>
         <b className={s.day}>{d.getUTCDate()}</b>
         <span className={s.month}>
           {fmt({ month: "long" })} {d.getUTCFullYear()}
@@ -64,7 +69,10 @@ export function TodayHead({ lang, iso, hijri, worldLabel }: { lang: Lang; iso: s
         </span>
       </p>
       <div className={s.clockBox}>
-        <span className={s.label}>{w.time}</span>
+        <span className={s.label}>
+          <ThingIcon name="clock" size={15} />
+          {w.time}
+        </span>
         <span className={s.clock} dir="ltr" aria-label={clock ? `${worldLabel} ${clock.t} ${clock.ap}` : undefined}>
           {clock ? (
             <>
@@ -81,7 +89,10 @@ export function TodayHead({ lang, iso, hijri, worldLabel }: { lang: Lang; iso: s
             const g = now ? hm(wallClock(c.tz, now).minutes) : null;
             return (
               <span key={c.id}>
-                <span className={s.city}>{c.names[lang]}</span>
+                <span className={s.city}>
+                  <ThingIcon name="plane" size={13} />
+                  {c.names[lang]}
+                </span>
                 <b dir="ltr">{g ? `${g.t} ${g.ap}` : " "}</b>
               </span>
             );
@@ -132,19 +143,25 @@ export function NamazBoard({ lang, jamaat }: { lang: Lang; jamaat?: Jamaat }) {
   return (
     <section className={s.board} aria-label={w.board}>
       <header className={s.boardHead}>
-        <span>{w.board}</span>
+        <span>
+          <PlaceIcon name="namaz" size={20} />
+          {w.board}
+        </span>
         {fasting && <span className={s.roza}>{w.roza(r.day!)}</span>}
         <span className={s.colHead}>{w.jamaat}</span>
       </header>
       {fasting && (
         <ol className={s.rows}>
           {[
-            { name: nw.sehri, at: t.fajr, tomorrow: minute >= minutesOf(t.maghrib) },
-            { name: nw.iftar, at: t.maghrib, tomorrow: false },
+            { name: nw.sehri, at: t.fajr, tomorrow: minute >= minutesOf(t.maghrib), icon: "isha" as ThingName },
+            { name: nw.iftar, at: t.maghrib, tomorrow: false, icon: "maghrib" as ThingName },
           ].map((x) => (
             <li key={x.name} className={`${s.row} ${s.rowFast}`}>
               <span className={s.name}>
-                <b>{x.name}</b>
+                <b>
+                  <ThingIcon name={x.icon} size={20} className={s.rowIcon} />
+                  {x.name}
+                </b>
                 <small>{left(x.at, x.tomorrow)}</small>
               </span>
               <span className={s.at}>
@@ -162,6 +179,7 @@ export function NamazBoard({ lang, jamaat }: { lang: Lang; jamaat?: Jamaat }) {
             <li key={f.name} className={`${s.row} ${isNext ? s.rowNext : ""} ${past ? s.rowPast : ""}`} aria-current={isNext ? "time" : undefined}>
               <span className={s.name}>
                 <b>
+                  <ThingIcon name={f.name.toLowerCase() as ThingName} size={20} className={s.rowIcon} />
                   {namazName(lang, f.name)}
                   <span lang="ar">{ARABIC[f.name]}</span>
                 </b>

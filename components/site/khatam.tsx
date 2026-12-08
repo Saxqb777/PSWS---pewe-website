@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { JUZ_NAME } from "@/lib/quran";
 import type { Lang } from "@/lib/lang";
 import type { JuzState, KhatamState } from "@/lib/erp/khatam";
+import { ThingIcon } from "./thing-icon";
 import s from "./quran-hub.module.css";
 
 type Why = "busy" | "taken" | "full" | "slow" | "not-yours" | "net";
@@ -192,7 +193,10 @@ export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
   return (
     <div className={`${s.khatam} ${full ? s.khatamFull : ""}`} id={full ? "khatam" : undefined}>
       <p className={s.khatamTitle}>
-        <b>{w.title}</b>
+        <b>
+          <ThingIcon name="khatam" size={20} />
+          {w.title}
+        </b>
         {state && <span>{w.round(state.round)}</span>}
       </p>
       <KhatamStrip juz={state?.juz ?? Array(30).fill("free")} mine={state?.mine.map((m) => m.juz) ?? []} />
