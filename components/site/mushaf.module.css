@@ -290,7 +290,7 @@
   background: var(--m-glow);
 }
 
-/* the end of an ayah: its number inside an eight-pointed star */
+/* the end of an ayah: its number inside a thin gold circle */
 .end {
   position: relative;
   display: inline-flex;
@@ -305,28 +305,20 @@
   color: var(--m-ink);
 }
 
-.end::before,
-.end::after {
+.end::before {
   content: "";
   position: absolute;
-  inset: 0.2em;
+  inset: 0.12em;
   border: 1.4px solid var(--m-gold);
+  border-radius: 50%;
 }
 
-.end::after {
-  transform: rotate(45deg);
-}
-
-.endNow::before,
-.endNow::after {
+.endNow::before {
   background: var(--m-wash);
 }
 
 .sajda {
   color: var(--m-gold);
-}
-
-.sajda {
   margin-inline-start: 0.1em;
 }
 
@@ -393,27 +385,10 @@
   line-height: 2;
 }
 
-/* a page with no text of this surah: the frame alone, and the way to the surah beside */
+/* a page with no text of this surah: the frame alone */
 
 .plain {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 22px;
-}
-
-.plainGo {
-  position: relative;
-  z-index: 1;
-  min-height: 44px;
-  padding: 0 18px;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--m-ink);
-  background: transparent;
-  border: 1.5px solid var(--m-gold);
-  cursor: pointer;
+  min-height: min(78dvh, 760px);
 }
 
 /* turning the page */

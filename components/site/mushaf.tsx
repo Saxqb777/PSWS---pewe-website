@@ -105,18 +105,8 @@ export function Mushaf({
   });
 
   const sheet = (p: number | null, side: "right" | "left" | "one") => {
-    if (p === null) {
-      const after = side === "left" ? onNextSurah : onPrevSurah;
-      return (
-        <section key={`o-${side}`} className={`${s.sheet} ${s.plain}`} data-side={side}>
-          {after && (
-            <button type="button" className={s.plainGo} onClick={after}>
-              {side === "left" ? w.nextSurah : w.prevSurah}
-            </button>
-          )}
-        </section>
-      );
-    }
+    // a page that holds none of this surah stays empty, as in the printed book
+    if (p === null) return <section key={`o-${side}`} className={`${s.sheet} ${s.plain}`} data-side={side} aria-hidden="true" />;
     const list = ayahs.map((a, i) => ({ a, i })).filter(({ a }) => a.page === p);
     const juz = list[0]?.a.juz ?? 1;
     const opens = list[0]?.a.n === 1;
