@@ -307,3 +307,9 @@
   background-color: var(--paper-2) !important;
   background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgba(24, 32, 29, 0.04) 14px 28px) !important;
 }
+
+/* the Quran page: a quieter heading, so the book itself is on the first screen */
+.quranTitle.quranTitle {
+  margin-top: 6px;
+  font-size: clamp(30px, 7.5vw, 52px);
+}

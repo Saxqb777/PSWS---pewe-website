@@ -8,6 +8,7 @@ import { QuranReader } from "@/components/site/quran-reader";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
+import m from "@/components/site/media.module.css";
 
 /** A face made for the Quran's own marks, so every phone shows the text whole; only this page loads it. */
 const quranFont = Amiri_Quran({ weight: "400", subsets: ["arabic"], variable: "--font-quran", display: "swap" });
@@ -27,7 +28,7 @@ export default async function QuranPage({ searchParams }: { searchParams: Promis
       <PageTools lang={lang} guide={t.guide} />
       <div {...say}>
         <p className={pewe.eyebrow}>{t.eyebrow}</p>
-        <h1 className={p.title}>
+        <h1 className={`${p.title} ${m.quranTitle}`}>
           {t.title} <em>{t.titleEm}</em>
         </h1>
         <QuranReader t={t} lang={lang} />

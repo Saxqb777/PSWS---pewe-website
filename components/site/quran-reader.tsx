@@ -371,9 +371,10 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
         ))}
       </nav>
       <div className={m.reading}>
-        <div className={m.pick}>
-          <label>
-            {t.surah}
+        {/* the book first: one row to pick the surah and set the page, the switch under it, then the page itself */}
+        <div className={k.top}>
+          <label className={k.surahPick}>
+            <span className={k.hide}>{t.surah}</span>
             <select value={n} onChange={(e) => goSurah(Number(e.target.value))}>
               {SURAHS.map(([en, ar], i) => (
                 <option key={i} value={i + 1}>
@@ -383,9 +384,37 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
               ))}
             </select>
           </label>
+          <div className={k.tools}>
+            <button type="button" className={k.tool} aria-label={w.smaller} title={w.smaller} disabled={look.size <= 20} onClick={() => changeLook({ ...look, size: look.size - 2 })}>
+              <span className={k.arSize} lang="ar">
+                ع
+              </span>
+              −
+            </button>
+            <button type="button" className={k.tool} aria-label={w.bigger} title={w.bigger} disabled={look.size >= 40} onClick={() => changeLook({ ...look, size: look.size + 2 })}>
+              <span className={k.arSize} lang="ar">
+                ع
+              </span>
+              +
+            </button>
+            <button type="button" className={k.tool} aria-pressed={look.night} aria-label={look.night ? w.day : w.night} onClick={() => changeLook({ ...look, night: !look.night })}>
+              {look.night ? "☀" : "☾"}
+              <span className={k.toolText}> {look.night ? w.day : w.night}</span>
+            </button>
+          </div>
+        </div>
+        <div className={k.bar}>
+          <div className={k.modes} role="group" aria-label={w.view}>
+            <button type="button" aria-pressed={view === "book"} onClick={() => chooseView("book")}>
+              {w.book}
+            </button>
+            <button type="button" aria-pressed={view === "meaning"} onClick={() => chooseView("meaning")}>
+              {w.meaning}
+            </button>
+          </div>
           {view === "meaning" && (
-            <label>
-              {t.translation}
+            <label className={k.trPick}>
+              <span className={k.hide}>{t.translation}</span>
               <select value={tr} onChange={(e) => setTr(e.target.value as Translation)}>
                 {(Object.keys(TRANSLATIONS) as Translation[]).map((x) => (
                   <option key={x} value={x}>
@@ -397,14 +426,7 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
           )}
         </div>
 
-        <h2 className={m.now} style={{ fontSize: 22, marginTop: 18 }}>
-          {n}. {name} <span lang="ar" className={m.arabicName}>· {arabic}</span>
-        </h2>
-        <p className={m.status} style={{ marginTop: 2 }}>
-          {meaning} · {count} {t.ayahs} · {t.reciter}
-        </p>
-
-        <div className={k.look} data-tour="quran" data-look={look.night ? "night" : "day"} style={{ ["--ar" as string]: `${look.size}px`, marginTop: 14 }}>
+        <div className={k.look} data-tour="quran" data-look={look.night ? "night" : "day"} style={{ ["--ar" as string]: `${look.size}px`, marginTop: 12 }}>
           {friday && n !== 18 && (
             <div className={k.card}>
               <p>
@@ -416,35 +438,6 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
               </button>
             </div>
           )}
-
-          <div className={k.bar}>
-            <div className={k.modes} role="group" aria-label={w.view}>
-              <button type="button" aria-pressed={view === "book"} onClick={() => chooseView("book")}>
-                {w.book}
-              </button>
-              <button type="button" aria-pressed={view === "meaning"} onClick={() => chooseView("meaning")}>
-                {w.meaning}
-              </button>
-            </div>
-            <div className={k.tools}>
-              <button type="button" className={k.tool} aria-label={w.smaller} title={w.smaller} disabled={look.size <= 20} onClick={() => changeLook({ ...look, size: look.size - 2 })}>
-                <span className={k.arSize} lang="ar">
-                  ع
-                </span>
-                −
-              </button>
-              <button type="button" className={k.tool} aria-label={w.bigger} title={w.bigger} disabled={look.size >= 40} onClick={() => changeLook({ ...look, size: look.size + 2 })}>
-                <span className={k.arSize} lang="ar">
-                  ع
-                </span>
-                +
-              </button>
-              <button type="button" className={k.tool} aria-pressed={look.night} onClick={() => changeLook({ ...look, night: !look.night })}>
-                {look.night ? `☀ ${w.day}` : `☾ ${w.night}`}
-              </button>
-            </div>
-          </div>
-          <p className={k.hint}>{w.tapHint}</p>
 
           {state === "loading" && <p className={m.status}>{t.loading}</p>}
           {state === "failed" && (
@@ -495,6 +488,8 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
             </ol>
           )}
 
+          <p className={k.hint}>{w.tapHint}</p>
+
           {state === "ok" && surah && (
             <div className={k.listen} role="group" aria-label={w.listen}>
               <button type="button" onClick={toggle}>
@@ -519,7 +514,14 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
           )}
         </div>
 
-        <h3 className={m.now} style={{ marginTop: 28, fontSize: 19 }}>
+        <h2 className={m.now} style={{ fontSize: 22, marginTop: 28 }}>
+          {n}. {name} <span lang="ar" className={m.arabicName}>· {arabic}</span>
+        </h2>
+        <p className={m.status} style={{ marginTop: 2 }}>
+          {meaning} · {count} {t.ayahs} · {t.reciter}
+        </p>
+
+        <h3 className={m.now} style={{ marginTop: 20, fontSize: 19 }}>
           {w.fullSurah}
         </h3>
         {src && <audio className={m.audio} controls preload="none" src={src} key={src} onPlay={stop} />}

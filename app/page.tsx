@@ -21,6 +21,7 @@ import { PLACES_NAV } from "@/lib/nav";
 import { namazName } from "@/lib/i18n/namaz-words";
 import { PeweNow } from "@/components/site/pewe-now";
 import { FindBox } from "@/components/site/find-box";
+import { QuranCard } from "@/components/site/quran-card";
 import { SinceLast } from "@/components/site/since-last";
 import { Move } from "@/components/site/move";
 
@@ -224,6 +225,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </p>
               <PageTools lang={lang} guide={t.guide} />
             </div>
+            {/* the Quran, in the same place every day, on the first screen of every phone */}
+            <QuranCard lang={lang} />
             {f.deaths.length > 0 && (
               <a className={h.deaths} href="/board?f=death" {...say}>
                 {oneWords && <DeathLine words={f.deaths[0].words} lang={lang} className={h.deathsDua} />}

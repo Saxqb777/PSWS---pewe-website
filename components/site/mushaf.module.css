@@ -31,13 +31,70 @@
   --m-glow: rgba(210, 173, 109, 0.32);
 }
 
-/* the controls above the book */
+/* the controls above the book: the surah and the page's look in one row, the switch under it */
+
+.top {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.surahPick,
+.trPick {
+  flex: 1 1 auto;
+  display: flex;
+  min-width: 0;
+}
+
+.surahPick select,
+.trPick select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+}
+
+.top .tools {
+  flex: none;
+  margin-inline-start: 0;
+}
+
+.top .tool {
+  min-height: 48px;
+  padding: 0 10px;
+}
+
+.hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the word beside the moon: only where there is room */
+@media (max-width: 479px) {
+  .toolText {
+    display: none;
+  }
+}
+
 
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin-top: 8px;
 }
 
 .modes {

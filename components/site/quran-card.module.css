@@ -1,0 +1,80 @@
+/* the Quran on the front page: a strip of the book's own cream paper and gold frame */
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  color: #1d1a14;
+  text-decoration: none;
+  background:
+    radial-gradient(ellipse at 30% 40%, transparent 55%, #efe3c4 150%),
+    #fbf5e4;
+  border: 3px double #9a7330;
+}
+
+.card:hover .go,
+.card:focus-visible .go {
+  background: #5f461a;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--ink, #18201d);
+  outline-offset: 3px;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ar {
+  /* the Arabic name sits above the other name, at the same side */
+  justify-self: start;
+  font-family: var(--font-quran), "Amiri Quran", "Noto Naskh Arabic", "Scheherazade New", "Geeza Pro", serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #1d1a14;
+}
+
+.name {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.line {
+  margin-top: 1px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #6b5d45;
+}
+
+.go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: #7a5a22;
+  transition: background-color 0.2s ease;
+}
+
+@media (max-width: 380px) {
+  .card {
+    flex-wrap: wrap;
+  }
+  .go {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
