@@ -204,3 +204,11 @@ fill='none' stroke='%23A67C3D' stroke-width='1.2'/>\
   .no-print { display: none !important; }
   .jali-band, .arcade-band { opacity: 1; }
 }
+
+/* Urdu and Devanagari letters join up: spacing them apart breaks the words,
+   wherever a label's letter-spacing would reach them (Fable review). */
+:lang(ur),
+:lang(mr),
+:lang(hi):not(:lang(hi-Latn)) {
+  letter-spacing: 0 !important;
+}

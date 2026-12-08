@@ -117,14 +117,25 @@
 .apps {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  align-items: center;
+  gap: 8px;
   margin: 14px 0 0;
   font-size: 16px;
 }
 
 .apps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
   color: var(--ink);
   font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--rule);
+}
+
+.apps a:hover {
+  border-color: var(--ink);
 }
 
 .note {

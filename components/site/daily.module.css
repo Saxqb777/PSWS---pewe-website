@@ -7,8 +7,8 @@
 
 @media (min-width: 900px) {
   .head {
-    padding-top: 28px;
-    padding-bottom: 56px;
+    padding-top: 24px;
+    padding-bottom: 40px;
   }
 }
 
@@ -156,4 +156,73 @@
   font-size: 14.5px;
   line-height: 1.5;
   color: var(--ink-3);
+}
+
+/* the namaz page on wider screens (open foldables, tablets, laptops): the
+   title at the left with the next namaz beside it, and the day's times as a
+   row of tiles instead of one long list across the screen */
+@media (min-width: 900px) {
+  .namazHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    column-gap: 48px;
+    align-items: end;
+  }
+
+  .namazHead > * {
+    grid-column: 1;
+  }
+
+  .namazHead > .answer {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+
+  .namazHead > .share {
+    grid-column: 2;
+  }
+
+  dl.namazGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 10px;
+    border-top: 0;
+  }
+
+  dl.namazGrid > div {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 14px 16px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+  }
+
+  dl.namazGrid > div[data-wide] {
+    grid-column: span 2;
+  }
+
+  dl.namazGrid > div[data-wide] dd {
+    font-size: 21px;
+  }
+
+  dl.namazGrid > div[data-next] {
+    border-top: 5px solid var(--laterite);
+  }
+
+  dl.namazGrid dd {
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 1.15;
+    text-align: start;
+  }
+
+  dl.namazGrid dd span {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
 }

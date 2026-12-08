@@ -198,7 +198,11 @@
 }
 
 .day {
-  padding: 6px 0;
+  /* a thumb's size: 44px (Fable review) */
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
 }
 
 .past {
@@ -306,7 +310,10 @@
 }
 
 .paperLinks a {
-  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--ink);
   color: var(--ink);
   text-decoration: none;
@@ -432,4 +439,34 @@
 
 .reach + .foot {
   margin-top: 0;
+}
+
+/* the News page's top: two ways down the page */
+.newsJump {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.newsJump a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 16px;
+  font-family: var(--serif);
+  font-size: 21px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.newsJump a span {
+  color: var(--laterite);
+}
+
+.newsJump a:hover {
+  color: var(--paper);
+  background: var(--ink);
 }

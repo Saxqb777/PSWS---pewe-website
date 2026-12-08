@@ -59,21 +59,15 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
               </a>
             </div>
           </div>
-          <div className={`${pewe.plate} ${p.plateBody}`}>
-            <p className={p.plateTitle}>Newspapers</p>
-            <dl className={pewe.facts} style={{ marginTop: 12 }}>
-              {PAPERS.slice(0, 5).map((x) => (
-                <div key={x.name}>
-                  <dt>{x.lang.split(" · ")[0]}</dt>
-                  <dd>
-                    <a href={x.site} target="_blank" rel="noopener noreferrer">
-                      {x.name} ↗
-                    </a>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          {/* two ways down the page, not a second list of the papers below (Fable review) */}
+          <nav className={`${pewe.plate} ${p.plateBody} ${b.newsJump}`} aria-label={tx.eyebrow} {...say}>
+            <a href="#pewe">
+              {tx.h2.pewe} <span aria-hidden="true">↓</span>
+            </a>
+            <a href="#papers">
+              {tx.h2.papers} <span aria-hidden="true">↓</span>
+            </a>
+          </nav>
         </div>
       </section>
 

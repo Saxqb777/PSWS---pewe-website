@@ -3,7 +3,7 @@
 .head {
   margin: 22px 0 8px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--laterite);
@@ -72,4 +72,68 @@
 
 .greet:hover {
   color: var(--laterite);
+}
+
+/* "On this phone": notifications and the message greeting, as two plain buttons */
+.phone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.setting {
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.setting:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.setting:focus-visible {
+  outline: 3px solid var(--laterite);
+  outline-offset: 2px;
+}
+
+/* Fable review: the footer was a quarter to half of a short page on a phone.
+   On a phone the Menu already holds every page, so the footer keeps the
+   emergency numbers, the office, follow us, this phone and the sign-in links. */
+@media (max-width: 759px) {
+  .group {
+    display: none !important;
+  }
+}
+
+/* each group's second line on its own line, so the columns line up; links easier to tap */
+.group > p > span {
+  display: block;
+  margin-top: 2px;
+}
+
+.group a {
+  padding: 6px 0;
+}
+
+/* wider screens: the groups flow down three columns like a newspaper, so a
+   long group (The Society) does not leave holes beside the short ones */
+@media (min-width: 761px) {
+  .cols {
+    display: block;
+    columns: 3;
+    column-gap: 24px;
+  }
+
+  .cols > div {
+    break-inside: avoid;
+    margin-bottom: 30px;
+  }
 }

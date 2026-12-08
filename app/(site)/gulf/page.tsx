@@ -30,12 +30,14 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
     <>
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
         <PageTools lang={lang} guide={t.guide} />
-        <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
-          <p className={z.lead}>{t.lead}</p>
+        <div {...say} className={s.top}>
+          <div>
+            <p className={pewe.eyebrow}>{t.eyebrow}</p>
+            <h1 className={p.title}>
+              {t.title} <em>{t.titleEm}</em>
+            </h1>
+            <p className={z.lead}>{t.lead}</p>
+          </div>
 
           {g ? (
             <div className={s.status}>
@@ -64,10 +66,12 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      {g && g.zones.length > 0 && (
+      {g && (g.zones.length > 0 || g.news.length > 0) && (
         <section className={`${pewe.section} ${pewe.sectionAlt}`}>
-          <div {...say}>
-            <h2 className={pewe.sectionTitle}>{t.seas}</h2>
+          <div {...say} className={s.pair}>
+          {g.zones.length > 0 && (
+          <div>
+            <h2 className={`${pewe.sectionTitle} ${s.h2}`}>{t.seas}</h2>
             <ul className={s.zones}>
               {[...g.zones]
                 .sort((a, b) => ZONE_ORDER.indexOf(a.zone) - ZONE_ORDER.indexOf(b.zone))
@@ -79,14 +83,11 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
                 ))}
             </ul>
           </div>
-        </section>
-      )}
-
-      {g && g.news.length > 0 && (
-        <section className={pewe.section}>
-          <div {...say}>
-            <h2 className={pewe.sectionTitle}>{t.news}</h2>
-            <p className={pewe.text}>{t.newsLine}</p>
+          )}
+          {g.news.length > 0 && (
+          <div>
+            <h2 className={`${pewe.sectionTitle} ${s.h2}`}>{t.news}</h2>
+            <p className={s.small}>{t.newsLine}</p>
             <ul className={s.news} lang="en" dir="ltr">
               {g.news.map((n) => (
                 <li key={n.url + n.title}>
@@ -104,10 +105,12 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
               ))}
             </ul>
           </div>
+          )}
+          </div>
         </section>
       )}
 
-      <section className={`${pewe.section} ${pewe.sectionAlt}`}>
+      <section className={pewe.section}>
         <div {...say}>
           <div className={s.links}>
             <a className={s.primary} href={SEA_LANES} target="_blank" rel="noopener noreferrer">

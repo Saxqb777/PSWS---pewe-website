@@ -7,9 +7,17 @@
 
 @media (min-width: 900px) {
   .grid {
+    /* the Facebook box narrower on a mid-size screen, so both buttons beside it fit (Fable review) */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: 32px;
+    align-items: start;
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid {
     grid-template-columns: minmax(0, 1fr) 500px;
     gap: 40px;
-    align-items: start;
   }
 }
 
@@ -44,15 +52,14 @@
 }
 
 .buttons {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 18px;
 }
 
-@media (min-width: 520px) {
-  .buttons {
-    grid-template-columns: max-content max-content;
-  }
+.buttons > * {
+  flex: 1 1 auto;
 }
 
 .follow,
@@ -192,4 +199,10 @@
   font-weight: 600;
   color: var(--laterite);
   text-decoration: none;
+}
+
+/* the WhatsApp group now opens the section: no gap above it, room below before Facebook */
+.wa:first-child {
+  margin-top: 0;
+  margin-bottom: 26px;
 }

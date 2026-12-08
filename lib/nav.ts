@@ -54,11 +54,12 @@ export const PLACES_NAV = {
 
 export type PlaceKey = keyof typeof PLACES_NAV;
 
-/** The menu and the footer: three groups. */
+/** The menu and the footer: the groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
-  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "numbers", "rates", "holidays", "cricket", "music", "learn"] },
+  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "travel", "numbers", "rates", "holidays"] },
   { id: "pewe", name: w("Pewe news", "Gaon ki khabar", "गाँव की ख़बर", "गावच्या बातम्या", "گاؤں کی خبر"), line: "Gaon ki khabar", places: ["board", "marriages", "send", "work", "news", "social", "gulf"] },
-  { id: "tools", name: w("Tools", "Tools", "उपयोगी साधन", "उपयोगी साधने", "کارآمد اوزار"), line: "Kaam ke tools", places: ["zakat", "property", "world", "travel", "walk"] },
+  { id: "tools", name: w("Tools", "Tools", "उपयोगी साधन", "उपयोगी साधने", "کارآمد اوزار"), line: "Kaam ke tools", places: ["zakat", "property", "world", "walk"] },
+  { id: "leisure", name: w("Leisure and learning", "Shauq aur seekhna", "शौक़ और सीखना", "विरंगुळा आणि शिक्षण", "شوق اور سیکھنا"), line: "Cricket, gaane, seekhiye", places: ["cricket", "music", "learn"] },
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "card", "about", "history", "works", "accounts", "members", "village"] },
 ];
 

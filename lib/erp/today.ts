@@ -10,6 +10,8 @@ import { minutesNowIST, namazTimes, nextOfFive, ramadan } from "@/lib/namaz";
 import { nextHolidays, todayInPewe } from "@/lib/holidays";
 import { nextBuses } from "@/components/pewe/content";
 import { peweWeather, type PeweWeather } from "./weather";
+import { vegPrices } from "./veg-prices";
+import { bandText } from "@/lib/market";
 import { pickMatches } from "./cricket-pick";
 import { nextFestival, type PanchangDay } from "@/lib/panchang";
 
@@ -38,6 +40,9 @@ export interface TodayFacts {
   /** today's headlines: the Times of India and Inquilab */
   papers: { toi: Headline[]; inquilab: Headline[]; kokan: Headline[] };
   lpg: string | null;
+  /** onion and tomato in Ratnagiri's shops today, a kg */
+  onion: string | null;
+  tomato: string | null;
   /** the next day banks are shut (a 2nd or 4th Saturday counts), and the next public holiday */
   bankShut: { date: string; name: string; saturday: boolean } | null;
   holiday: { date: string; name: string } | null;
@@ -59,7 +64,7 @@ const soft = <T,>(p: Promise<T>, none: T) => p.catch(() => none);
 
 export async function todayFacts(): Promise<TodayFacts> {
   const date = todayInPewe();
-  const [posts, jamaat, m, day, fuel, live, weather, guessable, toi, inquilab, kokan] = await Promise.all([
+  const [posts, jamaat, m, day, fuel, live, weather, guessable, toi, inquilab, kokan, veg] = await Promise.all([
     soft(livePosts(), [] as Post[]),
     soft(jamaatTimes(), undefined),
     soft(market(), null),
@@ -71,6 +76,7 @@ export async function todayFacts(): Promise<TodayFacts> {
     soft(toiHeadlines(), [] as Headline[]),
     soft(inquilabHeadlines(), [] as Headline[]),
     soft(kokanHeadlines(), [] as Headline[]),
+    soft(vegPrices(), null),
   ]);
   const minute = minutesNowIST();
   const next = nextOfFive(namazTimes(), jamaat, minute);
@@ -116,6 +122,8 @@ export async function todayFacts(): Promise<TodayFacts> {
     diesel: fuel?.prices.diesel ? rupees(fuel.prices.diesel, true) : null,
     cng: fuel?.prices.cng ? rupees(fuel.prices.cng, true) : null,
     lpg: fuel?.prices.lpg_domestic ? rupees(fuel.prices.lpg_domestic, true) : null,
+    onion: veg?.rows.onion?.konkan ? bandText(veg.rows.onion.konkan) : null,
+    tomato: veg?.rows.tomato?.konkan ? bandText(veg.rows.tomato.konkan) : null,
     bankShut: bank ? { date: bank.date, name: bank.name, saturday: !!bank.saturday } : null,
     holiday: holiday ? { date: holiday.date, name: holiday.name } : null,
     festival: nextFestival(date),

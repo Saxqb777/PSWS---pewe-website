@@ -50,7 +50,9 @@
   justify-content: space-between;
   gap: 10px;
   font-size: 30px;
-  line-height: 1.5;
+  /* Nastaliq hangs low: room so its tails are not cut (Fable review) */
+  line-height: 1.75;
+  padding-bottom: 10px;
 }
 
 .mastUrdu small {
@@ -141,4 +143,56 @@
 .marathi .lines a {
   font-family: var(--font-tiro-marathi), serif;
   line-height: 1.5;
+}
+
+/* Phones: the three papers as tabs, one at a time (Papa: less scrolling) */
+.tabs {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 10px;
+    border: 1px solid var(--ink);
+  }
+
+  .tabs label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .tabs label + label {
+    border-inline-start: 1px solid var(--ink);
+  }
+
+  .tabs input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tabs label:has(input:checked) {
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .tabs label:has(input:focus-visible) {
+    outline: 3px solid var(--laterite);
+    outline-offset: -3px;
+  }
+
+  .box:has(input[value="toi"]:checked) .paper:not(.toi),
+  .box:has(input[value="kokan"]:checked) .paper:not(.kokan),
+  .box:has(input[value="inquilab"]:checked) .paper:not(.inquilab) {
+    display: none;
+  }
 }

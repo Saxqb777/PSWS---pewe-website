@@ -1012,3 +1012,27 @@
   font-size: 14px;
   color: var(--ink-2);
 }
+
+/* local transport on a narrow phone: the name across the row, Call and WhatsApp side by side under it (Fable review) */
+@media (max-width: 519px) {
+  .transport li {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .transport li > span {
+    grid-column: 1 / -1;
+  }
+}
+
+/* "Did you know?" across the row, never alone in half of it */
+.history.history {
+  grid-column: 1 / -1;
+}
+
+/* weather and holidays carry three columns of their own: full width on a
+   phone, so the two-tile rows around them stay whole */
+@media (max-width: 899px) {
+  .tilePhoneFull {
+    grid-column: 1 / -1;
+  }
+}

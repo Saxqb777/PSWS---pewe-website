@@ -12,6 +12,8 @@ export interface Home2Text {
   diesel: string;
   cng: string;
   lpg: string;
+  onion: string;
+  tomato: string;
   soon: string;
   holidays: string;
   bankShut: string;
@@ -54,6 +56,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     diesel: "Diesel, 1 litre",
     cng: "CNG, 1 kg",
     lpg: "LPG cylinder, home",
+    onion: "Onion, 1 kg",
+    tomato: "Tomato, 1 kg",
     soon: "Coming soon",
     holidays: "Holidays",
     bankShut: "Banks shut",
@@ -94,6 +98,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     diesel: "Diesel, 1 litre",
     cng: "CNG, 1 kg",
     lpg: "LPG cylinder, ghar ka",
+    onion: "Pyaaz, 1 kg",
+    tomato: "Tamatar, 1 kg",
     soon: "Jald aayega",
     holidays: "Chhuttiyan",
     bankShut: "Bank band",
@@ -134,6 +140,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     diesel: "डीज़ल, 1 लीटर",
     cng: "CNG, 1 किलो",
     lpg: "LPG सिलेंडर, घरेलू",
+    onion: "प्याज़, 1 किलो",
+    tomato: "टमाटर, 1 किलो",
     soon: "जल्द आएगा",
     holidays: "छुट्टियाँ",
     bankShut: "बैंक बंद",
@@ -174,6 +182,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     diesel: "डिझेल, 1 लिटर",
     cng: "CNG, 1 किलो",
     lpg: "LPG सिलिंडर, घरगुती",
+    onion: "कांदा, 1 किलो",
+    tomato: "टोमॅटो, 1 किलो",
     soon: "लवकरच",
     holidays: "सुट्ट्या",
     bankShut: "बँका बंद",
@@ -214,6 +224,8 @@ export const HOME2: Record<Lang, Home2Text> = {
     diesel: "ڈیزل، 1 لیٹر",
     cng: "CNG، 1 کلو",
     lpg: "LPG سلنڈر، گھریلو",
+    onion: "پیاز، 1 کلو",
+    tomato: "ٹماٹر، 1 کلو",
     soon: "جلد آئے گا",
     holidays: "چھٹیاں",
     bankShut: "بینک بند",

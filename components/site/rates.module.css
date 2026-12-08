@@ -299,3 +299,47 @@
     font-size: 15px;
   }
 }
+
+/* Fable review: today's rates and the calculator side by side on a wide screen */
+.headPair {
+  display: grid;
+  gap: 28px 40px;
+}
+
+@media (min-width: 900px) {
+  .headPair {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+
+  .headPair .today {
+    max-width: none;
+  }
+}
+
+.calcCol {
+  min-width: 0;
+}
+
+.calcTitle.calcTitle {
+  margin: 0 0 14px;
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+.calcCol > div {
+  max-width: none;
+}
+
+/* Dubai against India, gold and silver: stacked on a phone, side by side on wider screens */
+.dubaiPair {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+@media (min-width: 900px) {
+  .dubaiPair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { SeeAlso } from "@/components/site/see-also";
+import { KONKAN } from "@/lib/i18n/konkan-bus";
+import { TRAVEL } from "@/lib/i18n/travel";
 import { livePosts } from "@/lib/erp/board";
 import { minutesNowIST } from "@/lib/namaz";
 import { showIndian } from "@/lib/board";
@@ -76,6 +79,13 @@ export default async function BusPage({ searchParams }: { searchParams: Promise<
             </div>
           )}
           <p className={dl.note}>{t.note}</p>
+          <SeeAlso
+            lang={lang}
+            items={[
+              { href: lang === "en" ? "/travel#bus" : `/travel?lang=${lang}#bus`, label: KONKAN[lang].title, icon: "bus" },
+              { href: lang === "en" ? "/travel#train" : `/travel?lang=${lang}#train`, label: TRAVEL[lang].train.title, icon: "train" },
+            ]}
+          />
         </div>
       </section>
     </>

@@ -159,7 +159,14 @@
 }
 
 .watch span {
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+  border: 1px dashed var(--rule);
 }
 
 .video {

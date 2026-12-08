@@ -217,7 +217,8 @@
 .eyebrow {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12.5px;
+  /* readable for older eyes on a phone (Fable review: 13px floor for labels) */
+  font-size: 13.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--laterite);
@@ -916,7 +917,8 @@
 /* ------------------------------------------------------------ sections */
 
 .section {
-  padding: 104px var(--edge);
+  /* tighter than it was (104px): Papa reads on a wide screen, and the gaps between parts were too tall */
+  padding: clamp(40px, 5vw, 64px) var(--edge);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -2525,7 +2527,7 @@
   }
 
   .section {
-    padding: 64px 16px;
+    padding: 40px 16px;
   }
 
   .split {
@@ -2578,7 +2580,7 @@
 
 @media (max-width: 760px) {
   .section {
-    padding: 44px 16px 46px;
+    padding: 30px 16px 32px;
   }
 
   .eyebrow {

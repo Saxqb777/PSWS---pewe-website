@@ -89,7 +89,7 @@
 .kind {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--laterite);
@@ -210,8 +210,11 @@
 }
 
 .bill {
-  margin-top: 4px;
-  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--laterite);
 }
@@ -241,5 +244,15 @@
   .row .wa {
     min-width: 120px;
     min-height: 48px;
+  }
+}
+
+/* wide screens (open foldables, laptops): the rows in two columns, so Call
+   and WhatsApp sit near the name instead of across the screen */
+@media (min-width: 1060px) {
+  .rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 44px;
   }
 }

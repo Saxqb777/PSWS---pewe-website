@@ -108,6 +108,12 @@ export function NoticeFlash({ items, lang }: { items: Highlight[]; lang: Lang })
   const urgent = items.find((x) => x.kind === "urgent");
   useEffect(() => {
     setUrgentClosed(!!urgent && read("pewe:urgent-closed") === urgent.id);
+    // one a visit is enough: not again on every page opened after it
+    try {
+      if (sessionStorage.getItem("pewe:toasted")) return;
+    } catch {
+      // private window: shown as before
+    }
     const seen = new Set((read("pewe:toast-seen") ?? "").split(",").filter(Boolean));
     const first = items.find((x) => !seen.has(x.id));
     const day = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -123,6 +129,11 @@ export function NoticeFlash({ items, lang }: { items: Highlight[]; lang: Lang })
       write("pewe:toast-seen", [...seen].slice(-40).join(","));
     }
     if (!show) return;
+    try {
+      sessionStorage.setItem("pewe:toasted", "1");
+    } catch {
+      // private window: shown as before
+    }
     setToast(show);
     const id = window.setTimeout(() => setToast(null), 5000);
     return () => window.clearTimeout(id);

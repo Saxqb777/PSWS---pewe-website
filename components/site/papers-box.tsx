@@ -34,8 +34,23 @@ export function PapersBox({
           →
         </span>
       </a>
+      {/* on a phone, one paper at a time: three tabs, no script needed */}
+      <div className={p.tabs} role="radiogroup" aria-label={words.title}>
+        <label>
+          <input type="radio" name="pewe-paper" value="toi" defaultChecked />
+          <span lang="en">Times of India</span>
+        </label>
+        <label>
+          <input type="radio" name="pewe-paper" value="kokan" />
+          <span lang="mr">कोकण कट्टा</span>
+        </label>
+        <label>
+          <input type="radio" name="pewe-paper" value="inquilab" />
+          <span lang="ur">انقلاب</span>
+        </label>
+      </div>
       <div className={p.papers}>
-        <section className={p.paper} lang="en" dir="ltr">
+        <section className={`${p.paper} ${p.toi}`} lang="en" dir="ltr">
           <a className={`${p.masthead} ${toiFont}`} href={TOI_HOME} target="_blank" rel="noopener noreferrer">
             The Times of India
           </a>
@@ -55,7 +70,7 @@ export function PapersBox({
             </a>
           )}
         </section>
-        <section className={`${p.paper} ${p.marathi}`} lang="mr" dir="ltr">
+        <section className={`${p.paper} ${p.marathi} ${p.kokan}`} lang="mr" dir="ltr">
           <a className={`${p.masthead} ${p.mastMarathi}`} href={KOKAN_HOME} target="_blank" rel="noopener noreferrer">
             कोकण कट्टा
             <small lang="en">Kokan Katta News</small>
@@ -76,7 +91,7 @@ export function PapersBox({
             </a>
           )}
         </section>
-        <section className={`${p.paper} ${p.urdu}`} lang="ur" dir="rtl">
+        <section className={`${p.paper} ${p.urdu} ${p.inquilab}`} lang="ur" dir="rtl">
           <a className={`${p.masthead} ${p.mastUrdu} ${urduFont}`} href={INQUILAB_HOME} target="_blank" rel="noopener noreferrer">
             انقلاب
             <small dir="ltr" lang="en">

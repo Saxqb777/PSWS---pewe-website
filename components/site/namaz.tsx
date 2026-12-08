@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { NO_JAMAAT, minutesNowIST, minutesOf, namazTimes, ramadan, todaysFive, type Jamaat, type NamazTimes, type Ramadan } from "@/lib/namaz";
 import pewe from "@/components/pewe/pewe.module.css";
 
@@ -40,7 +40,8 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat =
       </p>
       <dl className={facts} style={{ marginTop: 12 }}>
         {five.map((x) => (
-          <div key={x.name}>
+          <Fragment key={x.name}>
+          <div data-next={x.name === next || undefined}>
             <dt>
               {x.name}
               {x.name === next ? " · next" : ""}
@@ -50,13 +51,15 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat =
               {x.jamaat && <span style={{ opacity: 0.7, fontWeight: 400 }}> · starts {x.starts}</span>}
               {x.name === "Asr" && <span style={{ opacity: 0.7, fontWeight: 400 }}> · Shafi {t.asrShafi}</span>}
             </dd>
-            {x.name === "Fajr" && (
-              <>
-                <dt style={{ marginTop: 8 }}>Sunrise</dt>
-                <dd>{t.sunrise}</dd>
-              </>
-            )}
           </div>
+          {/* sunrise on its own row, after Fajr */}
+          {x.name === "Fajr" && (
+            <div>
+              <dt>Sunrise</dt>
+              <dd>{t.sunrise}</dd>
+            </div>
+          )}
+          </Fragment>
         ))}
         {jamaat.jumuah && (
           <div>
@@ -83,7 +86,7 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat =
             </div>
           </>
         ) : r.daysToGo !== null && r.startsOn ? (
-          <div>
+          <div data-wide>
             <dt>Ramadan</dt>
             <dd>
               {r.daysToGo === 1 ? "Tomorrow" : `In ${r.daysToGo} days`}, about {r.startsOn.toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "UTC" })}, by the moon

@@ -36,7 +36,7 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
     <>
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
         <PageTools lang={lang} guide={t.guide} />
-        <div {...say}>
+        <div {...say} className={dl.namazHead}>
           <p className={pewe.eyebrow}>{t.eyebrow}</p>
           <h1 className={p.title}>
             {t.title} <em>{t.titleEm}</em>
@@ -53,7 +53,7 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
       </section>
       <section className={`${pewe.section} ${pewe.sectionAlt} ${dl.part}`}>
         <div>
-          <NamazToday jamaat={jamaat} />
+          <NamazToday jamaat={jamaat} facts={`${pewe.facts} ${dl.namazGrid}`} />
           <p className={dl.note} {...say}>
             {t.note}
           </p>

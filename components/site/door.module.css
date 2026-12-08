@@ -42,8 +42,74 @@
   margin-top: 22px;
 }
 
+.lead dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr);
+  gap: 4px 20px;
+}
+
+.lead dl dd {
+  text-align: start;
+}
+
+/* tablets and open foldables: two even columns, so neither side gets squeezed */
+@media (min-width: 761px) and (max-width: 1040px) {
+  .door .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 36px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .lead dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .plate {
   padding: 24px 24px 26px;
+  --card: var(--paper);
+  --rule-strong: var(--ink);
+  --out: var(--laterite);
+}
+
+/* the choices: boxed, ink when picked */
+.plate .form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.plate .form fieldset > legend {
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.plate .form fieldset label > input[type="radio"] + span {
+  min-height: 48px;
+  padding: 8px 14px;
+  font-family: var(--sans);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.plate .form fieldset label:hover > input[type="radio"]:not(:checked) + span {
+  background: var(--paper-2);
+}
+
+/* a small helper button beside a box, like "Pewe" next to the village list */
+.plate .form button[type="button"]:not([class]) {
+  min-height: 52px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.plate .form button[type="button"]:not([class]):hover {
+  background: var(--paper-2);
 }
 
 /* ---------------------------------------------------------------- tabs */
@@ -110,7 +176,9 @@
   color: var(--ink-3);
 }
 
-.plate .form input {
+.plate .form input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+.plate .form select,
+.plate .form textarea {
   width: 100%;
   min-height: 52px;
   margin: 0;
@@ -126,12 +194,28 @@
   appearance: none;
 }
 
-.plate .form input:focus-visible {
+.plate .form select {
+  padding-inline-end: 10px;
+  -webkit-appearance: auto;
+  appearance: auto;
+  cursor: pointer;
+}
+
+.plate .form textarea {
+  min-height: 132px;
+  padding: 12px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.plate .form input:focus-visible,
+.plate .form select:focus-visible,
+.plate .form textarea:focus-visible {
   outline: 2px solid var(--laterite);
   outline-offset: 2px;
 }
 
-.plate .form input ~ span {
+.plate .form input:not([type="radio"]):not([type="checkbox"]) ~ span {
   font-size: 14px;
   font-weight: 500;
   color: var(--laterite);
@@ -253,19 +337,26 @@
 .langs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  gap: 6px;
   margin: 0 0 18px;
   font-size: 15px;
 }
 .langs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid transparent;
-  padding-bottom: 2px;
+  border: 1px solid var(--rule);
+}
+.langs a:hover {
+  border-color: var(--ink);
 }
 .langs a[aria-current] {
-  border-bottom-color: var(--laterite);
-  color: var(--laterite);
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
   font-weight: 500;
 }
 

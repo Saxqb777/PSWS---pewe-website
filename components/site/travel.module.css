@@ -33,6 +33,8 @@
 @media (min-width: 900px) {
   .cards {
     grid-template-columns: 1fr 1fr;
+    /* each box as tall as what it holds: no empty space inside a box */
+    align-items: start;
   }
 }
 

@@ -162,10 +162,11 @@
 }
 
 /* the five-second message: slides down under the bar, then goes */
+/* bottom left, above the phone's bottom bar: never over the language switch at the top (Fable review) */
 .toast {
   position: fixed;
-  top: 66px;
-  left: 50%;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
   z-index: 48;
   display: flex;
   flex-direction: column;
@@ -180,7 +181,6 @@
   border-top: 5px solid var(--laterite);
   box-shadow: 0 10px 30px rgba(24, 32, 29, 0.18);
   text-decoration: none;
-  transform: translateX(-50%);
   animation:
     toastIn 0.45s ease both,
     toastOut 0.45s ease 4.55s both;
@@ -188,21 +188,22 @@
 
 @media (min-width: 900px) {
   .toast {
-    top: calc(var(--bar) + 12px);
+    bottom: 24px;
+    left: 24px;
   }
 }
 
 @keyframes toastIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -16px);
+    transform: translateY(16px);
   }
 }
 
 @keyframes toastOut {
   to {
     opacity: 0;
-    transform: translate(-50%, -16px);
+    transform: translateY(16px);
   }
 }
 

@@ -443,3 +443,42 @@
     opacity 0.6s ease,
     transform 0.6s ease;
 }
+
+/* Fable review: on a wide screen the ages run in two columns, each with its
+   own line and dot, so the story is half as long to scroll. */
+@media (min-width: 900px) {
+  .timeline {
+    max-width: none;
+    columns: 2;
+    column-gap: 56px;
+    padding: 0;
+  }
+
+  [dir="rtl"] .timeline {
+    padding: 0;
+  }
+
+  .timeline::before {
+    display: none;
+  }
+
+  .era,
+  .eraGrant {
+    break-inside: avoid;
+    padding: 0 0 26px 26px;
+    border-inline-start: 2px solid var(--laterite);
+  }
+
+  [dir="rtl"] .era,
+  [dir="rtl"] .eraGrant {
+    padding: 0 26px 26px 0;
+  }
+
+  .era::before {
+    inset-inline-start: -7px;
+  }
+
+  .eraGrant::before {
+    inset-inline-start: -9px;
+  }
+}

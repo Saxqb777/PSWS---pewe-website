@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SeeAlso } from "@/components/site/see-also";
+import { PLACES_NAV } from "@/lib/nav";
 import { after } from "next/server";
 import { ensureRatesFresh, fuelPrices, market } from "@/lib/erp/rates";
 import { ensureMarketFresh, marketRates } from "@/lib/erp/market";
@@ -46,7 +48,8 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
     <>
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
         <PageTools lang={lang} guide={t.guide} />
-        <div {...say}>
+        <div {...say} className={r.headPair}>
+          <div>
           <p className={pewe.eyebrow}>{t.eyebrow}</p>
           <h1 className={p.title}>
             {t.title} <em>{t.titleEm}</em>
@@ -75,19 +78,15 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
               <p className={r.note}>{t.noRates}</p>
             )}
           </div>
-        </div>
-      </section>
-
-      {m && (
-        <section id="calculator" className={`${pewe.section} ${pewe.sectionAlt} ${dl.part}`}>
-          <div {...say}>
-            <h2 className={pewe.sectionTitle}>{t.calc.title}</h2>
-            <div style={{ marginTop: 18 }}>
+          </div>
+          {m && (
+            <div id="calculator" className={r.calcCol}>
+              <h2 className={`${pewe.sectionTitle} ${r.calcTitle}`}>{t.calc.title}</h2>
               <RatesCalculator lang={lang} inr={m.inr} currencies={currencies} gold24={m.gold24} silverKg={m.silverKg} dubaiGold24Aed={m.dubaiGold24Aed} dubaiSilverKgAed={m.dubaiSilverKgAed} />
             </div>
-          </div>
-        </section>
-      )}
+          )}
+        </div>
+      </section>
 
       <section id="money" className={pewe.section}>
         <div {...say}>
@@ -163,8 +162,9 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
           ) : (
             <p className={r.note}>The gold rate could not be reached just now.</p>
           )}
+          <div className={r.dubaiPair}>
           {m?.gold24 && m.dubaiGold24Aed && m.inr.AED ? (
-            <div className={r.metal} style={{ marginTop: 14, maxWidth: 640 }}>
+            <div className={r.metal}>
               <p className={r.metalName}>{t.dubai}</p>
               <ul className={r.rows} style={{ marginTop: 8 }}>
                 <li className={r.row}>
@@ -194,7 +194,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
             </div>
           ) : null}
           {m?.silverKg && m.dubaiSilverKgAed && m.inr.AED ? (
-            <div className={r.metal} style={{ marginTop: 14, maxWidth: 640 }}>
+            <div className={r.metal}>
               <p className={r.metalName}>{sv.dubai}</p>
               <ul className={r.rows} style={{ marginTop: 8 }}>
                 <li className={r.row}>
@@ -217,6 +217,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
               })()}
             </div>
           ) : null}
+          </div>
           <p className={r.note}>{sv.note}</p>
           <p className={r.note}>
             {t.goldNote}{" "}
@@ -224,6 +225,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
               IBJA ↗
             </a>
           </p>
+          <SeeAlso lang={lang} items={[{ href: lang === "en" ? "/zakat" : `/zakat?lang=${lang}`, label: PLACES_NAV.zakat.name[lang], icon: "zakat" }]} />
         </div>
       </section>
 
@@ -302,6 +304,13 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
           ) : (
             <p className={r.note}>{mt.wait}</p>
           )}
+          <SeeAlso
+            lang={lang}
+            items={[
+              { href: lang === "en" ? "/property" : `/property?lang=${lang}`, label: PLACES_NAV.property.name[lang], icon: "property" },
+              { href: lang === "en" ? "/zakat" : `/zakat?lang=${lang}`, label: PLACES_NAV.zakat.name[lang], icon: "zakat" },
+            ]}
+          />
         </div>
       </section>
     </>
