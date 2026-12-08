@@ -1,5 +1,6 @@
 import type { GuhagarNews } from "@/lib/erp/guhagar-news";
 import { dateIn, type Lang } from "@/lib/lang";
+import { paperName, readsAsNews } from "@/lib/news-clean";
 import s from "./guhagar-news.module.css";
 
 export const GN_WORDS: Record<Lang, { title: string; line: string; empty: string; read: string; more: string }> = {
@@ -13,16 +14,18 @@ export const GN_WORDS: Record<Lang, { title: string; line: string; empty: string
 /** The day's Guhagar and Ratnagiri stories: headline, one line, the paper and a link. `max` keeps the front page short. */
 export function GuhagarNewsList({ news, lang, max = 6 }: { news: GuhagarNews | null; lang: Lang; max?: number }) {
   const w = GN_WORDS[lang];
-  if (!news?.items.length) return <p className={s.empty}>{w.empty}</p>;
+  // only the news itself, under the paper's name alone, also for stories kept before this rule
+  const items = (news?.items ?? []).filter(readsAsNews);
+  if (!items.length) return <p className={s.empty}>{w.empty}</p>;
   return (
     <ol className={s.list}>
-      {news.items.slice(0, max).map((x) => (
+      {items.slice(0, max).map((x) => (
         <li key={x.url}>
           <a className={s.item} href={x.url} target="_blank" rel="noopener noreferrer">
             <b className={s.headline}>{x.headline[lang] || x.headline.en}</b>
             <span className={s.line}>{x.line[lang] || x.line.en}</span>
             <span className={s.source}>
-              {x.paper}
+              {paperName(x.paper)}
               {/^\d{4}-\d{2}-\d{2}$/.test(x.date) ? ` · ${dateIn(lang, x.date, { year: false })}` : ""} · {w.read} ↗
             </span>
           </a>

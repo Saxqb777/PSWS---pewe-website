@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { searchTheWeb, setSetting, setting, todayIST, whenOld } from "./web-check";
 import type { Lang } from "@/lib/lang";
+import { paperName, readsAsNews } from "@/lib/news-clean";
 
 /**
  * Guhagar and Ratnagiri in the papers: each morning, the few stories that
@@ -31,7 +32,7 @@ const Found = z.object({
       z.object({
         headline: Five.describe("the story's headline, short, in each language"),
         line: Five.describe("one plain sentence on what happened and why it matters, in each language"),
-        paper: z.string().describe("the paper or news site's name"),
+        paper: z.string().describe("only the paper or news site's name, like Lokmat or MahaBharti.in; nothing else"),
         url: z.string().describe("the article's full https:// address, from your search results"),
         date: z.string().describe("the article's date, YYYY-MM-DD"),
       }),
@@ -43,7 +44,7 @@ const ASK = () => `Find the most important news of the last three days from Guha
 Look at the leading newspapers and news sites: Lokmat, Sakal, Pudhari, Tarun Bharat, Maharashtra Times, Loksatta, Kokan Katta News, Ratnagiri Times, Times of India, Hindustan Times, Free Press Journal.
 Give up to 6 stories, the most local and the most useful to families first: roads and transport, water, power, weather and the sea, health, schools, jobs, government schemes, crime and safety, fishing and farming. Leave out politics slanging and celebrity news.
 For each: a short headline and one plain sentence, written in English, Hinglish (Hindi in Roman letters), Hindi, Marathi and Urdu; the paper's name; the article's real address; its date.
-Only stories you found with a real article address. Never invent a story or an address. Today is ${todayIST()}.`;
+Only stories you found with a real article address. Never invent a story or an address. Write only the news itself: no notes about the search, the sources or these instructions. Today is ${todayIST()}.`;
 
 export async function guhagarNews(): Promise<GuhagarNews | null> {
   try {
@@ -58,7 +59,10 @@ export async function guhagarNews(): Promise<GuhagarNews | null> {
 export async function checkGuhagarNews(): Promise<boolean> {
   const got = await searchTheWeb(ASK(), Found, 8);
   if (!got.ok) return false;
-  const items = got.found.items.filter((x) => /^https:\/\/[^\s]+$/.test(x.url) && x.headline.en.trim()).slice(0, 6);
+  const items = got.found.items
+    .filter((x) => /^https:\/\/[^\s]+$/.test(x.url) && x.headline.en.trim() && readsAsNews(x))
+    .map((x) => ({ ...x, paper: paperName(x.paper) }))
+    .slice(0, 6);
   if (!items.length) return false;
   await setSetting(KEY, JSON.stringify({ checked_on: todayIST(), items } satisfies GuhagarNews), null);
   return true;
