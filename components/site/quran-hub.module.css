@@ -1,147 +1,119 @@
 /*
- * The Quran on the front page, and the Community Khatam (also on the Quran
- * page). The book's own colours: a cream page in a thin gold frame, a deep
- * green head, gold for what has been read.
+ * The Quran on the front page: a page of the book itself (cream, the
+ * double gold frame of a printed mushaf, the ayah of the day) and beside it
+ * plain rows: where this phone left off, the surahs read most, the
+ * village's Khatam as a strip of the 30 juz. Square corners, thin rules,
+ * no shadows; gold only for what belongs to the book.
  */
 
 .hub {
-  --page: #fbf6ea;
-  --page-2: #f3ead4;
-  --green: #1d4a35;
-  --green-2: #2b6249;
-  --gold: #b48a3c;
-  --gold-2: #d8b672;
+  --paper: #fbf6ea;
+  --green: #163f2f;
+  --gold: #a8833a;
+  --gold-2: #cfae6a;
   --text: #2a2217;
   --text-2: #6a5b43;
+  --rule: rgba(24, 32, 29, 0.16);
 
-  margin: 0 0 14px;
-  overflow: hidden;
-  color: var(--text);
-  background: var(--page);
-  border: 1px solid var(--gold-2);
-  border-radius: 18px;
-  box-shadow: 0 1px 2px rgba(60, 40, 10, 0.06), 0 10px 28px -18px rgba(60, 40, 10, 0.35);
-}
-
-/* ------------------------------------------------------------------ head */
-
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  color: #f8f1df;
-  background: var(--green);
-  border-bottom: 2px solid var(--gold-2);
-}
-
-.headName {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 10px;
-}
-
-.headName b {
-  font-family: var(--font-quran), "Amiri Quran", serif;
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--gold-2);
-}
-
-.headName span {
-  font-family: var(--serif);
-  font-size: 17px;
-}
-
-.headOpen {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--green);
-  text-decoration: none;
-  white-space: nowrap;
-  background: #f8f1df;
-  border-radius: 999px;
-}
-
-.headOpen:hover {
-  background: var(--gold-2);
-}
-
-/* ------------------------------------------------------------------ body */
-
-.body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  margin: 0;
+  color: var(--ink);
 }
 
-.body > * {
-  min-width: 0;
-  padding: 16px;
+/* ------------------------------------------------------------------ the page */
+
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px 22px 20px;
+  color: var(--text);
+  text-align: center;
+  background: var(--paper);
 }
 
-.body > * + * {
-  border-top: 1px solid rgba(180, 138, 60, 0.28);
+.page::before,
+.page::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
 }
 
-/* ------------------------------------------------------------------ the ayah of the day */
+.page::before {
+  inset: 6px;
+  border: 3px double var(--gold-2);
+}
+
+.page::after {
+  inset: 12px;
+  border: 1px solid var(--gold-2);
+  opacity: 0.45;
+}
+
+.pageHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0 6px;
+}
+
+.pageHead b {
+  font-family: var(--font-quran), "Amiri Quran", serif;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.9;
+  color: var(--gold);
+}
+
+.pageHead span {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
 
 .ayah {
   margin: 0;
-  text-align: center;
-  background:
-    linear-gradient(var(--page), var(--page)) padding-box,
-    linear-gradient(180deg, rgba(216, 182, 114, 0.18), transparent 60%);
 }
 
 .ayahLabel {
-  display: inline-block;
-  margin-bottom: 6px;
-  padding: 2px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gold);
-  border: 1px solid var(--gold-2);
-  border-radius: 999px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.ayahLabel a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
 
 .ayahText {
-  margin: 4px 0 8px;
+  margin: 6px 0 6px;
   font-family: var(--font-quran), "Amiri Quran", serif;
   font-size: 27px;
   line-height: 2;
-  color: var(--text);
 }
 
 .ayahEnd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.5em;
-  height: 1.5em;
+  min-width: 1.45em;
+  height: 1.45em;
   margin-inline-start: 0.3em;
-  padding: 0 0.15em;
-  font-size: 0.62em;
+  font-size: 0.6em;
   line-height: 1;
-  color: var(--green);
   vertical-align: middle;
+  color: var(--green);
   border: 1px solid var(--gold);
   border-radius: 50%;
 }
 
 .ayahMeaning {
-  margin: 0 auto 12px;
   max-width: 34em;
+  margin: 0 auto 12px;
   font-family: var(--serif);
   font-size: 17px;
   font-style: italic;
@@ -150,51 +122,26 @@
 }
 
 html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
-  font-style: normal;
   font-family: inherit;
-}
-
-.ayahFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 14px;
-}
-
-.ayahRef {
-  font-size: 14px;
-  color: var(--text-2);
-  text-decoration: none;
-}
-
-.ayahRef span:lang(ar) {
-  font-family: var(--font-quran), "Amiri Quran", serif;
-  font-size: 1.1em;
-}
-
-.ayahRef:hover {
-  color: var(--green);
-  text-decoration: underline;
+  font-style: normal;
 }
 
 .ayahButtons {
-  display: inline-flex;
-  gap: 8px;
+  display: flex;
+  justify-content: center;
 }
 
 .play,
 .share {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 16px;
   font: inherit;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   text-decoration: none;
-  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -205,219 +152,235 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .play:hover {
-  background: var(--green-2);
+  background: #0e2e22;
 }
 
 .share {
   color: var(--green);
   background: transparent;
   border: 1px solid var(--green);
+  border-inline-start: 0;
 }
 
 .share:hover {
-  background: rgba(29, 74, 53, 0.08);
+  background: rgba(22, 63, 47, 0.07);
 }
 
-/* ------------------------------------------------------------------ read: continue and the surahs read most */
+.bismillah {
+  margin: 10px 0 4px;
+  font-family: var(--font-quran), "Amiri Quran", serif;
+  font-size: 28px;
+}
+
+/* ------------------------------------------------------------------ beside the page */
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-top: 0;
+}
 
 .continue {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 60px;
-  padding: 10px 16px;
+  gap: 0 12px;
+  padding: 12px 16px;
   color: #fff;
   text-decoration: none;
   background: var(--green);
-  border-radius: 14px;
-}
-
-.continue:hover {
-  background: var(--green-2);
-}
-
-.continue span:first-child {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
 }
 
 .continue small {
-  font-size: 13px;
+  grid-column: 1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--gold-2);
 }
 
 .continue b {
+  grid-column: 1;
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 500;
   line-height: 1.25;
 }
 
-.continue b:lang(ar) {
-  font-family: var(--font-quran), "Amiri Quran", serif;
-  font-size: 22px;
-}
-
 .continueGo {
-  font-size: 22px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 24px;
 }
 
-.quickLabel {
-  margin: 14px 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-2);
+.continue:hover {
+  background: #0e2e22;
 }
 
 .quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  padding: 8px 16px 10px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.quickLabel {
+  grid-column: 1 / -1;
+  margin: 2px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
 
 .quick a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   min-height: 40px;
-  padding: 0 14px;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--green);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid var(--gold-2);
-  border-radius: 999px;
+  border-bottom: 1px dotted rgba(24, 32, 29, 0.25);
 }
 
-.quick a:hover,
+.quick a::after {
+  content: "→";
+  font-weight: 400;
+  color: var(--gold);
+}
+
+:dir(rtl) .quick a::after {
+  content: "←";
+}
+
+.quick a:hover {
+  color: var(--gold);
+}
+
 .quickOn {
-  color: #fff !important;
-  background: var(--gold) !important;
-  border-color: var(--gold) !important;
+  color: var(--gold) !important;
 }
 
 /* ------------------------------------------------------------------ the Khatam */
 
 .khatam {
   display: grid;
-  gap: 10px;
-  align-content: start;
-}
-
-.khatamTop {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.ring {
-  flex: none;
-}
-
-.piece {
-  fill: none;
-  stroke: rgba(180, 138, 60, 0.22);
-  stroke-width: 9;
-}
-
-.pieceReading {
-  stroke: #5f9b7c;
-}
-
-.pieceDone {
-  stroke: var(--gold);
-}
-
-.pieceMine {
-  stroke-width: 12;
-}
-
-.ringBig {
-  font-family: var(--serif);
-  font-size: 26px;
-  font-weight: 500;
-  text-anchor: middle;
-  fill: var(--text);
-}
-
-.ringSmall {
-  font-family: var(--sans);
-  font-size: 10px;
-  text-anchor: middle;
-  fill: var(--text-2);
-}
-
-.khatamText {
-  min-width: 0;
+  gap: 8px;
+  padding: 12px 16px 14px;
 }
 
 .khatamTitle {
-  margin: 0 0 2px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+
+.khatamTitle b {
   font-family: var(--serif);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 500;
-  line-height: 1.25;
   color: var(--green);
 }
 
 .khatamTitle span {
-  font-family: var(--sans);
-  font-size: 14px;
-  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* the 30 juz in order, one cell each */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 14px;
+  list-style: none;
+}
+
+.strip li {
+  position: relative;
+  height: 18px;
+  background: #fff;
+  border: 1px solid rgba(168, 131, 58, 0.45);
+}
+
+.strip li span {
+  position: absolute;
+  top: 19px;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--ink-3);
+}
+
+.segReading {
+  background: repeating-linear-gradient(135deg, #3f7a5e 0 2px, #fff 2px 4px) !important;
+  border-color: #3f7a5e !important;
+}
+
+.segDone {
+  background: var(--gold) !important;
+  border-color: var(--gold) !important;
+}
+
+.segMine {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
 }
 
 .khatamStat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-2);
 }
 
-.khatamSub {
-  margin: 2px 0 0;
-  font-size: 14px;
-  color: var(--text-2);
+.khatamStat b {
+  font-size: 15px;
+  color: var(--ink);
 }
 
 .khatamMonth {
-  display: inline-block;
-  margin: 6px 0 0;
-  padding: 2px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #6b4b12;
-  background: rgba(216, 182, 114, 0.3);
-  border-radius: 999px;
+  font-weight: 700;
+  color: var(--gold) !important;
 }
 
 .khatamActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
+  gap: 8px 18px;
 }
 
 .take {
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 20px;
   font: inherit;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 600;
   color: #fff;
   background: var(--gold);
   border: 0;
-  border-radius: 999px;
   cursor: pointer;
 }
 
 .take:hover:not(:disabled) {
-  background: #9a7330;
+  background: #8d6c2c;
 }
 
 .take:disabled {
@@ -429,6 +392,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   font-size: 15px;
   font-weight: 600;
   color: var(--green);
+  text-underline-offset: 3px;
 }
 
 .mine {
@@ -437,9 +401,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: #fff;
-  border: 1px solid rgba(95, 155, 124, 0.5);
-  border-radius: 12px;
+  background: #f4f8f5;
+  border-inline-start: 3px solid #3f7a5e;
 }
 
 .mineName {
@@ -466,7 +429,6 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -478,9 +440,9 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 
 .mineBack {
   justify-self: end;
-  color: var(--text-2);
+  color: var(--ink-2);
   background: transparent;
-  border: 1px solid rgba(106, 91, 67, 0.4);
+  border: 1px solid rgba(24, 32, 29, 0.3);
 }
 
 .khatamNote {
@@ -489,45 +451,41 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   font-size: 14px;
   font-weight: 500;
   color: var(--green);
-  background: rgba(95, 155, 124, 0.14);
-  border-radius: 10px;
+  background: #f4f8f5;
+  border-inline-start: 3px solid var(--gold);
 }
 
 .counts {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--text-2);
+  color: var(--ink-3);
 }
 
-/* the Quran page: all 30 by name */
+/* ------------------------------------------------------------------ the Quran page: all 30 by name */
+
 .khatamFull {
-  --page: #fbf6ea;
-  --green: #1d4a35;
-  --green-2: #2b6249;
-  --gold: #b48a3c;
-  --gold-2: #d8b672;
-  --text: #2a2217;
-  --text-2: #6a5b43;
+  --green: #163f2f;
+  --gold: #a8833a;
+  --gold-2: #cfae6a;
 
   padding: 18px;
-  color: var(--text);
-  background: var(--page);
-  border: 1px solid var(--gold-2);
-  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(24, 32, 29, 0.16);
+  border-top: 4px solid var(--gold);
 }
 
 .pick {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-2);
+  color: var(--ink-2);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -541,16 +499,15 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   min-height: 74px;
   padding: 6px 4px;
   font: inherit;
-  color: var(--text);
-  background: #fff;
-  border: 1px solid rgba(180, 138, 60, 0.4);
-  border-radius: 12px;
+  color: var(--ink);
+  background: #fbf6ea;
+  border: 1px solid rgba(168, 131, 58, 0.4);
   cursor: pointer;
 }
 
 .cell:hover:not(:disabled) {
   border-color: var(--green);
-  box-shadow: 0 0 0 2px rgba(29, 74, 53, 0.15);
+  outline: 1px solid var(--green);
 }
 
 .cell:disabled {
@@ -558,10 +515,10 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .cell b {
-  font-family: var(--serif);
-  font-size: 18px;
+  font-family: var(--font-teko), "Teko", sans-serif;
+  font-size: 24px;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1;
 }
 
 .cell span {
@@ -573,25 +530,31 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 
 .cell small {
   font-size: 11.5px;
-  color: var(--text-2);
+  color: var(--ink-3);
 }
 
 .cellReading {
-  background: rgba(95, 155, 124, 0.14);
-  border-color: rgba(95, 155, 124, 0.6);
+  background: #eef5f0;
+  border-color: #3f7a5e;
 }
 
 .cellDone {
-  color: #4b3610;
-  background: rgba(216, 182, 114, 0.35);
+  color: #fff;
+  background: var(--gold);
   border-color: var(--gold);
 }
 
-.cellMine {
-  box-shadow: 0 0 0 2px var(--green);
+.cellDone span,
+.cellDone small {
+  color: #fff;
 }
 
-/* ------------------------------------------------------------------ wider screens */
+.cellMine {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ wider */
 
 @media (min-width: 560px) {
   .grid {
@@ -604,48 +567,17 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 @media (min-width: 840px) {
-  .head {
-    padding: 12px 22px;
+  .hub {
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
   }
 
-  .headName b {
-    font-size: 28px;
+  .page {
+    padding: 26px 34px 24px;
   }
 
-  .body {
-    grid-template-columns: minmax(250px, 1fr) minmax(0, 1.5fr) minmax(240px, 1fr);
-    grid-template-areas: "khatam ayah read";
-  }
-
-  .body > * {
-    padding: 20px 22px;
-  }
-
-  .body > * + * {
-    border-top: 0;
-  }
-
-  .ayah {
-    grid-area: ayah;
-    border-inline: 1px solid rgba(180, 138, 60, 0.28);
-  }
-
-  .read {
-    grid-area: read;
-  }
-
-  .khatam {
-    grid-area: khatam;
-  }
-
-  .khatamTop {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .khatamFull .khatamTop {
-    flex-direction: row;
-    align-items: center;
+  .aside {
+    border-top: 1px solid var(--rule);
+    border-inline-start: 0;
   }
 
   .ayahText {
@@ -663,70 +595,26 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   }
 }
 
-/* a phone: the same three, closer together, so the book is on the first screen and the rest follows soon */
+/* a phone: the page a little closer, so the book shows on the first screen */
 @media (max-width: 599px) {
-  .head {
-    padding: 10px 14px;
+  .page {
+    padding: 18px 16px 16px;
   }
 
-  .headName b {
-    font-size: 22px;
-  }
-
-  .headName span {
-    font-size: 16px;
-  }
-
-  .body > * {
-    padding: 12px 14px;
+  .pageHead b {
+    font-size: 26px;
   }
 
   .ayahText {
-    margin: 2px 0 6px;
     font-size: 24px;
     line-height: 1.9;
   }
 
   .ayahMeaning {
-    margin-bottom: 10px;
     font-size: 15.5px;
-  }
-
-  .continue {
-    min-height: 54px;
-    padding: 8px 14px;
-  }
-
-  .quickLabel {
-    margin: 10px 0 6px;
-  }
-
-  .quick {
-    flex-wrap: nowrap;
-    margin: 0 -14px;
-    padding: 0 14px 2px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .quick::-webkit-scrollbar {
-    display: none;
-  }
-
-  .quick li {
-    flex: none;
-  }
-
-  .khatam:not(.khatamFull) .ring {
-    width: 76px;
-    height: 76px;
   }
 
   .khatam:not(.khatamFull) .counts {
     display: none;
-  }
-
-  .khatamTitle {
-    font-size: 17px;
   }
 }

@@ -6,17 +6,19 @@ import { nextBuses } from "@/components/pewe/content";
 import { durationIn, type Lang } from "@/lib/lang";
 import { NAMAZ_WORDS } from "@/lib/i18n/namaz-words";
 import { PlaceIcon } from "./place-icon";
+import { SkyIcon } from "./sky-icon";
+import type { Sky } from "@/lib/erp/weather";
 import { Move } from "./move";
 import s from "./now-cards.module.css";
 
 type Weather = {
-  icon: string;
+  icon: Sky;
   temp: number;
   sky: string;
   humidity?: number;
   wind?: number;
   today?: string;
-  days: { label: string; icon: string; hi: number; lo: number }[];
+  days: { label: string; icon: Sky; hi: number; lo: number }[];
 } | null;
 
 type Money = { label: string; value: string | null; move?: number | null }[];
@@ -58,7 +60,7 @@ export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weathe
 
   return (
     <section className={s.cards} aria-label="Pewe now">
-      <a className={s.card} href="/bus">
+      <a className={`${s.card} ${s.bus}`} href="/bus">
         <span className={s.top}>
           <span className={`${s.icon} ${s.iconBus}`}>
             <PlaceIcon name="bus" size={22} />
@@ -86,7 +88,7 @@ export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weathe
       </a>
 
       {weather && (
-        <a className={s.card} href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">
+        <a className={`${s.card} ${s.sky}`} href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">
           <span className={s.top}>
             <span className={`${s.icon} ${s.iconSky}`}>
               <PlaceIcon name="weather" size={22} />
@@ -94,7 +96,7 @@ export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weathe
             <span className={s.label}>{w.weather}</span>
           </span>
           <b className={s.big}>
-            <span aria-hidden="true">{weather.icon}</span> {weather.temp}°
+            <span className={s.skyIcon}><SkyIcon sky={weather.icon} size={38} /></span> {weather.temp}°
             <small>{weather.sky}</small>
           </b>
           {weather.today && <span className={s.sub}>{weather.today}</span>}
@@ -116,7 +118,7 @@ export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weathe
             <span className={s.days}>
               {weather.days.map((d) => (
                 <span key={d.label}>
-                  <small>{d.label}</small> <span aria-hidden="true">{d.icon}</span> {d.hi}°/{d.lo}°
+                  <small>{d.label}</small> <SkyIcon sky={d.icon} size={16} /> {d.hi}°/{d.lo}°
                 </span>
               ))}
             </span>
@@ -124,7 +126,7 @@ export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weathe
         </a>
       )}
 
-      <a className={s.card} href="/rates">
+      <a className={`${s.card} ${s.gulf}`} href="/rates">
         <span className={s.top}>
           <span className={`${s.icon} ${s.iconMoney}`}>
             <PlaceIcon name="gulf" size={22} />

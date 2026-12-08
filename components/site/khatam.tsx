@@ -133,33 +133,22 @@ export const KHATAM_WORDS: Record<
   },
 };
 
-/** The round as a ring of 30: each juz a piece, gold when read, green while someone reads it. */
-export function KhatamRing({ juz, mine, size = 112 }: { juz: JuzState[]; mine: number[]; size?: number }) {
-  const R = 44;
-  const piece = (i: number) => {
-    const a0 = ((-90 + i * 12 + 1.2) * Math.PI) / 180;
-    const a1 = ((-90 + i * 12 + 10.8) * Math.PI) / 180;
-    return `M ${50 + R * Math.cos(a0)} ${50 + R * Math.sin(a0)} A ${R} ${R} 0 0 1 ${50 + R * Math.cos(a1)} ${50 + R * Math.sin(a1)}`;
-  };
-  const done = juz.filter((x) => x === "done").length;
+/** The round as a strip of 30, the juz in order: gold when read, green while someone reads it; this phone's own marked. */
+export function KhatamStrip({ juz, mine }: { juz: JuzState[]; mine: number[] }) {
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className={s.ring} aria-hidden="true">
+    <ol className={s.strip} aria-hidden="true">
       {juz.map((st, i) => (
-        <path key={i} d={piece(i)} className={`${s.piece} ${st === "done" ? s.pieceDone : st === "reading" ? s.pieceReading : ""} ${mine.includes(i + 1) ? s.pieceMine : ""}`} />
+        <li key={i} className={`${st === "done" ? s.segDone : st === "reading" ? s.segReading : ""} ${mine.includes(i + 1) ? s.segMine : ""}`}>
+          {(i === 0 || (i + 1) % 10 === 0) && <span>{i + 1}</span>}
+        </li>
       ))}
-      <text x="50" y="49" className={s.ringBig}>
-        {done}
-      </text>
-      <text x="50" y="64" className={s.ringSmall}>
-        / 30
-      </text>
-    </svg>
+    </ol>
   );
 }
 
 /**
  * The Community Khatam: where this round stands, and this phone's part in
- * it. On the front page a ring and one button; on the Quran page (full) the
+ * it. On the front page the strip of 30 and one button; on the Quran page (full) the
  * 30 juz by name, each free one ready to take.
  */
 export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
@@ -202,24 +191,20 @@ export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
 
   return (
     <div className={`${s.khatam} ${full ? s.khatamFull : ""}`} id={full ? "khatam" : undefined}>
-      <div className={s.khatamTop}>
-        <KhatamRing juz={state?.juz ?? Array(30).fill("free")} mine={state?.mine.map((m) => m.juz) ?? []} size={full ? 132 : 104} />
-        <div className={s.khatamText}>
-          <p className={s.khatamTitle}>
-            {w.title}
-            {state && <span> · {w.round(state.round)}</span>}
-          </p>
-          {state ? (
-            <>
-              <p className={s.khatamStat}>{w.read(state.done)}</p>
-              {state.reading > 0 && <p className={s.khatamSub}>{w.reading(state.reading)}</p>}
-              {state.thisMonth > 0 && <p className={s.khatamMonth}>{w.month(state.thisMonth)}</p>}
-            </>
-          ) : (
-            <p className={s.khatamSub}>{w.line}</p>
-          )}
-        </div>
-      </div>
+      <p className={s.khatamTitle}>
+        <b>{w.title}</b>
+        {state && <span>{w.round(state.round)}</span>}
+      </p>
+      <KhatamStrip juz={state?.juz ?? Array(30).fill("free")} mine={state?.mine.map((m) => m.juz) ?? []} />
+      {state ? (
+        <p className={s.khatamStat}>
+          <b>{w.read(state.done)}</b>
+          {state.reading > 0 && <span>{w.reading(state.reading)}</span>}
+          {state.thisMonth > 0 && <span className={s.khatamMonth}>{w.month(state.thisMonth)}</span>}
+        </p>
+      ) : (
+        <p className={s.khatamStat}>{w.line}</p>
+      )}
 
       {open.map((m) => (
         <div key={m.juz} className={s.mine}>

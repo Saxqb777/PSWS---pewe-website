@@ -177,23 +177,20 @@
   }
 }
 
-/* the soft look (December 2026): rounded, white, the village green */
+/* December 2026: white, a quiet border, the guide in the village green */
 .lang {
   background: #fff;
-  border-color: rgba(24, 32, 29, 0.2);
-  border-radius: 999px;
+  border-color: rgba(24, 32, 29, 0.3);
 }
 
 .size {
   background: #fff !important;
-  border-color: rgba(24, 32, 29, 0.2) !important;
-  border-radius: 999px !important;
+  border-color: rgba(24, 32, 29, 0.3) !important;
 }
 
 .help {
   background: #1f5b3a;
   border-color: #1f5b3a;
-  border-radius: 999px;
 }
 
 .help:hover {

@@ -72,76 +72,68 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
 
   return (
     <section className={`${s.hub} ${fontClass}`} aria-label={w.name} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" ? "rtl" : undefined}>
-      <header className={s.head}>
-        <span className={s.headName}>
+      {/* a page of the book itself: the double gold frame, the name, the ayah of the day */}
+      <div className={s.page}>
+        <p className={s.pageHead}>
           <b lang="ar" dir="rtl">
             القرآن الكريم
           </b>
           <span>{w.name}</span>
-        </span>
-        <a className={s.headOpen} href={href}>
-          {w.open} <span aria-hidden="true">{arrow}</span>
-        </a>
-      </header>
-
-      <div className={s.body}>
-        {ayah && (
+        </p>
+        {ayah ? (
           <figure className={s.ayah}>
-            <figcaption className={s.ayahLabel}>{w.today}</figcaption>
+            <figcaption className={s.ayahLabel}>
+              {w.today} · <a href={`/quran#${ayah.surah}`}>{ayah.surahName} {ayah.ref}</a>
+            </figcaption>
             <blockquote className={s.ayahText} lang="ar" dir="rtl">
               {ayah.arabic}
               <span className={s.ayahEnd}>{ayah.ayah.toLocaleString("ar-EG")}</span>
             </blockquote>
             <p className={s.ayahMeaning}>{ayah.meaning}</p>
-            <div className={s.ayahFoot}>
-              <a className={s.ayahRef} href={`/quran#${ayah.surah}`}>
-                {ayah.surahName} {ayah.ref} · <span lang="ar">{ayah.surahArabic}</span>
-              </a>
-              <span className={s.ayahButtons}>
-                <button type="button" className={s.play} onClick={play} aria-pressed={playing}>
-                  {playing ? (
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                      <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                    </svg>
-                  )}
-                  {playing ? w.pause : w.listen}
-                </button>
-                {share && (
-                  <a className={s.share} href={share} target="_blank" rel="noopener noreferrer">
-                    {w.share}
-                  </a>
+            <div className={s.ayahButtons}>
+              <button type="button" className={s.play} onClick={play} aria-pressed={playing}>
+                {playing ? (
+                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                    <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+                  </svg>
                 )}
-              </span>
+                {playing ? w.pause : w.listen}
+              </button>
+              {share && (
+                <a className={s.share} href={share} target="_blank" rel="noopener noreferrer">
+                  {w.share}
+                </a>
+              )}
             </div>
           </figure>
+        ) : (
+          <p className={s.bismillah} lang="ar" dir="rtl">
+            بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+          </p>
         )}
+      </div>
 
-        <div className={s.read}>
-          <a className={s.continue} href={href}>
-            <span>
-              <small>{kahf ? w.friday : last ? w.go : w.start}</small>
-              {kahf ? <b>18. {surahName(lang, 18)}</b> : lastLine ? <b>{lastLine}</b> : <b lang="ar">بِسْمِ ٱللَّهِ</b>}
-            </span>
-            <span className={s.continueGo} aria-hidden="true">
-              {arrow}
-            </span>
-          </a>
-          <p className={s.quickLabel}>{w.quick}</p>
-          <ul className={s.quick}>
-            {QUICK.map((n) => (
-              <li key={n}>
-                <a href={`/quran#${n}`} className={n === 18 && friday ? s.quickOn : undefined}>
-                  {surahName(lang, n)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
+      {/* beside the page: back to where this phone left the book, the surahs read most, the village's Khatam */}
+      <div className={s.aside}>
+        <a className={s.continue} href={href}>
+          <small>{kahf ? w.friday : last ? w.go : w.start}</small>
+          <b>{kahf ? `18. ${surahName(lang, 18)}` : (lastLine ?? `1. ${surahName(lang, 1)}`)}</b>
+          <span className={s.continueGo} aria-hidden="true">
+            {arrow}
+          </span>
+        </a>
+        <nav className={s.quick} aria-label={w.quick}>
+          <span className={s.quickLabel}>{w.quick}</span>
+          {QUICK.map((n) => (
+            <a key={n} href={`/quran#${n}`} className={n === 18 && friday ? s.quickOn : undefined}>
+              {surahName(lang, n)}
+            </a>
+          ))}
+        </nav>
         <Khatam lang={lang} />
       </div>
     </section>

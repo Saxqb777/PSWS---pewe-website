@@ -74,7 +74,6 @@
   font-weight: 600;
   color: var(--ink);
   background: var(--paper);
-  border-radius: 999px;
 }
 
 .strip:hover .stripGo {
@@ -1115,9 +1114,22 @@
   text-decoration: none;
 }
 
-/* ------------------------------------------------------- the card look (Papa's picture, December 2026)
- * Soft white cards with rounded corners and a quiet shadow, labels in the
- * village green; the same look as the sky, the Quran and the board above. */
+/* ------------------------------------------------------- the top and Pewe now (December 2026)
+ * Flat: square corners, thin rules, solid colour; no shadows, no pills.
+ * The top is the calendar leaf with the clock, and the Quran; Pewe now is
+ * the namaz board with the bus, the weather and the Gulf beside it. */
+
+.top {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.now {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+}
 
 .find {
   margin: 0 0 14px;
@@ -1126,23 +1138,23 @@
 .tile,
 .rates {
   background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.1);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(24, 32, 29, 0.05), 0 10px 24px -20px rgba(24, 32, 29, 0.4);
+  border: 1px solid rgba(24, 32, 29, 0.18);
+  border-top: 3px solid #1f5b3a;
 }
 
 .tile:hover,
 .rates:hover {
   background: #fff;
-  border-color: rgba(31, 91, 58, 0.45);
+  border-color: rgba(24, 32, 29, 0.4);
+  border-top-color: #1f5b3a;
 }
 
 .tileLabel {
   font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-transform: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: #1f5b3a;
 }
 
@@ -1160,12 +1172,22 @@
   color: #fff;
 }
 
-.doorHelp,
-.doorGive,
-.deaths {
-  border-radius: 18px;
+.rateCells b {
+  font-family: var(--font-teko), "Teko", sans-serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
 }
 
-.tilesPart .tiles {
-  gap: 12px;
+@media (min-width: 1000px) {
+  .top {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .now {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
 }

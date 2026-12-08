@@ -1,0 +1,374 @@
+/*
+ * The day at the top of the front page, drawn from what hangs on Pewe's
+ * walls: the leaf of the wall calendar (red weekday, the date large), the
+ * clock, and the green namaz board of the masjid with its painted numbers.
+ * Flat colour, square corners, thin rules; numbers in the narrow signboard
+ * letter (Teko).
+ */
+
+.head {
+  --red: #c0262d;
+  --num: var(--font-teko), "Teko", "Arial Narrow", sans-serif;
+
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  border: 1px solid rgba(24, 32, 29, 0.22);
+  background: #fff;
+}
+
+/* ------------------------------------------------------------------ the calendar leaf */
+
+.leaf {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border-top: 5px solid var(--red);
+  border-inline-end: 1px solid rgba(24, 32, 29, 0.14);
+}
+
+.weekday {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.day {
+  margin: 2px 0 -6px;
+  font-family: var(--num);
+  font-size: 76px;
+  font-weight: 500;
+  line-height: 0.95;
+  color: var(--ink);
+}
+
+.month {
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.hijri {
+  margin-top: 6px;
+  padding-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  border-top: 1px dotted rgba(24, 32, 29, 0.3);
+}
+
+/* ------------------------------------------------------------------ the clock */
+
+.clockBox {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 14px 12px;
+  border-top: 5px solid var(--ink);
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.clock {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 2px 0 2px;
+  font-family: var(--num);
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock small {
+  font-size: 26px;
+  color: var(--ink-3);
+}
+
+.clock i {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gulf {
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--ink);
+  text-decoration: none;
+  border-top: 1px dotted rgba(24, 32, 29, 0.3);
+}
+
+.gulf > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.city {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.gulf b {
+  font-family: var(--num);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.gulf:hover .city {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ the namaz board */
+
+.board {
+  --board: #123a2b;
+  --chalk: #f2eee2;
+  --chalk-2: rgba(242, 238, 226, 0.66);
+  --brass: #dcbb74;
+  --num: var(--font-teko), "Teko", "Arial Narrow", sans-serif;
+
+  position: relative;
+  padding: 16px 18px 14px;
+  color: var(--chalk);
+  background: var(--board);
+  /* the painted edge of the board */
+  outline: 1px solid rgba(220, 187, 116, 0.55);
+  outline-offset: -7px;
+}
+
+.boardHead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 4px 8px;
+  border-bottom: 1px solid rgba(220, 187, 116, 0.45);
+}
+
+.boardHead > span:first-child {
+  font-family: var(--num);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.roza {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brass);
+}
+
+.colHead {
+  margin-inline-start: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chalk-2);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 50px;
+  padding: 4px 4px;
+  border-bottom: 1px dashed rgba(242, 238, 226, 0.16);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name b {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.name b span {
+  font-family: "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--chalk-2);
+}
+
+.name small {
+  font-size: 12.5px;
+  color: var(--chalk-2);
+}
+
+.at {
+  font-family: var(--num);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowPast {
+  opacity: 0.5;
+}
+
+/* the next one: a brass mark at the edge, its time and countdown in brass */
+.rowNext {
+  background: rgba(220, 187, 116, 0.12);
+}
+
+.rowNext::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -10px;
+  top: 50%;
+  translate: 0 -50%;
+  border-block: 7px solid transparent;
+  border-inline-start: 8px solid var(--brass);
+}
+
+[dir="rtl"] .rowNext::before,
+:dir(rtl) .rowNext::before {
+  border-inline-start-color: var(--brass);
+}
+
+.rowNext .at,
+.rowNext .left {
+  color: var(--brass);
+}
+
+.left {
+  font-weight: 600;
+}
+
+.rowFast .at {
+  color: var(--brass);
+}
+
+/* the line of the day */
+.line {
+  position: relative;
+  height: 18px;
+  margin: 12px 4px 2px;
+}
+
+.line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 1px;
+  background: rgba(242, 238, 226, 0.3);
+}
+
+.lineDay {
+  position: absolute;
+  top: 7px;
+  height: 3px;
+  background: rgba(220, 187, 116, 0.55);
+}
+
+.tick {
+  position: absolute;
+  top: 4px;
+  width: 1px;
+  height: 10px;
+  background: var(--chalk-2);
+}
+
+.sun,
+.moon {
+  position: absolute;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  translate: -50% 0;
+  border-radius: 50%;
+}
+
+.sun {
+  background: var(--brass);
+}
+
+.moon {
+  box-shadow: inset -4px 2px 0 0 var(--chalk);
+}
+
+.more {
+  display: inline-block;
+  margin: 6px 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--chalk);
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ wider */
+
+@media (min-width: 600px) {
+  .day {
+    font-size: 96px;
+  }
+
+  .clock {
+    font-size: 72px;
+  }
+
+  .at {
+    font-size: 44px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .head {
+    grid-template-columns: 1fr;
+    align-content: start;
+    align-self: start;
+  }
+
+  .leaf {
+    border-inline-end: 0;
+    border-bottom: 1px solid rgba(24, 32, 29, 0.14);
+  }
+
+  .clockBox {
+    border-top: 0;
+  }
+
+  .day {
+    font-size: 112px;
+  }
+}

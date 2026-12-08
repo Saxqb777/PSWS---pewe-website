@@ -10,7 +10,6 @@ import { after } from "next/server";
 import { ensureGuhagarNews, guhagarNews } from "@/lib/erp/guhagar-news";
 import { GN_WORDS, GuhagarNewsList } from "@/components/site/guhagar-news";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
-import type { Sky } from "@/lib/erp/weather";
 import { pageLang } from "@/lib/lang-server";
 import { HOME } from "@/lib/i18n/home";
 import { HOME2 } from "@/lib/i18n/home2";
@@ -20,11 +19,10 @@ import { GREETING, waLink } from "@/components/site/contact-links";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { PLACES_NAV } from "@/lib/nav";
 import { namazName } from "@/lib/i18n/namaz-words";
-import { DaySky } from "@/components/site/day-sky";
+import { NamazBoard, TodayHead } from "@/components/site/today";
 import { NowCards } from "@/components/site/now-cards";
 import { QuranHub } from "@/components/site/quran-hub";
 import { ayahOfDay } from "@/lib/ayah-of-day";
-import { minutesNowIST } from "@/lib/namaz";
 import { FindBox } from "@/components/site/find-box";
 import { SinceLast } from "@/components/site/since-last";
 import { Move } from "@/components/site/move";
@@ -88,8 +86,6 @@ const urduFont = Noto_Nastaliq_Urdu({ weight: ["400", "700"], subsets: ["arabic"
 // the Quran's own letters, for the ayah of the day
 const quranFont = Amiri_Quran({ weight: "400", subsets: ["arabic"], variable: "--font-quran", display: "swap", preload: false });
 
-/** The sky as a small picture, beside the words. */
-const SKY_ICON: Record<Sky, string> = { clear: "☀️", partly: "⛅", cloudy: "☁️", mist: "🌫️", drizzle: "🌦️", rain: "🌧️", storm: "⛈️" };
 
 export const dynamic = "force-dynamic";
 
@@ -205,13 +201,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // the weather for the band at the top: now, today's high and low, and the next two days
   const nowWeather = f.weather
     ? {
-        icon: SKY_ICON[f.weather.now.sky],
+        icon: f.weather.now.sky,
         temp: f.weather.now.temp,
         sky: t2.sky[f.weather.now.sky],
         humidity: f.weather.now.humidity,
         wind: f.weather.now.wind,
         today: f.weather.days[0] ? `${t2.today} ${f.weather.days[0].max}° / ${f.weather.days[0].min}° · ${t2.rain} ${f.weather.days[0].rain}%` : undefined,
-        days: f.weather.days.slice(1, 3).map((d) => ({ label: weekday(d.date), icon: SKY_ICON[d.sky], hi: d.max, lo: d.min })),
+        days: f.weather.days.slice(1, 3).map((d) => ({ label: weekday(d.date), icon: d.sky, hi: d.max, lo: d.min })),
       }
     : null;
 
@@ -226,17 +222,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className={h.today}>
           <div className={h.wrap}>
             <PageTools lang={lang} guide={t.guide} />
-            {/* the sky over Pewe now: the date, the clock with the Gulf, the day's namaz */}
-            <DaySky
-              lang={lang}
-              date={dateIn(lang, f.date, { long: true, year: false })}
-              hijri={f.hijri}
-              jamaat={f.jamaat}
-              worldLabel={PLACES_NAV.world.name[lang]}
-              minute0={minutesNowIST()}
-            />
-            {/* the Quran, in the same place every day, on the first screen of every phone */}
-            <QuranHub lang={lang} ayah={ayah} fontClass={quranFont.variable} />
+            {/* the day as Pewe's walls show it (the calendar leaf, the clock), and beside it the Quran, on the first screen of every phone */}
+            <div className={h.top}>
+              <TodayHead lang={lang} iso={f.date} hijri={f.hijri} worldLabel={PLACES_NAV.world.name[lang]} />
+              <QuranHub lang={lang} ayah={ayah} fontClass={quranFont.variable} />
+            </div>
             {f.deaths.length > 0 && (
               <a className={h.deaths} href="/board?f=death" {...say}>
                 {oneWords && <DeathLine words={f.deaths[0].words} lang={lang} className={h.deathsDua} />}
@@ -252,15 +242,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div data-tour="find" className={h.find}>
               <FindBox lang={lang} />
             </div>
-            <NowCards
-              lang={lang}
-              weather={nowWeather}
-              money={[
-                { label: t2.dirham, value: f.dirham, move: f.moves.aed },
-                { label: RIYAL[lang], value: f.riyal, move: f.moves.sar },
-                { label: t2.gold, value: f.gold10, move: f.moves.gold10 },
-              ]}
-            />
+            {/* Pewe now: the namaz board of the masjid, and beside it the bus, the weather, the Gulf */}
+            <div className={h.now}>
+              <NamazBoard lang={lang} jamaat={f.jamaat} />
+              <NowCards
+                lang={lang}
+                weather={nowWeather}
+                money={[
+                  { label: t2.dirham, value: f.dirham, move: f.moves.aed },
+                  { label: RIYAL[lang], value: f.riyal, move: f.moves.sar },
+                  { label: t2.gold, value: f.gold10, move: f.moves.gold10 },
+                ]}
+              />
+            </div>
             <SinceLast lang={lang} aed={f.raw.aed} gold10={f.raw.gold10} posts={f.raw.posts} />
             <PeweAlertsCard lang={lang} publicKey={pushPublicKey()} />
           </div>

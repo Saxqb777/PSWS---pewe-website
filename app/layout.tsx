@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono, Tiro_Devanagari_Marathi } from "next/font/google";
+import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono, Teko, Tiro_Devanagari_Marathi } from "next/font/google";
 import { SOCIETY } from "@/lib/site";
 import { GreetingPicker } from "@/components/site/greeting";
 import { DualScreen } from "@/components/site/dual-screen";
@@ -28,6 +28,14 @@ const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-plex-mono",
+  display: "swap",
+});
+
+/** The numbers of the village's own boards: the namaz board, the date, the clock, the bus. */
+const teko = Teko({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-teko",
   display: "swap",
 });
 
@@ -98,7 +106,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={HTML_LANG[lang]}
       dir={RTL[lang] ? "rtl" : "ltr"}
-      className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} ${tiroMarathi.variable}`}
+      className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} ${teko.variable} ${tiroMarathi.variable}`}
     >
       <head>
         {/* the reader's text size, before the page is drawn */}
