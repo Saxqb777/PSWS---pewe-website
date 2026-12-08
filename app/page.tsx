@@ -14,19 +14,25 @@ import type { Sky } from "@/lib/erp/weather";
 import { pageLang } from "@/lib/lang-server";
 import { HOME } from "@/lib/i18n/home";
 import { HOME2 } from "@/lib/i18n/home2";
-import { deathWords, showIndian } from "@/lib/board";
+import { POST_KINDS, deathWords, showIndian } from "@/lib/board";
+import { BOARD } from "@/lib/i18n/board";
 import { GREETING, waLink } from "@/components/site/contact-links";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { PLACES_NAV } from "@/lib/nav";
 import { namazName } from "@/lib/i18n/namaz-words";
-import { PeweNow } from "@/components/site/pewe-now";
+import { DaySky } from "@/components/site/day-sky";
+import { NowCards } from "@/components/site/now-cards";
+import { QuranHub } from "@/components/site/quran-hub";
+import { ayahOfDay } from "@/lib/ayah-of-day";
+import { minutesNowIST } from "@/lib/namaz";
 import { FindBox } from "@/components/site/find-box";
-import { QuranCard } from "@/components/site/quran-card";
 import { SinceLast } from "@/components/site/since-last";
 import { Move } from "@/components/site/move";
 
 /** the home page's tools tile */
 const TOOLS: Record<Lang, string> = { en: "Tools", hn: "Tools", hi: "उपयोगी साधन", mr: "उपयोगी साधने", ur: "کارآمد اوزار" };
+/** the board's services filter, as on the board page */
+const SERVICES: Record<Lang, string> = { en: "Ration, licence, business", hn: "Ration, licence, kaarobaar", hi: "राशन, लाइसेंस, कारोबार", mr: "रेशन, परवाना, व्यवसाय", ur: "راشن، لائسنس، کاروبار" };
 /** the riyal, beside the dirham on the rates tile */
 const RIYAL: Record<Lang, string> = { en: "1 Saudi riyal", hn: "1 Saudi riyal", hi: "1 सऊदी रियाल", mr: "1 सौदी रियाल", ur: "1 سعودی ریال" };
 /** the Pewe chat tile */
@@ -46,7 +52,6 @@ import { PageTools } from "@/components/site/page-tools";
 import { PlaceRedirect } from "@/components/site/place-redirect";
 import { VillageStrip } from "@/components/site/village-strip";
 import { IdleVillage } from "@/components/site/idle-village";
-import { LiveClock } from "@/components/site/live-clock";
 import { InstallPewe, OfflineReady } from "@/components/site/offline-ready";
 import { DeathLine, fieldText } from "@/components/site/board-post";
 import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
@@ -65,6 +70,7 @@ const WALKER: Record<Lang, string> = {
 };
 import pewe from "@/components/pewe/pewe.module.css";
 import h from "@/components/site/home.module.css";
+import bn from "@/components/site/board-now.module.css";
 import fbs from "@/components/site/facebook.module.css";
 import { FacebookBox, FacebookIcon } from "@/components/site/facebook-box";
 import { FACEBOOK } from "@/lib/i18n/facebook";
@@ -74,11 +80,13 @@ import { PlatformIcon } from "@/components/site/platform-icon";
 import { PapersBox } from "@/components/site/papers-box";
 import { HISTORY } from "@/lib/i18n/history";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
-import { Noto_Nastaliq_Urdu, UnifrakturMaguntia } from "next/font/google";
+import { Amiri_Quran, Noto_Nastaliq_Urdu, UnifrakturMaguntia } from "next/font/google";
 
 // the two papers' own feel: an old masthead for the Times of India, Nastaliq for Inquilab
 const toiFont = UnifrakturMaguntia({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 const urduFont = Noto_Nastaliq_Urdu({ weight: ["400", "700"], subsets: ["arabic"], display: "swap", preload: false });
+// the Quran's own letters, for the ayah of the day
+const quranFont = Amiri_Quran({ weight: "400", subsets: ["arabic"], variable: "--font-quran", display: "swap", preload: false });
 
 /** The sky as a small picture, beside the words. */
 const SKY_ICON: Record<Sky, string> = { clear: "☀️", partly: "⛅", cloudy: "☁️", mist: "🌫️", drizzle: "🌦️", rain: "🌧️", storm: "⛈️" };
@@ -183,7 +191,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t = HOME[lang];
   const t2 = HOME2[lang];
   const kinds = BOARD_FORM[lang].kinds;
-  const [f, walker, gn] = await Promise.all([todayFacts(), walkerOfTheMonth(), guhagarNews().catch(() => null)]);
+  const [f, walker, gn, ayah] = await Promise.all([todayFacts(), walkerOfTheMonth(), guhagarNews().catch(() => null), ayahOfDay(lang)]);
   // the day's Guhagar stories are gathered again after the page has gone out, when a day old
   after(() => ensureGuhagarNews());
   // one line over every death notice when they all carry the same words
@@ -200,6 +208,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         icon: SKY_ICON[f.weather.now.sky],
         temp: f.weather.now.temp,
         sky: t2.sky[f.weather.now.sky],
+        humidity: f.weather.now.humidity,
+        wind: f.weather.now.wind,
         today: f.weather.days[0] ? `${t2.today} ${f.weather.days[0].max}° / ${f.weather.days[0].min}° · ${t2.rain} ${f.weather.days[0].rain}%` : undefined,
         days: f.weather.days.slice(1, 3).map((d) => ({ label: weekday(d.date), icon: SKY_ICON[d.sky], hi: d.max, lo: d.min })),
       }
@@ -215,18 +225,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <section className={h.today}>
           <div className={h.wrap}>
-            <div className={h.dateRow}>
-              <p className={h.date} {...say}>
-                <b>
-                  {dateIn(lang, f.date, { long: true, year: false })}
-                  <LiveClock lang={lang} label={PLACES_NAV.world.name[lang]} />
-                </b>
-                <span>{f.hijri}</span>
-              </p>
-              <PageTools lang={lang} guide={t.guide} />
-            </div>
+            <PageTools lang={lang} guide={t.guide} />
+            {/* the sky over Pewe now: the date, the clock with the Gulf, the day's namaz */}
+            <DaySky
+              lang={lang}
+              date={dateIn(lang, f.date, { long: true, year: false })}
+              hijri={f.hijri}
+              jamaat={f.jamaat}
+              worldLabel={PLACES_NAV.world.name[lang]}
+              minute0={minutesNowIST()}
+            />
             {/* the Quran, in the same place every day, on the first screen of every phone */}
-            <QuranCard lang={lang} />
+            <QuranHub lang={lang} ayah={ayah} fontClass={quranFont.variable} />
             {f.deaths.length > 0 && (
               <a className={h.deaths} href="/board?f=death" {...say}>
                 {oneWords && <DeathLine words={f.deaths[0].words} lang={lang} className={h.deathsDua} />}
@@ -239,10 +249,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 ))}
               </a>
             )}
-            <div data-tour="find">
+            <div data-tour="find" className={h.find}>
               <FindBox lang={lang} />
             </div>
-            <PeweNow lang={lang} jamaat={f.jamaat} weather={nowWeather} />
+            <NowCards
+              lang={lang}
+              weather={nowWeather}
+              money={[
+                { label: t2.dirham, value: f.dirham, move: f.moves.aed },
+                { label: RIYAL[lang], value: f.riyal, move: f.moves.sar },
+                { label: t2.gold, value: f.gold10, move: f.moves.gold10 },
+              ]}
+            />
             <SinceLast lang={lang} aed={f.raw.aed} gold10={f.raw.gold10} posts={f.raw.posts} />
             <PeweAlertsCard lang={lang} publicKey={pushPublicKey()} />
           </div>
@@ -250,29 +268,49 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <section className={h.part}>
           <div className={h.wrap} {...say}>
-            <h2 className={h.title}>{t.boardNow}</h2>
+            <div className={bn.head}>
+              <h2 className={h.title}>{t.boardNow}</h2>
+              <a className={bn.all} href="/board">
+                {t.seeBoard} <span aria-hidden="true">{RTL[lang] ? "←" : "→"}</span>
+              </a>
+            </div>
+            <nav className={bn.chips} aria-label={t.boardNow}>
+              {[
+                { f: "services", label: SERVICES[lang] },
+                { f: "market", label: BOARD[lang].jump.market },
+                { f: "jobs", label: BOARD[lang].jump.jobs },
+                { f: "function", label: kinds.function },
+                { f: "help", label: BOARD[lang].jump.help },
+              ].map((x) => (
+                <a key={x.f} href={`/board?f=${x.f}`}>
+                  {x.label}
+                </a>
+              ))}
+            </nav>
             {f.boardNow.length ? (
-              <ul className={h.posts}>
+              <ul className={bn.cards}>
                 {f.boardNow.map((x) => {
-                  const line = fieldText(x);
+                  const line = fieldText(x, lang);
                   return (
-                    <li key={x.id} className={x.contact ? h.postReach : undefined}>
-                      <a href={`/board#post-${x.id}`} className={`${h.post} ${x.kind === "death" ? h.postDeath : ""}`}>
-                        <span className={h.postKind}>
+                    <li key={x.id} className={`${bn.card} ${x.kind === "death" ? bn.death : ""}`} data-section={POST_KINDS[x.kind].section}>
+                      <a href={`/board#post-${x.id}`} className={bn.body}>
+                        <span className={bn.kind}>
                           {kinds[x.kind]}
                           {x.event_on ? ` · ${day(x.event_on)}` : ""}
                         </span>
                         <b>{x.title}</b>
-                        {line && <span className={h.postLine}>{line}</span>}
+                        {line && <span className={bn.line}>{line}</span>}
                       </a>
                       {x.contact && (
-                        <span className={h.postButtons}>
-                          <a className={h.callBtn} href={`tel:+${x.contact}`} aria-label={`${t2.call} ${x.title}`}>
-                            <CallIcon size={22} />
+                        <span className={bn.buttons}>
+                          <a className={bn.call} href={`tel:+${x.contact}`} aria-label={`${t2.call} ${x.title}`}>
+                            <CallIcon size={18} />
+                            {t2.call}
                           </a>
                           {/^91[6-9]/.test(x.contact) && (
-                            <a className={h.waBtn} href={waLink(x.contact, `${GREETING}\n\nI saw this on the Pewe board: ${x.title}`)} target="_blank" rel="noopener noreferrer" aria-label={`${t2.wa} ${x.title}`}>
-                              <WaIcon size={22} />
+                            <a className={bn.wa} href={waLink(x.contact, `${GREETING}\n\nI saw this on the Pewe board: ${x.title}`)} target="_blank" rel="noopener noreferrer" aria-label={`${t2.wa} ${x.title}`}>
+                              <WaIcon size={18} />
+                              {t2.wa}
                             </a>
                           )}
                         </span>
@@ -284,11 +322,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             ) : (
               <p className={h.empty}>{t.nothing}</p>
             )}
-            <a className={h.bigInk} href="/board">
-              {t.seeBoard} <span aria-hidden="true">→</span>
-            </a>
-            <div className={h.pair}>
-              <a href="/board/send">{t.putUp}</a>
+            <div className={bn.actions}>
+              <a className={bn.put} href="/board/send">
+                {t.putUp}
+              </a>
               <a href="/board/marriages">{t.marriages}</a>
             </div>
           </div>

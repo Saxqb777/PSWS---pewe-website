@@ -5,7 +5,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  margin: 0 0 18px;
+  margin: 0 0 12px;
 }
 
 .lang {
@@ -166,4 +166,37 @@
   background: var(--paper);
   border: 1px solid var(--ink);
   cursor: pointer;
+}
+
+/* a small phone: the three on one line, the guide as its "?" alone */
+@media (max-width: 400px) {
+  .help {
+    gap: 0;
+    padding: 0 8px;
+    font-size: 0;
+  }
+}
+
+/* the soft look (December 2026): rounded, white, the village green */
+.lang {
+  background: #fff;
+  border-color: rgba(24, 32, 29, 0.2);
+  border-radius: 999px;
+}
+
+.size {
+  background: #fff !important;
+  border-color: rgba(24, 32, 29, 0.2) !important;
+  border-radius: 999px !important;
+}
+
+.help {
+  background: #1f5b3a;
+  border-color: #1f5b3a;
+  border-radius: 999px;
+}
+
+.help:hover {
+  background: #17462d;
+  border-color: #17462d;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { QURAN_CACHE, SURAHS, ayahAudio, surahAudio, surahText, TRANSLATIONS, type Translation } from "@/lib/quran";
+import { JUZ_PAGE, JUZ_SURAH, QURAN_CACHE, SURAHS, ayahAudio, surahAudio, surahText, TRANSLATIONS, type Translation } from "@/lib/quran";
 import type { QuranText } from "@/lib/i18n/media";
 import { MUSHAF } from "@/lib/i18n/mushaf";
 import type { Lang } from "@/lib/lang";
@@ -138,9 +138,16 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
 
   // a surah chosen from a link (#36) opens at once; otherwise the book opens where it was left
   useEffect(() => {
-    const h = Number(window.location.hash.slice(1));
+    const raw = window.location.hash.slice(1);
+    const h = Number(raw);
+    // a juz from the Khatam (#j12) opens at its first page
+    const j = /^j(\d{1,2})$/.exec(raw);
+    const juz = j ? Number(j[1]) : 0;
     const last = read<{ n: number; page: number }>(LAST_KEY);
-    if (h >= 1 && h <= 114) setN(h);
+    if (juz >= 1 && juz <= 30) {
+      restore.current = { n: JUZ_SURAH[juz - 1], page: JUZ_PAGE[juz - 1] };
+      setN(JUZ_SURAH[juz - 1]);
+    } else if (h >= 1 && h <= 114) setN(h);
     else if (last && last.n >= 1 && last.n <= 114) {
       restore.current = last;
       setN(last.n);

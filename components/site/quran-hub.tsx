@@ -1,0 +1,149 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { SURAHS, ayahAudio } from "@/lib/quran";
+import { LIVE_URL } from "@/lib/site";
+import type { Lang } from "@/lib/lang";
+import type { AyahOfDay } from "@/lib/ayah-of-day";
+import { Khatam } from "./khatam";
+import s from "./quran-hub.module.css";
+
+const W: Record<Lang, { name: string; today: string; listen: string; pause: string; share: string; go: string; open: string; start: string; page: string; friday: string; quick: string }> = {
+  en: { name: "The Holy Quran", today: "Ayah of the day", listen: "Listen", pause: "Pause", share: "Share", go: "Continue", open: "Open", start: "Start reading", page: "page", friday: "Friday: read Surah Al-Kahf", quick: "Read now" },
+  hn: { name: "Quran Shareef", today: "Aaj ki ayat", listen: "Suniye", pause: "Rokiye", share: "Bhejiye", go: "Jaari rakhiye", open: "Kholiye", start: "Padhna shuru kijiye", page: "safha", friday: "Jumma: Surah Al-Kahf padhiye", quick: "Abhi padhiye" },
+  hi: { name: "क़ुरआन शरीफ़", today: "आज की आयत", listen: "सुनिए", pause: "रोकिए", share: "भेजिए", go: "जारी रखिए", open: "खोलिए", start: "पढ़ना शुरू कीजिए", page: "सफ़्हा", friday: "जुमा: सूरह अल-कहफ़ पढ़िए", quick: "अभी पढ़िए" },
+  mr: { name: "कुरआन शरीफ", today: "आजची आयत", listen: "ऐका", pause: "थांबवा", share: "पाठवा", go: "पुढे वाचा", open: "उघडा", start: "वाचायला सुरुवात करा", page: "पान", friday: "जुम्मा: सूरा अल-कहफ वाचा", quick: "आत्ता वाचा" },
+  ur: { name: "قرآنِ مجید", today: "آج کی آیت", listen: "سنیے", pause: "روکیے", share: "بھیجیے", go: "جاری رکھیے", open: "کھولیے", start: "پڑھنا شروع کیجیے", page: "صفحہ", friday: "جمعہ: سورۃ الکہف پڑھیے", quick: "ابھی پڑھیے" },
+};
+
+/** The surahs read most in Pewe, one tap each. */
+const QUICK = [36, 67, 18, 56, 55];
+const QUICK_NAMES: Record<number, { deva: string; mr?: string }> = {
+  36: { deva: "यासीन" },
+  67: { deva: "अल-मुल्क" },
+  18: { deva: "अल-कहफ़", mr: "अल-कहफ" },
+  56: { deva: "अल-वाक़िआ", mr: "अल-वाकिआ" },
+  55: { deva: "अर-रहमान" },
+};
+const surahName = (lang: Lang, n: number) =>
+  lang === "ur" ? SURAHS[n - 1][1] : lang === "hi" ? (QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : lang === "mr" ? (QUICK_NAMES[n]?.mr ?? QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : SURAHS[n - 1][0];
+
+/**
+ * The Quran on the front page: the ayah of the day (the same for everyone,
+ * to read, hear and send on), the way back to where this phone left the
+ * book, the surahs read most, and the village's Khatam. On a wide screen the
+ * three stand side by side.
+ */
+export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDay | null; fontClass: string }) {
+  const w = W[lang];
+  const [last, setLast] = useState<{ n: number; page: number } | null>(null);
+  const [friday, setFriday] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem("pewe_quran_last") ?? "null");
+      if (v && v.n >= 1 && v.n <= 114 && v.page >= 1) setLast(v);
+    } catch {}
+    setFriday(new Date().getDay() === 5);
+    return () => audio.current?.pause();
+  }, []);
+
+  const play = () => {
+    if (!ayah) return;
+    if (!audio.current) {
+      audio.current = new Audio(ayahAudio(ayah.global));
+      audio.current.addEventListener("ended", () => setPlaying(false));
+      audio.current.addEventListener("pause", () => setPlaying(false));
+      audio.current.addEventListener("play", () => setPlaying(true));
+    }
+    if (playing) audio.current.pause();
+    else audio.current.play().catch(() => setPlaying(false));
+  };
+
+  const kahf = friday && last?.n !== 18;
+  const href = kahf ? "/quran#18" : "/quran";
+  const lastLine = last ? `${last.n}. ${surahName(lang, last.n)} · ${w.page} ${last.page}` : null;
+  const share = ayah
+    ? `https://wa.me/?text=${encodeURIComponent(`${ayah.arabic}\n\n${ayah.meaning}\n(${ayah.surahName} ${ayah.ref})\n\n${LIVE_URL}/quran#${ayah.surah}`)}`
+    : null;
+  const arrow = lang === "ur" ? "←" : "→";
+
+  return (
+    <section className={`${s.hub} ${fontClass}`} aria-label={w.name} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" ? "rtl" : undefined}>
+      <header className={s.head}>
+        <span className={s.headName}>
+          <b lang="ar" dir="rtl">
+            القرآن الكريم
+          </b>
+          <span>{w.name}</span>
+        </span>
+        <a className={s.headOpen} href={href}>
+          {w.open} <span aria-hidden="true">{arrow}</span>
+        </a>
+      </header>
+
+      <div className={s.body}>
+        {ayah && (
+          <figure className={s.ayah}>
+            <figcaption className={s.ayahLabel}>{w.today}</figcaption>
+            <blockquote className={s.ayahText} lang="ar" dir="rtl">
+              {ayah.arabic}
+              <span className={s.ayahEnd}>{ayah.ayah.toLocaleString("ar-EG")}</span>
+            </blockquote>
+            <p className={s.ayahMeaning}>{ayah.meaning}</p>
+            <div className={s.ayahFoot}>
+              <a className={s.ayahRef} href={`/quran#${ayah.surah}`}>
+                {ayah.surahName} {ayah.ref} · <span lang="ar">{ayah.surahArabic}</span>
+              </a>
+              <span className={s.ayahButtons}>
+                <button type="button" className={s.play} onClick={play} aria-pressed={playing}>
+                  {playing ? (
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                      <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+                    </svg>
+                  )}
+                  {playing ? w.pause : w.listen}
+                </button>
+                {share && (
+                  <a className={s.share} href={share} target="_blank" rel="noopener noreferrer">
+                    {w.share}
+                  </a>
+                )}
+              </span>
+            </div>
+          </figure>
+        )}
+
+        <div className={s.read}>
+          <a className={s.continue} href={href}>
+            <span>
+              <small>{kahf ? w.friday : last ? w.go : w.start}</small>
+              {kahf ? <b>18. {surahName(lang, 18)}</b> : lastLine ? <b>{lastLine}</b> : <b lang="ar">بِسْمِ ٱللَّهِ</b>}
+            </span>
+            <span className={s.continueGo} aria-hidden="true">
+              {arrow}
+            </span>
+          </a>
+          <p className={s.quickLabel}>{w.quick}</p>
+          <ul className={s.quick}>
+            {QUICK.map((n) => (
+              <li key={n}>
+                <a href={`/quran#${n}`} className={n === 18 && friday ? s.quickOn : undefined}>
+                  {surahName(lang, n)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <Khatam lang={lang} />
+      </div>
+    </section>
+  );
+}

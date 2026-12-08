@@ -1,0 +1,550 @@
+/*
+ * The sky over Pewe at the top of the front page. Five skies, chosen by the
+ * village's own namaz times; each sets its colours and the ink that reads
+ * on it. The hills and palms at the foot take the sky's darkest tone.
+ */
+
+.sky {
+  --sky: linear-gradient(180deg, #0f1c36 0%, #1c2d55 55%, #2b3d6a 100%);
+  --ink: #f6f1e4;
+  --soft: rgba(246, 241, 228, 0.74);
+  --glass: rgba(255, 255, 255, 0.1);
+  --glass-line: rgba(255, 255, 255, 0.22);
+  --hill-far: rgba(9, 18, 38, 0.55);
+  --hill-near: #0a1428;
+  --route: rgba(255, 255, 255, 0.32);
+  --done: #f1d28a;
+  --sun: #ffe3a1;
+  --accent: #f1d28a;
+
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 14px;
+  padding: 18px 18px 14px;
+  color: var(--ink);
+  background: var(--sky);
+  border-radius: 18px;
+  isolation: isolate;
+}
+
+/* the five skies */
+.night {
+  --sky: linear-gradient(180deg, #0e1a33 0%, #1b2b52 58%, #2c3d6b 100%);
+}
+
+.dawn {
+  --sky: linear-gradient(180deg, #2b3463 0%, #7b5583 38%, #d98d78 74%, #f2c79f 100%);
+  --hill-far: rgba(60, 34, 66, 0.45);
+  --hill-near: #3a2445;
+  --done: #ffd9a8;
+  --accent: #ffe1b8;
+}
+
+.day {
+  --sky: linear-gradient(180deg, #5f9fd0 0%, #9fcbe7 52%, #e4f0f3 100%);
+  --ink: #0e2638;
+  --soft: rgba(14, 38, 56, 0.72);
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-line: rgba(14, 38, 56, 0.14);
+  --hill-far: rgba(44, 102, 74, 0.4);
+  --hill-near: #23573e;
+  --route: rgba(14, 38, 56, 0.25);
+  --done: #d98a1c;
+  --sun: #ffc93c;
+  --accent: #1f5b3a;
+}
+
+.asr {
+  --sky: linear-gradient(180deg, #cf8a35 0%, #e8b86a 48%, #f7e3bb 100%);
+  --ink: #33200a;
+  --soft: rgba(51, 32, 10, 0.74);
+  --glass: rgba(255, 255, 255, 0.5);
+  --glass-line: rgba(51, 32, 10, 0.16);
+  --hill-far: rgba(110, 66, 20, 0.35);
+  --hill-near: #5a3a14;
+  --route: rgba(51, 32, 10, 0.25);
+  --done: #9b4a12;
+  --sun: #fff1c7;
+  --accent: #7a3e0f;
+}
+
+.dusk {
+  --sky: linear-gradient(180deg, #2a2350 0%, #6e3b6c 40%, #cf6a58 76%, #eeb085 100%);
+  --hill-far: rgba(48, 22, 52, 0.5);
+  --hill-near: #2b1736;
+  --done: #ffcf9e;
+  --sun: #ffb27a;
+  --accent: #ffd2a6;
+}
+
+/* ------------------------------------------------------------- date and time */
+
+.head {
+  display: grid;
+  gap: 6px;
+}
+
+.date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.date b {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.hijri {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+}
+
+.time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+
+.clock {
+  font-family: var(--sans);
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock small {
+  font-size: 0.45em;
+  color: var(--soft);
+  letter-spacing: 0;
+}
+
+.ap {
+  margin-inline-start: 6px;
+  font-family: var(--sans);
+  font-size: 0.42em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.gulf {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 14px;
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.gulf:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------- the day's path */
+
+.path {
+  position: relative;
+  height: 112px;
+  margin: 8px -18px 0;
+}
+
+.plot {
+  position: absolute;
+  inset: 4px 18px 22px;
+}
+
+.arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.horizon {
+  stroke: var(--route);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.route {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.done {
+  fill: none;
+  stroke: var(--done);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the dots, the sun and the moon sit on the path: their places are % of the plot */
+.dot,
+.sun,
+.moon {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  background: transparent;
+  border: 2px solid var(--route);
+  border-radius: 50%;
+}
+
+.dotPast {
+  background: var(--done);
+  border-color: var(--done);
+}
+
+.sun {
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(circle at 40% 40%, #fffaf0 0 20%, var(--sun) 60%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--sun) 30%, transparent), 0 0 24px 6px color-mix(in srgb, var(--sun) 45%, transparent);
+}
+
+/* a crescent: a lit disc with the sky's own colour laid over one side */
+.moon {
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset -7px 3px 0 0 #f3ead2;
+  rotate: -20deg;
+}
+
+.skyline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  width: 100%;
+  height: 46px;
+}
+
+.hillFar {
+  fill: var(--hill-far);
+}
+
+.hillNear {
+  fill: var(--hill-near);
+}
+
+.palm {
+  stroke: var(--hill-near);
+}
+
+/* ------------------------------------------------------------- the next namaz */
+
+.next {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0 12px;
+  margin: 12px 0 10px;
+  padding: 12px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.next:hover {
+  border-color: var(--accent);
+}
+
+.nextLabel {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.nextName {
+  font-family: var(--serif);
+  font-size: 26px;
+  white-space: nowrap;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.nextName small {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.left {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.leftSoon {
+  font-family: var(--mono);
+  font-size: 22px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------- the five */
+
+.five {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.one a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 64px;
+  padding: 7px 2px 6px;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+}
+
+.oneName {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.one b {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.one small {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--soft);
+}
+
+.onePast a {
+  opacity: 0.62;
+}
+
+.oneNext a {
+  color: #14271d;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.day .oneNext a,
+.asr .oneNext a {
+  color: #fffaf0;
+}
+
+.oneNext small {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------------- wider screens */
+
+@media (min-width: 600px) {
+  .sky {
+    padding: 22px 24px 16px;
+  }
+
+  .path {
+    margin-inline: -24px;
+    height: 128px;
+  }
+
+  .clock {
+    font-size: 48px;
+  }
+
+  .one a {
+    min-height: 70px;
+  }
+
+  .oneName {
+    font-size: 14px;
+  }
+
+  .one b {
+    font-size: 17px;
+  }
+
+  .one small {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 840px) {
+  .sky {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.9fr) 1.4fr;
+    grid-template-areas:
+      "head path"
+      "next five";
+    align-items: end;
+    gap: 0 28px;
+    padding: 24px 28px 18px;
+    border-radius: 22px;
+  }
+
+  .head {
+    grid-area: head;
+    align-self: start;
+  }
+
+  .path {
+    grid-area: path;
+    height: 150px;
+    margin: 0 -28px 0 0;
+  }
+
+  .next {
+    grid-area: next;
+    margin: 14px 0 0;
+  }
+
+  .five {
+    grid-area: five;
+    margin-top: 14px;
+  }
+
+  .clock {
+    font-size: 56px;
+  }
+
+  .date b {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun {
+    box-shadow: none;
+  }
+}
+
+/* Urdu reads right to left: the path itself stays as the sun goes, left to right */
+[dir="rtl"] .next {
+  text-align: right;
+}
+
+/* a phone: the whole sky in one look, so the Quran under it is still on the first screen */
+@media (max-width: 599px) {
+  .sky {
+    padding: 14px 14px 12px;
+  }
+
+  .head {
+    gap: 2px;
+  }
+
+  .date b {
+    font-size: 18px;
+  }
+
+  .hijri {
+    min-height: 22px;
+    font-size: 12px;
+  }
+
+  .clock {
+    font-size: 36px;
+  }
+
+  .path {
+    height: 84px;
+    margin: 2px -14px 0;
+  }
+
+  .plot {
+    inset: 2px 14px 18px;
+  }
+
+  .skyline {
+    height: 38px;
+    bottom: -12px;
+  }
+
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    margin: 8px 0 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+  }
+
+  .nextLabel {
+    font-size: 11px;
+  }
+
+  .left {
+    margin-inline-start: auto;
+  }
+
+  .nextName {
+    font-size: 19px;
+  }
+
+  .left {
+    font-size: 13.5px;
+  }
+
+  .one a {
+    min-height: 54px;
+    padding: 5px 1px 4px;
+    border-radius: 10px;
+  }
+
+  .one b {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+}

@@ -853,3 +853,22 @@ CREATE TABLE IF NOT EXISTS pewe_chat_mute (
 );
 CREATE INDEX IF NOT EXISTS pewe_chat_mute_device ON pewe_chat_mute (device);
 CREATE INDEX IF NOT EXISTS pewe_chat_mute_ip ON pewe_chat_mute (ip_hash);
+
+-- Community Khatam: Pewe reads the Quran together. A round is the 30 juz;
+-- a phone takes a juz, reads it and marks it done. Counts only, no names.
+-- A juz not marked done in three days is free again.
+CREATE TABLE IF NOT EXISTS pewe_khatam_round (
+  id          serial      PRIMARY KEY,
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS pewe_khatam_juz (
+  round_id    integer     NOT NULL REFERENCES pewe_khatam_round (id),
+  juz         smallint    NOT NULL CHECK (juz BETWEEN 1 AND 30),
+  device      text        NOT NULL,
+  ip_hash     text,
+  taken_at    timestamptz NOT NULL DEFAULT now(),
+  done_at     timestamptz,
+  PRIMARY KEY (round_id, juz)
+);
+CREATE INDEX IF NOT EXISTS pewe_khatam_juz_device ON pewe_khatam_juz (device);

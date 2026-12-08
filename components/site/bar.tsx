@@ -188,6 +188,7 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
               className={`${n.link} ${DESKTOP_BAR_NARROW.includes(k) ? "" : n.wideOnly} ${here(PLACES_NAV[k].href) ? n.linkOn : ""}`}
               aria-current={pathname === PLACES_NAV[k].href ? "page" : undefined}
             >
+              <PlaceIcon name={k as IconName} size={17} />
               {PLACES_NAV[k].name[lang]}
             </a>
           ))}

@@ -5,6 +5,7 @@ import { pageLang } from "@/lib/lang-server";
 import { QURAN } from "@/lib/i18n/media";
 import { PageTools } from "@/components/site/page-tools";
 import { QuranReader } from "@/components/site/quran-reader";
+import { Khatam } from "@/components/site/khatam";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -32,6 +33,10 @@ export default async function QuranPage({ searchParams }: { searchParams: Promis
           {t.title} <em>{t.titleEm}</em>
         </h1>
         <QuranReader t={t} lang={lang} />
+        {/* the village's Khatam: all 30 juz by name, each free one ready to take */}
+        <div className={m.khatamBlock}>
+          <Khatam lang={lang} full />
+        </div>
       </div>
     </section>
   );

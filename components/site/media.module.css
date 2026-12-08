@@ -313,3 +313,9 @@
   margin-top: 6px;
   font-size: clamp(30px, 7.5vw, 52px);
 }
+
+/* the Community Khatam under the book */
+.khatamBlock {
+  margin-top: 28px;
+  scroll-margin-top: 80px;
+}

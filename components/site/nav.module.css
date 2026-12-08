@@ -607,3 +607,119 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* ------------------------------------------------------------- the soft bar (December 2026)
+ * The same look as the new front page: white, a quiet line under it, the
+ * places with their small pictures, and the buttons as rounded pills. */
+
+.top {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid rgba(24, 32, 29, 0.1);
+  box-shadow: 0 8px 24px -22px rgba(24, 32, 29, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  background: transparent;
+  border-inline-end: 0;
+}
+
+.brand:hover {
+  background: rgba(31, 91, 58, 0.06);
+}
+
+.seal {
+  border: 1px solid rgba(24, 32, 29, 0.22);
+}
+
+.brandHome {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #1f5b3a;
+}
+
+.link {
+  gap: 7px;
+  margin: 10px 1px;
+  padding: 0 11px;
+  font-size: 15px;
+  border-inline-start: 0;
+  border-radius: 10px;
+}
+
+.link svg {
+  color: #1f5b3a;
+}
+
+.link:hover {
+  background: rgba(31, 91, 58, 0.07);
+}
+
+.linkOn {
+  color: #1f5b3a;
+  background: rgba(31, 91, 58, 0.1);
+  box-shadow: none;
+}
+
+.callTop,
+.top [class*="__bell"] {
+  margin: 8px 2px;
+  width: 42px;
+  background: transparent;
+  border-inline-start: 0;
+  border-radius: 12px;
+}
+
+.callTop:hover,
+.top [class*="__bell"]:hover {
+  background: rgba(31, 91, 58, 0.07);
+}
+
+.menuButton {
+  margin: 10px 4px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid rgba(24, 32, 29, 0.18);
+  border-radius: 999px;
+}
+
+.menuButton:hover {
+  background: rgba(31, 91, 58, 0.07);
+}
+
+.help,
+.donate {
+  margin: 9px 3px;
+  padding: 0 16px;
+  border-radius: 999px;
+}
+
+.donate {
+  margin-inline-end: 10px;
+}
+
+.bottom {
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(24, 32, 29, 0.1);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* the places in the wide bar: as many as fit on one line; the rest wait in the Menu */
+@media (min-width: 840px) {
+  .links {
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    height: var(--bar);
+    overflow: hidden;
+  }
+
+  .link {
+    flex: 0 1 auto;
+    height: 44px;
+    margin: 10px 1px;
+  }
+}

@@ -10,7 +10,7 @@ import "server-only";
 export type Sky = "clear" | "partly" | "cloudy" | "mist" | "drizzle" | "rain" | "storm";
 
 export interface PeweWeather {
-  now: { temp: number; sky: Sky };
+  now: { temp: number; sky: Sky; humidity?: number; wind?: number };
   days: { date: string; sky: Sky; max: number; min: number; rain: number }[];
 }
 
@@ -32,20 +32,25 @@ export async function peweWeather(): Promise<PeweWeather | null> {
   try {
     const url =
       `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LNG}` +
-      `&current=temperature_2m,weather_code` +
+      `&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m` +
       `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
       `&timezone=Asia%2FKolkata&forecast_days=4`;
     const r = await fetch(url, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) return null;
     const j = (await r.json()) as {
-      current?: { temperature_2m?: number; weather_code?: number };
+      current?: { temperature_2m?: number; weather_code?: number; relative_humidity_2m?: number; wind_speed_10m?: number };
       daily?: { time?: string[]; weather_code?: number[]; temperature_2m_max?: number[]; temperature_2m_min?: number[]; precipitation_probability_max?: (number | null)[] };
     };
     const c = j.current;
     const d = j.daily;
     if (typeof c?.temperature_2m !== "number" || !d?.time?.length) return null;
     return {
-      now: { temp: Math.round(c.temperature_2m), sky: sky(c.weather_code ?? 0) },
+      now: {
+        temp: Math.round(c.temperature_2m),
+        sky: sky(c.weather_code ?? 0),
+        humidity: typeof c.relative_humidity_2m === "number" ? Math.round(c.relative_humidity_2m) : undefined,
+        wind: typeof c.wind_speed_10m === "number" ? Math.round(c.wind_speed_10m) : undefined,
+      },
       days: d.time.map((date, i) => ({
         date,
         sky: sky(d.weather_code?.[i] ?? 0),

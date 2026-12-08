@@ -13,7 +13,7 @@
 .strip {
   position: relative;
   display: block;
-  height: 240px;
+  height: 184px;
   overflow: hidden;
   color: var(--paper);
   text-decoration: none;
@@ -74,6 +74,7 @@
   font-weight: 600;
   color: var(--ink);
   background: var(--paper);
+  border-radius: 999px;
 }
 
 .strip:hover .stripGo {
@@ -83,7 +84,7 @@
 
 /* ----------------------------------------------------------- the tiles */
 .today {
-  padding: 14px 16px 26px;
+  padding: 10px 16px 26px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -417,7 +418,7 @@
 
 @media (min-width: 840px) {
   .strip {
-    height: 420px;
+    height: 340px;
   }
 
   .stripText {
@@ -1112,4 +1113,59 @@
 .guhagar a.tileLabel {
   color: inherit;
   text-decoration: none;
+}
+
+/* ------------------------------------------------------- the card look (Papa's picture, December 2026)
+ * Soft white cards with rounded corners and a quiet shadow, labels in the
+ * village green; the same look as the sky, the Quran and the board above. */
+
+.find {
+  margin: 0 0 14px;
+}
+
+.tile,
+.rates {
+  background: #fff;
+  border: 1px solid rgba(24, 32, 29, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(24, 32, 29, 0.05), 0 10px 24px -20px rgba(24, 32, 29, 0.4);
+}
+
+.tile:hover,
+.rates:hover {
+  background: #fff;
+  border-color: rgba(31, 91, 58, 0.45);
+}
+
+.tileLabel {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #1f5b3a;
+}
+
+.tileStrong {
+  color: #fff;
+  background: #1f5b3a;
+  border-color: #1f5b3a;
+}
+
+.tileStrong:hover {
+  background: #17462d;
+}
+
+.tileStrong .tileLabel {
+  color: #fff;
+}
+
+.doorHelp,
+.doorGive,
+.deaths {
+  border-radius: 18px;
+}
+
+.tilesPart .tiles {
+  gap: 12px;
 }
