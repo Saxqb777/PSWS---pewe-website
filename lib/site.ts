@@ -60,8 +60,8 @@ export const GREETINGS = {
   hello: GREETING,
 } as const;
 
-/** The website's address today, for links shared on WhatsApp. Change it when pewe-sws.org is connected. */
-export const LIVE_URL = "https://psws-pewe-website.vercel.app";
+/** The website's address, for links shared on WhatsApp, business cards and office messages. */
+export const LIVE_URL = "https://pewe-psws.com";
 
 /** The Society on Facebook. */
 export const FACEBOOK_URL = "https://www.facebook.com/psws.india";

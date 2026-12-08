@@ -39,12 +39,11 @@ const tiroMarathi = Tiro_Devanagari_Marathi({
 });
 
 /**
- * The site's own address. Link previews need absolute URLs, so this has to
- * be right — set NEXT_PUBLIC_SITE_URL when the domain moves to pewe-sws.org
- * and everything below follows.
+ * The site's own address, pewe-psws.com. Link previews need absolute URLs,
+ * so this has to be right; NEXT_PUBLIC_SITE_URL overrides it. The old
+ * vercel.app address keeps working for phones that installed the app there.
  */
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://psws-pewe-website.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://pewe-psws.com";
 
 const DESCRIPTION =
   "Pewe Social Welfare Society — a registered welfare society of the village of Pewe, Taluka Guhagar, District Ratnagiri. Village projects, Zakat and welfare, and a published account of every rupee.";
