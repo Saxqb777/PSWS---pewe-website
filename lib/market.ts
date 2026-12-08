@@ -37,7 +37,11 @@ export type Band = [number, number];
 export interface MarketRates {
   checked_on: string;
   by: "ai" | "office";
+  /** 2: each price says whether it is a shop or a wholesale price, and when it was seen */
+  v?: number;
   rows: Partial<Record<MarketId, Partial<Record<MarketPlace, Band>>>>;
+  kinds?: Partial<Record<MarketId, Partial<Record<MarketPlace, "shop" | "wholesale">>>>;
+  seen?: Partial<Record<MarketId, Partial<Record<MarketPlace, string>>>>;
   sources: { title: string; url: string }[];
   note?: string;
 }

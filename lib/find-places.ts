@@ -1,0 +1,97 @@
+import type { Lang } from "@/lib/lang";
+import { PLACES_NAV, type PlaceKey } from "@/lib/nav";
+
+/**
+ * Every place on the site that someone might be looking for, with the words
+ * people use for it in the five languages (and the way the village types
+ * them: "sona", "kanda", "naukri"). The search box first matches these on the
+ * phone, so the usual questions get an answer at once, with no internet wait.
+ */
+
+export interface FindPlace {
+  id: string;
+  href: string;
+  /** shown on the result button */
+  name: Record<Lang, string>;
+  /** what is there, for the smarter search on the server */
+  about: string;
+  /** words that point here, lower case; any script */
+  words: string[];
+}
+
+const nav = (k: PlaceKey) => ({ href: PLACES_NAV[k].href, name: PLACES_NAV[k].name });
+const N = (en: string, hn: string, hi: string, mr: string, ur: string): Record<Lang, string> => ({ en, hn, hi, mr, ur });
+
+export const FIND_PLACES: FindPlace[] = [
+  { id: "namaz", ...nav("namaz"), about: "Today's namaz times in Pewe, the next namaz, jamaat times, sunrise, Ramadan sehri and iftar", words: ["namaz", "namaaz", "prayer", "salah", "salat", "fajr", "zuhr", "zohar", "asr", "maghrib", "isha", "azan", "azaan", "jamaat", "jumma", "jumuah", "sehri", "sahri", "iftar", "roza", "ramzan", "ramadan", "sunrise", "नमाज़", "नमाज", "अज़ान", "इफ़्तार", "सेहरी", "نماز", "اذان", "افطار", "سحری", "روزہ", "رمضان"] },
+  { id: "quran", ...nav("quran"), about: "Listen to and read the Quran, with translation; saved surahs for no internet", words: ["quran", "koran", "quraan", "surah", "sura", "ayat", "tilawat", "yasin", "yaseen", "fatiha", "क़ुरआन", "कुरआन", "قرآن", "سورہ", "تلاوت"] },
+  { id: "bus", ...nav("bus"), about: "ST bus (Lal Pari) times from Pewe to Guhagar, Chiplun, Pangari, and back", words: ["bus", "st bus", "lal pari", "laal pari", "st", "msrtc", "timing", "time table", "timetable", "guhagar bus", "chiplun bus", "pangari", "tali", "बस", "एसटी", "लाल परी", "बस टाइम", "بس", "ایس ٹی"] },
+  { id: "travel", href: "/travel", name: N("Train, bus, flight", "Train, bus, flight", "ट्रेन, बस, फ़्लाइट", "ट्रेन, बस, विमान", "ٹرین، بس، فلائٹ"), about: "Booking: Konkan Railway trains, Mumbai to Konkan private buses (Borivali to Guhagar), flights to the Gulf, Ola, Uber, Rapido", words: ["train", "railway", "konkan railway", "irctc", "ticket", "booking", "book", "pnr", "flight", "plane", "air india", "indigo", "airport", "dubai flight", "mumbai bus", "borivali", "sleeper", "ac bus", "redbus", "ola", "uber", "rapido", "taxi", "rickshaw", "ट्रेन", "रेल", "टिकट", "फ़्लाइट", "विमान", "रेल्वे", "ٹرین", "ٹکٹ", "فلائٹ", "ہوائی"] },
+  { id: "rates", ...nav("rates"), about: "Today's dirham, riyal, dollar rates in rupees, gold and silver, petrol, diesel, CNG, LPG, vegetables, fish, chicken, mutton, eggs, and a money calculator", words: ["rate", "rates", "bhav", "bhaav", "price", "dirham", "aed", "riyal", "sar", "dollar", "usd", "euro", "pound", "currency", "exchange", "gold", "sona", "silver", "chandi", "chaandi", "tola", "petrol", "diesel", "cng", "lpg", "gas", "cylinder", "onion", "kanda", "pyaz", "tomato", "tamatar", "potato", "aloo", "batata", "vegetable", "sabzi", "bhaji", "fish", "machhi", "machli", "pomfret", "surmai", "bangda", "prawns", "chicken", "murgi", "mutton", "gosht", "egg", "anda", "paisa bhejna", "send money", "भाव", "सोना", "चाँदी", "दिरहम", "रियाल", "पेट्रोल", "प्याज़", "कांदा", "सोने", "मटण", "मासे", "بھاؤ", "سونا", "چاندی", "درہم", "ریال", "پیٹرول"] },
+  { id: "rates-calc", href: "/rates#calculator", name: N("Money calculator", "Paisa calculator", "पैसा कैलकुलेटर", "पैसे कॅल्क्युलेटर", "رقم کیلکولیٹر"), about: "Convert dirham, riyal, dollar to rupees and back; gold and silver value", words: ["convert", "conversion", "calculator", "how much rupees", "kitne rupaye", "dirham to rupee", "aed to inr", "रुपये में", "روپے میں"] },
+  { id: "gulf", ...nav("gulf"), about: "Gulf and the Strait of Hormuz: ships, seas, serious news for families with someone in the Gulf; the time in Dubai, Riyadh, Doha", words: ["gulf", "hormuz", "dubai", "uae", "saudi", "riyadh", "qatar", "doha", "oman", "muscat", "kuwait", "bahrain", "war", "ships", "red sea", "iran", "khaadi", "khaleej", "खाड़ी", "दुबई", "सऊदी", "आखात", "خلیج", "دبئی", "سعودی"] },
+  { id: "world", href: "/world", name: N("World clock and call planner", "Duniya ki ghadi", "दुनिया की घड़ी", "जगाचे घड्याळ", "دنیا کی گھڑی"), about: "The time now in Dubai, Riyadh, London, New York and more, and the good time to call home", words: ["time in", "what time", "kitne baje", "clock", "world clock", "call time", "time difference", "ghadi", "घड़ी", "समय", "वेळ", "گھڑی", "وقت"] },
+  { id: "holidays", ...nav("holidays"), about: "Bank holidays, Maharashtra holidays, Ramadan and Eid dates, the Marathi panchang", words: ["holiday", "chhutti", "bank holiday", "bank band", "bank closed", "eid", "diwali", "festival", "tyohar", "calendar", "panchang", "kalnirnay", "saturday", "छुट्टी", "बैंक", "त्योहार", "सुट्टी", "सण", "پنچانگ", "چھٹی", "عید"] },
+  { id: "board", ...nav("board"), about: "Pewe's notice board: deaths and janaza, marriages, functions, jobs, things lost and found, sale, schemes, blood donors, village work needed", words: ["notice", "board", "post", "death", "janaza", "inteqal", "funeral", "khabar", "announcement", "elaan", "job", "naukri", "vacancy", "lost", "found", "sale", "bechna", "kharidna", "scheme", "scholarship", "blood", "khoon", "सूचना", "जनाज़ा", "नौकरी", "निधन", "नोकरी", "نوٹس", "جنازہ", "نوکری", "انتقال"] },
+  { id: "marriages", href: "/board/marriages", name: N("Marriage dates", "Shaadi ki tareekhen", "शादी की तारीख़ें", "लग्नाच्या तारखा", "شادی کی تاریخیں"), about: "Which dates already have a marriage in Pewe, and putting up a marriage date", words: ["marriage", "shaadi", "shadi", "nikah", "wedding", "date free", "lagna", "लग्न", "शादी", "निकाह", "شادی", "نکاح"] },
+  { id: "send", href: "/board/send", name: N("Put up a post", "Post daaliye", "पोस्ट डालिए", "पोस्ट टाका", "پوسٹ ڈالیں"), about: "Send a notice to the board: a death, a marriage, a function, a job, lost and found; one committee member approves", words: ["put up", "post daalna", "add post", "send notice", "announce", "advertise", "ad", "पोस्ट", "پوسٹ"] },
+  { id: "numbers", ...nav("numbers"), about: "Important phone numbers for Pewe with Call and WhatsApp: gram panchayat, doctor, police patil, post, electricity, transport, shops; emergency 108, 112, 101", words: ["number", "phone", "contact", "call", "doctor", "hospital", "ambulance", "108", "112", "101", "police", "fire", "electricity", "light bill", "msedcl", "mahavitaran", "panchayat", "talathi", "post office", "plumber", "electrician", "carpenter", "rickshaw", "नंबर", "डॉक्टर", "पुलिस", "बिजली", "نمبر", "ڈاکٹر", "پولیس", "بجلی"] },
+  { id: "request", ...nav("request"), about: "Ask the Society for help: hospital bill, school or college fees, monthly stipend, livelihood, emergency; anyone can ask, the office rings back", words: ["help", "madad", "madat", "hospital bill", "treatment", "ilaaj", "fees", "school fees", "college fees", "stipend", "loan", "emergency", "aafat", "poor", "garib", "zakat chahiye", "मदद", "इलाज", "फ़ीस", "मदत", "مدد", "علاج", "فیس"] },
+  { id: "give", ...nav("give"), about: "Donate Zakat, donation (atiya) or village work to PSWS by UPI, GPay, PhonePe, bank transfer, cheque or cash; receipts", words: ["donate", "donation", "daan", "atiya", "zakat dena", "give zakat", "pay zakat", "upi", "gpay", "phonepe", "bank details", "account number", "ifsc", "receipt", "raseed", "sadqa", "sadaqah", "दान", "ज़कात देना", "देणगी", "عطیہ", "زکوٰۃ دینا", "صدقہ"] },
+  { id: "zakat", ...nav("zakat"), about: "Zakat calculator: gold, silver, cash, bank, business; nisab by silver or gold; how much Zakat is due", words: ["zakat", "zakaat", "nisab", "calculate", "hisaab", "kitni zakat", "how much zakat", "ज़कात", "जकात", "زکوٰۃ", "زکات", "نصاب"] },
+  { id: "news", ...nav("news"), about: "Pewe news from the board, Guhagar and Ratnagiri highlights, and the newspapers: Times of India, Inquilab, Kokan Katta, Lokmat, Sakal", words: ["news", "khabar", "akhbar", "newspaper", "paper", "guhagar news", "ratnagiri news", "kokan", "konkan news", "times of india", "inquilab", "lokmat", "sakal", "pudhari", "ख़बर", "अख़बार", "बातमी", "वर्तमानपत्र", "خبر", "اخبار"] },
+  { id: "social", href: "/social", name: N("Social media", "Social media", "सोशल मीडिया", "सोशल मीडिया", "سوشل میڈیا"), about: "PSWS WhatsApp group, Facebook page, YouTube videos, Pewe's own pages and groups", words: ["whatsapp group", "facebook", "youtube", "instagram", "video", "social", "group join", "follow", "व्हाट्सएप", "फ़ेसबुक", "واٹس ایپ", "فیس بک"] },
+  { id: "chat", href: "/chat", name: N("Pewe chat", "Pewe chat", "पेवे चैट", "पेवे चॅट", "پیوے چیٹ"), about: "Pewe's open chat: talk with everyone, with rules and moderators", words: ["chat", "baat", "baatein", "gupshup", "talk", "discussion", "चैट", "बात", "गप्पा", "چیٹ", "بات"] },
+  { id: "cricket", ...nav("cricket"), about: "Today's cricket matches, India's next match, live scores, guess the winner, Pewe tournaments", words: ["cricket", "match", "score", "india match", "ipl", "world cup", "tournament", "क्रिकेट", "मैच", "سکور", "کرکٹ", "میچ"] },
+  { id: "music", ...nav("music"), about: "Live radio (Akashvani, Vividh Bharati) and songs: driver songs, jhankar, Bollywood", words: ["music", "song", "gaana", "gaane", "radio", "akashvani", "vividh bharati", "fm", "bollywood", "jhankar", "गाना", "रेडियो", "गाणी", "گانا", "ریڈیو"] },
+  { id: "learn", ...nav("learn"), about: "Learn English and Arabic words with sound, games for children, school books", words: ["learn", "seekhna", "english", "arabic", "words", "children", "bachche", "school book", "study", "padhai", "सीखना", "अंग्रेज़ी", "शिका", "سیکھنا", "انگریزی", "عربی"] },
+  { id: "history", ...nav("history"), about: "History of Pewe from the 1497 royal grant (firman), Dabhol port, the Portuguese, Shivaji, the British, the bus and the light", words: ["history", "itihas", "tareekh", "old", "1497", "firman", "grant", "dabhol", "purana", "इतिहास", "तारीख़", "تاریخ", "فرمان"] },
+  { id: "property", ...nav("property"), about: "Property and land: guntha, acre, square feet converters, plot calculator, land and flat rates near Pewe and in Mumbai", words: ["property", "land", "zameen", "jameen", "guntha", "acre", "sq ft", "square feet", "plot", "flat", "house price", "ghar", "rate per sq ft", "7/12", "satbara", "ज़मीन", "गुंठा", "जमीन", "زمین", "پلاٹ"] },
+  { id: "walk", ...nav("walk"), about: "Walk: count steps, daily goal, streak; walk together in groups with a leaderboard; walker of the month", words: ["walk", "steps", "kadam", "walking", "exercise", "health", "chalna", "सैर", "कदम", "चालणे", "سیر", "قدم"] },
+  { id: "card", ...nav("card"), about: "Ask for a PSWS business card (visiting card) with your name, work and phone, in English and Marathi", words: ["business card", "visiting card", "card", "my card", "व्हिजिटिंग कार्ड", "कार्ड", "کارڈ"] },
+  { id: "about", ...nav("about"), about: "About PSWS: the trust, registration, the elected committee and office bearers, the committee chart, contact and address", words: ["about", "psws", "society", "trust", "committee", "president", "secretary", "treasurer", "members", "office", "address", "contact office", "registration", "कमेटी", "समिती", "अध्यक्ष", "کمیٹی", "صدر"] },
+  { id: "committee", href: "/about#committee", name: N("The committee", "Committee", "कमेटी", "समिती", "کمیٹی"), about: "The management committee: president, general secretary, treasurer, heads of the Zakat, Development and Advisory committees, the members, as a chart", words: ["committee chart", "organogram", "organization chart", "who is president", "office bearers", "management committee"] },
+  { id: "works", ...nav("works"), about: "Village works since 2015: water supply, community building, roads, street lights, boundary walls, wells; and the Society's accounts", words: ["work", "kaam", "water", "paani", "road", "sadak", "street light", "well", "kuan", "development", "projects", "काम", "पानी", "सड़क", "پانی", "سڑک"] },
+  { id: "accounts", href: "/accounts", name: N("Accounts", "Hisaab", "हिसाब", "हिशोब", "حساب"), about: "The Society's accounts: what went out, by head, audited statements", words: ["accounts", "hisaab", "hisab", "audit", "statement", "where money went", "expenses", "kharcha", "हिसाब", "हिशोब", "حساب"] },
+  { id: "members", ...nav("members"), about: "Members sign in to the portal: receipts, passbook, statements", words: ["login", "sign in", "member", "portal", "passbook", "password", "लॉगिन", "لاگ ان"] },
+  { id: "village", ...nav("village"), about: "Pewe in 3D: a living model of the village with a tour", words: ["3d", "map", "village map", "naksha", "tour", "नक्शा", "نقشہ"] },
+  { id: "weather", href: "/#today", name: N("Weather in Pewe", "Mausam", "मौसम", "हवामान", "موسم"), about: "Today's weather in Pewe and the next days, on the front page", words: ["weather", "mausam", "rain", "baarish", "paus", "temperature", "garmi", "thand", "मौसम", "बारिश", "हवामान", "पाऊस", "موسم", "بارش"] },
+];
+
+const clean = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFKC")
+    .replace(/[?!.,;:'"()\[\]{}|/\\+*_=<>~`@#$%^&-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * The places a question points to, best first, from the words alone: a word
+ * of the question that is one of a place's words (or a phrase of the place
+ * found in the question) counts; the longer the match, the more it counts.
+ */
+export function findLocally(q: string): { place: FindPlace; score: number }[] {
+  const text = ` ${clean(q)} `;
+  if (text.trim().length < 2) return [];
+  const tokens = new Set(text.trim().split(" "));
+  const out: { place: FindPlace; score: number }[] = [];
+  for (const place of FIND_PLACES) {
+    let score = 0;
+    for (const w of place.words) {
+      const word = clean(w);
+      if (!word) continue;
+      if (word.includes(" ")) {
+        if (text.includes(` ${word} `)) score += 3 + word.length / 6;
+      } else if (tokens.has(word)) {
+        score += 2 + word.length / 8;
+      } else if (word.length >= 5 && [...tokens].some((t) => t.length >= 4 && (t.startsWith(word) || word.startsWith(t)))) {
+        // "namazein", "rates", "zakaat": the start of the word is enough for longer words
+        score += 1;
+      }
+    }
+    if (clean(place.name.en) === text.trim()) score += 5;
+    if (score > 0) out.push({ place, score });
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 4);
+}

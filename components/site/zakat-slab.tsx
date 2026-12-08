@@ -2,6 +2,7 @@ import { SLAB_TEXT } from "@/lib/slab-text";
 import type { Lang } from "@/lib/request-text";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "./pages.module.css";
+import { LtrNumbers } from "./ltr";
 
 /** The hospital-bill slab on a plate: what Zakat pays of a patient's bill, in the page's language. */
 export function ZakatSlab({ lang = "en", style }: { lang?: Lang; style?: React.CSSProperties }) {
@@ -20,8 +21,12 @@ export function ZakatSlab({ lang = "en", style }: { lang?: Lang; style?: React.C
         <tbody>
           {t.rows.map(([bill, pays]) => (
             <tr key={bill}>
-              <td>{bill}</td>
-              <td>{pays}</td>
+              <td>
+                <LtrNumbers text={bill} />
+              </td>
+              <td>
+                <LtrNumbers text={pays} />
+              </td>
             </tr>
           ))}
         </tbody>

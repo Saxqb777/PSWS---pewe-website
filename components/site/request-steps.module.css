@@ -1,0 +1,77 @@
+/* the request form in three short steps */
+.progress {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 18px;
+}
+
+.progress span:first-child {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--laterite);
+}
+
+.progress b {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.bar {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  background: var(--paper-2);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--laterite);
+  transition: width 0.3s ease;
+}
+
+.step {
+  display: grid;
+  gap: 18px;
+}
+
+.step[hidden] {
+  display: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.next,
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 24px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.next {
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.next:hover {
+  background: var(--laterite);
+  border-color: var(--laterite);
+}
+
+.back {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}

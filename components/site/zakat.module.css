@@ -303,7 +303,7 @@
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .sticky {
     bottom: 14px;
   }
@@ -517,4 +517,9 @@
   inset-inline-start: auto;
   inset-inline-end: -2px;
   transform: none;
+}
+
+/* "Why?": wide enough to tap */
+.partFoot summary {
+  min-width: 64px;
 }

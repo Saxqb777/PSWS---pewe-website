@@ -813,3 +813,43 @@ CREATE TABLE IF NOT EXISTS erp_card (
   decision_note text
 );
 CREATE INDEX IF NOT EXISTS erp_card_status ON erp_card (status, created_at);
+
+-- ---------------------------------------------------------------------------
+-- The Pewe chat: one open room for the village, with rules. Anyone writes
+-- with a name and a wadi kept on their phone (a random device id, no login).
+-- Three reports hide a message until a moderator (an office sign-in) looks;
+-- a moderator can remove a message or mute a phone. Kept for 30 days.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS pewe_chat (
+  id          bigserial   PRIMARY KEY,
+  at          timestamptz NOT NULL DEFAULT now(),
+  device      text        NOT NULL,
+  ip_hash     text,
+  name        text        NOT NULL,
+  wadi        text,
+  body        text        NOT NULL,
+  reports     integer     NOT NULL DEFAULT 0,
+  hidden      boolean     NOT NULL DEFAULT false,
+  removed_by  integer,
+  removed_at  timestamptz
+);
+CREATE INDEX IF NOT EXISTS pewe_chat_at ON pewe_chat (at DESC);
+
+CREATE TABLE IF NOT EXISTS pewe_chat_report (
+  message_id  bigint      NOT NULL REFERENCES pewe_chat (id) ON DELETE CASCADE,
+  device      text        NOT NULL,
+  at          timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (message_id, device)
+);
+
+CREATE TABLE IF NOT EXISTS pewe_chat_mute (
+  id          bigserial   PRIMARY KEY,
+  device      text,
+  ip_hash     text,
+  until       timestamptz,
+  by_user     integer,
+  reason      text,
+  at          timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS pewe_chat_mute_device ON pewe_chat_mute (device);
+CREATE INDEX IF NOT EXISTS pewe_chat_mute_ip ON pewe_chat_mute (ip_hash);

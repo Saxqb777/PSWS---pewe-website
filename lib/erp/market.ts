@@ -16,61 +16,80 @@ export async function marketRates(): Promise<MarketRates | null> {
   }
 }
 
-const Pair = z.object({ low: z.number().nullable(), high: z.number().nullable() });
 const Found = z.object({
   items: z
-    .array(z.object({ id: z.string().describe("the item's id exactly as listed"), konkan: Pair.describe("Ratnagiri or Chiplun retail, rupees"), mumbai: Pair.describe("Mumbai retail, rupees") }))
-    .describe("one entry per item listed"),
-  note: z.string().describe("one or two short sentences for the office: how fresh the prices are, and anything uncertain"),
-  sources: z.array(z.object({ title: z.string(), url: z.string() })).describe("every page a number came from: its title and full https:// address, taken from your search results or the pages you opened. Never leave this empty when a number is given"),
+    .array(
+      z.object({
+        id: z.string().describe("the item's id exactly as listed"),
+        low: z.number().nullable().describe("rupees"),
+        high: z.number().nullable().describe("rupees"),
+        kind: z.enum(["shop", "wholesale"]).describe("shop: what a family pays at the market or shop; wholesale: APMC, mandi, NECC or trade rate"),
+        seen_on: z.string().describe("the date the price was published, YYYY-MM-DD"),
+        source_url: z.string().describe("the full https:// address of the page the number came from"),
+      }),
+    )
+    .describe("one entry per item found; leave out items with no price found"),
+  note: z.string().describe("one short sentence for the office on how fresh the prices are"),
 });
 
-/** Where to look, for each kind: one short search each, so every item gets its turn. */
+/** Where to look: one focused search per kind and place, so every item gets its turn and none runs out of searches. */
+const WHERE: Record<MarketPlace, string> = {
+  konkan: "Ratnagiri, Chiplun or Guhagar in Ratnagiri district, Maharashtra (Mirkarwada fish market, Ratnagiri and Chiplun bazaars, local news reports, Ratnagiri APMC)",
+  mumbai: "Mumbai (Crawford Market, Sassoon Dock, Dadar, Vashi APMC, Mumbai news reports of retail rates)",
+};
 const HINTS: Record<MarketGroup, string> = {
-  veg: "Retail vegetable price lists by city (for example vegetablemarketprice.com or news reports of retail rates) are best. APMC or Agmarknet rates (Ratnagiri, Chiplun, Vashi) are wholesale: if only those are found, add the usual retail margin of about 1.5 times and say so in the note.",
-  fish: "Recent reports from Ratnagiri (Mirkarwada), Sassoon Dock, Crawford Market or other Mumbai fish markets, or news of fish prices in the Konkan. If one place's price is found and the other is not, give only the one found.",
-  meat: "Chicken is the cleaned (dressed) shop price; broiler is the live bird, often quoted wholesale (add the usual shop margin and say so). Mutton is the shop price per kg. Eggs: NECC's Mumbai rate per dozen is fine for both places if nothing local is found.",
+  veg: "",
+  fish: "Recent fish prices per kg. Prefer prices a family pays (retail). A dock or auction rate is wholesale: say so in kind.",
+  meat: "Chicken is the cleaned (dressed) shop price per kg; broiler is the live bird, usually a wholesale or farm rate (say kind wholesale). Mutton is the shop price per kg. Eggs per dozen: NECC is a wholesale rate (kind wholesale); a shop price is kind shop.",
 };
 
-const ASK = (g: MarketGroup) => `Find this week's typical RETAIL prices (what a family pays at the market) in two places: Ratnagiri or Chiplun in Ratnagiri district, Maharashtra ("konkan"), and Mumbai ("mumbai").
-Give a low and high in rupees for each item, per kg unless it says otherwise:
+const ASK = (g: MarketGroup, place: MarketPlace) => `Find this week's prices in ${WHERE[place]} for:
 ${MARKET_ITEMS.filter((x) => x.group === g)
-  .map((x) => `- ${x.id}: ${x.en}${x.unit === "dozen" ? " (per dozen)" : ""}`)
+  .map((x) => `- ${x.id}: ${x.en}${x.unit === "dozen" ? " (per dozen)" : " (per kg)"}`)
   .join("\n")}
 ${HINTS[g]}
-Prices from the last three weeks are fine; say how old they are in the note. Use null where nothing reasonable is found. Never invent a number. Today is ${todayIST()}. List the pages you used.`;
+Give a low and a high in rupees for each item you find, whether it is a shop or a wholesale price, the date it was published, and the page it came from. Prices from the last three weeks are fine. Open the pages to read the numbers. Never invent a number or a page; leave out an item you cannot find. Today is ${todayIST()}.`;
 
-/** Look up this week's fish, chicken, mutton and egg rates on the web, side by side, and save what passes the ranges. */
+/** Look up this week's fish, chicken, mutton and egg rates on the web, place by place, and save what passes the ranges and has a page behind it. */
 export async function checkMarketRates(u: User | null): Promise<{ ok: true; rates: MarketRates } | { ok: false; why: string }> {
   // vegetables come each day from their own page (veg-prices.ts); the search is for fish and meat
-  const groups: MarketGroup[] = ["fish", "meat"];
-  const answers = await Promise.all(groups.map((g) => searchTheWeb(ASK(g), Found, 8)));
-  const good = answers.flatMap((a) => (a.ok ? [a.found] : []));
-  if (!good.length) return answers[0] as { ok: false; why: string };
-  const items = good.flatMap((f) => f.items);
+  const jobs = (["fish", "meat"] as MarketGroup[]).flatMap((g) => MARKET_PLACES.map((place) => ({ g, place })));
+  const answers = await Promise.all(jobs.map((j) => searchTheWeb(ASK(j.g, j.place), Found, 6)));
   const was = await marketRates();
-  const rows: MarketRates["rows"] = { ...(was?.rows ?? {}) };
+  // a fresh check starts from nothing for fish and meat: an old guess never lingers beside a new price
+  const rows: MarketRates["rows"] = {};
+  const kinds: NonNullable<MarketRates["kinds"]> = {};
+  const seen: NonNullable<MarketRates["seen"]> = {};
+  for (const id of MARKET_ITEMS.filter((x) => x.group === "veg").map((x) => x.id)) if (was?.rows[id]) rows[id] = was.rows[id];
+  const sources: { title: string; url: string }[] = [];
+  const notes: string[] = [];
   let found = 0;
-  for (const item of MARKET_ITEMS.filter((x) => groups.includes(x.group))) {
-    const got = items.find((x) => x.id === item.id);
-    if (!got) continue;
-    const row: Partial<Record<MarketPlace, Band>> = { ...(rows[item.id] ?? {}) };
-    for (const place of MARKET_PLACES) {
-      const b = cleanBand(got[place].low, got[place].high, item.range);
-      if (b) {
-        row[place] = b;
-        found++;
-      }
+  answers.forEach((a, i) => {
+    if (!a.ok) return;
+    const { g, place } = jobs[i];
+    notes.push(a.found.note);
+    for (const got of a.found.items) {
+      const item = MARKET_ITEMS.find((x) => x.id === got.id && x.group === g);
+      if (!item || !/^https:\/\/\S+$/.test(got.source_url)) continue;
+      const band = cleanBand(got.low, got.high, item.range);
+      if (!band) continue;
+      (rows[item.id] ??= {})[place] = band;
+      (kinds[item.id] ??= {})[place] = got.kind;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(got.seen_on)) (seen[item.id] ??= {})[place] = got.seen_on;
+      sources.push({ title: new URL(got.source_url).hostname.replace(/^www\./, ""), url: got.source_url });
+      found++;
     }
-    rows[item.id] = row;
-  }
+  });
   if (!found) return { ok: false, why: "No market rate was found this time." };
   const rates: MarketRates = {
     checked_on: todayIST(),
     by: "ai",
+    v: 2,
     rows,
-    sources: cleanSources(good.flatMap((f) => f.sources)),
-    note: good.map((f) => f.note).join(" ").slice(0, 900),
+    kinds,
+    seen,
+    sources: cleanSources(sources),
+    note: notes.join(" ").slice(0, 900),
   };
   await setSetting(KEY, JSON.stringify(rates), u?.id ?? null);
   if (u) await logChange(u.id, "changed", "rates", null, "Checked the market rates");
@@ -80,7 +99,8 @@ export async function checkMarketRates(u: User | null): Promise<{ ok: true; rate
 /** Older than a week: check (at most every six hours). */
 export async function ensureMarketFresh(): Promise<void> {
   const m = await marketRates();
-  await whenOld("market_tried_at", m?.checked_on, 7, () => checkMarketRates(null));
+  // the older way of keeping them (no shop or wholesale, no pages) is checked again at once
+  await whenOld("market_tried_at", m?.v === 2 ? m.checked_on : null, 7, () => checkMarketRates(null));
 }
 
 /** The office corrects some rates; the rest stay as they were. */

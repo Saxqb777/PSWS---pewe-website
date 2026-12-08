@@ -1,0 +1,18 @@
+.line {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: color-mix(in srgb, #f1c75b 22%, var(--paper));
+  border-inline-start: 4px solid #e0a83a;
+}
+
+.line b {
+  font-weight: 700;
+}
+
+.line a {
+  font-weight: 600;
+  color: var(--ink);
+}

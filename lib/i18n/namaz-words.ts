@@ -1,0 +1,116 @@
+import type { Lang } from "@/lib/lang";
+
+/**
+ * The namaz table's words in the five languages: the names of the five
+ * namaz (and sunrise and Jumu'ah), and the small words around the times.
+ */
+
+const N = (en: string, hn: string, hi: string, mr: string, ur: string): Record<Lang, string> => ({ en, hn, hi, mr, ur });
+
+export const NAMAZ_NAME: Record<string, Record<Lang, string>> = {
+  Fajr: N("Fajr", "Fajr", "फ़ज्र", "फजर", "فجر"),
+  Sunrise: N("Sunrise", "Sooraj nikalna", "सूर्योदय", "सूर्योदय", "طلوعِ آفتاب"),
+  Zuhr: N("Zuhr", "Zuhr", "ज़ुहर", "जोहर", "ظہر"),
+  Asr: N("Asr", "Asr", "अस्र", "असर", "عصر"),
+  Maghrib: N("Maghrib", "Maghrib", "मग़रिब", "मगरिब", "مغرب"),
+  Isha: N("Isha", "Isha", "इशा", "ईशा", "عشاء"),
+  Jumuah: N("Jumu’ah", "Jumma", "जुमा", "जुम्मा", "جمعہ"),
+};
+
+/** A namaz name in the reader's language; any other word is returned as it is. */
+export const namazName = (lang: Lang, name: string) => NAMAZ_NAME[name]?.[lang] ?? name;
+
+export const NAMAZ_WORDS: Record<
+  Lang,
+  {
+    today: string;
+    boardSays: string;
+    next: string;
+    starts: string;
+    shafi: string;
+    ramadan: string;
+    day: (n: number) => string;
+    sehri: string;
+    iftar: string;
+    in: (left: string) => string;
+    tomorrow: string;
+    inDays: (n: number) => string;
+    byMoon: (date: string) => string;
+  }
+> = {
+  en: {
+    today: "Namaz today in Pewe",
+    boardSays: "jamaat as the board says, start as the sun says",
+    next: "next",
+    starts: "starts",
+    shafi: "Shafi",
+    ramadan: "Ramadan",
+    day: (n) => `Day ${n}`,
+    sehri: "Sehri ends",
+    iftar: "Iftar",
+    in: (l) => `in ${l}`,
+    tomorrow: "Tomorrow",
+    inDays: (n) => `In ${n} days`,
+    byMoon: (d) => `about ${d}, by the moon`,
+  },
+  hn: {
+    today: "Pewe mein aaj ki namaz",
+    boardSays: "jamaat board ke hisaab se, shuru suraj ke hisaab se",
+    next: "agli",
+    starts: "shuru",
+    shafi: "Shafai",
+    ramadan: "Ramzan",
+    day: (n) => `${n}va roza`,
+    sehri: "Sehri khatam",
+    iftar: "Iftar",
+    in: (l) => `${l} mein`,
+    tomorrow: "Kal",
+    inDays: (n) => `${n} din mein`,
+    byMoon: (d) => `takreeban ${d}, chaand ke hisaab se`,
+  },
+  hi: {
+    today: "पेवे में आज की नमाज़",
+    boardSays: "जमात बोर्ड के अनुसार, शुरू सूरज के अनुसार",
+    next: "अगली",
+    starts: "शुरू",
+    shafi: "शाफ़ई",
+    ramadan: "रमज़ान",
+    day: (n) => `${n}वाँ रोज़ा`,
+    sehri: "सेहरी ख़त्म",
+    iftar: "इफ़्तार",
+    in: (l) => `${l} में`,
+    tomorrow: "कल",
+    inDays: (n) => `${n} दिन में`,
+    byMoon: (d) => `लगभग ${d}, चाँद के अनुसार`,
+  },
+  mr: {
+    today: "पेवेमधील आजची नमाज",
+    boardSays: "जमात फलकानुसार, सुरुवात सूर्यानुसार",
+    next: "पुढची",
+    starts: "सुरुवात",
+    shafi: "शाफई",
+    ramadan: "रमजान",
+    day: (n) => `${n}वा रोजा`,
+    sehri: "सेहरी संपते",
+    iftar: "इफ्तार",
+    in: (l) => `${l} मध्ये`,
+    tomorrow: "उद्या",
+    inDays: (n) => `${n} दिवसांत`,
+    byMoon: (d) => `सुमारे ${d}, चंद्रानुसार`,
+  },
+  ur: {
+    today: "پیوے میں آج کی نماز",
+    boardSays: "جماعت بورڈ کے مطابق، آغاز سورج کے مطابق",
+    next: "اگلی",
+    starts: "آغاز",
+    shafi: "شافعی",
+    ramadan: "رمضان",
+    day: (n) => `${n}واں روزہ`,
+    sehri: "سحری ختم",
+    iftar: "افطار",
+    in: (l) => `${l} میں`,
+    tomorrow: "کل",
+    inDays: (n) => `${n} دن میں`,
+    byMoon: (d) => `تقریباً ${d}، چاند کے مطابق`,
+  },
+};

@@ -1,0 +1,109 @@
+/* the chat page: on a phone the rules fold above the room; on a wide screen they stand beside it */
+
+.intro {
+  max-width: 56ch;
+}
+
+.part {
+  padding-top: 8px;
+}
+
+.pane {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.side {
+  display: none;
+}
+
+.sideTitle {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.rules {
+  list-style: decimal;
+  margin: 0;
+  padding-inline-start: 22px;
+  display: grid;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.rules li::marker {
+  font-weight: 700;
+  color: var(--laterite);
+}
+
+.looked {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.fold {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.fold summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fold[open] {
+  padding-bottom: 14px;
+}
+
+.fold[open] summary {
+  margin-bottom: 6px;
+}
+
+.fold .rules,
+.fold .looked {
+  margin-inline: 14px;
+}
+
+.fold .rules {
+  padding-inline-start: 22px;
+  margin-inline-start: 14px;
+}
+
+@media (min-width: 1000px) {
+  .pane {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .side {
+    display: block;
+    position: sticky;
+    top: calc(var(--bar, 64px) + 16px);
+    padding: 18px 20px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--laterite);
+  }
+  .fold {
+    display: none;
+  }
+}

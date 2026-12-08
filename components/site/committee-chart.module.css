@@ -1,0 +1,151 @@
+/* the committee as a chart: levels joined by ink lines, the President at the top */
+.chart {
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.level {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 26px;
+}
+
+.level:first-child {
+  padding-top: 0;
+}
+
+/* the line down from the level above */
+.level + .level::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 26px;
+  background: var(--ink);
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  text-align: center;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.top {
+  min-width: min(320px, 100%);
+  color: var(--paper);
+  background: var(--ink);
+  border-top: 5px solid var(--laterite);
+}
+
+.top .role {
+  color: #f3c9b9;
+}
+
+.role {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.name {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.does {
+  margin-top: 4px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.zakat {
+  border-top: 5px solid #1f5a46;
+}
+
+.dev {
+  border-top: 5px solid #2d5f86;
+}
+
+.advice {
+  border-top: 5px solid #e0a83a;
+}
+
+.members {
+  width: 100%;
+  max-width: 900px;
+}
+
+.members ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+}
+
+.caption {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+/* side by side from a wide phone up, with a line joining each row */
+@media (min-width: 640px) {
+  .two > .card,
+  .three > .card {
+    flex: 1 1 0;
+    max-width: 320px;
+  }
+
+  .two::after,
+  .three::after {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: 18%;
+    right: 18%;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .three::after {
+    left: 16%;
+    right: 16%;
+  }
+
+  .two > .card::before,
+  .three > .card::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 2px;
+    height: 13px;
+    background: var(--ink);
+  }
+}
+
+/* a phone: one below the other on a rail */
+@media (max-width: 639px) {
+  .two,
+  .three {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

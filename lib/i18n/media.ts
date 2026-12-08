@@ -193,8 +193,9 @@ export const QURAN: Record<Lang, QuranText> = {
     guide: {
       title: "How to use the Quran page",
       steps: [
-        "Choose a surah from the list. The recitation and the text come up.",
-        "Tap play to listen. Pick a translation to read beside the Arabic.",
+        "Choose a surah from the list. It opens as the pages of a book; swipe or tap the buttons to turn the page.",
+        "Tap an ayah, then Listen: it is recited from there, lit up as it is read. Tap With meaning to read a translation under each ayah.",
+        "ع− and ع+ change the size of the Arabic; Night turns the page dark. The phone remembers the page you were on.",
         "Tap Save on this phone: that surah then plays and reads with no internet.",
         "Saved surahs are listed at the bottom; remove one any time.",
       ],
@@ -224,8 +225,9 @@ export const QURAN: Record<Lang, QuranText> = {
     guide: {
       title: "Quran page kaise use karein",
       steps: [
-        "List se surah chuniye. Tilawat aur text aa jaayega.",
-        "Sunne ke liye play dabaiye. Arabi ke saath padhne ke liye tarjuma chuniye.",
+        "List se surah chuniye. Woh kitaab ke safhon ki tarah khulegi; safha palatne ke liye swipe kariye ya button dabaiye.",
+        "Kisi ayat ko dabaiye, phir Suniye: wahan se tilawat hogi, padhi ja rahi ayat chamkegi. Har ayat ke neeche tarjume ke liye Tarjume ke saath dabaiye.",
+        "ع− aur ع+ se Arabi chhoti-badi; Raat se safha gehra. Phone yaad rakhta hai aap kis safhe par the.",
         "Is phone par save kariye dabaiye: phir woh surah bina internet ke chalegi.",
         "Save ki hui surah neeche hain; jab chahein hata sakte hain.",
       ],
@@ -255,8 +257,9 @@ export const QURAN: Record<Lang, QuranText> = {
     guide: {
       title: "क़ुरआन पेज कैसे इस्तेमाल करें",
       steps: [
-        "सूची से सूरह चुनिए। तिलावत और पाठ आ जाएगा।",
-        "सुनने के लिए प्ले दबाइए। अरबी के साथ पढ़ने के लिए तर्जुमा चुनिए।",
+        "सूची से सूरह चुनिए। वह किताब के सफ़्हों की तरह खुलेगी; सफ़्हा पलटने के लिए स्वाइप कीजिए या बटन दबाइए।",
+        "किसी आयत को दबाइए, फिर सुनिए: वहाँ से तिलावत होगी, पढ़ी जा रही आयत चमकेगी। हर आयत के नीचे तर्जुमे के लिए तर्जुमे के साथ दबाइए।",
+        "ع− और ع+ से अरबी छोटी-बड़ी; रात से सफ़्हा गहरा। फ़ोन याद रखता है आप किस सफ़्हे पर थे।",
         "इस फ़ोन पर सेव कीजिए दबाइए: फिर वह सूरह बिना इंटरनेट के चलेगी।",
         "सेव की हुई सूरह नीचे हैं; जब चाहें हटा सकते हैं।",
       ],
@@ -286,8 +289,9 @@ export const QURAN: Record<Lang, QuranText> = {
     guide: {
       title: "कुरआन पान कसे वापरावे",
       steps: [
-        "यादीतून सूरा निवडा. तिलावत आणि मजकूर येईल.",
-        "ऐकण्यासाठी प्ले दाबा. अरबीसोबत वाचण्यासाठी भाषांतर निवडा.",
+        "यादीतून सूरा निवडा. ती पुस्तकाच्या पानांसारखी उघडेल; पान उलटण्यासाठी स्वाइप करा किंवा बटण दाबा.",
+        "एखाद्या आयतवर दाबा, मग ऐका: तिथून तिलावत होईल, वाचली जाणारी आयत उजळेल. प्रत्येक आयतखाली अर्थासाठी अर्थासह दाबा.",
+        "ع− आणि ع+ ने अरबी लहान-मोठी; रात्र ने पान गडद. तुम्ही कोणत्या पानावर होता ते फोन लक्षात ठेवतो.",
         "या फोनवर सेव्ह करा दाबा: मग ती सूरा इंटरनेटशिवाय चालेल.",
         "सेव्ह केलेल्या सूरा खाली आहेत; कधीही काढता येतात.",
       ],
@@ -317,8 +321,9 @@ export const QURAN: Record<Lang, QuranText> = {
     guide: {
       title: "قرآن صفحہ کیسے استعمال کریں",
       steps: [
-        "فہرست سے سورت چنیے۔ تلاوت اور متن آ جائے گا۔",
-        "سننے کے لیے پلے دبائیے۔ عربی کے ساتھ پڑھنے کے لیے ترجمہ چنیے۔",
+        "فہرست سے سورت چنیے۔ وہ کتاب کے صفحوں کی طرح کھلے گی؛ صفحہ پلٹنے کے لیے سوائپ کیجیے یا بٹن دبائیے۔",
+        "کسی آیت کو دبائیے، پھر سنیے: وہاں سے تلاوت ہوگی، پڑھی جا رہی آیت چمکے گی۔ ہر آیت کے نیچے ترجمے کے لیے ترجمے کے ساتھ دبائیے۔",
+        "ع− اور ع+ سے عربی چھوٹی بڑی؛ رات سے صفحہ گہرا۔ فون یاد رکھتا ہے آپ کس صفحے پر تھے۔",
         "اس فون پر محفوظ کیجیے دبائیے: پھر وہ سورت بغیر انٹرنیٹ کے چلے گی۔",
         "محفوظ سورتیں نیچے ہیں؛ جب چاہیں ہٹا سکتے ہیں۔",
       ],

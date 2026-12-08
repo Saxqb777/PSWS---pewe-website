@@ -50,13 +50,18 @@ export function shareText(p: Pick<Post, "kind" | "title" | "event_on" | "field">
 /** wa.me with no number: WhatsApp asks whom to send it to, a person or a group. */
 export const shareLink = (p: Pick<Post, "kind" | "title" | "event_on" | "field"> & { words?: Post["words"] }) => `https://wa.me/?text=${encodeURIComponent(shareText(p))}`;
 
+const NEW_WORD: Record<Lang, string> = { en: "New", hn: "Naya", hi: "नया", mr: "नवे", ur: "نیا" };
+
 /** One post on the board, as a card: what it is and when, the headline, the lines, and whom to ask. */
 export function PostCard({ p, office, lang = "en" }: { p: Post; office: Contact[]; lang?: Lang }) {
   const field = fieldText(p, lang);
   const c = BOARD[lang].card;
   const hello = `${GREETING}\n\nI saw this on the Pewe board: ${p.title}`;
+  // up in the last day and a half: a small "New" on the slip
+  const fresh = !!p.decided_at && Date.now() - Date.parse(p.decided_at) < 36 * 3600 * 1000;
   return (
-    <li className={`${b.card} ${p.kind === "death" ? b.cardDeath : ""}`} id={`post-${p.id}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+    <li className={`${b.card} ${p.kind === "death" ? b.cardDeath : ""}`} data-kind={p.kind} id={`post-${p.id}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+      {fresh && <span className={b.newMark}>{NEW_WORD[lang]}</span>}
       <p className={b.meta}>
         <span>{lang === "en" ? POST_KINDS[p.kind].en : BOARD_FORM[lang].kinds[p.kind]}</span>
         {p.event_on && <span>{dateIn(lang, p.event_on)}</span>}

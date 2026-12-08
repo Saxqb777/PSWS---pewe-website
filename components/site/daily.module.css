@@ -5,7 +5,7 @@
   padding-bottom: 36px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .head {
     padding-top: 24px;
     padding-bottom: 40px;
@@ -161,7 +161,7 @@
 /* the namaz page on wider screens (open foldables, tablets, laptops): the
    title at the left with the next namaz beside it, and the day's times as a
    row of tiles instead of one long list across the screen */
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .namazHead {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
@@ -224,5 +224,21 @@
     font-family: var(--sans);
     font-size: 13.5px;
     line-height: 1.35;
+  }
+}
+
+@media (min-width: 840px) {
+  .namazHead > .answer b {
+    font-size: 44px;
+    white-space: nowrap;
+  }
+
+  .namazHead > .share {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .namazHead > .answer {
+    box-sizing: border-box;
   }
 }

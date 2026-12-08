@@ -1,5 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { GATE_COOKIE, expectedDigest, digestsMatch, isOpenPath } from "@/lib/gate";
+import { LANG_COOKIE, isLang } from "@/lib/lang";
+
+/** Pages that exist but are only for the committee: these still ask for the shared password. */
+const PRIVATE = /^\/(login|kyc|mom|og-preview|preview|api)(\/|$)/;
+
+/** The office, the gate and the votes are in English; every other page follows the reader's language. */
+const ENGLISH_ONLY = /^\/(erp|enter|vote|minutes|api)(\/|$)/;
 
 /**
  * Holds everything but the front page behind the committee's shared
@@ -17,19 +24,43 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(to);
   }
 
+  // The page's language, told to the whole page (its <html>, the bars, the menu, the footer):
+  // ?lang= in a link first, and it is kept for the next pages; then the reader's last choice.
+  const fromLink = req.nextUrl.searchParams.get("lang");
+  const kept = req.cookies.get(LANG_COOKIE)?.value;
+  const english = ENGLISH_ONLY.test(pathname);
+  const lang = english ? "en" : isLang(fromLink) ? fromLink : isLang(kept) ? kept : "en";
+  const go = (extra?: Record<string, string>) => {
+    const h = new Headers(req.headers);
+    h.set("x-pewe-lang", lang);
+    for (const [k, v] of Object.entries(extra ?? {})) h.set(k, v);
+    const res = NextResponse.next({ request: { headers: h } });
+    if (!english && isLang(fromLink) && fromLink !== kept) {
+      res.cookies.set(LANG_COOKIE, fromLink, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    }
+    return res;
+  };
+
   if (isOpenPath(pathname)) {
     // the office and the portal sign people in themselves; they need to know where the person was going
-    if (pathname.startsWith("/erp")) {
-      const h = new Headers(req.headers);
-      h.set("x-erp-path", pathname + search);
-      return NextResponse.next({ request: { headers: h } });
-    }
-    return NextResponse.next();
+    if (pathname.startsWith("/erp")) return go({ "x-erp-path": pathname + search });
+    return go();
   }
 
   const cookie = req.cookies.get(GATE_COOKIE)?.value ?? "";
   if (cookie && digestsMatch(cookie, await expectedDigest())) {
-    return NextResponse.next();
+    return go();
+  }
+
+  // An address no public page has (a typo, an old link): Pewe's own "page not found",
+  // never the password box. Sent to an address that has no page, so nothing private can show.
+  if (!PRIVATE.test(pathname)) {
+    const h = new Headers(req.headers);
+    h.set("x-pewe-lang", lang);
+    const to = req.nextUrl.clone();
+    to.pathname = "/__no-such-page";
+    to.search = "";
+    return NextResponse.rewrite(to, { request: { headers: h } });
   }
 
   const gate = req.nextUrl.clone();

@@ -6,6 +6,7 @@ import { RequestForm } from "@/components/site/request-form";
 import { ZakatSlab } from "@/components/site/zakat-slab";
 import { ContactLines, GREETING } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
+import { pageLang } from "@/lib/lang-server";
 import pewe from "@/components/pewe/pewe.module.css";
 import d from "@/components/site/door.module.css";
 
@@ -26,7 +27,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
   const sent = sp.sent === "1";
   // today's three have come in, from everyone together: the form gives way to "closed for today"
   const full = !sent && (await closedToday());
-  const lang: Lang = isLang(sp.lang) ? sp.lang : "en";
+  const lang: Lang = isLang(sp.lang) ? sp.lang : await pageLang();
   const t = TEXT[lang];
   const contacts = officeContacts();
   const hello = `${GREETING}\n\nI want to ask PSWS for help.`;

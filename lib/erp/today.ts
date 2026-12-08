@@ -6,11 +6,12 @@ import { fuelPrices, market } from "./rates";
 import { liveCricket } from "./live-cricket";
 import { cricket } from "./cricket";
 import { rupees } from "@/lib/rates";
-import { minutesNowIST, namazTimes, nextOfFive, ramadan } from "@/lib/namaz";
+import { minutesNowIST, namazTimes, nextOfFive, ramadan, type Jamaat } from "@/lib/namaz";
 import { nextHolidays, todayInPewe } from "@/lib/holidays";
 import { nextBuses } from "@/components/pewe/content";
 import { peweWeather, type PeweWeather } from "./weather";
 import { vegPrices } from "./veg-prices";
+import { rateMoves, type Moves } from "./rate-moves";
 import { bandText } from "@/lib/market";
 import { pickMatches } from "./cricket-pick";
 import { nextFestival, type PanchangDay } from "@/lib/panchang";
@@ -31,6 +32,11 @@ export interface TodayFacts {
   boardNow: Post[];
   numbers: number;
   dirham: string | null;
+  riyal: string | null;
+  /** up or down since yesterday */
+  moves: Moves;
+  /** the raw numbers, for "since you last came" on the phone */
+  raw: { aed: number | null; gold10: number | null; posts: string[] };
   dollar: string | null;
   euro: string | null;
   gold10: string | null;
@@ -58,6 +64,8 @@ export interface TodayFacts {
   /** the local transport numbers, then the driving school, for the front page */
   transport: Post[];
   news: string | null;
+  /** the masjid board's jamaat times, for the countdown on the phone */
+  jamaat?: Jamaat;
 }
 
 const soft = <T,>(p: Promise<T>, none: T) => p.catch(() => none);
@@ -115,6 +123,9 @@ export async function todayFacts(): Promise<TodayFacts> {
     boardNow,
     numbers: posts.filter((p) => p.kind === "directory").length,
     dirham: m?.inr.AED ? rupees(m.inr.AED, true) : null,
+    riyal: m?.inr.SAR ? rupees(m.inr.SAR, true) : null,
+    moves: await rateMoves({ aed: m?.inr.AED ?? null, sar: m?.inr.SAR ?? null, usd: m?.inr.USD ?? null, gold24: m?.gold24 ?? null }),
+    raw: { aed: m?.inr.AED ?? null, gold10: m?.gold24 ? Math.round(m.gold24 * 10) : null, posts: onBoard.map((p) => p.decided_at ?? "").filter(Boolean).slice(0, 40) },
     dollar: m?.inr.USD ? rupees(m.inr.USD, true) : null,
     euro: m?.inr.EUR ? rupees(m.inr.EUR, true) : null,
     gold10: m?.gold24 ? rupees(m.gold24 * 10) : null,
@@ -137,6 +148,7 @@ export async function todayFacts(): Promise<TodayFacts> {
     ],
     cricket: match,
     news: newest.find((p) => p.kind === "news")?.title ?? null,
+    jamaat,
   };
 }
 

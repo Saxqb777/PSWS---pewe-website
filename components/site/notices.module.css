@@ -43,7 +43,7 @@
   border: 1px solid var(--ink);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .panel {
     top: var(--bar);
   }
@@ -127,7 +127,7 @@
   animation: urgentFlash 1.4s ease-in-out 4;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .urgent {
     top: var(--bar);
   }
@@ -186,7 +186,7 @@
     toastOut 0.45s ease 4.55s both;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .toast {
     bottom: 24px;
     left: 24px;

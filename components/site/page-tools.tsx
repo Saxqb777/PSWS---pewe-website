@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { TextSize } from "./text-size";
 import { HTML_LANG, LANGS, LANG_COOKIE, LANG_NAMES, RTL, type Lang } from "@/lib/lang";
 import t from "./page-tools.module.css";
 
@@ -52,6 +53,7 @@ export function PageTools({ lang, guide, langs = true }: { lang: Lang; guide: Gu
           </select>
         </label>
       )}
+      <TextSize lang={lang} className={t.size} />
       <button type="button" className={t.help} onClick={() => box.current?.showModal()}>
         <span className={t.q} aria-hidden="true">
           ?

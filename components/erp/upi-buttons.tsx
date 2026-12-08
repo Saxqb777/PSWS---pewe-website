@@ -15,13 +15,17 @@ export function UpiButtons({
   btnClass,
   quietClass,
   copyClass,
+  words,
 }: {
+  /** the page's words for "Open GPay" and "Pay with GPay"; English when not given */
+  words?: { open: (app: string) => string; pay: (app: string) => string; hint?: string };
   upi: string | null;
   links: { gpay: string; phonepe: string; any: string } | null;
   btnClass: string;
   quietClass: string;
   copyClass?: string;
 }) {
+  const say: { open: (a: string) => string; pay: (a: string) => string; hint?: string } = words ?? { open: (a: string) => `Open ${a}`, pay: (a: string) => `Pay with ${a}` };
   const [copied, setCopied] = useState(false);
   const [android, setAndroid] = useState(false);
   useEffect(() => setAndroid(/android/i.test(navigator.userAgent)), []);
@@ -38,10 +42,10 @@ export function UpiButtons({
     <div style={{ display: "grid", gap: 10 }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         <a className={btnClass} href={links ? links.gpay : open.gpay}>
-          {links ? "Pay with GPay" : "Open GPay"}
+          {links ? say.pay("GPay") : say.open("GPay")}
         </a>
         <a className={btnClass} href={links ? links.phonepe : open.phonepe}>
-          {links ? "Pay with PhonePe" : "Open PhonePe"}
+          {links ? say.pay("PhonePe") : say.open("PhonePe")}
         </a>
         {links && (
           <a className={quietClass} href={links.any}>
@@ -72,7 +76,7 @@ export function UpiButtons({
           <p style={{ margin: 0, fontSize: 13, opacity: 0.8 }}>On your phone these open the app with PSWS filled in. Type the amount there.</p>
         </>
       ) : (
-        <p style={{ margin: 0, fontSize: 13, opacity: 0.8 }}>Opens the app on your phone. Pay to PSWS&rsquo;s account above, then send the screenshot on WhatsApp.</p>
+        <p style={{ margin: 0, fontSize: 14, opacity: 0.8 }}>{say.hint ?? "Opens the app on your phone. Pay to PSWS\u2019s account above, then send the screenshot on WhatsApp."}</p>
       )}
     </div>
   );

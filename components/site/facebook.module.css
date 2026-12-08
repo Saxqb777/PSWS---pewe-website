@@ -5,7 +5,7 @@
   gap: 18px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .grid {
     /* the Facebook box narrower on a mid-size screen, so both buttons beside it fit (Fable review) */
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
@@ -205,4 +205,11 @@
 .wa:first-child {
   margin-top: 0;
   margin-bottom: 26px;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
 }

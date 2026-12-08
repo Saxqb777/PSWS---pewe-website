@@ -31,9 +31,11 @@ export interface VegPrices {
   /** the page's date, YYYY-MM-DD (the older of the two cities') */
   date: string;
   rows: Partial<Record<MarketId, Partial<Record<MarketPlace, Band>>>>;
+  /** the market (wholesale) price the page gives beside the shop range */
+  market?: Partial<Record<MarketId, Partial<Record<MarketPlace, number>>>>;
 }
 
-async function onePlace(url: string): Promise<{ date: string; prices: Partial<Record<MarketId, Band>> } | null> {
+async function onePlace(url: string): Promise<{ date: string; prices: Partial<Record<MarketId, Band>>; market: Partial<Record<MarketId, number>> } | null> {
   try {
     const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; PeweSite/1.0)" }, next: { revalidate: 6 * 3600 }, signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
@@ -54,16 +56,19 @@ async function onePlace(url: string): Promise<{ date: string; prices: Partial<Re
     const month = d ? MONTHS.indexOf(d[2]) + 1 : 0;
     if (!d || !month) return null;
     const prices: Partial<Record<MarketId, Band>> = {};
+    const market: Partial<Record<MarketId, number>> = {};
     for (const [id, name] of Object.entries(NAMES) as [MarketId, string][]) {
       // "Onion Big |₹60 |₹66 - 78 |1kg": the shop price is the range
-      const m = text.match(new RegExp(`\\|${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\|₹\\d+ \\|₹(\\d+) - (\\d+) \\|1kg`));
+      const m = text.match(new RegExp(`\\|${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\|₹(\\d+) \\|₹(\\d+) - (\\d+) \\|1kg`));
       if (m) {
-        const lo = Number(m[1]);
-        const hi = Number(m[2]);
+        const avg = Number(m[1]);
+        const lo = Number(m[2]);
+        const hi = Number(m[3]);
         if (lo > 0 && hi >= lo && hi < 2000) prices[id] = [lo, hi];
+        if (avg > 0 && avg < 2000) market[id] = avg;
       }
     }
-    return Object.keys(prices).length ? { date: `${d[3]}-${String(month).padStart(2, "0")}-${d[1]}`, prices } : null;
+    return Object.keys(prices).length ? { date: `${d[3]}-${String(month).padStart(2, "0")}-${d[1]}`, prices, market } : null;
   } catch {
     return null;
   }
@@ -73,12 +78,17 @@ export async function vegPrices(): Promise<VegPrices | null> {
   const [konkan, mumbai] = await Promise.all([onePlace(PAGES.konkan), onePlace(PAGES.mumbai)]);
   if (!konkan && !mumbai) return null;
   const rows: VegPrices["rows"] = {};
+  const market: NonNullable<VegPrices["market"]> = {};
   for (const id of Object.keys(NAMES) as MarketId[]) {
     const row: Partial<Record<MarketPlace, Band>> = {};
     if (konkan?.prices[id]) row.konkan = konkan.prices[id];
     if (mumbai?.prices[id]) row.mumbai = mumbai.prices[id];
     if (row.konkan || row.mumbai) rows[id] = row;
+    const avg: Partial<Record<MarketPlace, number>> = {};
+    if (konkan?.market[id]) avg.konkan = konkan.market[id];
+    if (mumbai?.market[id]) avg.mumbai = mumbai.market[id];
+    if (avg.konkan || avg.mumbai) market[id] = avg;
   }
   const dates = [konkan?.date, mumbai?.date].filter(Boolean) as string[];
-  return { date: dates.sort()[0], rows };
+  return { date: dates.sort()[0], rows, market };
 }

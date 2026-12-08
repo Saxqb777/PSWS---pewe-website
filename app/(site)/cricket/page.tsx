@@ -238,69 +238,72 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
         </section>
       )}
 
-      <section id="watch" className={pewe.section}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{pt.watch}</h2>
-          <p className={pewe.text}>{pt.watchLine}</p>
-          <div className={k.watch}>
-            <a href={HOTSTAR} target="_blank" rel="noopener noreferrer">
-              {pt.hotstar}
-            </a>
-            <span>📺 {pt.tv}</span>
+      {/* side by side on a wide or opened-out screen; one after the other on a phone */}
+      <div className={p.sectionPair}>
+        <section id="watch" className={pewe.section}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{pt.watch}</h2>
+            <p className={pewe.text}>{pt.watchLine}</p>
+            <div className={k.watch}>
+              <a href={HOTSTAR} target="_blank" rel="noopener noreferrer">
+                {pt.hotstar}
+              </a>
+              <span>📺 {pt.tv}</span>
+            </div>
+            <h2 className={pewe.sectionTitle} style={{ marginTop: 72 }}>
+              {pt.highlights}
+            </h2>
+            <p className={pewe.text}>{pt.highlightsLine}</p>
+            <div className={k.video}>
+              <iframe
+                src={ICC_UPLOADS}
+                title={pt.highlights}
+                loading="lazy"
+                allow="encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
           </div>
-          <h2 className={pewe.sectionTitle} style={{ marginTop: 72 }}>
-            {pt.highlights}
-          </h2>
-          <p className={pewe.text}>{pt.highlightsLine}</p>
-          <div className={k.video}>
-            <iframe
-              src={ICC_UPLOADS}
-              title={pt.highlights}
-              loading="lazy"
-              allow="encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="today" className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div>
-          <p className={pewe.eyebrow}>Today · {holidayDate(today)}</p>
-          <h2 className={pewe.sectionTitle} {...say}>
-            {tx.h2.today}
-          </h2>
-          {fresh && day.today.length ? (
-            <ul className={r.rows} style={{ maxWidth: 760, marginTop: 22 }}>
-              {day.today.map((m, i) => (
-                <li key={i} className={r.row}>
-                  <span>
-                    <b>{m.teams}</b>
-                    <span className={r.sub}>
-                      {m.kind}
-                      {m.series ? ` · ${m.series}` : ""}
-                      {m.venue ? ` · ${m.venue}` : ""}
+        <section id="today" className={`${pewe.section} ${pewe.sectionAlt}`}>
+          <div>
+            <p className={pewe.eyebrow}>Today · {holidayDate(today)}</p>
+            <h2 className={pewe.sectionTitle} {...say}>
+              {tx.h2.today}
+            </h2>
+            {fresh && day.today.length ? (
+              <ul className={r.rows} style={{ maxWidth: 760, marginTop: 22 }}>
+                {day.today.map((m, i) => (
+                  <li key={i} className={r.row}>
+                    <span>
+                      <b>{m.teams}</b>
+                      <span className={r.sub}>
+                        {m.kind}
+                        {m.series ? ` · ${m.series}` : ""}
+                        {m.venue ? ` · ${m.venue}` : ""}
+                      </span>
                     </span>
-                  </span>
-                  <span className={r.price} style={{ fontSize: 17 }}>
-                    {m.time_ist || ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={r.note}>{fresh ? "No international match is being played today." : "Today's matches are checked each morning. Please look again a little later."}</p>
-          )}
-          <p className={r.note}>
-            Checked each morning. Times are Indian time. {live ? "Ball by ball on" : "For live scores, open"}{" "}
-            <a href={ESPN} target="_blank" rel="noopener noreferrer">
-              ESPNcricinfo ↗
-            </a>
-            .
-          </p>
-        </div>
-      </section>
+                    <span className={r.price} style={{ fontSize: 17 }}>
+                      {m.time_ist || ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={r.note}>{fresh ? "No international match is being played today." : "Today's matches are checked each morning. Please look again a little later."}</p>
+            )}
+            <p className={r.note}>
+              Checked each morning. Times are Indian time. {live ? "Ball by ball on" : "For live scores, open"}{" "}
+              <a href={ESPN} target="_blank" rel="noopener noreferrer">
+                ESPNcricinfo ↗
+              </a>
+              .
+            </p>
+          </div>
+        </section>
+      </div>
 
       <section id="pewe" className={pewe.section}>
         <div>

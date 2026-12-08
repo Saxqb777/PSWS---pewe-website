@@ -6,7 +6,7 @@
   margin-top: 18px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .guess {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
@@ -268,4 +268,10 @@
   margin-inline-start: 4px;
   font-weight: 600;
   color: var(--laterite);
+}
+
+/* the ICC videos: a paper box while they load (or if the internet is slow), never a black square */
+.video {
+  background-color: var(--paper-2) !important;
+  background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgba(24, 32, 29, 0.04) 14px 28px) !important;
 }

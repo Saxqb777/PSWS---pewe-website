@@ -228,3 +228,82 @@
   font-family: var(--font-quran), "Noto Naskh Arabic", serif;
   font-weight: 400;
 }
+
+/* the Quran on a wide or opened-out screen: the surahs at the left, the reading at the right */
+.surahList {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .quranTwo {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .surahList {
+    position: sticky;
+    top: 84px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+  }
+
+  .surahList button {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 15px;
+    text-align: start;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+  }
+
+  .surahList button:hover {
+    background: var(--paper-2);
+  }
+
+  .surahList button[aria-current] {
+    color: var(--paper);
+    background: var(--ink);
+  }
+
+  .surahNo {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    opacity: 0.7;
+  }
+
+  .surahEn {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .surahAr {
+    font-size: 17px;
+  }
+
+  /* the reading keeps Arabic and its meaning close together */
+  .reading {
+    max-width: 860px;
+  }
+}
+
+/* the song player: a paper box while it loads */
+.player {
+  background-color: var(--paper-2) !important;
+  background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgba(24, 32, 29, 0.04) 14px 28px) !important;
+}

@@ -137,3 +137,10 @@
     margin-bottom: 30px;
   }
 }
+
+/* the office's number: a bigger area to tap, the same line */
+.officeLine a {
+  display: inline-block;
+  padding: 12px 0;
+  margin: -12px 0;
+}

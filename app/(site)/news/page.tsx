@@ -3,6 +3,9 @@ import { pageLang } from "@/lib/lang-server";
 import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
 import { PageTools } from "@/components/site/page-tools";
 import type { Metadata } from "next";
+import { after } from "next/server";
+import { ensureGuhagarNews, guhagarNews } from "@/lib/erp/guhagar-news";
+import { GN_WORDS, GuhagarNewsList } from "@/components/site/guhagar-news";
 import { latestPosts } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
 import { PostCard } from "@/components/site/board-post";
@@ -39,6 +42,9 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const ours = await latestPosts(["news", "function", "death", "marriage"], 8);
   const office = officeContacts();
+  const gn = await guhagarNews();
+  // the day's Guhagar stories, gathered again after the page has gone out when they are a day old
+  after(() => ensureGuhagarNews());
   return (
     <>
       <section className={`${pewe.section} ${p.head}`}>
@@ -68,6 +74,14 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
               {tx.h2.papers} <span aria-hidden="true">↓</span>
             </a>
           </nav>
+        </div>
+      </section>
+
+      <section id="guhagar" className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{GN_WORDS[lang].title}</h2>
+          <p className={pewe.text}>{GN_WORDS[lang].line}</p>
+          <GuhagarNewsList news={gn} lang={lang} />
         </div>
       </section>
 

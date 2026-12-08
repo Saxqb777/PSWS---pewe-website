@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { SunLine } from "@/components/site/sun-line";
 import { jamaatTimes } from "@/lib/erp/jamaat";
 import { minutesNowIST, minutesOf, namazTimes, nextOfFive, ramadan, todaysFive } from "@/lib/namaz";
 import { todayInPewe } from "@/lib/holidays";
-import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
+import { HTML_LANG, RTL, dateIn, durationIn } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { DAILY, SHARE } from "@/lib/i18n/daily";
 import { LIVE_URL } from "@/lib/site";
@@ -28,7 +29,7 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
   const minute = minutesNowIST();
   const next = nextOfFive(times, jamaat, minute);
   const d = minutesOf(next.at) - minute;
-  const left = d > 0 ? (d >= 60 ? `${Math.floor(d / 60)} h ${d % 60} min` : `${d} min`) : null;
+  const left = d > 0 ? durationIn(lang, d) : null;
   const five = todaysFive(times, jamaat);
   const share = [`*Namaz in Pewe · ${dateIn("en", todayInPewe())}*`, ...five.map((x) => `${x.name}: ${x.at}`), "", `${LIVE_URL}/namaz`].join("\n");
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
@@ -53,7 +54,8 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
       </section>
       <section className={`${pewe.section} ${pewe.sectionAlt} ${dl.part}`}>
         <div>
-          <NamazToday jamaat={jamaat} facts={`${pewe.facts} ${dl.namazGrid}`} />
+          <SunLine lang={lang} />
+          <NamazToday lang={lang} jamaat={jamaat} facts={`${pewe.facts} ${dl.namazGrid}`} />
           <p className={dl.note} {...say}>
             {t.note}
           </p>

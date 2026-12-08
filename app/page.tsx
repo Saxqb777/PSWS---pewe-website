@@ -6,6 +6,9 @@ import { canSeePreview } from "@/lib/front-gate";
 import { FACEBOOK_URL, SOCIETY } from "@/lib/site";
 import { officeContacts } from "@/lib/erp/contacts";
 import { todayFacts, type TodayFacts } from "@/lib/erp/today";
+import { after } from "next/server";
+import { ensureGuhagarNews, guhagarNews } from "@/lib/erp/guhagar-news";
+import { GN_WORDS, GuhagarNewsList } from "@/components/site/guhagar-news";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import type { Sky } from "@/lib/erp/weather";
 import { pageLang } from "@/lib/lang-server";
@@ -14,7 +17,25 @@ import { HOME2 } from "@/lib/i18n/home2";
 import { deathWords, showIndian } from "@/lib/board";
 import { GREETING, waLink } from "@/components/site/contact-links";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
-import { NAV_GROUPS, PLACES_NAV } from "@/lib/nav";
+import { PLACES_NAV } from "@/lib/nav";
+import { namazName } from "@/lib/i18n/namaz-words";
+import { PeweNow } from "@/components/site/pewe-now";
+import { FindBox } from "@/components/site/find-box";
+import { SinceLast } from "@/components/site/since-last";
+import { Move } from "@/components/site/move";
+
+/** the home page's tools tile */
+const TOOLS: Record<Lang, string> = { en: "Tools", hn: "Tools", hi: "उपयोगी साधन", mr: "उपयोगी साधने", ur: "کارآمد اوزار" };
+/** the riyal, beside the dirham on the rates tile */
+const RIYAL: Record<Lang, string> = { en: "1 Saudi riyal", hn: "1 Saudi riyal", hi: "1 सऊदी रियाल", mr: "1 सौदी रियाल", ur: "1 سعودی ریال" };
+/** the Pewe chat tile */
+const CHAT: Record<Lang, { label: string; value: string; sub: string }> = {
+  en: { label: "Pewe chat", value: "Talk with everyone", sub: "Kind words only" },
+  hn: { label: "Pewe chat", value: "Sab se baat kariye", sub: "Sirf achhi baatein" },
+  hi: { label: "पेवे चैट", value: "सबसे बात कीजिए", sub: "सिर्फ़ अच्छी बातें" },
+  mr: { label: "पेवे चॅट", value: "सर्वांशी बोला", sub: "फक्त चांगले शब्द" },
+  ur: { label: "پیوے چیٹ", value: "سب سے بات کیجیے", sub: "صرف اچھی باتیں" },
+};
 import { Holding } from "@/components/pewe/holding";
 import { PLACE_BY_ID } from "@/components/pewe/places";
 import { THREE_HEADS } from "@/components/pewe/content";
@@ -161,7 +182,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t = HOME[lang];
   const t2 = HOME2[lang];
   const kinds = BOARD_FORM[lang].kinds;
-  const [f, walker] = await Promise.all([todayFacts(), walkerOfTheMonth()]);
+  const [f, walker, gn] = await Promise.all([todayFacts(), walkerOfTheMonth(), guhagarNews().catch(() => null)]);
+  // the day's Guhagar stories are gathered again after the page has gone out, when a day old
+  after(() => ensureGuhagarNews());
   // one line over every death notice when they all carry the same words
   const oneWords = new Set(f.deaths.slice(0, 3).map((x) => deathWords(x.words))).size <= 1;
   // the day in India, for the fact of the day
@@ -170,7 +193,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const day = (iso: string) => dateIn(lang, iso, { year: false });
   const weekday = (iso: string) =>
     new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : lang === "mr" ? "mr-IN" : lang === "ur" ? "ur-IN" : "en-GB", { weekday: "short", timeZone: "UTC" });
-  const bus = (b: TodayFacts["buses"][number]) => `${b.to} ${b.time}${b.tomorrow ? `, ${t.tomorrow}` : ""}`;
+  // the weather for the band at the top: now, today's high and low, and the next two days
+  const nowWeather = f.weather
+    ? {
+        icon: SKY_ICON[f.weather.now.sky],
+        temp: f.weather.now.temp,
+        sky: t2.sky[f.weather.now.sky],
+        today: f.weather.days[0] ? `${t2.today} ${f.weather.days[0].max}° / ${f.weather.days[0].min}° · ${t2.rain} ${f.weather.days[0].rain}%` : undefined,
+        days: f.weather.days.slice(1, 3).map((d) => ({ label: weekday(d.date), icon: SKY_ICON[d.sky], hi: d.max, lo: d.min })),
+      }
+    : null;
 
   return (
     <div className={pewe.site}>
@@ -204,50 +236,82 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 ))}
               </a>
             )}
+            <FindBox lang={lang} />
+            <PeweNow lang={lang} jamaat={f.jamaat} weather={nowWeather} />
+            <SinceLast lang={lang} aed={f.raw.aed} gold10={f.raw.gold10} posts={f.raw.posts} />
             <PeweAlertsCard lang={lang} publicKey={pushPublicKey()} />
-            <div className={h.tiles} {...say}>
-              <Tile href="/namaz" icon="namaz" label={t.tiles.namaz} value={`${f.namaz.name} ${f.namaz.at}`} />
-              <Tile href="/quran" icon="quran" label={t2.quran} value={t2.quranLine} />
-              <Tile href="/bus" icon="bus" label={t.tiles.bus} value={f.buses[0] ? bus(f.buses[0]) : "—"} sub={f.buses[1] ? bus(f.buses[1]) : null} />
-              <Tile href="/board" icon="board" label={t.tiles.board} value={f.boardUp ? t.postsUp(f.boardUp) : t.noPosts} sub={f.boardNow[0]?.title} />
-              {f.weather && (
-                <a className={`${h.tile} ${h.tileWide} ${h.tilePhoneFull}`} href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">
-                  <span className={h.tileLabel}>
-                  <PlaceIcon name="weather" />
-                  {t2.weather}
-                </span>
-                  <span className={h.tileGo} aria-hidden="true">
-                    ↗
-                  </span>
-                  <span className={h.weatherNow}>
-                    <b>
-                      <span aria-hidden="true">{SKY_ICON[f.weather.now.sky]}</span> {f.weather.now.temp}°
-                    </b>
-                    <span>{t2.sky[f.weather.now.sky]}</span>
-                  </span>
-                  {f.weather.days[0] && (
-                    <span className={h.weatherToday}>
-                      {t2.today} {f.weather.days[0].max}° / {f.weather.days[0].min}° · {t2.rain} {f.weather.days[0].rain}%
-                    </span>
-                  )}
-                  <span className={h.weatherDays}>
-                    {f.weather.days.slice(1, 4).map((d) => (
-                      <span key={d.date}>
-                        <small>{weekday(d.date)}</small>
-                        <b aria-label={t2.sky[d.sky]}>{SKY_ICON[d.sky]}</b>
-                        <span>
-                          {d.max}° / {d.min}°
+          </div>
+        </section>
+
+        <section className={h.part}>
+          <div className={h.wrap} {...say}>
+            <h2 className={h.title}>{t.boardNow}</h2>
+            {f.boardNow.length ? (
+              <ul className={h.posts}>
+                {f.boardNow.map((x) => {
+                  const line = fieldText(x);
+                  return (
+                    <li key={x.id} className={x.contact ? h.postReach : undefined}>
+                      <a href={`/board#post-${x.id}`} className={`${h.post} ${x.kind === "death" ? h.postDeath : ""}`}>
+                        <span className={h.postKind}>
+                          {kinds[x.kind]}
+                          {x.event_on ? ` · ${day(x.event_on)}` : ""}
                         </span>
-                        <small>
-                          {t2.rain} {d.rain}%
-                        </small>
-                      </span>
-                    ))}
-                  </span>
-                </a>
-              )}
+                        <b>{x.title}</b>
+                        {line && <span className={h.postLine}>{line}</span>}
+                      </a>
+                      {x.contact && (
+                        <span className={h.postButtons}>
+                          <a className={h.callBtn} href={`tel:+${x.contact}`} aria-label={`${t2.call} ${x.title}`}>
+                            <CallIcon size={22} />
+                          </a>
+                          {/^91[6-9]/.test(x.contact) && (
+                            <a className={h.waBtn} href={waLink(x.contact, `${GREETING}\n\nI saw this on the Pewe board: ${x.title}`)} target="_blank" rel="noopener noreferrer" aria-label={`${t2.wa} ${x.title}`}>
+                              <WaIcon size={22} />
+                            </a>
+                          )}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className={h.empty}>{t.nothing}</p>
+            )}
+            <a className={h.bigInk} href="/board">
+              {t.seeBoard} <span aria-hidden="true">→</span>
+            </a>
+            <div className={h.pair}>
+              <a href="/board/send">{t.putUp}</a>
+              <a href="/board/marriages">{t.marriages}</a>
+            </div>
+          </div>
+        </section>
+
+        <section className={`${h.part} ${h.alt}`}>
+          <div className={h.wrap} {...say}>
+            <h2 className={h.title}>{t.society}</h2>
+            <div className={h.doors}>
+              <a className={h.doorHelp} href="/request">
+                <b>{t.help}</b>
+                <span>{t.helpLine}</span>
+              </a>
+              <a className={h.doorGive} href="/give">
+                <b>{t.donate}</b>
+                <span>{t.donateLine}</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className={`${h.part} ${h.tilesPart}`}>
+          <div className={h.wrap}>
+            <div className={h.tiles} {...say}>
+              <Tile href="/quran" icon="quran" label={t2.quran} value={t2.quranLine} />
               <Tile href="/numbers" icon="numbers" label={t.tiles.numbers} value={t.callOrWa} sub={t.numbersLine} strong />
               <Tile href="/news" icon="news" label={t.tiles.news} value={f.news ?? t.newsNone} />
+              <Tile href="/chat" icon="chat" label={CHAT[lang].label} value={CHAT[lang].value} sub={CHAT[lang].sub} />
               <a className={h.rates} href="/rates">
                 <span className={h.tileLabel}>
                   <PlaceIcon name="rates" />
@@ -260,27 +324,37 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   <span>
                     <small>{t2.dirham}</small>
                     <b>{f.dirham ?? "—"}</b>
+                    <Move v={f.moves.aed} className={h.move} />
                   </span>
+                  {f.riyal && (
+                    <span>
+                      <small>{RIYAL[lang]}</small>
+                      <b>{f.riyal}</b>
+                      <Move v={f.moves.sar} className={h.move} />
+                    </span>
+                  )}
                   <span>
                     <small>{t2.dollar}</small>
                     <b>{f.dollar ?? "—"}</b>
-                  </span>
-                  <span>
-                    <small>{t2.euro}</small>
-                    <b>{f.euro ?? "—"}</b>
+                    <Move v={f.moves.usd} className={h.move} />
                   </span>
                   <span>
                     <small>{t2.gold}</small>
                     <b>{f.gold10 ?? "—"}</b>
+                    <Move v={f.moves.gold10} className={h.move} />
                   </span>
-                  <span>
-                    <small>{t2.petrol}</small>
-                    <b>{f.petrol ?? t2.soon}</b>
-                  </span>
-                  <span>
-                    <small>{t2.diesel}</small>
-                    <b>{f.diesel ?? t2.soon}</b>
-                  </span>
+                  {f.petrol && (
+                    <span>
+                      <small>{t2.petrol}</small>
+                      <b>{f.petrol}</b>
+                    </span>
+                  )}
+                  {f.diesel && (
+                    <span>
+                      <small>{t2.diesel}</small>
+                      <b>{f.diesel}</b>
+                    </span>
+                  )}
                   {f.cng && (
                     <span>
                       <small>{t2.cng}</small>
@@ -307,14 +381,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   )}
                 </span>
               </a>
-              {/* the tools: Zakat, land, the world clock, travel, a walk, the Gulf */}
-              <nav className={`${h.tile} ${h.tileWide} ${h.tools}`} aria-label={NAV_GROUPS.find((g) => g.id === "tools")?.name[lang]}>
+              {/* the tools: Zakat, land, the Gulf and world time, a walk, the business card, learning */}
+              <nav className={`${h.tile} ${h.tileWide} ${h.tools}`} aria-label={TOOLS[lang]}>
                 <span className={h.tileLabel}>
                   <PlaceIcon name="property" />
-                  {NAV_GROUPS.find((g) => g.id === "tools")?.name[lang]}
+                  {TOOLS[lang]}
                 </span>
                 <span className={h.toolRow}>
-                  {(["zakat", "property", "world", "travel", "walk", "gulf"] as const).map((k) => (
+                  {(["zakat", "property", "gulf", "walk", "card", "learn"] as const).map((k) => (
                     <a key={k} href={PLACES_NAV[k].href}>
                       <PlaceIcon name={k} size={22} />
                       {PLACES_NAV[k].name[lang]}
@@ -371,6 +445,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 sub={f.guessOpen ? `🏆 ${t2.guess}` : f.cricket ? (f.cricket.score ? f.cricket.teams : f.cricket.today ? t.today : day(f.cricket.date)) : null}
               />
               <Tile href="/music" icon="music" label={t2.music} value={t2.musicLine} sub={t2.radioLine} />
+              <div className={`${h.tile} ${h.tileWide} ${h.guhagar}`}>
+                <a className={h.tileLabel} href="/news#guhagar">
+                  <PlaceIcon name="news" />
+                  {GN_WORDS[lang].title}
+                </a>
+                <GuhagarNewsList news={gn} lang={lang} max={3} />
+              </div>
               <PapersBox toi={f.papers.toi} inquilab={f.papers.inquilab} kokan={f.papers.kokan} words={t2.papers} toiFont={toiFont.className} urduFont={urduFont.className} />
               <a className={`${h.tile} ${h.tileWide}`} href="/board/send?kind=work">
                 <span className={h.tileLabel}>
@@ -471,67 +552,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </section>
         )}
 
-        <section className={h.part}>
-          <div className={h.wrap} {...say}>
-            <h2 className={h.title}>{t.boardNow}</h2>
-            {f.boardNow.length ? (
-              <ul className={h.posts}>
-                {f.boardNow.map((x) => {
-                  const line = fieldText(x);
-                  return (
-                    <li key={x.id} className={x.contact ? h.postReach : undefined}>
-                      <a href={`/board#post-${x.id}`} className={`${h.post} ${x.kind === "death" ? h.postDeath : ""}`}>
-                        <span className={h.postKind}>
-                          {kinds[x.kind]}
-                          {x.event_on ? ` · ${day(x.event_on)}` : ""}
-                        </span>
-                        <b>{x.title}</b>
-                        {line && <span className={h.postLine}>{line}</span>}
-                      </a>
-                      {x.contact && (
-                        <span className={h.postButtons}>
-                          <a className={h.callBtn} href={`tel:+${x.contact}`} aria-label={`${t2.call} ${x.title}`}>
-                            <CallIcon size={22} />
-                          </a>
-                          {/^91[6-9]/.test(x.contact) && (
-                            <a className={h.waBtn} href={waLink(x.contact, `${GREETING}\n\nI saw this on the Pewe board: ${x.title}`)} target="_blank" rel="noopener noreferrer" aria-label={`${t2.wa} ${x.title}`}>
-                              <WaIcon size={22} />
-                            </a>
-                          )}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className={h.empty}>{t.nothing}</p>
-            )}
-            <a className={h.bigInk} href="/board">
-              {t.seeBoard} <span aria-hidden="true">→</span>
-            </a>
-            <div className={h.pair}>
-              <a href="/board/send">{t.putUp}</a>
-              <a href="/board/marriages">{t.marriages}</a>
-            </div>
-          </div>
-        </section>
 
-        <section className={`${h.part} ${h.alt}`}>
-          <div className={h.wrap} {...say}>
-            <h2 className={h.title}>{t.society}</h2>
-            <div className={h.doors}>
-              <a className={h.doorHelp} href="/request">
-                <b>{t.help}</b>
-                <span>{t.helpLine}</span>
-              </a>
-              <a className={h.doorGive} href="/give">
-                <b>{t.donate}</b>
-                <span>{t.donateLine}</span>
-              </a>
-            </div>
-          </div>
-        </section>
 
         <section className={h.part}>
           <div className={h.wrap} {...say}>

@@ -446,7 +446,7 @@
 
 /* Fable review: on a wide screen the ages run in two columns, each with its
    own line and dot, so the story is half as long to scroll. */
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .timeline {
     max-width: none;
     columns: 2;
@@ -481,4 +481,11 @@
   .eraGrant::before {
     inset-inline-start: -9px;
   }
+}
+
+.toGrant {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 2px;
 }

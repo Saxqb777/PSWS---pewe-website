@@ -7,10 +7,24 @@ export type IconName =
   | "home" | "board" | "numbers" | "request" | "give" | "namaz" | "bus" | "rates" | "holidays" | "cricket" | "news"
   | "marriages" | "send" | "about" | "works" | "accounts" | "members" | "quran" | "music" | "learn" | "work" | "village"
   | "weather" | "papers" | "facebook" | "history" | "social"
-  | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card";
+  | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card" | "chat" | "search";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
+  // two speech bubbles: the Pewe chat
+  chat: (
+    <>
+      <path d="M4 5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
+      <path d="M16 9h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1v3l-4-3h-4a1 1 0 0 1-1-1v-1" />
+    </>
+  ),
+  // a magnifying glass: Find
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6" />
+      <path d="m15 15 5.5 5.5" />
+    </>
+  ),
   board: (
     <>
       <rect x="3.5" y="5" width="17" height="14" />

@@ -187,3 +187,22 @@
   border: 1.5px solid var(--ink);
   border-inline-start: 6px solid #c79a2a;
 }
+
+/* the row of links under the Donate box: real buttons to tap */
+.links {
+  gap: 8px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+  text-decoration: none;
+  border: 1px solid var(--rule);
+}
+
+.links a:hover {
+  border-color: var(--ink);
+}

@@ -200,3 +200,21 @@
     transform: none !important;
   }
 }
+
+/* a wide or opened-out screen: the boxes in pairs (the name beside its
+   Marathi, the work beside its Marathi...), so the form fills the width */
+@media (min-width: 1000px) {
+  .plate {
+    max-width: none;
+  }
+
+  .form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 22px;
+  }
+
+  .form > :not(label),
+  .form > label:last-of-type {
+    grid-column: 1 / -1;
+  }
+}

@@ -118,7 +118,10 @@ export function PeweExperience({
   board = null,
   dirham = null,
   cricketToday = null,
+  siteBar = false,
 }: {
+  /** the page already has the site's own bars (the 3D village page): this one's header and menu are left out */
+  siteBar?: boolean;
   /** India's match today, as "India v Australia", from the server */
   cricketToday?: string | null;
   initialPlace?: PlaceId | null;
@@ -427,6 +430,8 @@ export function PeweExperience({
 
   return (
     <div className={styles.site}>
+      {!siteBar && (
+        <>
       <header className={styles.bar}>
         <a className={styles.barBrand} href="#top" onClick={() => setMenuOpen(false)}>
           <span className={styles.barName}>Pewe</span>
@@ -477,6 +482,8 @@ export function PeweExperience({
             Sign in
           </a>
         </nav>
+      )}
+        </>
       )}
 
       <main id="top">

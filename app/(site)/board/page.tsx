@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AutoRefresh } from "@/components/site/auto-refresh";
 import { livePosts, yearCounts, type Post } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
 import type { PostKind } from "@/lib/board";
@@ -67,6 +68,8 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     <>
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
         <PageTools lang={lang} guide={t.guide} />
+        {/* the board keeps itself up to date while it is open: new posts appear without a tap */}
+        <AutoRefresh seconds={240} />
         <div {...say}>
           <p className={pewe.eyebrow}>{t.eyebrow}</p>
           <h1 className={p.title}>
@@ -132,6 +135,8 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
           <h2 className={pewe.sectionTitle}>
             {t.year} · {year.year}
           </h2>
+          {/* the counts only once there is something to count: never a row of noughts */}
+          {year.marriages + year.deaths + year.graduates + year.doctors > 0 && (
           <dl className={b.year}>
             <div>
               <dt>{t.counts.marriages}</dt>
@@ -150,6 +155,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
               <dd>{year.doctors}</dd>
             </div>
           </dl>
+          )}
           <p className={pewe.text} style={{ fontSize: 14, marginTop: 10 }}>
             {t.counts.note}
           </p>

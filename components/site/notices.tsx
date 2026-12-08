@@ -7,11 +7,11 @@ import type { Highlight } from "@/lib/erp/notices";
 import n from "./notices.module.css";
 
 const WORDS: Record<Lang, { bell: string; none: string; welcome: string; urgent: string; death: string; post: string; message: string; close: string }> = {
-  en: { bell: "Notices", none: "Nothing new in the last three days.", welcome: "Welcome to Pewe.", urgent: "Urgent", death: "Death", post: "New on the board", message: "From the Society", close: "Close" },
-  hn: { bell: "Notice", none: "Pichhle teen din mein kuch naya nahin.", welcome: "Pewe mein aapka swagat hai.", urgent: "Zaroori", death: "Inteqal", post: "Board par naya", message: "Society se", close: "Band" },
-  hi: { bell: "सूचनाएँ", none: "पिछले तीन दिन में कुछ नया नहीं।", welcome: "पेवे में आपका स्वागत है।", urgent: "ज़रूरी", death: "इंतक़ाल", post: "बोर्ड पर नया", message: "सोसाइटी से", close: "बंद" },
-  mr: { bell: "सूचना", none: "मागील तीन दिवसांत काही नवे नाही.", welcome: "पेवेत आपले स्वागत आहे.", urgent: "तातडीचे", death: "निधन", post: "फलकावर नवे", message: "संस्थेकडून", close: "बंद" },
-  ur: { bell: "نوٹس", none: "پچھلے تین دن میں کچھ نیا نہیں۔", welcome: "پیوے میں آپ کا خیر مقدم ہے۔", urgent: "ضروری", death: "انتقال", post: "بورڈ پر نیا", message: "سوسائٹی سے", close: "بند" },
+  en: { bell: "What's new", none: "Nothing new in the last three days.", welcome: "Welcome to Pewe.", urgent: "Urgent", death: "Death", post: "New on the board", message: "From the Society", close: "Close" },
+  hn: { bell: "Naya kya hai", none: "Pichhle teen din mein kuch naya nahin.", welcome: "Pewe mein aapka swagat hai.", urgent: "Zaroori", death: "Inteqal", post: "Board par naya", message: "Society se", close: "Band" },
+  hi: { bell: "नया क्या है", none: "पिछले तीन दिन में कुछ नया नहीं।", welcome: "पेवे में आपका स्वागत है।", urgent: "ज़रूरी", death: "इंतक़ाल", post: "बोर्ड पर नया", message: "सोसाइटी से", close: "बंद" },
+  mr: { bell: "नवीन काय", none: "मागील तीन दिवसांत काही नवे नाही.", welcome: "पेवेत आपले स्वागत आहे.", urgent: "तातडीचे", death: "निधन", post: "फलकावर नवे", message: "संस्थेकडून", close: "बंद" },
+  ur: { bell: "نیا کیا ہے", none: "پچھلے تین دن میں کچھ نیا نہیں۔", welcome: "پیوے میں آپ کا خیر مقدم ہے۔", urgent: "ضروری", death: "انتقال", post: "بورڈ پر نیا", message: "سوسائٹی سے", close: "بند" },
 };
 
 /** The welcome opens with the greeting this phone chose for its messages (components/site/greeting); Hello until then. */

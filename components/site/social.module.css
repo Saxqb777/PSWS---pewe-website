@@ -461,3 +461,9 @@
 .fbBox button {
   min-height: 64px;
 }
+
+/* a video while it loads: a paper box, never a black square */
+.video {
+  background-color: var(--paper-2);
+  background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgba(24, 32, 29, 0.04) 14px 28px);
+}

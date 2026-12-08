@@ -1,13 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { QURAN_CACHE, SURAHS, surahAudio, surahText, TRANSLATIONS, type Translation } from "@/lib/quran";
+import { QURAN_CACHE, SURAHS, ayahAudio, surahAudio, surahText, TRANSLATIONS, type Translation } from "@/lib/quran";
 import type { QuranText } from "@/lib/i18n/media";
+import { MUSHAF } from "@/lib/i18n/mushaf";
 import type { Lang } from "@/lib/lang";
+import { Mushaf, arNum, type MAyah } from "./mushaf";
 import m from "./media.module.css";
+import k from "./mushaf.module.css";
 
-type Ayah = { n: number; ar: string; tr: string | null };
-type Surah = { ayahs: Ayah[]; bismillah: string | null };
+type Surah = { ayahs: MAyah[]; bismillah: string | null; place: string | null };
+type View = "book" | "meaning";
+type Look = { night: boolean; size: number };
 
 /** Al-Fatiha and the last ten surahs: small, and the ones read most in namaz. */
 const SHORT = [1, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
@@ -20,6 +24,22 @@ const SHORT_WORDS: Record<Lang, string> = {
 };
 
 const DEFAULT_TR: Record<Lang, Translation> = { en: "en", hn: "hi", hi: "hi", mr: "hi", ur: "ur" };
+const VIEW_KEY = "pewe_quran_view";
+const LOOK_KEY = "pewe_quran_look";
+const LAST_KEY = "pewe_quran_last";
+
+const read = <T,>(key: string): T | null => {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+  } catch {
+    return null;
+  }
+};
+const write = (key: string, v: unknown) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {}
+};
 
 async function box(): Promise<Cache | null> {
   try {
@@ -28,6 +48,8 @@ async function box(): Promise<Cache | null> {
     return null;
   }
 }
+
+type ApiAyah = { number: number; numberInSurah: number; text: string; page: number; juz: number; hizbQuarter: number; sajda: boolean | object };
 
 /** The text of a surah: from the phone if saved, else from the internet; any saved translation will do with no internet. */
 async function loadText(n: number, tr: Translation): Promise<Surah> {
@@ -48,37 +70,59 @@ async function loadText(n: number, tr: Translation): Promise<Surah> {
     }
   }
   if (!res || !res.ok) throw new Error("no text");
-  const j = (await res.json()) as { data: { ayahs: { numberInSurah: number; text: string }[] }[] };
+  const j = (await res.json()) as { data: { revelationType?: string; ayahs: ApiAyah[] }[] };
   const [ar, trans] = j.data;
   // the bismillah (its first four words) stands on its own above the surah; it is the first ayah of Al-Fatiha, and At-Tawbah has none
   const words = ar.ayahs[0]?.text.split(" ") ?? [];
   const bismillah = n !== 1 && words.length > 4 && words[0].startsWith("بِسْمِ") ? words.slice(0, 4).join(" ") : null;
   return {
     bismillah,
+    place: ar.revelationType ?? null,
     ayahs: ar.ayahs.map((a, i) => ({
       n: a.numberInSurah,
+      g: a.number,
       ar: i === 0 && bismillah ? words.slice(4).join(" ") : a.text,
       tr: trans?.ayahs[i]?.text ?? null,
+      page: a.page ?? 1,
+      juz: a.juz ?? 1,
+      hq: a.hizbQuarter ?? 0,
+      sajda: !!a.sajda,
     })),
   };
 }
 
 /**
- * The Quran: pick a surah, listen to Mishary Rashid Alafasy and read the
- * Arabic with a translation. Save a surah on the phone and it plays and
- * reads with no internet (Cache Storage); saved ones are listed below.
+ * The Quran: a surah as the pages of a book, or ayah by ayah with its
+ * meaning. Tap an ayah and Mishary Rashid Alafasy recites from there, the
+ * ayah lit as it is read and the page turning by itself. The phone keeps
+ * the place one left off, the size of the Arabic and the night paper. Save
+ * a surah and it plays and reads with no internet (Cache Storage).
  */
 export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
+  const w = MUSHAF[lang];
   const [n, setN] = useState(1);
   const [tr, setTr] = useState<Translation>(DEFAULT_TR[lang]);
+  const [view, setView] = useState<View>("book");
+  const [look, setLook] = useState<Look>({ night: false, size: 26 });
   const [surah, setSurah] = useState<Surah | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "failed">("loading");
+  const [page, setPage] = useState(1);
+  const [current, setCurrent] = useState<number | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [listenFailed, setListenFailed] = useState(false);
+  const [friday, setFriday] = useState(false);
   const [saved, setSaved] = useState<number[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [size, setSize] = useState<string | null>(null);
   const [src, setSrc] = useState<string>("");
   const blobUrl = useRef<string | null>(null);
+  const restore = useRef<{ n: number; page: number } | null>(null);
+  const player = useRef<HTMLAudioElement | null>(null);
+  const ahead = useRef<HTMLAudioElement | null>(null);
+  const live = useRef<{ surah: Surah | null; current: number | null }>({ surah: null, current: null });
+  live.current.surah = surah;
 
   const refreshSaved = useCallback(async () => {
     const c = await box();
@@ -92,22 +136,119 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
     setSaved(nums);
   }, []);
 
-  // a surah chosen from a link (#36) opens at once
+  // a surah chosen from a link (#36) opens at once; otherwise the book opens where it was left
   useEffect(() => {
     const h = Number(window.location.hash.slice(1));
+    const last = read<{ n: number; page: number }>(LAST_KEY);
     if (h >= 1 && h <= 114) setN(h);
+    else if (last && last.n >= 1 && last.n <= 114) {
+      restore.current = last;
+      setN(last.n);
+    }
+    const v = read<View>(VIEW_KEY);
+    if (v === "book" || v === "meaning") setView(v);
+    const l = read<Look>(LOOK_KEY);
+    if (l && typeof l.size === "number") setLook({ night: !!l.night, size: Math.min(40, Math.max(20, l.size)) });
+    setFriday(new Date().getDay() === 5);
     refreshSaved();
   }, [refreshSaved]);
 
-  // the text
+  /* ---------------------------------------------------------- listening, ayah by ayah */
+
+  const stop = useCallback(() => {
+    player.current?.pause();
+    live.current.current = null;
+    setCurrent(null);
+    setPaused(false);
+  }, []);
+
+  const playFrom = useCallback(
+    (from: number) => {
+      const list = live.current.surah?.ayahs ?? [];
+      const a = list.find((x) => x.n === from);
+      if (!a) return stop();
+      if (!player.current) {
+        const el = new Audio();
+        el.addEventListener("ended", () => {
+          const now = live.current.current;
+          const all = live.current.surah?.ayahs ?? [];
+          if (now && now < all.length) playRef.current(now + 1);
+          else stop();
+        });
+        el.addEventListener("error", () => {
+          if (!live.current.current) return;
+          setListenFailed(true);
+          stop();
+        });
+        player.current = el;
+      }
+      live.current.current = from;
+      setCurrent(from);
+      setChosen(from);
+      setPaused(false);
+      setListenFailed(false);
+      player.current.src = ayahAudio(a.g);
+      player.current.play().catch(() => {});
+      // the next ayah, fetched while this one is read, so there is no pause between them
+      const next = list.find((x) => x.n === from + 1);
+      if (next) {
+        ahead.current ??= new Audio();
+        ahead.current.preload = "auto";
+        ahead.current.src = ayahAudio(next.g);
+      }
+      if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: `${SURAHS[n - 1][0]} · ${from}`, artist: "Mishary Rashid Alafasy" });
+      }
+    },
+    [stop, n],
+  );
+  const playRef = useRef(playFrom);
+  playRef.current = playFrom;
+
+  const toggle = () => {
+    const el = player.current;
+    if (current && el) {
+      if (paused) {
+        el.play().catch(() => {});
+        setPaused(false);
+      } else {
+        el.pause();
+        setPaused(true);
+      }
+      return;
+    }
+    playFrom(chosen ?? 1);
+  };
+
+  useEffect(() => () => player.current?.pause(), []);
+
+  // the ayah being read stays in sight (the book turns its own page)
+  useEffect(() => {
+    if (!current) return;
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(`[data-ayah="${current}"]`);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < 80 || r.bottom > window.innerHeight - 150) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  }, [current]);
+
+  /* ---------------------------------------------------------- the text */
+
   useEffect(() => {
     let gone = false;
     setState("loading");
-    loadText(n, tr)
+    stop();
+    loadText(n, view === "book" ? "none" : tr)
       .then((a) => {
         if (gone) return;
         setSurah(a);
         setState("ok");
+        const r = restore.current;
+        restore.current = null;
+        const first = a.ayahs[0]?.page ?? 1;
+        const last = a.ayahs.at(-1)?.page ?? first;
+        setPage((p) => (r && r.n === n && r.page >= first && r.page <= last ? r.page : p >= first && p <= last ? p : first));
       })
       .catch(() => {
         if (gone) return;
@@ -117,7 +258,26 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
     return () => {
       gone = true;
     };
-  }, [n, tr]);
+  }, [n, tr, view, stop]);
+
+  // a new surah starts at its first ayah
+  useEffect(() => setChosen(null), [n]);
+
+  // the place one left off
+  useEffect(() => {
+    if (state === "ok") write(LAST_KEY, { n, page });
+  }, [state, n, page]);
+
+  const chooseView = (v: View) => {
+    setView(v);
+    write(VIEW_KEY, v);
+  };
+  const changeLook = (l: Look) => {
+    setLook(l);
+    write(LOOK_KEY, l);
+  };
+
+  /* ---------------------------------------------------------- the whole surah, and saving it */
 
   // the recitation: from the phone if saved, else from the internet; and its size, for the Save button
   useEffect(() => {
@@ -162,12 +322,12 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
     setSaving(true);
     setSaveFailed(false);
     try {
-      for (const k of which) {
-        if (await c.match(surahAudio(k))) continue;
-        const [audio, text] = await Promise.all([fetch(surahAudio(k)), fetch(surahText(k, tr))]);
+      for (const x of which) {
+        if (await c.match(surahAudio(x))) continue;
+        const [audio, text] = await Promise.all([fetch(surahAudio(x)), fetch(surahText(x, tr))]);
         if (!audio.ok || !text.ok) throw new Error("not saved");
-        await c.put(surahText(k, tr), text);
-        await c.put(surahAudio(k), audio);
+        await c.put(surahText(x, tr), text);
+        await c.put(surahAudio(x), audio);
       }
     } catch {
       setSaveFailed(true);
@@ -177,149 +337,261 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
     }
   };
 
-  const drop = async (k: number) => {
+  const drop = async (x: number) => {
     const c = await box();
     if (!c) return;
-    await c.delete(surahAudio(k));
-    for (const x of Object.keys(TRANSLATIONS) as Translation[]) await c.delete(surahText(k, x));
+    await c.delete(surahAudio(x));
+    for (const y of Object.keys(TRANSLATIONS) as Translation[]) await c.delete(surahText(x, y));
     refreshSaved();
   };
 
   const isSaved = saved.includes(n);
   const [name, arabic, meaning, count] = SURAHS[n - 1];
-  const nameOf = (k: number) => `${k}. ${SURAHS[k - 1][0]}`;
+  const nameOf = (x: number) => `${x}. ${SURAHS[x - 1][0]}`;
+  const goSurah = (x: number) => {
+    setN(x);
+    window.history.replaceState(null, "", `#${x}`);
+  };
 
   return (
-    <>
-      <div className={m.pick}>
-        <label>
-          {t.translation}
-          <select value={tr} onChange={(e) => setTr(e.target.value as Translation)}>
-            {(Object.keys(TRANSLATIONS) as Translation[]).map((k) => (
-              <option key={k} value={k}>
-                {t.trNames[k]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t.surah}
-          <select value={n} onChange={(e) => setN(Number(e.target.value))}>
-            {SURAHS.map(([en, ar], i) => (
-              <option key={i} value={i + 1}>
-                {i + 1}. {en} · {ar}
-                {saved.includes(i + 1) ? " ✓" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      <h2 className={m.now} style={{ fontSize: 22, marginTop: 20 }}>
-        {n}. {name} <span lang="ar" className={m.arabicName}>· {arabic}</span>
-      </h2>
-      <p className={m.status} style={{ marginTop: 2 }}>
-        {meaning} · {count} {t.ayahs} · {t.reciter}
-      </p>
-
-      {src && <audio className={m.audio} controls preload="none" src={src} key={src} />}
-
-      <div className={m.row}>
-        {isSaved ? (
-          <>
-            <span className={m.statusOk}>✓ {t.saved}</span>
-            <button type="button" className={m.btnLight} onClick={() => drop(n)}>
-              {t.remove}
-            </button>
-          </>
-        ) : (
-          <button type="button" className={m.btn} disabled={saving} onClick={() => keep([n])}>
-            {saving ? (
-              t.saving
-            ) : (
-              <>
-                {t.save}
-                {size && (
-                  <>
-                    {" "}
-                    <bdi dir="ltr">({size})</bdi>
-                  </>
-                )}
-              </>
-            )}
+    <div className={m.quranTwo}>
+      {/* a wide or opened-out screen: every surah in a list at the side, the reading beside it */}
+      <nav className={m.surahList} aria-label={t.surah}>
+        {SURAHS.map(([en, ar], i) => (
+          <button key={i} type="button" aria-current={n === i + 1 ? "true" : undefined} onClick={() => goSurah(i + 1)}>
+            <span className={m.surahNo}>{i + 1}</span>
+            <span className={m.surahEn}>
+              {en}
+              {saved.includes(i + 1) ? " ✓" : ""}
+            </span>
+            <span className={m.surahAr} lang="ar">
+              {ar}
+            </span>
           </button>
-        )}
-        <button type="button" className={m.btnLight} disabled={n <= 1} onClick={() => setN(n - 1)}>
-          ‹ {t.prev}
-        </button>
-        <button type="button" className={m.btnLight} disabled={n >= 114} onClick={() => setN(n + 1)}>
-          {t.next} ›
-        </button>
-      </div>
-
-      {saveFailed && (
-        <p className={m.status} role="alert">
-          {t.failed}
-        </p>
-      )}
-      {state === "loading" && <p className={m.status}>{t.loading}</p>}
-      {state === "failed" && (
-        <p className={m.status} role="alert">
-          {saved.length ? t.notSaved : t.failed}
-        </p>
-      )}
-      {state === "ok" && surah && (
-        <ol className={m.ayahs} data-surah={n}>
-          {surah.bismillah && (
-            <li className={m.bismillah}>
-              <p className={m.arabic} lang="ar">
-                {surah.bismillah}
-              </p>
-            </li>
+        ))}
+      </nav>
+      <div className={m.reading}>
+        <div className={m.pick}>
+          <label>
+            {t.surah}
+            <select value={n} onChange={(e) => goSurah(Number(e.target.value))}>
+              {SURAHS.map(([en, ar], i) => (
+                <option key={i} value={i + 1}>
+                  {i + 1}. {en} · {ar}
+                  {saved.includes(i + 1) ? " ✓" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          {view === "meaning" && (
+            <label>
+              {t.translation}
+              <select value={tr} onChange={(e) => setTr(e.target.value as Translation)}>
+                {(Object.keys(TRANSLATIONS) as Translation[]).map((x) => (
+                  <option key={x} value={x}>
+                    {t.trNames[x]}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-          {surah.ayahs.map((a) => (
-            <li key={a.n}>
-              <p className={m.arabic} lang="ar">
-                {a.ar} <small>{a.n}</small>
-              </p>
-              {tr !== "none" && a.tr && (
-                <p className={m.meaning} lang={tr} dir={tr === "ur" ? "rtl" : undefined}>
-                  {a.tr}
-                </p>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      <p className={m.apps}>
-        <a href={`https://quran.com/${n}`} target="_blank" rel="noopener noreferrer">
-          {t.readOn}
-        </a>
-      </p>
+        </div>
 
-      <h2 className={m.now} style={{ marginTop: 28 }}>
-        {t.savedList}
-      </h2>
-      {saved.length ? (
-        <ul className={m.savedList}>
-          {saved.map((k) => (
-            <li key={k}>
-              <button type="button" onClick={() => setN(k)} aria-current={k === n ? "true" : undefined}>
-                {nameOf(k)}
+        <h2 className={m.now} style={{ fontSize: 22, marginTop: 18 }}>
+          {n}. {name} <span lang="ar" className={m.arabicName}>· {arabic}</span>
+        </h2>
+        <p className={m.status} style={{ marginTop: 2 }}>
+          {meaning} · {count} {t.ayahs} · {t.reciter}
+        </p>
+
+        <div className={k.look} data-look={look.night ? "night" : "day"} style={{ ["--ar" as string]: `${look.size}px`, marginTop: 14 }}>
+          {friday && n !== 18 && (
+            <div className={k.card}>
+              <p>
+                <b>{w.friday.title}</b>
+                {w.friday.line}
+              </p>
+              <button type="button" onClick={() => goSurah(18)}>
+                {w.friday.open}
               </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={m.status}>{t.noneSaved}</p>
-      )}
-      {!SHORT.every((k) => saved.includes(k)) && (
+            </div>
+          )}
+
+          <div className={k.bar}>
+            <div className={k.modes} role="group" aria-label={w.view}>
+              <button type="button" aria-pressed={view === "book"} onClick={() => chooseView("book")}>
+                {w.book}
+              </button>
+              <button type="button" aria-pressed={view === "meaning"} onClick={() => chooseView("meaning")}>
+                {w.meaning}
+              </button>
+            </div>
+            <div className={k.tools}>
+              <button type="button" className={k.tool} aria-label={w.smaller} title={w.smaller} disabled={look.size <= 20} onClick={() => changeLook({ ...look, size: look.size - 2 })}>
+                <span className={k.arSize} lang="ar">
+                  ع
+                </span>
+                −
+              </button>
+              <button type="button" className={k.tool} aria-label={w.bigger} title={w.bigger} disabled={look.size >= 40} onClick={() => changeLook({ ...look, size: look.size + 2 })}>
+                <span className={k.arSize} lang="ar">
+                  ع
+                </span>
+                +
+              </button>
+              <button type="button" className={k.tool} aria-pressed={look.night} onClick={() => changeLook({ ...look, night: !look.night })}>
+                {look.night ? `☀ ${w.day}` : `☾ ${w.night}`}
+              </button>
+            </div>
+          </div>
+          <p className={k.hint}>{w.tapHint}</p>
+
+          {state === "loading" && <p className={m.status}>{t.loading}</p>}
+          {state === "failed" && (
+            <p className={m.status} role="alert">
+              {saved.length ? t.notSaved : t.failed}
+            </p>
+          )}
+          {state === "ok" && surah && view === "book" && (
+            <Mushaf
+              w={w}
+              n={n}
+              arabicName={arabic}
+              count={count}
+              place={surah.place}
+              ayahs={surah.ayahs}
+              bismillah={surah.bismillah}
+              page={page}
+              setPage={setPage}
+              current={current}
+              chosen={chosen}
+              onChoose={(a) => (current ? playFrom(a.n) : setChosen(a.n))}
+              onNextSurah={n < 114 ? () => goSurah(n + 1) : null}
+              onPrevSurah={n > 1 ? () => goSurah(n - 1) : null}
+            />
+          )}
+          {state === "ok" && surah && view === "meaning" && (
+            <ol className={k.meaningList} data-surah={n}>
+              {surah.bismillah && (
+                <li className={k.meaningOpen} lang="ar" dir="rtl">
+                  {surah.bismillah}
+                </li>
+              )}
+              {surah.ayahs.map((a) => (
+                <li key={a.n} data-ayah={a.n} className={current === a.n ? k.now : chosen === a.n ? k.chosen : undefined} onClick={() => (current ? playFrom(a.n) : setChosen(a.n))}>
+                  <p className={k.meaningAr} lang="ar" dir="rtl">
+                    {a.ar}
+                    <span className={`${k.end} ${current === a.n ? k.endNow : ""}`} aria-hidden="true">
+                      {arNum(a.n)}
+                    </span>
+                  </p>
+                  {tr !== "none" && a.tr && (
+                    <p className={k.meaningTr} lang={tr} dir={tr === "ur" ? "rtl" : undefined}>
+                      <b>{a.n}.</b> {a.tr}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {state === "ok" && surah && (
+            <div className={k.listen} role="group" aria-label={w.listen}>
+              <button type="button" onClick={toggle}>
+                {current && !paused ? `❚❚ ${w.pause}` : `▶ ${w.listen}`}
+              </button>
+              {current ? (
+                <>
+                  <button type="button" className={k.quiet} onClick={stop}>
+                    ■ {w.stop}
+                  </button>
+                  <span>
+                    {w.ayah} {current} {w.of} {count}
+                  </span>
+                </>
+              ) : (
+                <span>
+                  {w.fromAyah} {chosen ?? 1}
+                </span>
+              )}
+              {listenFailed && <p className={k.listenNote}>{w.needsNet}</p>}
+            </div>
+          )}
+        </div>
+
+        <h3 className={m.now} style={{ marginTop: 28, fontSize: 19 }}>
+          {w.fullSurah}
+        </h3>
+        {src && <audio className={m.audio} controls preload="none" src={src} key={src} onPlay={stop} />}
+
         <div className={m.row}>
-          <button type="button" className={m.btnLight} disabled={saving} onClick={() => keep(SHORT)}>
-            {saving ? t.saving : SHORT_WORDS[lang]}
+          {isSaved ? (
+            <>
+              <span className={m.statusOk}>✓ {t.saved}</span>
+              <button type="button" className={m.btnLight} onClick={() => drop(n)}>
+                {t.remove}
+              </button>
+            </>
+          ) : (
+            <button type="button" className={m.btn} disabled={saving} onClick={() => keep([n])}>
+              {saving ? (
+                t.saving
+              ) : (
+                <>
+                  {t.save}
+                  {size && (
+                    <>
+                      {" "}
+                      <bdi dir="ltr">({size})</bdi>
+                    </>
+                  )}
+                </>
+              )}
+            </button>
+          )}
+          <button type="button" className={m.btnLight} disabled={n <= 1} onClick={() => goSurah(n - 1)}>
+            ‹ {t.prev}
+          </button>
+          <button type="button" className={m.btnLight} disabled={n >= 114} onClick={() => goSurah(n + 1)}>
+            {t.next} ›
           </button>
         </div>
-      )}
-    </>
+
+        {saveFailed && (
+          <p className={m.status} role="alert">
+            {t.failed}
+          </p>
+        )}
+        <p className={m.apps}>
+          <a href={`https://quran.com/${n}`} target="_blank" rel="noopener noreferrer">
+            {t.readOn}
+          </a>
+        </p>
+
+        <h2 className={m.now} style={{ marginTop: 28 }}>
+          {t.savedList}
+        </h2>
+        {saved.length ? (
+          <ul className={m.savedList}>
+            {saved.map((x) => (
+              <li key={x}>
+                <button type="button" onClick={() => goSurah(x)} aria-current={x === n ? "true" : undefined}>
+                  {nameOf(x)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={m.status}>{t.noneSaved}</p>
+        )}
+        {!SHORT.every((x) => saved.includes(x)) && (
+          <div className={m.row}>
+            <button type="button" className={m.btnLight} disabled={saving} onClick={() => keep(SHORT)}>
+              {saving ? t.saving : SHORT_WORDS[lang]}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { HTML_LANG, RTL } from "@/lib/lang";
+import { CommitteeChart } from "@/components/site/committee-chart";
 import { pageLang } from "@/lib/lang-server";
 import { ABOUT } from "@/lib/i18n/society";
 import { PageTools } from "@/components/site/page-tools";
@@ -191,32 +192,10 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
               </div>
             ))}
           </dl>
-          <h3 className={pewe.subTitle}>Office bearers</h3>
-          <ul className={pewe.officers}>
-            {COMMITTEE.officers.map((o) => (
-              <li key={o.post}>
-                <p className={pewe.officerPost}>{o.post}</p>
-                <p className={pewe.officerName}>{o.name}</p>
-              </li>
-            ))}
-          </ul>
-          <h3 className={pewe.subTitle}>The three committees</h3>
-          <ul className={pewe.committees}>
-            {COMMITTEE.committees.map((c) => (
-              <li key={c.name}>
-                <p className={pewe.committeeName}>{c.name}</p>
-                <p className={pewe.committeeLead}>Led by {c.lead}</p>
-                {c.does && <p className={pewe.committeeDoes}>{c.does}</p>}
-              </li>
-            ))}
-          </ul>
-          <div className={pewe.members}>
-            <p className={pewe.officerPost}>Members of the committee</p>
-            <p className={pewe.membersNames}>{COMMITTEE.members.join(" · ")}</p>
-          </div>
+          <h3 className={pewe.subTitle}>The committee, as a chart</h3>
+          <CommitteeChart />
           <p className={pewe.committeeNote}>
-            Every committee head and member reports to the President. Office bearers serve two years, with a review of the
-            work after the first. From the minutes of the meeting of {COMMITTEE.meetingDate}.{" "}
+            Office bearers serve two years, with a review of the work after the first. From the minutes of the meeting of {COMMITTEE.meetingDate}.{" "}
             <a href="/minutes">Read the minutes →</a>
           </p>
         </div>

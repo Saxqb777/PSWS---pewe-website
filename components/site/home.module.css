@@ -415,7 +415,7 @@
   color: var(--ink);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .strip {
     height: 420px;
   }
@@ -697,7 +697,7 @@
   border: 0;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .rateCells {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -1031,8 +1031,85 @@
 
 /* weather and holidays carry three columns of their own: full width on a
    phone, so the two-tile rows around them stay whole */
-@media (max-width: 899px) {
+@media (max-width: 839px) {
   .tilePhoneFull {
     grid-column: 1 / -1;
   }
+}
+
+/* older eyes (Fable review 2): the small lines on the tiles a size up */
+.tileLabel {
+  font-size: 12.5px;
+}
+
+.tileSub {
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+
+.rateCells small,
+.rateCells > span > small {
+  font-size: 13.5px;
+}
+
+/* tap sizes: the About row, and the Gulf time line under the date (a bigger hit area, the same look) */
+.links {
+  gap: 4px 18px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.date .gulfTime {
+  display: inline-block;
+  padding: 13px 0;
+  margin: -10px 0 -13px;
+}
+
+/* ▲ or ▼ since yesterday, under a rate */
+.move {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.move[data-move="up"] {
+  color: #2f6f46;
+}
+
+.move[data-move="down"] {
+  color: var(--laterite);
+}
+
+/* the tiles, now below the board and the two doors */
+.tilesPart {
+  padding-top: 22px;
+}
+
+/* "On the board now": the posts side by side on a wide or opened-out screen */
+@media (min-width: 1000px) {
+  .posts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .posts > li {
+    min-width: 0;
+  }
+}
+
+/* the Guhagar stories on the front page: a wide tile, the label a link to the News page */
+.guhagar.guhagar {
+  grid-column: 1 / -1;
+  cursor: default;
+}
+
+.guhagar a.tileLabel {
+  color: inherit;
+  text-decoration: none;
 }

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { minutesNowIST, minutesOf, namazTimes, nextOfFive, ramadan, type Jamaat } from "@/lib/namaz";
 import { todayInPewe } from "@/lib/holidays";
-import { dateIn, type Lang } from "@/lib/lang";
+import { dateIn, durationIn, type Lang } from "@/lib/lang";
+import { namazName } from "@/lib/i18n/namaz-words";
 import { DAILY } from "@/lib/i18n/daily";
 import dl from "./daily.module.css";
 
@@ -18,7 +19,7 @@ function work(lang: Lang, jamaat: Jamaat | undefined): Shown {
     hijri: ramadan().hijri,
     name: next.name,
     at: next.at,
-    left: d > 0 ? (d >= 60 ? `${Math.floor(d / 60)} h ${d % 60} min` : `${d} min`) : null,
+    left: d > 0 ? durationIn(lang, d) : null,
   };
 }
 
@@ -38,12 +39,13 @@ export function NextNamaz({ lang, jamaat, first }: { lang: Lang; jamaat?: Jamaat
   return (
     <>
       <p className={dl.date}>
-        {s.date} · {s.hijri}
+        {/* each part kept whole, so an Urdu line never scrambles the English Hijri month */}
+        <bdi>{s.date}</bdi> · <bdi>{s.hijri}</bdi>
       </p>
       <div className={dl.answer}>
         <span className={dl.answerLabel}>{t.next}</span>
         <b>
-          {s.name} {s.at}
+          {namazName(lang, s.name)} <bdi>{s.at}</bdi>
         </b>
         {s.left && <span>{t.in(s.left)}</span>}
       </div>

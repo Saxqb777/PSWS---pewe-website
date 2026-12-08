@@ -80,71 +80,77 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
         </div>
       </section>
 
-      <section id="villages" className={pewe.section}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{t.map.title}</h2>
-          <p className={pewe.text}>{t.map.line}</p>
-          <div className={s.mapBox} data-reveal dir="ltr">
-            <CreekMap words={t.map} />
+      {/* side by side on a wide or opened-out screen; one after the other on a phone */}
+      <div className={p.sectionPair}>
+        <section id="villages" className={pewe.section}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{t.map.title}</h2>
+            <p className={pewe.text}>{t.map.line}</p>
+            <div className={s.mapBox} data-reveal dir="ltr">
+              <CreekMap words={t.map} />
+            </div>
+            <p className={s.small}>{t.map.asWritten}</p>
           </div>
-          <p className={s.small}>{t.map.asWritten}</p>
-        </div>
-      </section>
+        </section>
 
-      <section id="then-now" className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{t.thenNow.title}</h2>
-          <div className={s.thenNow} data-reveal>
-            <p className={s.tnHead}>
-              <span>{t.thenNow.then}</span>
-              <span>{t.thenNow.now}</span>
-            </p>
-            {t.thenNow.pairs.map(([a, b]) => (
-              <p key={a} className={s.tnRow}>
-                <span>{a}</span>
-                <span aria-hidden="true" className={s.arrow}>
-                  →
-                </span>
-                <b>{b}</b>
+        <section id="then-now" className={`${pewe.section} ${pewe.sectionAlt}`}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{t.thenNow.title}</h2>
+            <div className={s.thenNow} data-reveal>
+              <p className={s.tnHead}>
+                <span>{t.thenNow.then}</span>
+                <span>{t.thenNow.now}</span>
               </p>
-            ))}
+              {t.thenNow.pairs.map(([a, b]) => (
+                <p key={a} className={s.tnRow}>
+                  <span>{a}</span>
+                  <span aria-hidden="true" className={s.arrow}>
+                    →
+                  </span>
+                  <b>{b}</b>
+                </p>
+              ))}
+            </div>
+            <h3 className={s.subTitle}>{t.quarters.title}</h3>
+            <p className={s.small}>{t.quarters.line}</p>
+            <ul className={s.quarters}>
+              {WADIS.map((w) => (
+                <li key={w.id} lang={lang === "mr" || lang === "hi" ? "mr" : "en"}>
+                  {lang === "mr" || lang === "hi" ? w.mr : w.en}
+                </li>
+              ))}
+            </ul>
           </div>
-          <h3 className={s.subTitle}>{t.quarters.title}</h3>
-          <p className={s.small}>{t.quarters.line}</p>
-          <ul className={s.quarters}>
-            {WADIS.map((w) => (
-              <li key={w.id} lang={lang === "mr" || lang === "hi" ? "mr" : "en"}>
-                {lang === "mr" || lang === "hi" ? w.mr : w.en}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <section id="people" className={pewe.section}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{t.people.title}</h2>
-          <div className={s.people}>
-            {t.people.list.map((x) => (
-              <div key={x.name} className={s.person} data-reveal>
-                <b>{x.name}</b>
-                <p>{x.text}</p>
-              </div>
-            ))}
+      {/* side by side on a wide or opened-out screen; one after the other on a phone */}
+      <div className={p.sectionPair}>
+        <section id="people" className={pewe.section}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{t.people.title}</h2>
+            <div className={s.people}>
+              {t.people.list.map((x) => (
+                <div key={x.name} className={s.person} data-reveal>
+                  <b>{x.name}</b>
+                  <p>{x.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="sources" className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{t.sources.title}</h2>
-          <p className={pewe.text}>{t.sources.text}</p>
-          <p className={s.small}>{t.sources.notMandangad}</p>
-          <a className={s.share} href="/board/send?kind=news">
-            {t.sources.share} →
-          </a>
-        </div>
-      </section>
+        <section id="sources" className={`${pewe.section} ${pewe.sectionAlt}`}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{t.sources.title}</h2>
+            <p className={pewe.text}>{t.sources.text}</p>
+            <p className={s.small}>{t.sources.notMandangad}</p>
+            <a className={s.share} href="/board/send?kind=news">
+              {t.sources.share} →
+            </a>
+          </div>
+        </section>
+      </div>
       <Reveal />
     </>
   );

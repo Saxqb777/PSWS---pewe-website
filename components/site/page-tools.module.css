@@ -140,3 +140,30 @@
     margin: auto 0 0;
   }
 }
+
+.lang select {
+  min-height: 44px;
+}
+
+/* a phone: a little less room under the language and the guide */
+@media (max-width: 760px) {
+  .tools {
+    margin-bottom: 10px;
+  }
+}
+
+/* "A+": the text size, beside the language */
+.size {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}

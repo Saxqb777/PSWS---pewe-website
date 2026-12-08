@@ -29,3 +29,19 @@ export function dateIn(lang: Lang, iso: string, { year = true, long = false }: {
     ...(year ? { year: "numeric" } : {}),
   });
 }
+
+const DURATION: Record<Lang, { h: string; m: string }> = {
+  en: { h: "h", m: "min" },
+  hn: { h: "ghanta", m: "min" },
+  hi: { h: "घंटा", m: "मिनट" },
+  mr: { h: "तास", m: "मिनिटे" },
+  ur: { h: "گھنٹہ", m: "منٹ" },
+};
+
+/** 78 minutes → "1 h 18 min", "1 घंटा 18 मिनट", "1 گھنٹہ 18 منٹ": the words of the language, so Urdu never mixes Latin letters into its line. */
+export function durationIn(lang: Lang, minutes: number): string {
+  const d = DURATION[lang];
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h ? `${h} ${d.h} ${m} ${d.m}` : `${m} ${d.m}`;
+}

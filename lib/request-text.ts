@@ -546,3 +546,16 @@ export function toldMessage(lang: Lang, yes: boolean, no: string, kind: keyof Re
   const line = (yes ? t.toldYes : t.toldNo).replace("{no}", no).replace("{kind}", t.kinds[kind]);
   return `${GREETING}\n\n${line}\n\nPSWS`;
 }
+
+/** The usual countries, said in each language on the request form; the value sent stays in English. */
+export const COUNTRY_SAID: Record<string, Record<Lang, string>> = {
+  India: { en: "India", hn: "India", hi: "भारत", mr: "भारत", ur: "بھارت" },
+  "United Arab Emirates": { en: "United Arab Emirates", hn: "UAE (Dubai, Abu Dhabi)", hi: "संयुक्त अरब अमीरात", mr: "संयुक्त अरब अमिराती", ur: "متحدہ عرب امارات" },
+  "Saudi Arabia": { en: "Saudi Arabia", hn: "Saudi Arab", hi: "सऊदी अरब", mr: "सौदी अरेबिया", ur: "سعودی عرب" },
+  Qatar: { en: "Qatar", hn: "Qatar", hi: "क़तर", mr: "कतार", ur: "قطر" },
+  Oman: { en: "Oman", hn: "Oman", hi: "ओमान", mr: "ओमान", ur: "عمان" },
+  Kuwait: { en: "Kuwait", hn: "Kuwait", hi: "कुवैत", mr: "कुवेत", ur: "کویت" },
+  Bahrain: { en: "Bahrain", hn: "Bahrain", hi: "बहरीन", mr: "बहारीन", ur: "بحرین" },
+  "United Kingdom": { en: "United Kingdom", hn: "UK (England)", hi: "ब्रिटेन", mr: "ब्रिटन", ur: "برطانیہ" },
+  "United States": { en: "United States", hn: "America", hi: "अमेरिका", mr: "अमेरिका", ur: "امریکہ" },
+};

@@ -65,6 +65,8 @@ export function isOpenPath(pathname: string): boolean {
   // a photo or a PDF on a post that is up on the board; the route itself checks the post is up
   if (pathname.startsWith("/board/file/")) return true;
   if (pathname === "/enter" || pathname === "/api/enter") return true;
+  // the search box and the Pewe chat, used from the public pages; each route limits itself
+  if (pathname === "/api/find" || pathname === "/chat" || pathname.startsWith("/api/chat")) return true;
   // the morning job (reminders, cricket, monthly rates): Vercel calls it with the project's secret, which the route checks itself
   if (pathname === "/api/cron/daily") return true;
   // the morning note to phones that asked for it: the same secret, checked by the route

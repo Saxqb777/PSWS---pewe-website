@@ -128,6 +128,9 @@ const pad = (n: number) => String(n).padStart(3, "0");
 /** The recitation of a surah, 1 to 114. */
 export const surahAudio = (n: number) => `https://download.quranicaudio.com/quran/mishaari_raashid_al_3afaasee/${pad(n)}.mp3`;
 
+/** One ayah recited on its own, by its number in the whole Quran (1 to 6236), for listening ayah by ayah. */
+export const ayahAudio = (g: number) => `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${g}.mp3`;
+
 /** The translations offered beside the Arabic. */
 export const TRANSLATIONS = { none: "", ur: "ur.jalandhry", hi: "hi.hindi", en: "en.sahih" } as const;
 export type Translation = keyof typeof TRANSLATIONS;

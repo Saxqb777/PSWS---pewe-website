@@ -1,0 +1,133 @@
+/* the search box: one wide field, the places as buttons under it, a short answer below */
+.box {
+  margin: 14px 0 0;
+}
+
+.form {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+
+.row:focus-within {
+  outline: 2px solid var(--laterite);
+  outline-offset: 2px;
+}
+
+.icon {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 12px;
+  padding-inline-start: 42px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.go {
+  flex: none;
+  min-width: 84px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
+.go:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper-2);
+  border: 1px solid var(--ink);
+}
+
+.place:hover {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.answer {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border-inline-start: 4px solid var(--laterite);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.answerHead {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--laterite);
+}
+
+.answerText {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.none {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}

@@ -1,0 +1,137 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.card {
+  width: min(520px, 100%);
+  padding: 28px 24px 26px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 5px solid var(--laterite);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.brand b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.brand small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.creek {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 18px 0 6px;
+  color: var(--laterite);
+  opacity: 0.7;
+}
+
+.title {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(28px, 7vw, 38px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.line {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.again,
+.home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 22px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.again {
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.home {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.sosHead {
+  margin: 28px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--laterite);
+}
+
+.sos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.sos a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  color: var(--paper);
+  background: var(--laterite);
+  text-decoration: none;
+}
+
+.sos b {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.sos span {
+  margin-top: 4px;
+  font-size: 13px;
+}

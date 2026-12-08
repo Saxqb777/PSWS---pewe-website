@@ -3123,3 +3123,37 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Hindi, Marathi and Urdu: the small labels (eyebrows, list labels) in the
+   ordinary letters, not the typewriter face, which has none of these scripts */
+:global(html:lang(ur)) .site,
+:global(html:lang(mr)) .site,
+:global(html:lang(hi)) .site {
+  --mono: var(--sans);
+}
+
+:global(html:lang(hi-Latn)) .site {
+  --mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* older eyes: the list labels and the footer's small lines a size up */
+.facts dt {
+  font-size: 13px;
+}
+
+.facts dd {
+  font-size: 17px;
+}
+
+.footerSmall {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* the day's pills wrap onto more rows, none cut off at the card's edge (Fable review 2) */
+.todayStrip {
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+  padding: 0;
+  overflow-x: visible;
+}

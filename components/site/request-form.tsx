@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KINDS, OTHER_COUNTRIES, REQUEST_BANKS, TOP_COUNTRIES } from "@/lib/erp/labels";
 import { KNOWN_PLACES, STATES, placeListFits } from "@/lib/states";
-import { TEXT, type Lang, type RequestText } from "@/lib/request-text";
+import { COUNTRY_SAID, TEXT, type Lang, type RequestText } from "@/lib/request-text";
 import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
 import { FileInput } from "@/components/erp/file-input";
 import d from "@/components/site/door.module.css";
+import rs from "./request-steps.module.css";
 import { sendRequest } from "@/app/request/actions";
 
 /**
@@ -15,61 +16,120 @@ import { sendRequest } from "@/app/request/actions";
  * page's language (lib/request-text). The same boxes the office fills when
  * a request comes on WhatsApp (components/erp/enquiry-form).
  */
+const STEPS: Record<Lang, { of: (i: number, n: number) => string; names: [string, string, string]; next: string; back: string }> = {
+  en: { of: (i, n) => `Step ${i} of ${n}`, names: ["Who, and how to reach you", "What happened", "Papers and bank details (optional)"], next: "Next", back: "Back" },
+  hn: { of: (i, n) => `${n} mein se ${i}`, names: ["Kaun, aur aapse kaise baat karein", "Kya hua", "Kaagaz aur bank (zaroori nahin)"], next: "Aage", back: "Peeche" },
+  hi: { of: (i, n) => `${n} में से ${i}`, names: ["कौन, और आपसे कैसे बात करें", "क्या हुआ", "काग़ज़ और बैंक (ज़रूरी नहीं)"], next: "आगे", back: "पीछे" },
+  mr: { of: (i, n) => `${n} पैकी ${i}`, names: ["कोण, आणि तुमच्याशी कसे बोलावे", "काय झाले", "कागदपत्रे आणि बँक (आवश्यक नाही)"], next: "पुढे", back: "मागे" },
+  ur: { of: (i, n) => `${n} میں سے ${i}`, names: ["کون، اور آپ سے کیسے بات کریں", "کیا ہوا", "کاغذات اور بینک (ضروری نہیں)"], next: "آگے", back: "پیچھے" },
+};
+
 export function RequestForm({ lang }: { lang: Lang }) {
   const t = TEXT[lang];
   const [who, setWho] = useState("me");
   const me = who === "me";
   const kinds = (Object.keys(KINDS) as (keyof typeof KINDS)[]).map((value) => ({ value, en: t.kinds[value] }));
+  // three short steps, one form: every box is sent together at the end
+  const [step, setStep] = useState(0);
+  const wrap = useRef<HTMLDivElement>(null);
+  const go = (i: number) => {
+    setStep(i);
+    wrap.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  // after a send, a problem in an earlier step opens that step, so it is never missed
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const look = () => {
+      const bad = el.querySelector('[class*="__err"], [class*="hasError"]');
+      const at = bad?.closest("[data-step]")?.getAttribute("data-step");
+      if (at != null) setStep(Number(at));
+    };
+    const mo = new MutationObserver(look);
+    mo.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    return () => mo.disconnect();
+  }, []);
   return (
     <ErpForm action={sendRequest} className={d.form} checkText={t.eCheck}>
       <input type="hidden" name="lang" value={lang} />
-      <Chips
-        name="who"
-        legend={t.who}
-        options={[
-          { value: "me", en: t.me, hi: t.meHi },
-          { value: "else", en: t.else, hi: t.elseHi },
-        ]}
-        value={who}
-        onChange={setWho}
-      />
-      {!me && (
-        <>
-          <Field label={t.yourName} hint={`${t.whoWrites} · ${t.required}`} name="by_name">
-            <input name="by_name" autoComplete="name" maxLength={80} />
+      <div ref={wrap}>
+        <div className={rs.progress} aria-live="polite">
+          <span>{STEPS[lang].of(step + 1, 3)}</span>
+          <b>{STEPS[lang].names[step]}</b>
+          <span className={rs.bar} aria-hidden="true">
+            <span style={{ width: `${((step + 1) / 3) * 100}%` }} />
+          </span>
+        </div>
+        <div className={rs.step} data-step="0" hidden={step !== 0}>
+          <Chips
+            name="who"
+            legend={t.who}
+            options={[
+              { value: "me", en: t.me, hi: t.meHi },
+              { value: "else", en: t.else, hi: t.elseHi },
+            ]}
+            value={who}
+            onChange={setWho}
+          />
+          {!me && (
+            <>
+              <Field label={t.yourName} hint={`${t.whoWrites} · ${t.required}`} name="by_name">
+                <input name="by_name" autoComplete="name" maxLength={80} />
+              </Field>
+              <Field label={t.yourMobile} hint={`${t.ringsYou} · ${t.required}`} name="by_phone">
+                <input name="by_phone" type="tel" inputMode="numeric" autoComplete="tel" />
+              </Field>
+            </>
+          )}
+          <Field label={me ? t.yourName : t.theirName} hint={t.required} name="name" wide>
+            <input name="name" autoComplete={me ? "name" : "off"} maxLength={80} />
           </Field>
-          <Field label={t.yourMobile} hint={`${t.ringsYou} · ${t.required}`} name="by_phone">
-            <input name="by_phone" type="tel" inputMode="numeric" autoComplete="tel" />
+          <Field label={me ? t.yourMobile : t.theirMobile} hint={me ? `${t.ringsThis} · ${t.required}` : t.optional} name="phone">
+            <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} />
           </Field>
-        </>
-      )}
-      <Field label={me ? t.yourName : t.theirName} hint={t.required} name="name" wide>
-        <input name="name" autoComplete={me ? "name" : "off"} maxLength={80} />
-      </Field>
-      <Field label={me ? t.yourMobile : t.theirMobile} hint={me ? `${t.ringsThis} · ${t.required}` : t.optional} name="phone">
-        <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} />
-      </Field>
-      <Field label={t.email} hint={t.emailHint} name="email">
-        <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={120} />
-      </Field>
-      <PlaceField t={t} me={me} />
-      <Chips name="kind" legend={t.kind} options={kinds} />
-      <Field label={t.what} hint={t.whatHint} name="details" wide>
-        <textarea name="details" rows={5} maxLength={2000} />
-      </Field>
-      <PayTo t={t} />
-      <Papers t={t} />
-      {/* a box no person sees; a machine that fills it is quietly ignored */}
-      <input
-        type="text"
-        name="website"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
-      />
-      <p className={d.approval}>{t.approval}</p>
-      <Submit busy={t.sending}>{t.send}</Submit>
+          <Field label={t.email} hint={t.emailHint} name="email">
+            <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={120} />
+          </Field>
+          <PlaceField t={t} me={me} lang={lang} />
+          <button type="button" className={rs.next} onClick={() => go(1)}>
+            {STEPS[lang].next} →
+          </button>
+        </div>
+        <div className={rs.step} data-step="1" hidden={step !== 1}>
+          <Chips name="kind" legend={t.kind} options={kinds} />
+          <Field label={t.what} hint={t.whatHint} name="details" wide>
+            <textarea name="details" rows={5} maxLength={2000} />
+          </Field>
+          <div className={rs.nav}>
+            <button type="button" className={rs.back} onClick={() => go(0)}>
+              ← {STEPS[lang].back}
+            </button>
+            <button type="button" className={rs.next} onClick={() => go(2)}>
+              {STEPS[lang].next} →
+            </button>
+          </div>
+        </div>
+        <div className={rs.step} data-step="2" hidden={step !== 2}>
+          <PayTo t={t} />
+          <Papers t={t} />
+          {/* a box no person sees; a machine that fills it is quietly ignored */}
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+          />
+          <p className={d.approval}>{t.approval}</p>
+          <div className={rs.nav}>
+            <button type="button" className={rs.back} onClick={() => go(1)}>
+              ← {STEPS[lang].back}
+            </button>
+            <Submit busy={t.sending}>{t.send}</Submit>
+          </div>
+        </div>
+      </div>
     </ErpForm>
   );
 }
@@ -81,7 +141,7 @@ export function RequestForm({ lang }: { lang: Lang }) {
  * with Pewe's wadis first and "Other" to type one, elsewhere typed. One
  * tap fills Pewe.
  */
-export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: boolean }) {
+export function PlaceField({ t = TEXT.en, me = false, lang = "en" }: { t?: RequestText; me?: boolean; lang?: Lang }) {
   const [country, setCountry] = useState("India");
   const [state, setState] = useState("");
   // the village list's pick: "" for nothing, a place, or "other" for the box
@@ -104,7 +164,7 @@ export function PlaceField({ t = TEXT.en, me = false }: { t?: RequestText; me?: 
         >
           {TOP_COUNTRIES.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {COUNTRY_SAID[c]?.[lang] ?? c}
             </option>
           ))}
           <option disabled>──────</option>

@@ -6,6 +6,7 @@ import { pageLang } from "@/lib/lang-server";
 import { IdleVillage } from "@/components/site/idle-village";
 import { IdleHome } from "@/components/site/idle-home";
 import { OfflineReady } from "@/components/site/offline-ready";
+import { FamilyTabs } from "@/components/site/family-tabs";
 
 /** The pages share the front page's paper, bars and footer, in the reader's language. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <div className={pewe.site}>
       <SiteBar lang={lang} notices={await siteHighlights()} />
+      <FamilyTabs lang={lang} />
       <main>{children}</main>
       <PageTurn />
       <SiteFooter lang={lang} />

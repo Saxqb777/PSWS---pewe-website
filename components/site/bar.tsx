@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { EMERGENCY, SOCIETY } from "@/lib/site";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
-import { BAR_WORDS, DESKTOP_BAR, DESKTOP_BAR_NARROW, NAV_GROUPS, PLACES_NAV, isHere, type Place } from "@/lib/nav";
+import { BAR_WORDS, DESKTOP_BAR, DESKTOP_BAR_NARROW, NAV_GROUPS, PLACES_NAV, familyOf, isHere, type Place } from "@/lib/nav";
 import { NUMBERS } from "@/lib/i18n/numbers";
 import type { Highlight } from "@/lib/erp/notices";
 import { NoticeBell, NoticeFlash } from "./notices";
+import { FindBox } from "./find-box";
 import n from "./nav.module.css";
 import { PlaceIcon, type IconName } from "./place-icon";
 import p from "./pages.module.css";
@@ -74,6 +75,11 @@ function Icon({ name, size = 24 }: { name: "home" | "board" | "help" | "numbers"
 function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; onClose: () => void }) {
   const t = BAR_WORDS[lang];
   const sos = NUMBERS[lang].sos;
+  const wide = typeof window !== "undefined" && window.matchMedia("(min-width: 840px)").matches;
+  // a page inside a family (the Zakat calculator, the marriage dates...) lights its family's door
+  const family = familyOf(pathname)?.tabs[0]?.href;
+  const exact = NAV_GROUPS.some((g) => g.places.some((k) => isHere(pathname, PLACES_NAV[k].href)));
+  const on = (href: string) => isHere(pathname, href) || (!exact && href === family);
   return (
     <div className={n.sheet} role="dialog" aria-modal="true" aria-label={t.menu} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <div className={n.sheetHead}>
@@ -82,6 +88,7 @@ function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; 
           {t.close}
         </button>
       </div>
+      <FindBox lang={lang} onGo={onClose} />
       <p className={n.groupName}>{t.emergency}</p>
       <div className={n.sos}>
         {EMERGENCY.map((e) => (
@@ -91,34 +98,40 @@ function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; 
           </a>
         ))}
       </div>
-      {NAV_GROUPS.map((g) => (
-        <div key={g.id}>
-          <p className={n.groupName}>
-            {g.name[lang]}
-            {lang === "en" && <span> · {g.line}</span>}
-          </p>
-          <div className={n.tiles}>
-            {g.places.map((k) => {
-              const x: Place = PLACES_NAV[k];
-              return (
-                <a
-                  key={k}
-                  href={x.href}
-                  className={`${n.tile} ${isHere(pathname, x.href) ? n.tileOn : ""} ${k === "request" ? n.tileHelp : ""} ${k === "give" ? n.tileGive : ""}`}
-                  aria-current={pathname === x.href ? "page" : undefined}
-                  onClick={onClose}
-                >
-                  <b>
-                    <PlaceIcon name={k as IconName} size={18} />
-                    {x.name[lang]}
-                  </b>
-                  {lang === "en" && x.line && <span>{x.line}</span>}
-                </a>
-              );
-            })}
-          </div>
-        </div>
-      ))}
+      {NAV_GROUPS.map((g, i) => {
+        // the group of the page being read stays open, and the first; on a wide screen all are open
+        const open = wide || i === 0 || g.places.some((k) => on(PLACES_NAV[k].href));
+        return (
+          <details key={g.id} className={n.group} open={open}>
+            <summary className={n.groupName}>
+              <span className={n.groupText}>
+                {g.name[lang]}
+                {lang === "en" && <span> · {g.line}</span>}
+              </span>
+            </summary>
+            <div className={n.tiles}>
+              {g.places.map((k) => {
+                const x: Place = PLACES_NAV[k];
+                return (
+                  <a
+                    key={k}
+                    href={x.href}
+                    className={`${n.tile} ${on(x.href) ? n.tileOn : ""} ${k === "request" ? n.tileHelp : ""} ${k === "give" ? n.tileGive : ""}`}
+                    aria-current={pathname === x.href ? "page" : undefined}
+                    title={lang === "en" ? x.line : undefined}
+                    onClick={onClose}
+                  >
+                    <b>
+                      <PlaceIcon name={k as IconName} size={18} />
+                      {x.name[lang]}
+                    </b>
+                  </a>
+                );
+              })}
+            </div>
+          </details>
+        );
+      })}
       <div className={n.sheetFoot}>
         <a href="/" onClick={onClose}>
           {t.home}
@@ -179,9 +192,12 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
             </a>
           ))}
         </nav>
+        <a className={n.callTop} href="/numbers" aria-label={PLACES_NAV.numbers.name[lang]} aria-current={pathname === "/numbers" ? "page" : undefined}>
+          <Icon name="numbers" size={22} />
+        </a>
         <NoticeBell items={notices} lang={lang} />
         <button type="button" className={n.menuButton} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-          {open ? t.close : t.menu}
+          {t.menu}
         </button>
         <a className={n.help} href="/request" aria-current={pathname === "/request" ? "page" : undefined}>
           <Icon name="hand" size={22} />
@@ -208,6 +224,10 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
               <Icon name="home" />
               <span>{t.home}</span>
             </a>
+            <a href="/namaz" className={here("/namaz") ? n.bottomOn : ""} aria-current={pathname === "/namaz" ? "page" : undefined}>
+              <PlaceIcon name="namaz" size={24} />
+              <span>{t.namaz}</span>
+            </a>
             <a href="/board" className={here("/board") ? n.bottomOn : ""}>
               <Icon name="board" />
               <span>{t.board}</span>
@@ -215,10 +235,6 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
             <a href="/request" className={`${n.bottomHelp} ${here("/request") ? n.bottomOn : ""}`}>
               <Icon name="hand" size={26} />
               <span>{t.help}</span>
-            </a>
-            <a href="/numbers" className={here("/numbers") ? n.bottomOn : ""}>
-              <Icon name="numbers" />
-              <span>{t.numbers}</span>
             </a>
             <button type="button" className={open ? n.bottomOn : ""} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
               <Icon name="menu" />

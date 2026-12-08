@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { rateMoves } from "@/lib/erp/rate-moves";
+import { Move } from "@/components/site/move";
 import { SeeAlso } from "@/components/site/see-also";
 import { PLACES_NAV } from "@/lib/nav";
 import { after } from "next/server";
@@ -9,7 +11,7 @@ import { MARKET_ITEMS, bandText } from "@/lib/market";
 import { MARKET } from "@/lib/i18n/market";
 import { FUELS, RATE_GROUPS, rupees } from "@/lib/rates";
 import { holidayDate } from "@/lib/holidays";
-import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
+import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { RATES, SILVER } from "@/lib/i18n/rates";
 import { PageTools } from "@/components/site/page-tools";
@@ -31,6 +33,25 @@ export const maxDuration = 300;
 const day = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? holidayDate(iso) : iso);
 
 /** Rates: today's dirham, riyal and gold first; the calculator; then every rate. */
+/** the jump buttons under today's rates, and "Show all" on the long lists */
+const JUMP: Record<Lang, { money: string; gold: string; fuel: string; market: string; all: (n: number) => string }> = {
+  en: { money: "Money", gold: "Gold and silver", fuel: "Fuel", market: "Vegetables, fish, meat", all: (n) => `Show all ${n}` },
+  hn: { money: "Paisa", gold: "Sona chaandi", fuel: "Petrol", market: "Sabzi, machhli, gosht", all: (n) => `Sab ${n} dikhaiye` },
+  hi: { money: "पैसा", gold: "सोना चाँदी", fuel: "पेट्रोल", market: "सब्ज़ी, मछली, गोश्त", all: (n) => `सभी ${n} दिखाइए` },
+  mr: { money: "पैसे", gold: "सोने चांदी", fuel: "इंधन", market: "भाजी, मासे, मटण", all: (n) => `सर्व ${n} दाखवा` },
+  ur: { money: "پیسہ", gold: "سونا چاندی", fuel: "پیٹرول", market: "سبزی، مچھلی، گوشت", all: (n) => `سب ${n} دکھائیے` },
+};
+
+/** beside a price: "wholesale" when that is what was found; under a vegetable, the market price */
+const WHOLESALE: Record<Lang, string> = { en: "wholesale", hn: "wholesale", hi: "थोक", mr: "घाऊक", ur: "تھوک" };
+const MARKET_PRICE: Record<Lang, (n: number) => string> = {
+  en: (n) => `market ₹${n}`,
+  hn: (n) => `mandi ₹${n}`,
+  hi: (n) => `मंडी ₹${n}`,
+  mr: (n) => `बाजार ₹${n}`,
+  ur: (n) => `منڈی ₹${n}`,
+};
+
 export default async function RatesPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = RATES[lang];
@@ -43,6 +64,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   // missing or old fuel prices, or market rates a week old: fetch them after the page has gone out
   after(() => Promise.all([ensureRatesFresh(), ensureMarketFresh()]));
   const rate = (code: string) => m?.inr[code] ?? null;
+  const moves = await rateMoves({ aed: rate("AED"), sar: rate("SAR"), usd: rate("USD"), gold24: m?.gold24 ?? null });
   const currencies = RATE_GROUPS.flatMap((g) => g.currencies.map((x) => ({ code: x.code, name: x.name })));
   return (
     <>
@@ -62,13 +84,25 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
             {m ? (
               <ul className={r.big}>
                 <li>
-                  {t.aed} <b>{rate("AED") ? rupees(rate("AED")!, true) : "—"}</b>
+                  {t.aed}{" "}
+                  <b>
+                    {rate("AED") ? rupees(rate("AED")!, true) : "—"}
+                    <Move v={moves.aed} className={r.move} />
+                  </b>
                 </li>
                 <li>
-                  {t.sar} <b>{rate("SAR") ? rupees(rate("SAR")!, true) : "—"}</b>
+                  {t.sar}{" "}
+                  <b>
+                    {rate("SAR") ? rupees(rate("SAR")!, true) : "—"}
+                    <Move v={moves.sar} className={r.move} />
+                  </b>
                 </li>
                 <li>
-                  {t.gold10} <b>{m.gold24 ? rupees(m.gold24 * 10) : "—"}</b>
+                  {t.gold10}{" "}
+                  <b>
+                    {m.gold24 ? rupees(m.gold24 * 10) : "—"}
+                    <Move v={moves.gold10} className={r.move} />
+                  </b>
                 </li>
                 <li>
                   {sv.plate} <b>{m.silverKg ? rupees(m.silverKg) : "—"}</b>
@@ -78,6 +112,13 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
               <p className={r.note}>{t.noRates}</p>
             )}
           </div>
+          {/* one tap to each part of this long page */}
+          <nav className={r.jumps} aria-label={t.eyebrow}>
+            <a href="#money">{JUMP[lang].money}</a>
+            <a href="#gold">{JUMP[lang].gold}</a>
+            {fuel && <a href="#fuel">{JUMP[lang].fuel}</a>}
+            <a href="#market">{JUMP[lang].market}</a>
+          </nav>
           </div>
           {m && (
             <div id="calculator" className={r.calcCol}>
@@ -95,8 +136,8 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
             {RATE_GROUPS.map((g) => (
               <div key={g.name} className={r.group}>
                 <h3 className={r.groupName}>{g.name}</h3>
-                <ul className={r.rows}>
-                  {g.currencies.map((c) => {
+                {(() => {
+                  const row = (c: (typeof g.currencies)[number]) => {
                     const v = rate(c.code);
                     const per = c.per ?? 1;
                     return (
@@ -109,8 +150,19 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                         <span className={r.price}>{v ? rupees(v * per) : "—"}</span>
                       </li>
                     );
-                  })}
-                </ul>
+                  };
+                  return (
+                    <>
+                      <ul className={r.rows}>{g.currencies.slice(0, 4).map(row)}</ul>
+                      {g.currencies.length > 4 && (
+                        <details className={r.more}>
+                          <summary>{JUMP[lang].all(g.currencies.length)}</summary>
+                          <ul className={r.rows}>{g.currencies.slice(4).map(row)}</ul>
+                        </details>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             ))}
           </div>
@@ -229,90 +281,106 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
-      <section id="fuel" className={pewe.section}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{fuel?.mumbai ? t.fuelBoth : t.fuel(fuel?.place ?? "Maharashtra")}</h2>
-          {fuel ? (
-            <>
-              {/* Guhagar side and Mumbai, side by side; Mumbai once a check has found it */}
-              <div className={r.fuelTable} style={{ marginTop: 22 }}>
-                {fuel.mumbai && (
-                  <div className={r.fuelHead}>
-                    <span />
-                    <span>{t.nearUs}</span>
-                    <span>{t.mumbai}</span>
-                  </div>
-                )}
-                {FUELS.filter((f) => fuel.prices[f.key] != null || fuel.mumbai?.[f.key] != null).map((f) => (
-                  <div key={f.key} className={fuel.mumbai ? r.fuelRow : r.fuelRowOne}>
-                    <span>
-                      {f.name}
-                      <small>a {f.unit}</small>
-                    </span>
-                    <b>{fuel.prices[f.key] != null ? rupees(fuel.prices[f.key]!, true) : "—"}</b>
-                    {fuel.mumbai && <b>{fuel.mumbai[f.key] != null ? rupees(fuel.mumbai[f.key]!, true) : "—"}</b>}
-                  </div>
-                ))}
-              </div>
-              <p className={r.note}>{t.fuelSeen(day(fuel.checked_on))}</p>
-            </>
-          ) : (
-            <p className={r.note}>{t.fuelWait}</p>
-          )}
-        </div>
-      </section>
-
-      <section id="market" className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{mt.title}</h2>
-          <p className={r.note}>{mt.line}</p>
-          {mk ? (
-            <>
-              {(["veg", "fish", "meat"] as const).map((g) => {
-                const items = MARKET_ITEMS.filter((x) => x.group === g && (mk.rows[x.id]?.konkan || mk.rows[x.id]?.mumbai));
-                if (!items.length) return null;
-                return (
-                  <div key={g} className={`${r.fuelTable} ${r.market}`} style={{ marginTop: 22 }}>
+      {/* side by side on a wide or opened-out screen; one after the other on a phone */}
+      <div className={p.sectionPair}>
+        {/* fuel only once there is a price; no empty box (Fable review 2) */}
+        {fuel && (
+        <section id="fuel" className={pewe.section}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{fuel?.mumbai ? t.fuelBoth : t.fuel(fuel?.place ?? "Maharashtra")}</h2>
+            {fuel ? (
+              <>
+                {/* Guhagar side and Mumbai, side by side; Mumbai once a check has found it */}
+                <div className={r.fuelTable} style={{ marginTop: 22 }}>
+                  {fuel.mumbai && (
                     <div className={r.fuelHead}>
-                      <span>{mt.groups[g]}</span>
+                      <span />
                       <span>{t.nearUs}</span>
                       <span>{t.mumbai}</span>
                     </div>
-                    {items.map((x) => (
-                      <div key={x.id} className={r.fuelRow}>
-                        <span>
-                          {mt.names[x.id]}
-                          <small>{x.unit === "dozen" ? mt.dozen : mt.kg}</small>
-                        </span>
-                        <b>{mk.rows[x.id]?.konkan ? bandText(mk.rows[x.id]!.konkan!) : "—"}</b>
-                        <b>{mk.rows[x.id]?.mumbai ? bandText(mk.rows[x.id]!.mumbai!) : "—"}</b>
+                  )}
+                  {FUELS.filter((f) => fuel.prices[f.key] != null || fuel.mumbai?.[f.key] != null).map((f) => (
+                    <div key={f.key} className={fuel.mumbai ? r.fuelRow : r.fuelRowOne}>
+                      <span>
+                        {f.name}
+                        <small>a {f.unit}</small>
+                      </span>
+                      <b>{fuel.prices[f.key] != null ? rupees(fuel.prices[f.key]!, true) : "—"}</b>
+                      {fuel.mumbai && <b>{fuel.mumbai[f.key] != null ? rupees(fuel.mumbai[f.key]!, true) : "—"}</b>}
+                    </div>
+                  ))}
+                </div>
+                <p className={r.note}>{t.fuelSeen(day(fuel.checked_on))}</p>
+              </>
+            ) : (
+              <p className={r.note}>{t.fuelWait}</p>
+            )}
+          </div>
+        </section>
+        )}
+
+        <section id="market" className={`${pewe.section} ${pewe.sectionAlt}`}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{mt.title}</h2>
+            <p className={r.note}>{mt.line}</p>
+            {mk ? (
+              <>
+                {(["veg", "fish", "meat"] as const).map((g) => {
+                  const items = MARKET_ITEMS.filter((x) => x.group === g && (mk.rows[x.id]?.konkan || mk.rows[x.id]?.mumbai));
+                  if (!items.length) return null;
+                  return (
+                    <div key={g} className={`${r.fuelTable} ${r.market}`} style={{ marginTop: 22 }}>
+                      <div className={r.fuelHead}>
+                        <span>{mt.groups[g]}</span>
+                        <span>{t.nearUs}</span>
+                        <span>{t.mumbai}</span>
                       </div>
-                    ))}
-                  </div>
-                );
-              })}
-              {veg && (
-                <p className={r.note}>
-                  {mt.vegSeen(day(veg.date))}{" "}
-                  <a href={VEG_SOURCE} target="_blank" rel="noopener noreferrer">
-                    vegetablemarketprice.com
-                  </a>
-                </p>
-              )}
-              {saved && <p className={r.note}>{mt.seen(day(saved.checked_on))}</p>}
-            </>
-          ) : (
-            <p className={r.note}>{mt.wait}</p>
-          )}
-          <SeeAlso
-            lang={lang}
-            items={[
-              { href: lang === "en" ? "/property" : `/property?lang=${lang}`, label: PLACES_NAV.property.name[lang], icon: "property" },
-              { href: lang === "en" ? "/zakat" : `/zakat?lang=${lang}`, label: PLACES_NAV.zakat.name[lang], icon: "zakat" },
-            ]}
-          />
-        </div>
-      </section>
+                      {items.map((x) => (
+                        <div key={x.id} className={r.fuelRow}>
+                          <span>
+                            {mt.names[x.id]}
+                            <small>{x.unit === "dozen" ? mt.dozen : mt.kg}</small>
+                          </span>
+                          {(["konkan", "mumbai"] as const).map((place) => {
+                            const band = mk.rows[x.id]?.[place];
+                            const kind = saved?.kinds?.[x.id]?.[place];
+                            const avg = veg?.market?.[x.id]?.[place];
+                            return (
+                              <b key={place}>
+                                {band ? bandText(band) : "—"}
+                                {band && kind === "wholesale" && <small className={r.kind}>{WHOLESALE[lang]}</small>}
+                                {band && x.group === "veg" && avg ? <small className={r.kind}>{MARKET_PRICE[lang](avg)}</small> : null}
+                              </b>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })}
+                {veg && (
+                  <p className={r.note}>
+                    {mt.vegSeen(day(veg.date))}{" "}
+                    <a href={VEG_SOURCE} target="_blank" rel="noopener noreferrer">
+                      vegetablemarketprice.com
+                    </a>
+                  </p>
+                )}
+                {saved && <p className={r.note}>{mt.seen(day(saved.checked_on))}</p>}
+              </>
+            ) : (
+              <p className={r.note}>{mt.wait}</p>
+            )}
+            <SeeAlso
+              lang={lang}
+              items={[
+                { href: lang === "en" ? "/property" : `/property?lang=${lang}`, label: PLACES_NAV.property.name[lang], icon: "property" },
+                { href: lang === "en" ? "/zakat" : `/zakat?lang=${lang}`, label: PLACES_NAV.zakat.name[lang], icon: "zakat" },
+              ]}
+            />
+          </div>
+        </section>
+      </div>
     </>
   );
 }

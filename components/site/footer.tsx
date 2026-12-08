@@ -11,12 +11,12 @@ import { NUMBERS } from "@/lib/i18n/numbers";
 import pewe from "@/components/pewe/pewe.module.css";
 import f from "./footer.module.css";
 
-const WORDS: Record<Lang, { office: string; reg: string; follow: string; facebook: string; whatsapp: string; phone: string }> = {
-  en: { office: "PSWS office", reg: "Public Trust Reg.", follow: "Follow us", facebook: "PSWS on Facebook", whatsapp: "PSWS WhatsApp group", phone: "On this phone" },
-  hn: { office: "PSWS office", reg: "Public Trust Reg.", follow: "Humein follow kariye", facebook: "Facebook par PSWS", whatsapp: "PSWS WhatsApp group", phone: "Is phone par" },
-  hi: { office: "PSWS दफ़्तर", reg: "पब्लिक ट्रस्ट रजि.", follow: "हमें फ़ॉलो कीजिए", facebook: "फ़ेसबुक पर PSWS", whatsapp: "PSWS व्हाट्सएप ग्रुप", phone: "इस फ़ोन पर" },
-  mr: { office: "PSWS कार्यालय", reg: "सार्वजनिक न्यास नों.", follow: "आम्हाला फॉलो करा", facebook: "फेसबुकवर PSWS", whatsapp: "PSWS व्हॉट्सॲप ग्रुप", phone: "या फोनवर" },
-  ur: { office: "PSWS دفتر", reg: "پبلک ٹرسٹ رجسٹریشن", follow: "ہمیں فالو کیجیے", facebook: "فیس بک پر PSWS", whatsapp: "PSWS واٹس ایپ گروپ", phone: "اس فون پر" },
+const WORDS: Record<Lang, { office: string; reg: string; follow: string; facebook: string; whatsapp: string; phone: string; committee: string; minutes: string }> = {
+  en: { office: "PSWS office", reg: "Public Trust Reg.", follow: "Follow us", facebook: "PSWS on Facebook", whatsapp: "PSWS WhatsApp group", phone: "On this phone", committee: "The committee", minutes: "Minutes" },
+  hn: { office: "PSWS office", reg: "Public Trust Reg.", follow: "Humein follow kariye", facebook: "Facebook par PSWS", whatsapp: "PSWS WhatsApp group", phone: "Is phone par", committee: "Committee", minutes: "Meeting ki baatein" },
+  hi: { office: "PSWS दफ़्तर", reg: "पब्लिक ट्रस्ट रजि.", follow: "हमें फ़ॉलो कीजिए", facebook: "फ़ेसबुक पर PSWS", whatsapp: "PSWS व्हाट्सएप ग्रुप", phone: "इस फ़ोन पर", committee: "कमेटी", minutes: "बैठक का विवरण" },
+  mr: { office: "PSWS कार्यालय", reg: "सार्वजनिक न्यास नों.", follow: "आम्हाला फॉलो करा", facebook: "फेसबुकवर PSWS", whatsapp: "PSWS व्हॉट्सॲप ग्रुप", phone: "या फोनवर", committee: "समिती", minutes: "बैठकीचे इतिवृत्त" },
+  ur: { office: "PSWS دفتر", reg: "پبلک ٹرسٹ رجسٹریشن", follow: "ہمیں فالو کیجیے", facebook: "فیس بک پر PSWS", whatsapp: "PSWS واٹس ایپ گروپ", phone: "اس فون پر", committee: "کمیٹی", minutes: "اجلاس کی روداد" },
 };
 
 /** Every page's footer: the emergency numbers to call, the office, and the same three groups as the menu. */
@@ -47,7 +47,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
             ))}
           </div>
           <p className={f.head}>{w.office}</p>
-          <p className={pewe.footerSmall}>
+          <p className={`${pewe.footerSmall} ${f.officeLine}`}>
             <ContactLines contacts={officeContacts()} />
             <br />
             {SOCIETY.address.line1}, {SOCIETY.address.line2}, {SOCIETY.address.line3}, {SOCIETY.address.state}, PIN {SOCIETY.address.pin}
@@ -97,8 +97,8 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
           <div>
             <p className={pewe.footerHead}>{t.signIn}</p>
             <a href="/">{t.home}</a>
-            <a href="/about#committee">The committee</a>
-            <a href="/minutes">Minutes</a>
+            <a href="/about#committee">{w.committee}</a>
+            <a href="/minutes">{w.minutes}</a>
             <a href="/erp/login">{t.signIn}</a>
           </div>
         </nav>

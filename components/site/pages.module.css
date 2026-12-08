@@ -1546,3 +1546,56 @@
     animation: none;
   }
 }
+
+/* "more" links: a full finger's height to tap (Fable review 2) */
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 18px;
+  font-size: 13.5px;
+  border-bottom: 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+
+/* every page's title starts at the same height: the words at the top of the
+   head, not pushed down to meet a taller plate beside them (Fable review 2) */
+.headGrid {
+  align-items: start;
+}
+
+/* a gap between a table's columns, so two amounts never run together */
+.table td + td,
+.table th + th {
+  padding-inline-start: 18px;
+}
+
+.table th {
+  font-size: 12.5px;
+}
+
+/* two short sections side by side on a wide or opened-out screen (from 1000px),
+   so neither leaves half the screen empty; one after the other on a phone */
+@media (min-width: 1000px) {
+  .sectionPair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sectionPair > section {
+    min-width: 0;
+    border-top: 0;
+  }
+
+  .sectionPair > section + section {
+    border-inline-start: 1px solid var(--rule);
+  }
+}
+
+@media (min-width: 1000px) {
+  .sectionPair > section:only-child {
+    grid-column: 1 / -1;
+  }
+}

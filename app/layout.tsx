@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono, Tiro_Devanagari_Marathi } from "next/font/google";
 import { SOCIETY } from "@/lib/site";
 import { GreetingPicker } from "@/components/site/greeting";
+import { DualScreen } from "@/components/site/dual-screen";
+import { TEXT_SIZE_BOOT } from "@/lib/text-size";
+import { HTML_LANG, RTL } from "@/lib/lang";
+import { pageLang } from "@/lib/lang-server";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -87,15 +91,23 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // the whole page is told its language and direction, so Urdu reads right to left from the bar down
+  const lang = await pageLang();
   return (
     <html
-      lang="en"
+      lang={HTML_LANG[lang]}
+      dir={RTL[lang] ? "rtl" : "ltr"}
       className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} ${tiroMarathi.variable}`}
     >
+      <head>
+        {/* the reader's text size, before the page is drawn */}
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_BOOT }} />
+      </head>
       <body>
         {children}
         <GreetingPicker />
+        <DualScreen />
       </body>
     </html>
   );

@@ -160,17 +160,18 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 10px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
 }
 
 .plate .form label > span:first-child > span {
   font-family: var(--sans);
-  font-size: 13.5px;
+  font-size: 14px;
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink-3);
@@ -464,4 +465,14 @@
   background: var(--ink);
   border: 0;
   cursor: pointer;
+}
+
+/* a tall, wide screen (an opened foldable, a tablet held up): the words and the
+   hospital table stay in view beside the long form while it scrolls */
+@media (min-width: 1000px) and (min-height: 900px) {
+  .door .lead {
+    position: sticky;
+    top: 84px;
+    align-self: start;
+  }
 }

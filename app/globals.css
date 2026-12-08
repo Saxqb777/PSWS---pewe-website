@@ -212,3 +212,23 @@ fill='none' stroke='%23A67C3D' stroke-width='1.2'/>\
 :lang(hi):not(:lang(hi-Latn)) {
   letter-spacing: 0 !important;
 }
+
+/* ...and big enough to read: the labels that are small capitals in English
+   (eyebrows, tile and list labels, form labels) at 14px, Urdu at 15px */
+html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)))
+  :is([class*="eyebrow"], [class*="tileLabel"], [class*="answerLabel"], [class*="groupName"], [class*="plateTitle"], [class*="officerPost"], [class*="dayName"], [class*="footerHead"], dl > div > dt, form label > span:first-child) {
+  font-size: 14px !important;
+  text-transform: none !important;
+}
+
+html:lang(ur)
+  :is([class*="eyebrow"], [class*="tileLabel"], [class*="answerLabel"], [class*="groupName"], [class*="plateTitle"], [class*="officerPost"], [class*="dayName"], [class*="footerHead"], dl > div > dt, form label > span:first-child) {
+  font-size: 15px !important;
+  line-height: 1.6;
+  text-transform: none !important;
+}
+
+/* the reader's text size ("A+" at the top of the pages): the page grows together */
+body {
+  zoom: var(--pewe-zoom, 1);
+}

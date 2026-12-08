@@ -1,5 +1,6 @@
 "use client";
 import type { Lang } from "@/lib/lang";
+import { GIVE_MORE } from "@/lib/i18n/give-more";
 import { GIVE } from "@/lib/i18n/society";
 
 import { useState } from "react";
@@ -110,7 +111,7 @@ export function GiveBox({
             <p className={p.bankAsk}>{t.account.ask}</p>
           )}
           <div style={{ marginTop: 16 }}>
-            <UpiButtons upi={upi} links={links ? links[fund] : null} btnClass={pewe.primary} quietClass={pewe.secondary} copyClass={p.copy} />
+            <UpiButtons upi={upi} links={links ? links[fund] : null} btnClass={pewe.primary} quietClass={pewe.secondary} copyClass={p.copy} words={GIVE_MORE[lang].upi} />
           </div>
         </div>
       </li>

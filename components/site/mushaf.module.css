@@ -1,0 +1,562 @@
+/*
+ * The Quran as a book: cream pages in a double gold frame, the juz at the
+ * head of each page, the surah's name in a gold box, each ayah's number in a
+ * small gold frame. Night turns the paper deep green and the ink to
+ * ivory. Only geometry and script; nothing living is drawn.
+ */
+
+.look {
+  --m-paper: #fbf5e4;
+  --m-paper-2: #f3e8cc;
+  --m-edge: #e9dcb8;
+  --m-ink: #1d1a14;
+  --m-soft: #6b5d45;
+  --m-gold: #9a7330;
+  --m-wash: rgba(201, 160, 99, 0.2);
+  --m-glow: rgba(201, 160, 99, 0.36);
+  --ar: 26px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.look[data-look="night"] {
+  --m-paper: #11231c;
+  --m-paper-2: #173027;
+  --m-edge: #0b1813;
+  --m-ink: #f1e8d0;
+  --m-soft: #c7b993;
+  --m-gold: #d2ad6d;
+  --m-wash: rgba(210, 173, 109, 0.18);
+  --m-glow: rgba(210, 173, 109, 0.32);
+}
+
+/* the controls above the book */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.modes {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+}
+
+.modes button,
+.tool {
+  min-height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  cursor: pointer;
+}
+
+.modes button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.tool {
+  border: 1.5px solid var(--ink);
+  min-width: 44px;
+}
+
+.tools {
+  display: inline-flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.arSize {
+  font-family: var(--font-quran), "Amiri Quran", serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Friday, and the place one left off */
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-inline-start: 3px solid #9a7330;
+}
+
+.card p {
+  margin: 0;
+  flex: 1 1 220px;
+  font-size: 15px;
+}
+
+.card b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.card button {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* listening, ayah by ayah */
+
+.listen {
+  position: sticky;
+  bottom: calc(64px + env(safe-area-inset-bottom) + 10px);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  color: var(--m-ink);
+  background: var(--m-paper-2);
+  border: 1.5px solid var(--m-gold);
+  box-shadow: 0 6px 20px rgba(24, 32, 29, 0.16);
+}
+
+.listen button {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: #7a5a22;
+  border: 0;
+  cursor: pointer;
+}
+
+.look[data-look="night"] .listen button {
+  color: #11231c;
+  background: var(--m-gold);
+}
+
+.listen .quiet {
+  color: var(--m-ink);
+  background: transparent;
+  border: 1.5px solid var(--m-gold);
+}
+
+.listen span {
+  font-size: 14px;
+}
+
+.listenNote {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--m-soft);
+}
+
+/* the book */
+
+.book {
+  min-width: 0;
+  scroll-margin-top: calc(var(--bar, 64px) + 12px);
+  touch-action: pan-y;
+}
+
+.pages {
+  display: grid;
+  min-width: 0;
+  filter: drop-shadow(0 8px 18px rgba(24, 32, 29, 0.16));
+}
+
+.book[data-spread] .pages {
+  grid-template-columns: 1fr 1fr;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: min(78dvh, 760px);
+  padding: 16px 16px 12px;
+  color: var(--m-ink);
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 55%, var(--m-edge) 140%),
+    var(--m-paper);
+}
+
+/* the double frame of a printed page */
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.sheet::before {
+  inset: 7px;
+  border: 3px double var(--m-gold);
+}
+
+.sheet::after {
+  inset: 13px;
+  border: 1px solid var(--m-gold);
+  opacity: 0.45;
+}
+
+/* the spine, where two pages meet */
+.sheet[data-side="right"] {
+  box-shadow: inset 16px 0 18px -16px rgba(0, 0, 0, 0.3);
+}
+
+.sheet[data-side="left"] {
+  box-shadow: inset -16px 0 18px -16px rgba(0, 0, 0, 0.3);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 6px 4px;
+  padding: 4px 8px 6px;
+  font-family: var(--font-quran), "Amiri Quran", serif;
+  font-size: 15px;
+  color: var(--m-gold);
+  border-bottom: 1px solid color-mix(in srgb, var(--m-gold) 40%, transparent);
+}
+
+
+.text {
+  flex: 1;
+  padding: 2px 12px 4px;
+  font-family: var(--font-quran), "Amiri Quran", serif;
+  font-size: var(--ar);
+  line-height: 2.2;
+}
+
+.flow {
+  margin: 0;
+  text-align: justify;
+  text-align-last: center;
+  word-spacing: 0.04em;
+}
+
+.ayah {
+  padding: 0 0.08em;
+  border-radius: 0.3em;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.ayah:hover {
+  background: color-mix(in srgb, var(--m-wash) 55%, transparent);
+}
+
+.ayah:focus-visible {
+  outline: 2px solid var(--m-gold);
+  outline-offset: 2px;
+}
+
+.chosen {
+  background: var(--m-wash);
+}
+
+.now {
+  background: var(--m-glow);
+}
+
+/* the end of an ayah: its number inside an eight-pointed star */
+.end {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8em;
+  height: 1.8em;
+  margin-inline: 0.22em;
+  font-size: 0.56em;
+  line-height: 1;
+  vertical-align: 0.28em;
+  color: var(--m-ink);
+}
+
+.end::before,
+.end::after {
+  content: "";
+  position: absolute;
+  inset: 0.2em;
+  border: 1.4px solid var(--m-gold);
+}
+
+.end::after {
+  transform: rotate(45deg);
+}
+
+.endNow::before,
+.endNow::after {
+  background: var(--m-wash);
+}
+
+.sajda {
+  color: var(--m-gold);
+}
+
+.sajda {
+  margin-inline-start: 0.1em;
+}
+
+.foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.foot span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  font-family: var(--font-quran), "Amiri Quran", serif;
+  font-size: 17px;
+  color: var(--m-gold);
+  border: 1.5px solid var(--m-gold);
+  border-radius: 50%;
+}
+
+/* where a surah opens */
+
+.opening {
+  margin: 4px 0 10px;
+  text-align: center;
+}
+
+.cartouche {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 14px;
+  background:
+    linear-gradient(90deg, transparent, var(--m-wash) 20%, var(--m-wash) 80%, transparent),
+    var(--m-paper-2);
+  border: 3px double var(--m-gold);
+  border-radius: 6px;
+}
+
+.cartouche h3 {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+
+.facts {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 4px 0 0;
+  font-size: 0.55em;
+  line-height: 1.8;
+  color: var(--m-gold);
+}
+
+.bismillah {
+  margin: 4px 0 0;
+  font-size: 1.12em;
+  line-height: 2;
+}
+
+/* a page with no text of this surah: the frame alone, and the way to the surah beside */
+
+.plain {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 22px;
+}
+
+.plainGo {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--m-ink);
+  background: transparent;
+  border: 1.5px solid var(--m-gold);
+  cursor: pointer;
+}
+
+/* turning the page */
+
+.turns {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.turns button {
+  flex: none;
+  white-space: nowrap;
+  min-height: 48px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.turns button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.where {
+  font-size: 14px;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.turnNext {
+  animation: leafNext 0.32s ease-out;
+}
+
+.turnPrev {
+  animation: leafPrev 0.32s ease-out;
+}
+
+@keyframes leafNext {
+  from {
+    opacity: 0.2;
+    transform: translateX(-26px);
+  }
+}
+
+@keyframes leafPrev {
+  from {
+    opacity: 0.2;
+    transform: translateX(26px);
+  }
+}
+
+
+/* with the meaning: ayah by ayah, the Arabic and then the translation */
+
+.meaningList {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--m-ink);
+  background: var(--m-paper);
+  border: 1.5px solid var(--m-gold);
+}
+
+.meaningList > li {
+  padding: 14px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--m-gold) 30%, transparent);
+  transition: background-color 0.5s ease;
+  cursor: pointer;
+}
+
+.meaningList > li:last-child {
+  border-bottom: 0;
+}
+
+.meaningList > li.now {
+  background: var(--m-wash);
+}
+
+.meaningOpen {
+  padding: 16px;
+  text-align: center;
+  font-family: var(--font-quran), "Amiri Quran", serif;
+  font-size: var(--ar);
+  cursor: default !important;
+}
+
+.meaningAr {
+  margin: 0;
+  font-family: var(--font-quran), "Amiri Quran", serif;
+  font-size: var(--ar);
+  line-height: 2.1;
+  text-align: right;
+}
+
+.meaningTr {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--m-soft);
+}
+
+.meaningTr[dir="rtl"] {
+  font-size: 18px;
+  line-height: 1.9;
+}
+
+/* from 840px the bottom bar is gone */
+@media (min-width: 840px) {
+  .listen {
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .sheet {
+    padding: 14px 10px 10px;
+    min-height: 0;
+  }
+  .text {
+    padding: 2px 8px 4px;
+  }
+  .tools {
+    margin-inline-start: 0;
+  }
+  .turns button {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turnNext,
+  .turnPrev {
+    animation: none;
+  }
+}

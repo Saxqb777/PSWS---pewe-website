@@ -149,64 +149,67 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         </section>
       )}
 
-      <section id="pages" className={pewe.section}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{t.pages}</h2>
-          <p className={pewe.text}>{t.pagesLine}</p>
-          {pages.length ? (
-            <ul className={s.pages}>
-              {pages.map((x) => {
-                const wadi = x.wadi ? wadiName(x.wadi, lang) : null;
-                const newest = pageNewest.get(x.id);
-                return (
-                  <li key={x.id} className={s.pageItem}>
-                    <a className={s.page} href={x.url} target="_blank" rel="noopener noreferrer">
-                      <span className={`${s.badge} ${s[x.platform]}`}>
-                        <PlatformIcon platform={x.platform} size={20} />
-                      </span>
-                      <span className={s.pageText}>
-                        <b dir="auto">{x.title}</b>
-                        <small>
-                          {PLATFORMS[x.platform].name}
-                          {wadi ? ` · ${wadi}` : ""}
-                        </small>
-                      </span>
-                      <span className={s.open}>{t.open} ↗</span>
-                    </a>
-                    {newest && (
-                      <a className={s.newest} href={`https://www.youtube.com/watch?v=${newest.id}`} target="_blank" rel="noopener noreferrer" dir="auto">
-                        <b>{t.newest}:</b> {newest.title} <small>· {ago(newest.published)}</small>
+      {/* side by side on a wide or opened-out screen; one after the other on a phone */}
+      <div className={p.sectionPair}>
+        <section id="pages" className={pewe.section}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{t.pages}</h2>
+            <p className={pewe.text}>{t.pagesLine}</p>
+            {pages.length ? (
+              <ul className={s.pages}>
+                {pages.map((x) => {
+                  const wadi = x.wadi ? wadiName(x.wadi, lang) : null;
+                  const newest = pageNewest.get(x.id);
+                  return (
+                    <li key={x.id} className={s.pageItem}>
+                      <a className={s.page} href={x.url} target="_blank" rel="noopener noreferrer">
+                        <span className={`${s.badge} ${s[x.platform]}`}>
+                          <PlatformIcon platform={x.platform} size={20} />
+                        </span>
+                        <span className={s.pageText}>
+                          <b dir="auto">{x.title}</b>
+                          <small>
+                            {PLATFORMS[x.platform].name}
+                            {wadi ? ` · ${wadi}` : ""}
+                          </small>
+                        </span>
+                        <span className={s.open}>{t.open} ↗</span>
                       </a>
-                    )}
-                    {x.platform === "facebook" && (
-                      <div className={s.fbBox}>
-                        <TapFrame
-                          src={`https://www.facebook.com/plugins/page.php?${new URLSearchParams({ href: x.url, tabs: "timeline", width: "500", height: "600", small_header: "true", adapt_container_width: "true" })}`}
-                          title={x.title}
-                          label={t.latestPosts}
-                          line="Facebook"
-                        />
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className={s.none}>
-              {t.pagesNone} <a href="#add">{t.add} ↓</a>
-            </p>
-          )}
-        </div>
-      </section>
+                      {newest && (
+                        <a className={s.newest} href={`https://www.youtube.com/watch?v=${newest.id}`} target="_blank" rel="noopener noreferrer" dir="auto">
+                          <b>{t.newest}:</b> {newest.title} <small>· {ago(newest.published)}</small>
+                        </a>
+                      )}
+                      {x.platform === "facebook" && (
+                        <div className={s.fbBox}>
+                          <TapFrame
+                            src={`https://www.facebook.com/plugins/page.php?${new URLSearchParams({ href: x.url, tabs: "timeline", width: "500", height: "600", small_header: "true", adapt_container_width: "true" })}`}
+                            title={x.title}
+                            label={t.latestPosts}
+                            line="Facebook"
+                          />
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className={s.none}>
+                {t.pagesNone} <a href="#add">{t.add} ↓</a>
+              </p>
+            )}
+          </div>
+        </section>
 
-      <section id="add" className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div {...say}>
-          <h2 className={pewe.sectionTitle}>{t.add}</h2>
-          <p className={pewe.text}>{t.addLine}</p>
-          <SocialForm lang={lang} />
-        </div>
-      </section>
+        <section id="add" className={`${pewe.section} ${pewe.sectionAlt}`}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{t.add}</h2>
+            <p className={pewe.text}>{t.addLine}</p>
+            <SocialForm lang={lang} />
+          </div>
+        </section>
+      </div>
     </>
   );
 }

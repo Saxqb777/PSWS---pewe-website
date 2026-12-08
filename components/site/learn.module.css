@@ -180,7 +180,7 @@
   margin-top: 18px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 840px) {
   .games {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
