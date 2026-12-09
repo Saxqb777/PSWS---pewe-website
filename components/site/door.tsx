@@ -20,6 +20,7 @@ export async function Door({
   lang,
   dir,
   navLang,
+  tools,
 }: {
   /** the page's language and writing direction, when not the site's English */
   lang?: string;
@@ -32,6 +33,8 @@ export async function Door({
   plate: React.ReactNode;
   /** the bars' language: the page's own, else the reader's last choice */
   navLang?: Lang;
+  /** the language switch, A+ and the ? guide, as on every other page */
+  tools?: React.ReactNode;
 }) {
   const bars = navLang ?? (await pageLang());
   return (
@@ -39,6 +42,7 @@ export async function Door({
       <SiteBar lang={bars} notices={await siteHighlights()} />
       <main>
         <section className={`${pewe.section} ${pg.head} ${d.head}`}>
+          {tools}
           <div className={`${pg.headGrid} ${d.grid}`} lang={lang} dir={dir}>
             <div className={d.titleBlock}>
               <p className={pewe.eyebrow}>{eyebrow}</p>

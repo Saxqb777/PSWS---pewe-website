@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { HOLIDAYS, RBI_HOLIDAYS_URL, holidayDate, nextHolidays, todayInPewe } from "@/lib/holidays";
 import { ramadan } from "@/lib/namaz";
 import { UsefulLinks } from "@/components/site/useful-links";
+import { MonthGrid } from "@/components/site/month-grid";
 import { PANCHANG_PDFS, panchangMonth } from "@/lib/panchang";
 import type { Lang } from "@/lib/lang";
 
@@ -42,7 +43,6 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       : null;
   // a week ahead is "soon"
   const soon = new Date(new Date(`${today}T00:00:00Z`).getTime() + 7 * 86400000).toISOString().slice(0, 10);
-  const months = [...new Set(HOLIDAYS.map((h) => h.date.slice(0, 7)))];
   // the panchang: this month and the next, in Marathi for Marathi and Hindi readers
   const pw = PANCHANG_WORDS[lang];
   const marathi = lang === "mr" || lang === "hi";
@@ -94,37 +94,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <div>
           <h2 className={pewe.sectionTitle}>{tx.h2.holidays}</h2>
           <p className={c.note}>
-            Grey rows are the 2nd and 4th Saturdays, when only banks are shut. &ldquo;Moon&rdquo; means the day depends on
+            Red days are holidays and Sundays; grey days are the 2nd and 4th Saturdays, when only banks are shut. Today is the red square. &ldquo;Moon&rdquo; means the day depends on
             the moon being sighted. Check the{" "}
             <a href={RBI_HOLIDAYS_URL} target="_blank" rel="noopener noreferrer">
               official RBI list ↗
             </a>{" "}
             before planning a bank visit.
           </p>
-          <div className={c.months}>
-            {months.map((m) => (
-              <div key={m} className={c.month}>
-                <h3 className={c.monthName}>
-                  {new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" })}
-                </h3>
-                <ul className={c.rows}>
-                  {HOLIDAYS.filter((h) => h.date.startsWith(m)).map((h) => (
-                    <li
-                      key={h.date}
-                      className={`${c.row} ${h.saturday ? c.sat : ""} ${h.date < today ? c.past : ""} ${h.date >= today && h.date <= soon ? c.soon : ""}`}
-                    >
-                      <span className={c.day}>{holidayDate(h.date).replace(/ \d{4}$/, "")}</span>
-                      <span>
-                        {h.saturday ? `Banks shut (${h.name})` : h.name}
-                        {h.moon && <span className={c.tag}>Moon</span>}
-                        {h.tentative && <span className={c.tag}>Tentative</span>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <MonthGrid holidays={HOLIDAYS} today={today} lang={lang} />
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { closedToday } from "@/lib/erp/enquiry";
-import { LANGS, LANG_NAMES, RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
+import { RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
+import { PageTools } from "@/components/site/page-tools";
 import { Door } from "@/components/site/door";
 import { RequestForm } from "@/components/site/request-form";
 import { ZakatSlab } from "@/components/site/zakat-slab";
@@ -14,6 +15,55 @@ export const metadata: Metadata = {
   title: "Ask for help · Pewe Social Welfare Society",
   description: "Anyone in Pewe can ask the Society for help: medical, education, a monthly stipend, livelihood, an emergency. The office rings back.",
   robots: { index: false, follow: false },
+};
+
+/** The ? guide on this page, in the five languages. */
+const GUIDE: Record<Lang, { title: string; steps: string[] }> = {
+  en: {
+    title: "How to ask for help",
+    steps: [
+      "Pick your language at the top.",
+      "Choose what the help is for, and write a few lines about what happened and what is needed.",
+      "Give your name and a phone number the office can ring. Add a photo of a bill or letter if you have one.",
+      "Tap Send to the office. The office rings you back; the Zakat committee decides.",
+    ],
+  },
+  hn: {
+    title: "Madad kaise maangein",
+    steps: [
+      "Upar apni bhasha chuniye.",
+      "Madad kis cheez ke liye hai chuniye, aur do-chaar line likhiye: kya hua aur kya chahiye.",
+      "Apna naam aur phone number dijiye jis par office phone kar sake. Bill ya chitthi ho to uski photo lagaiye.",
+      "Office ko bhejiye dabaiye. Office aapko phone karega; faisla Zakat committee karegi.",
+    ],
+  },
+  hi: {
+    title: "मदद कैसे माँगें",
+    steps: [
+      "ऊपर अपनी भाषा चुनिए।",
+      "मदद किस चीज़ के लिए है चुनिए, और दो-चार पंक्तियाँ लिखिए: क्या हुआ और क्या चाहिए।",
+      "अपना नाम और फ़ोन नंबर दीजिए जिस पर दफ़्तर फ़ोन कर सके। बिल या चिट्ठी हो तो उसकी फ़ोटो लगाइए।",
+      "दफ़्तर को भेजिए दबाइए। दफ़्तर आपको फ़ोन करेगा; फ़ैसला ज़कात कमेटी करेगी।",
+    ],
+  },
+  mr: {
+    title: "मदत कशी मागावी",
+    steps: [
+      "वर आपली भाषा निवडा.",
+      "मदत कशासाठी आहे ते निवडा, आणि काय झाले व काय हवे आहे ते दोन-चार ओळींत लिहा.",
+      "आपले नाव आणि ज्या नंबरवर कार्यालय फोन करू शकेल तो फोन नंबर द्या. बिल किंवा पत्र असल्यास त्याचा फोटो जोडा.",
+      "कार्यालयाला पाठवा दाबा. कार्यालय तुम्हाला फोन करेल; निर्णय ज़कात समिती घेईल.",
+    ],
+  },
+  ur: {
+    title: "مدد کیسے مانگیں",
+    steps: [
+      "اوپر اپنی زبان چنیے۔",
+      "مدد کس چیز کے لیے ہے چنیے، اور دو چار سطریں لکھیے: کیا ہوا اور کیا چاہیے۔",
+      "اپنا نام اور فون نمبر دیجیے جس پر دفتر فون کر سکے۔ بل یا خط ہو تو اس کی تصویر لگائیے۔",
+      "دفتر کو بھیجیے دبائیے۔ دفتر آپ کو فون کرے گا؛ فیصلہ زکات کمیٹی کرے گی۔",
+    ],
+  },
 };
 
 /** The language tag the browser is told, so it picks its fonts and spelling right. */
@@ -31,18 +81,11 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
   const t = TEXT[lang];
   const contacts = officeContacts();
   const hello = `${GREETING}\n\nI want to ask PSWS for help.`;
-  const langs = (
-    <nav className={d.langs} aria-label="Language">
-      {LANGS.map((l) => (
-        <a key={l} href={`/request?lang=${l}`} lang={HTML_LANG[l]} aria-current={l === lang ? "page" : undefined}>
-          {LANG_NAMES[l]}
-        </a>
-      ))}
-    </nav>
-  );
+  const g = GUIDE[lang];
   return (
     <Door
       navLang={lang}
+      tools={<PageTools lang={lang} guide={g} />}
       lang={HTML_LANG[lang]}
       dir={RTL[lang] ? "rtl" : undefined}
       eyebrow={t.eyebrow}
@@ -54,7 +97,6 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
       plate={
         sent ? (
           <div>
-            {langs}
             <p className={d.banner}>
               <b>{t.received}</b> {t.receivedLine}
             </p>
@@ -68,7 +110,6 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
           </div>
         ) : full ? (
           <div>
-            {langs}
             <p className={d.banner}>
               <b>{t.limitTitle}</b> {t.limitLine}
             </p>
@@ -81,7 +122,6 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
           </div>
         ) : (
           <>
-            {langs}
             <p className={d.approval}>{t.approval}</p>
             <RequestForm lang={lang} />
           </>

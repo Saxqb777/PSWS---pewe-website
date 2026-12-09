@@ -89,6 +89,8 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
             </a>
             {FILTERS.map((f) => {
               const n = posts.filter((x) => f.kinds.includes(x.kind)).length;
+              // a kind with nothing up stays off the row, unless someone came to it by a link
+              if (n === 0 && filter?.id !== f.id) return null;
               return (
                 <a key={f.id} href={keep(f.id)} aria-current={filter?.id === f.id ? "page" : undefined}>
                   {f.label(lang)} <span>{n}</span>

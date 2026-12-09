@@ -132,6 +132,14 @@
   line-height: 1.5;
 }
 
+.body a,
+.field a {
+  color: var(--green, #1f5b3a);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .dua {
   display: block;
   margin: 0;

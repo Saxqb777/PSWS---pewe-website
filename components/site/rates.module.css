@@ -406,3 +406,9 @@
   font-weight: 500;
   color: var(--ink-3);
 }
+
+/* the supermarket list: the two price columns line up from row to row */
+.store .fuelHead,
+.store .fuelRow {
+  grid-template-columns: minmax(0, 1fr) 84px 70px;
+}

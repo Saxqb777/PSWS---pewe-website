@@ -6,6 +6,7 @@ import { DIRECTORY_IN } from "@/lib/i18n/directory";
 import type { DirectoryKind } from "@/lib/board";
 import { ContactLines, GREETING, type Contact } from "@/components/site/contact-links";
 import { ContactButtons } from "@/components/site/contact-buttons";
+import { LinkedText } from "@/components/site/linked-text";
 import { NUMBERS } from "@/lib/i18n/numbers";
 import { LIVE_URL } from "@/lib/site";
 import type { Post } from "@/lib/erp/board";
@@ -71,8 +72,16 @@ export function PostCard({ p, office, lang = "en" }: { p: Post; office: Contact[
       <h3 className={b.cardTitle}>{p.title}</h3>
       {p.event_on && (p.kind === "marriage" || p.kind === "function" || p.kind === "tournament") && <Countdown iso={p.event_on} lang={lang} />}
       {p.kind === "death" && <DeathLine words={p.words} lang={lang} className={b.dua} />}
-      {field && <p className={b.field}>{field}</p>}
-      {p.body && <p className={b.body}>{p.body}</p>}
+      {field && (
+        <p className={b.field}>
+          <LinkedText text={field} />
+        </p>
+      )}
+      {p.body && (
+        <p className={b.body}>
+          <LinkedText text={p.body} />
+        </p>
+      )}
       {p.file &&
         (p.file.pdf ? (
           <a className={b.pdf} href={`/board/file/${p.file.id}`} target="_blank" rel="noopener noreferrer">

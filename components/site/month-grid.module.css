@@ -1,0 +1,211 @@
+/* the Holidays page: one month as a Kalnirnay leaf, square and flat */
+.leaf {
+  max-width: 560px;
+  margin: 22px 0 0;
+  background: #fff;
+  border: 1px solid #d9ddd6;
+  border-top: 5px solid #c0262d;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  border-bottom: 1px solid #d9ddd6;
+}
+
+.title {
+  margin: 0;
+  padding: 12px 6px;
+  font-family: var(--serif);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 600;
+  text-align: center;
+  color: #c0262d;
+}
+
+.arrow {
+  height: 52px;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--paper-2);
+}
+
+.arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.wd {
+  padding: 8px 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  border-bottom: 1px solid #d9ddd6;
+}
+
+.blank,
+.cell {
+  min-height: 52px;
+  border-bottom: 1px solid #eceee8;
+  border-inline-end: 1px solid #eceee8;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.cell b {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Sundays and holidays in red, as on the wall */
+.sun,
+.sun b,
+.hol b {
+  color: #c0262d;
+}
+
+.hol {
+  background: #fbeaea;
+}
+
+.cell i {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  background: #c0262d;
+}
+
+/* the bank Saturdays: grey, banks only */
+.sat {
+  background: #f1f2ee;
+}
+
+.sat i {
+  background: #8a8f87;
+}
+
+.today {
+  background: #c0262d;
+}
+
+.today b,
+.today.sun b,
+.today.hol b {
+  color: #fff;
+}
+
+.today i {
+  background: #fff;
+}
+
+.past b {
+  opacity: 0.45;
+}
+
+.list {
+  margin: 0;
+  padding: 4px 16px 10px;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 7.4em 1fr;
+  gap: 4px 12px;
+  padding: 10px 0;
+  font-size: 15.5px;
+  line-height: 1.4;
+  border-bottom: 1px solid #eceee8;
+}
+
+.list li:last-child {
+  border-bottom: 0;
+}
+
+.lDay {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lHol .lDay {
+  color: #c0262d;
+}
+
+.lSat {
+  color: var(--ink-2);
+}
+
+.lToday {
+  background: #fbeaea;
+  box-shadow: -16px 0 0 #fbeaea, 16px 0 0 #fbeaea;
+}
+
+.list .past {
+  opacity: 0.5;
+}
+
+.now {
+  margin-inline-end: 8px;
+  padding: 1px 6px;
+  font-size: 12px;
+  color: #fff;
+  background: #c0262d;
+}
+
+.tag {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 1px 6px;
+  font-size: 11.5px;
+  color: #b5352b;
+  border: 1px solid #b5352b;
+}
+
+.none {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 420px) {
+  .cell,
+  .blank {
+    min-height: 46px;
+  }
+
+  .cell b {
+    font-size: 18px;
+  }
+
+  .list {
+    padding: 4px 12px 8px;
+  }
+}
