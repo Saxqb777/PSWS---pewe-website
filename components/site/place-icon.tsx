@@ -7,7 +7,7 @@ export type IconName =
   | "home" | "board" | "numbers" | "request" | "give" | "namaz" | "bus" | "rates" | "holidays" | "cricket" | "news"
   | "marriages" | "send" | "about" | "works" | "accounts" | "members" | "quran" | "music" | "learn" | "work" | "village"
   | "weather" | "papers" | "facebook" | "history" | "social"
-  | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card" | "chat" | "search";
+  | "business" | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card" | "chat" | "search";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
@@ -65,6 +65,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <rect x="3.5" y="5" width="17" height="15" />
       <path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2" />
+    </>
+  ),
+  // a shop front: Pewe business
+  business: (
+    <>
+      <path d="M3.5 9.5 5 4.5h14l1.5 5M3.5 9.5c0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5c0 1.4 1.1 2.5 2.5 2.5h2c1.4 0 2.5-1.1 2.5-2.5 0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5" />
+      <path d="M5 12v8h14v-8M10 20v-4.5h4V20" />
     </>
   ),
   cricket: (

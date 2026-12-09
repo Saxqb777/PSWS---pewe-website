@@ -28,6 +28,7 @@ export const PLACES_NAV = {
   bus: { id: "bus", href: "/bus", name: w("Bus and travel", "Bus aur safar", "बस और सफ़र", "बस आणि प्रवास", "بس اور سفر"), line: "ST bus, train, flight" },
   rates: { id: "rates", href: "/rates", name: w("Rates", "Aaj ka bhaav", "आज के भाव", "आजचे भाव", "آج کے بھاؤ"), line: "Dirham, sona, petrol" },
   holidays: { id: "holidays", href: "/calendar", name: w("Holidays", "Chhuttiyan", "छुट्टियाँ", "सुट्ट्या", "چھٹیاں"), line: "Chhuttiyan, Ramzan" },
+  business: { id: "business", href: "/business", name: w("Pewe business", "Pewe ke kaarobaar", "पेवे के कारोबार", "पेवेचे व्यवसाय", "پیوے کے کاروبار"), line: "Hamare logon ka kaarobaar" },
   cricket: { id: "cricket", href: "/cricket", name: w("Cricket", "Cricket", "क्रिकेट", "क्रिकेट", "کرکٹ"), line: "Aaj ke match" },
   news: { id: "news", href: "/news", name: w("News and social", "Khabar aur social", "ख़बरें और सोशल", "बातम्या आणि सोशल", "خبریں اور سوشل"), line: "Akhbaar, WhatsApp, videos" },
   marriages: { id: "marriages", href: "/board/marriages", name: w("Marriage dates", "Shaadi ki tareekhen", "शादी की तारीख़ें", "लग्नाच्या तारखा", "شادی کی تاریخیں"), line: "Shaadi ki tareekhen" },
@@ -58,7 +59,7 @@ export type PlaceKey = keyof typeof PLACES_NAV;
 /** The menu and the footer: the groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
   { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "rates", "gulf", "holidays"] },
-  { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "numbers", "news", "chat", "history"] },
+  { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "business", "numbers", "news", "chat", "history"] },
   { id: "leisure", name: w("Leisure and tools", "Shauq aur tools", "शौक़ और साधन", "विरंगुळा आणि साधने", "شوق اور اوزار"), line: "Cricket, gaane, seekhiye", places: ["cricket", "music", "learn", "walk", "property"] },
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "zakat", "works", "about", "card", "members", "village"] },
 ];
@@ -78,6 +79,7 @@ export const FAMILIES: { id: string; tabs: { href: string; name: Words }[] }[] =
       { href: "/board", name: w("Notice board", "Notice board", "सूचना पट", "सूचना फलक", "نوٹس بورڈ") },
       { href: "/board/marriages", name: w("Marriage dates", "Shaadi ki tareekhen", "शादी की तारीख़ें", "लग्नाच्या तारखा", "شادی کی تاریخیں") },
       { href: "/board/send", name: w("Put up a post", "Post daaliye", "पोस्ट डालिए", "पोस्ट टाका", "پوسٹ ڈالیں") },
+      { href: "/business", name: w("Pewe business", "Pewe ke kaarobaar", "पेवे के कारोबार", "पेवेचे व्यवसाय", "پیوے کے کاروبار") },
     ],
   },
   {

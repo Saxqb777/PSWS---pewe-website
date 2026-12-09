@@ -21,7 +21,7 @@ export function QuickBand({ lang }: { lang: Lang }) {
   const items: Item[] = [
     { href: "/news", label: n("news"), icon: "news" },
     { href: "/cricket", label: n("cricket"), icon: "cricket" },
-    { href: "/board?f=services", label: BUSINESS[lang], icon: "shop" },
+    { href: "/business", label: BUSINESS[lang], icon: "business" },
     { href: "/rates", label: SHOPPING[lang], icon: "rates" },
     { href: "/numbers", label: n("numbers"), icon: "numbers" },
     { href: "/zakat", label: n("zakat"), icon: "zakat" },

@@ -75,6 +75,33 @@ export function RadioPlayer({ lang, t }: { lang: Lang; t: MusicText["radio"] }) 
 
   useEffect(() => stop, [stop]);
 
+  // Papa's note: on some phones the radio stopped when the screen went dark by
+  // itself. While a station plays, the screen is kept on (the phone's own Wake
+  // Lock); it is let go the moment the radio pauses or stops, and taken again
+  // when the page comes back to the front.
+  useEffect(() => {
+    if (state !== "playing" || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let gone = false;
+    const take = () => {
+      if (gone || document.visibilityState !== "visible") return;
+      navigator.wakeLock
+        .request("screen")
+        .then((l) => {
+          if (gone) l.release().catch(() => {});
+          else lock = l;
+        })
+        .catch(() => {});
+    };
+    take();
+    document.addEventListener("visibilitychange", take);
+    return () => {
+      gone = true;
+      document.removeEventListener("visibilitychange", take);
+      lock?.release().catch(() => {});
+    };
+  }, [state]);
+
   /** Tune in to the station, from the live edge. */
   const tune = useCallback(
     async (s: Station) => {
