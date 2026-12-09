@@ -157,6 +157,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         sky: t2.sky[f.weather.now.sky],
         humidity: f.weather.now.humidity,
         wind: f.weather.now.wind,
+        air: f.weather.now.air,
         today: f.weather.days[0] ? `${t2.today} ${f.weather.days[0].max}° / ${f.weather.days[0].min}° · ${t2.rain} ${f.weather.days[0].rain}%` : undefined,
         days: f.weather.days.slice(1, 3).map((d) => ({ label: weekday(d.date), icon: d.sky, hi: d.max, lo: d.min })),
       }

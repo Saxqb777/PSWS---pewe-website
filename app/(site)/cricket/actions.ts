@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { ipHash } from "@/lib/erp/enquiry";
 import { clean } from "@/lib/erp/labels";
-import { indianMobile } from "@/lib/board";
+import { anyMobile } from "@/lib/board";
 import { isLang, type Lang } from "@/lib/lang";
 import { PICK } from "@/lib/i18n/cricket-pick";
 import { pickMatches, pickedTooMuch, savePick } from "@/lib/erp/cricket-pick";
@@ -27,7 +27,7 @@ export async function sendPicks(_: FormState, data: FormData): Promise<FormState
   if (!chosen.length) errors[`pick:${open[0].key}`] = t.eTeam;
   const name = clean(data.get("name"), 40);
   if (!name || name.length < 2) errors.name = t.eName;
-  const phone = indianMobile(data.get("phone"));
+  const phone = anyMobile(data.get("phone"));
   if (!phone) errors.phone = t.eMobile;
   if (Object.keys(errors).length) return { errors };
   const ip = ipHash((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null);

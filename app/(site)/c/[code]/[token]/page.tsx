@@ -60,10 +60,12 @@ export default async function MyCollectPage({
         <CollectTop c={c} t={t} />
         {open && (
           <>
-            <HowToPay c={c} t={t} />
-            <div className={`${s.formBox} ${d.plate}`}>
+            <HowToPay c={c} t={t} lang={lang} />
+            <div className={s.formBox}>
+              <div className={d.plate} style={{ padding: 0 }}>
               <h2 className={s.h2}>{t.payNow}</h2>
               <PayNowForm action={payAction.bind(null, code, token)} lang={lang} amount={e.amount_paise} />
+              </div>
             </div>
           </>
         )}

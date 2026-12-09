@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ErpForm, Field, Submit, AmountInput } from "@/components/erp/form";
 import { FileInput } from "@/components/erp/file-input";
+import { UpiButtons } from "@/components/erp/upi-buttons";
 import { COLLECT, type CollectLang, type CollectText } from "@/lib/i18n/collect";
 import type { FormState } from "@/lib/erp/form-state";
 import s from "./collect.module.css";
@@ -97,6 +98,12 @@ export function PayNowForm({ action, lang, amount }: { action: Action; lang: Col
       <Submit busy={t.sending}>{t.sendNow}</Submit>
     </ErpForm>
   );
+}
+
+/** One tap to a UPI app, in the page's language. */
+export function CollectUpi({ lang, upi, links, btnClass, quietClass }: { lang: CollectLang; upi: string | null; links: { gpay: string; phonepe: string; any: string } | null; btnClass: string; quietClass: string }) {
+  const t = COLLECT[lang];
+  return <UpiButtons upi={upi} links={links} btnClass={btnClass} quietClass={quietClass} words={{ open: t.upiOpen, pay: t.upiPay, hint: t.upiHint }} />;
 }
 
 /** A line of the bank details, one tap to copy. */

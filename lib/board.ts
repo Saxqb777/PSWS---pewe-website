@@ -205,6 +205,22 @@ export function indianMobile(raw: unknown): string | null {
   return /^[6-9]\d{9}$/.test(d) ? `91${d}` : null;
 }
 
+/**
+ * Any mobile, for things that only need to tell people apart (a cricket
+ * guess): an Indian mobile as before, or another country's with its code
+ * (+971 50 123 4567, 00971..., 971...). Kept as digits with the country
+ * code, never shown on the site.
+ */
+export function anyMobile(raw: unknown): string | null {
+  const indian = indianMobile(raw);
+  if (indian) return indian;
+  const typed = String(raw ?? "").trim();
+  let d = typed.replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  else if (!typed.startsWith("+") && d.length < 11) return null;
+  return /^[1-9]\d{7,14}$/.test(d) ? d : null;
+}
+
 /** An Indian number for the directory: a mobile, or a landline with its STD code ("02359 123456"). */
 export function indianNumber(raw: unknown): string | null {
   const mobile = indianMobile(raw);

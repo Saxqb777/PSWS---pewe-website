@@ -72,7 +72,7 @@ export default async function CricketGuessesPage() {
                     <tr key={i}>
                       <td>{p.name}</td>
                       <td>
-                        <a href={`tel:+${p.phone}`}>{showIndian(p.phone)}</a>
+                        <a href={`tel:+${p.phone}`}>{showIndian(p.phone) || `+${p.phone}`}</a>
                       </td>
                       <td>{p.team}</td>
                       <td>{m.winner && p.team.toLowerCase() === m.winner.toLowerCase() ? "✓ right" : ""}</td>

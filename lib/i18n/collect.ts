@@ -24,6 +24,9 @@ export interface CollectText {
   how: string;
   howText: string;
   upi: string;
+  upiOpen: (app: string) => string;
+  upiPay: (app: string) => string;
+  upiHint: string;
   bank: string;
   copy: string;
   copied: string;
@@ -80,6 +83,9 @@ export const COLLECT: Record<CollectLang, CollectText> = {
     how: "How to pay",
     howText: "Pay to the PSWS bank account or by UPI. Then fill the form below.",
     upi: "Pay by UPI",
+    upiOpen: (a) => `Open ${a}`,
+    upiPay: (a) => `Pay with ${a}`,
+    upiHint: "Opens the app on your phone. Pay to the PSWS account shown below, then fill the form.",
     bank: "Bank account",
     copy: "Copy",
     copied: "Copied",
@@ -152,6 +158,9 @@ export const COLLECT: Record<CollectLang, CollectText> = {
     how: "Kaise dein",
     howText: "PSWS ke bank account mein ya UPI se bhejiye. Phir neeche form bhariye.",
     upi: "UPI se dein",
+    upiOpen: (a) => `${a} kholiye`,
+    upiPay: (a) => `${a} se dijiye`,
+    upiHint: "Phone mein app khulega. Neeche diye PSWS account mein bhejiye, phir form bhariye.",
     bank: "Bank account",
     copy: "Copy",
     copied: "Copy ho gaya",
@@ -224,6 +233,9 @@ export const COLLECT: Record<CollectLang, CollectText> = {
     how: "کیسے دیں",
     howText: "PSWS کے بینک اکاؤنٹ میں یا UPI سے بھیجیں۔ پھر نیچے فارم بھریں۔",
     upi: "UPI سے دیں",
+    upiOpen: (a) => `${a} کھولیں`,
+    upiPay: (a) => `${a} سے دیں`,
+    upiHint: "فون میں ایپ کھلے گی۔ نیچے دیے PSWS اکاؤنٹ میں بھیجیں، پھر فارم بھریں۔",
     bank: "بینک اکاؤنٹ",
     copy: "کاپی",
     copied: "کاپی ہو گیا",

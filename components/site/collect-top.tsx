@@ -3,8 +3,7 @@ import { counted, type Collect } from "@/lib/erp/collect";
 import { inr } from "@/lib/erp/labels";
 import { COLLECT_LANGS, type CollectLang, type CollectText } from "@/lib/i18n/collect";
 import { upiLinks, upiId, bankDetails } from "@/lib/erp/bank";
-import { UpiButtons } from "@/components/erp/upi-buttons";
-import { CopyRow } from "./collect-form";
+import { CollectUpi, CopyRow } from "./collect-form";
 import s from "./collect.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -51,14 +50,15 @@ export function CollectTop({ c, t }: { c: Collect; t: CollectText }) {
 }
 
 /** Where to pay: the PSWS account, and one tap to a UPI app with the collection in the note. */
-export function HowToPay({ c, t }: { c: Collect; t: CollectText }) {
+export function HowToPay({ c, t, lang }: { c: Collect; t: CollectText; lang: CollectLang }) {
   const bank = bankDetails();
   const upi = upiId();
   return (
     <div className={s.how}>
       <h2>{t.how}</h2>
       <p>{t.howText}</p>
-      <UpiButtons
+      <CollectUpi
+        lang={lang}
         upi={upi}
         links={upi ? upiLinks(upi, `PSWS ${c.title}`.slice(0, 50), c.each_paise ? c.each_paise / 100 : undefined) : null}
         btnClass={s.btn}

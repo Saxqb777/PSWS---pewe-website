@@ -7,7 +7,7 @@ import { durationIn, type Lang } from "@/lib/lang";
 import { NAMAZ_WORDS } from "@/lib/i18n/namaz-words";
 import { PlaceIcon } from "./place-icon";
 import { SkyIcon } from "./sky-icon";
-import type { Sky } from "@/lib/erp/weather";
+import type { AirLevel, Sky } from "@/lib/erp/weather";
 import { Move } from "./move";
 import s from "./now-cards.module.css";
 
@@ -17,11 +17,22 @@ type Weather = {
   sky: string;
   humidity?: number;
   wind?: number;
+  /** the air, on India's AQI scale */
+  air?: { aqi: number; level: AirLevel };
   today?: string;
   days: { label: string; icon: Sky; hi: number; lo: number }[];
 } | null;
 
 type Money = { label: string; value: string | null; move?: number | null }[];
+
+/** The air on India's AQI scale, in each language: the line's name and each level's word. */
+const AIR: Record<Lang, { name: string; level: Record<AirLevel, string> }> = {
+  en: { name: "Air quality", level: { good: "Good", satisfactory: "Satisfactory", moderate: "Moderate", poor: "Poor", very_poor: "Very poor", severe: "Severe" } },
+  hn: { name: "Hawa ki quality", level: { good: "Achhi", satisfactory: "Theek", moderate: "Madhyam", poor: "Kharaab", very_poor: "Bahut kharaab", severe: "Gambhir" } },
+  hi: { name: "हवा की गुणवत्ता", level: { good: "अच्छी", satisfactory: "संतोषजनक", moderate: "मध्यम", poor: "ख़राब", very_poor: "बहुत ख़राब", severe: "गंभीर" } },
+  mr: { name: "हवेची गुणवत्ता", level: { good: "चांगली", satisfactory: "समाधानकारक", moderate: "मध्यम", poor: "खराब", very_poor: "अतिशय खराब", severe: "गंभीर" } },
+  ur: { name: "ہوا کا معیار", level: { good: "اچھی", satisfactory: "تسلی بخش", moderate: "درمیانی", poor: "خراب", very_poor: "بہت خراب", severe: "شدید" } },
+};
 
 const W: Record<Lang, { bus: string; timetable: string; to: (p: string) => string; tomorrow: string; weather: string; humidity: string; wind: string; money: string; zakat: string; all: string }> = {
   en: { bus: "Next ST bus", timetable: "by the timetable", to: (p) => `to ${p}`, tomorrow: "tomorrow", weather: "Weather in Pewe", humidity: "Humidity", wind: "Wind", money: "Gulf money and gold", zakat: "Give Zakat", all: "All rates" },
@@ -113,6 +124,11 @@ export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: 
                   {w.wind} <b dir="ltr">{weather.wind} km/h</b>
                 </span>
               )}
+            </span>
+          )}
+          {weather.air && (
+            <span className={s.air} data-air={weather.air.level}>
+              {AIR[lang].name} <b dir="ltr">AQI {weather.air.aqi}</b> <i>{AIR[lang].level[weather.air.level]}</i>
             </span>
           )}
           {weather.days.length > 0 && (

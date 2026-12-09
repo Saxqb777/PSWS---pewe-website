@@ -28,7 +28,7 @@ export function CricketPickForm({ lang, matches }: { lang: Lang; matches: { key:
           <input name="name" autoComplete="name" maxLength={40} />
         </Field>
         <Field label={t.mobile} hint={t.mobileHint} name="phone">
-          <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" />
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" />
         </Field>
         <input
           type="text"

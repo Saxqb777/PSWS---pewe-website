@@ -48,9 +48,11 @@ export default async function CollectPage({ params, searchParams }: { params: Pr
         )}
         {c.status === "open" ? (
           <>
-            <HowToPay c={c} t={t} />
-            <div className={`${s.formBox} ${d.plate}`}>
+            <HowToPay c={c} t={t} lang={lang} />
+            <div className={s.formBox}>
+              <div className={d.plate} style={{ padding: 0 }}>
               <CollectForm action={giveAction.bind(null, code)} lang={lang} each={c.each_paise} />
+              </div>
             </div>
           </>
         ) : (
