@@ -4,10 +4,12 @@ import "server-only";
  * Live cricket scores on our own Cricket page, from CricketData.org (CricAPI):
  * the matches being played right now, with each innings' runs, wickets and
  * overs. Needs a key in CRICKETDATA_API_KEY (free: 100 calls a day). The
- * answer is kept for CRICKET_REFRESH_SECONDS (15 minutes unless set), so
- * however many people open the page, the free allowance is never used up;
- * a paid plan can set it lower. Without a key, or if the feed fails, there
- * is simply no live box.
+ * feed gives 25 matches a call, and the international ones can sit below the
+ * leagues, so a second page is read too. The first page is kept for
+ * CRICKET_REFRESH_SECONDS (20 minutes unless set), the second for an hour:
+ * 72 + 24 = 96 calls a day at most, inside the free allowance however many
+ * people open the page. Without a key, or if the feed fails, there is simply
+ * no live box.
  */
 
 export interface LiveInnings {
@@ -77,23 +79,35 @@ function sides(raw: Record<string, unknown>[], teams: string[]): LiveInnings[] {
 
 export const liveCricketOn = () => !!process.env.CRICKETDATA_API_KEY;
 
-const refreshSeconds = () => Math.max(60, Number(process.env.CRICKET_REFRESH_SECONDS) || 900);
+const refreshSeconds = () => Math.max(60, Number(process.env.CRICKET_REFRESH_SECONDS) || 1200);
 
 /** The feed's matches as it sends them, kept for the refresh time: one call however many ask. */
-async function feed(): Promise<unknown[] | null> {
+/** One page of the feed (25 matches), and how many there are in all. */
+async function feedPage(offset: number, revalidate: number): Promise<{ data: unknown[]; total: number } | null> {
   const key = process.env.CRICKETDATA_API_KEY;
   if (!key) return null;
   const base = process.env.CRICKETDATA_URL || "https://api.cricapi.com/v1/currentMatches";
   try {
-    const res = await fetch(`${base}?apikey=${encodeURIComponent(key)}&offset=0`, { next: { revalidate: refreshSeconds() } });
+    const res = await fetch(`${base}?apikey=${encodeURIComponent(key)}&offset=${offset}`, { next: { revalidate } });
     if (!res.ok) return null;
-    const j = (await res.json()) as { status?: string; data?: unknown[]; info?: { totalRows?: number; hitsToday?: number; hitsLimit?: number } };
-    // the feed gives 25 matches a call; say so in the logs when there were more, to see whether an international one was left out
-    if (Array.isArray(j.data) && (j.info?.totalRows ?? 0) > j.data.length) console.warn(`cricket feed: ${j.data.length} of ${j.info?.totalRows} matches read; calls today ${j.info?.hitsToday}/${j.info?.hitsLimit}`);
-    return j.status === "success" && Array.isArray(j.data) ? j.data : null;
+    const j = (await res.json()) as { status?: string; data?: unknown[]; info?: { totalRows?: number } };
+    if (j.status !== "success" || !Array.isArray(j.data)) return null;
+    return { data: j.data, total: Number(j.info?.totalRows) || j.data.length };
   } catch {
     return null;
   }
+}
+
+/** The feed's matches: the first page, and the second when there are more (kept an hour). */
+async function feed(): Promise<unknown[] | null> {
+  const first = await feedPage(0, refreshSeconds());
+  if (!first) return null;
+  if (first.total <= first.data.length) return first.data;
+  const second = await feedPage(first.data.length, Math.max(3600, refreshSeconds()));
+  if (!second) return first.data;
+  // the two pages are read at different times, so a match can be on both: once is enough
+  const ids = new Set(first.data.map((m) => String((m as { id?: unknown }).id ?? "")));
+  return [...first.data, ...second.data.filter((m) => !ids.has(String((m as { id?: unknown }).id ?? "")))];
 }
 
 export interface FeedMatch {
