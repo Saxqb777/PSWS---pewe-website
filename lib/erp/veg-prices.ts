@@ -35,9 +35,16 @@ export interface VegPrices {
   market?: Partial<Record<MarketId, Partial<Record<MarketPlace, number>>>>;
 }
 
+/** a page that did not answer is left alone for twenty minutes, so no visitor waits on it */
+const down = new Map<string, number>();
+
 async function onePlace(url: string): Promise<{ date: string; prices: Partial<Record<MarketId, Band>>; market: Partial<Record<MarketId, number>> } | null> {
+  if ((down.get(url) ?? 0) > Date.now()) return null;
   try {
-    const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; PeweSite/1.0)" }, next: { revalidate: 6 * 3600 }, signal: AbortSignal.timeout(8000) });
+    const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; PeweSite/1.0)" }, next: { revalidate: 6 * 3600 }, signal: AbortSignal.timeout(4000) }).catch((e) => {
+      down.set(url, Date.now() + 20 * 60_000);
+      throw e;
+    });
     if (!res.ok) return null;
     const html = await res.text();
     const text = html

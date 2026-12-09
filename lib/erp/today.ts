@@ -1,4 +1,5 @@
 import "server-only";
+import { inTime } from "@/lib/in-time";
 import { inquilabHeadlines, kokanHeadlines, toiHeadlines, type Headline } from "./papers";
 import { livePosts, type Post } from "./board";
 import { jamaatTimes } from "./jamaat";
@@ -68,7 +69,8 @@ export interface TodayFacts {
   jamaat?: Jamaat;
 }
 
-const soft = <T,>(p: Promise<T>, none: T) => p.catch(() => none);
+// each part of the front page gets 2.5 seconds; one that is slower is left out this time
+const soft = <T,>(p: Promise<T>, none: T) => inTime(p, 2500, none);
 
 export async function todayFacts(): Promise<TodayFacts> {
   const date = todayInPewe();

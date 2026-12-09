@@ -49,6 +49,8 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
   const tx = CRICKET[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const [day, tournaments, live] = await Promise.all([cricket(), latestPosts(["tournament"], 12), liveCricket()]);
+  // only real matches: two sides named "A v B"; a line where the morning check could not name the sides is left out
+  const todayList = (day?.today ?? []).filter((m) => /^\s*[^\s].{0,60}\s+(v|vs\.?)\s+[^\s].{0,60}$/i.test(m.teams) && !/not confirmed|unknown|tbc|tba|sources/i.test(m.teams));
   const lv = LIVE[lang];
   const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   const fresh = day && day.date === today;
@@ -273,9 +275,9 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
             <h2 className={pewe.sectionTitle} {...say}>
               {tx.h2.today}
             </h2>
-            {fresh && day.today.length ? (
+            {fresh && todayList.length ? (
               <ul className={r.rows} style={{ maxWidth: 760, marginTop: 22 }}>
-                {day.today.map((m, i) => (
+                {todayList.map((m, i) => (
                   <li key={i} className={r.row}>
                     <span>
                       <b>{m.teams}</b>

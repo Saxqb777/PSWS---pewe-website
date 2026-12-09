@@ -53,6 +53,8 @@ export interface DmartItem {
 export interface DmartPrices {
   checked_on: string;
   items: Partial<Record<MarketId, DmartItem>>;
+  /** each item's price at the read before, for the ▲ and ▼ beside today's */
+  prev?: Partial<Record<MarketId, number>>;
 }
 
 /** How much is in a pack, from DMart's name ("… : 910 g", "… : 4.55 kg", "… 1 L"), in kg or litres. */

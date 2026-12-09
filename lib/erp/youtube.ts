@@ -47,8 +47,23 @@ async function channelPage(url: string): Promise<string | null> {
   return null;
 }
 
+/**
+ * A channel page is over 2 MB, too big for the fetch cache, so the id read
+ * from it is kept here (a week; a miss an hour) and the page is not fetched
+ * on every visit.
+ */
+const ids = new Map<string, { id: string | null; until: number }>();
+
 /** The channel's UC… id, for its feed. */
 export async function channelId(url: string): Promise<string | null> {
+  const kept = ids.get(url);
+  if (kept && kept.until > Date.now()) return kept.id;
+  const id = await readChannelId(url);
+  ids.set(url, { id, until: Date.now() + (id ? 7 * 86400_000 : 3600_000) });
+  return id;
+}
+
+async function readChannelId(url: string): Promise<string | null> {
   const page = await channelPage(url);
   if (!page) return null;
   const direct = page.match(/\/channel\/(UC[\w-]{20,})/);

@@ -87,7 +87,9 @@ async function feed(): Promise<unknown[] | null> {
   try {
     const res = await fetch(`${base}?apikey=${encodeURIComponent(key)}&offset=0`, { next: { revalidate: refreshSeconds() } });
     if (!res.ok) return null;
-    const j = (await res.json()) as { status?: string; data?: unknown[] };
+    const j = (await res.json()) as { status?: string; data?: unknown[]; info?: { totalRows?: number; hitsToday?: number; hitsLimit?: number } };
+    // the feed gives 25 matches a call; say so in the logs when there were more, to see whether an international one was left out
+    if (Array.isArray(j.data) && (j.info?.totalRows ?? 0) > j.data.length) console.warn(`cricket feed: ${j.data.length} of ${j.info?.totalRows} matches read; calls today ${j.info?.hitsToday}/${j.info?.hitsLimit}`);
     return j.status === "success" && Array.isArray(j.data) ? j.data : null;
   } catch {
     return null;

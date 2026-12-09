@@ -9,6 +9,7 @@ import { ensureMarketFresh, marketRates } from "@/lib/erp/market";
 import { dmartPrices, ensureDmartFresh } from "@/lib/erp/dmart";
 import { DMART_ITEMS, packName } from "@/lib/dmart";
 import { VEG_SOURCE, vegPrices } from "@/lib/erp/veg-prices";
+import { inTime } from "@/lib/in-time";
 import { MARKET_ITEMS, bandText } from "@/lib/market";
 import { MARKET } from "@/lib/i18n/market";
 import { FUELS, RATE_GROUPS, rupees } from "@/lib/rates";
@@ -68,7 +69,8 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   const t = RATES[lang];
   const sv = SILVER[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const [m, fuel, saved, veg, dm] = await Promise.all([market(), fuelPrices(), marketRates(), vegPrices(), dmartPrices()]);
+  // an outside price page that is slow is left out this time, never waited on
+  const [m, fuel, saved, veg, dm] = await Promise.all([inTime(market(), 3000, null), inTime(fuelPrices(), 3000, null), inTime(marketRates(), 3000, null), inTime(vegPrices(), 3000, null), inTime(dmartPrices(), 3000, null)]);
   // vegetables from today's page, fish and meat from the weekly check, groceries from the daily one
   const mk = saved || veg ? { ...(saved ?? { checked_on: veg!.date, by: "ai" as const, sources: [] }), rows: { ...(saved?.rows ?? {}), ...(veg?.rows ?? {}) } } : null;
   const mt = MARKET[lang];
@@ -394,7 +396,19 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                             {mt.names[id]}
                             <small>{packName(x.product)}</small>
                           </span>
-                          <b>₹{x.price.toLocaleString("en-IN")}</b>
+                          <b>
+                            ₹{x.price.toLocaleString("en-IN")}
+                            {(() => {
+                              const before = dm.prev?.[id];
+                              if (!before || before === x.price) return null;
+                              const up = x.price > before;
+                              return (
+                                <small className={r.move} data-move={up ? "dearer" : "cheaper"}>
+                                  {up ? "▲" : "▼"} ₹{Math.abs(x.price - before).toLocaleString("en-IN")}
+                                </small>
+                              );
+                            })()}
+                          </b>
                           <b>{x.mrp ? <s style={{ fontWeight: 400, opacity: 0.7 }}>₹{x.mrp.toLocaleString("en-IN")}</s> : "—"}</b>
                         </div>
                       );

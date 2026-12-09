@@ -18,8 +18,8 @@ export async function dmartPrices(): Promise<DmartPrices | null> {
 const PRODUCT = /"name":"([^"]{3,120})","skuUniqueID":"\d+","articleNumber":"\d+","buyable":"(true|false)","availabilityType":"\w*","priceMRP":"([\d.]+)","priceSALE":"([\d.]+)"/g;
 
 async function readPage(url: string): Promise<{ name: string; mrp: number; price: number }[]> {
-  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) return [];
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  if (!res.ok) throw new Error(`status ${res.status}`);
   const html = (await res.text()).replace(/\\"/g, '"');
   const out: { name: string; mrp: number; price: number }[] = [];
   const seen = new Set<string>();
@@ -33,35 +33,48 @@ async function readPage(url: string): Promise<{ name: string; mrp: number; price
 }
 
 /**
- * Read DMart's own grocery pages, one after the other, and keep for each item
+ * Read DMart's own grocery pages, all together, and keep for each item
  * the pack most families buy, if its price for a kg or a litre is a sane one.
  */
 export async function checkDmart(): Promise<{ ok: true; prices: DmartPrices } | { ok: false; why: string }> {
   const items: Partial<Record<MarketId, DmartItem>> = {};
-  for (const pick of DMART_PICKS) {
-    try {
-      const products = await readPage(pick.page);
+  const why: string[] = [];
+  // the pages are read together, so the whole read takes a few seconds
+  const pages = await Promise.all(DMART_PICKS.map((pick) => readPage(pick.page).catch((e: unknown) => (why.push(`${pick.id}: ${e instanceof Error ? e.message : "failed"}`), null))));
+  DMART_PICKS.forEach((pick, i) => {
+    const products = pages[i];
+    if (!products) return;
+    if (!products.length) why.push(`${pick.id}: no products on the page`);
+    {
       const item = MARKET_ITEMS.find((x) => x.id === pick.id);
-      if (!item) continue;
+      if (!item) return;
       let got: { name: string; mrp: number; price: number } | undefined;
       for (const re of pick.want) {
         got = products.find((p) => re.test(p.name));
         if (got) break;
       }
-      if (!got) continue;
+      if (!got) return;
       const qty = packQty(got.name);
       const price = Math.round(got.price);
-      if (!qty || !(price > 0)) continue;
+      if (!qty || !(price > 0)) return;
       const per = price / qty;
-      if (per < item.range[0] * 0.7 || per > item.range[1] * 1.3) continue;
+      if (per < item.range[0] * 0.7 || per > item.range[1] * 1.3) return;
       const mrp = got.mrp >= price && got.mrp <= price * 3 ? Math.round(got.mrp) : null;
       items[pick.id] = { product: got.name.slice(0, 90), price, mrp, url: pick.page };
-    } catch {
-      // that page another time
     }
+  });
+  // the office can see in the logs why a read came back short
+  if (why.length) console.warn("supermarket prices:", why.slice(0, 8).join("; "));
+  if (!Object.keys(items).length) return { ok: false, why: "No supermarket price could be read this time." };
+  // the read before stays the yardstick for ▲ and ▼; a second read on the same day keeps the one before that
+  const was = await dmartPrices();
+  const today = todayIST();
+  let prev: DmartPrices["prev"] = was?.prev;
+  if (was && was.checked_on !== today) {
+    prev = {};
+    for (const [id, x] of Object.entries(was.items) as [MarketId, DmartItem][]) prev[id] = x.price;
   }
-  if (!Object.keys(items).length) return { ok: false, why: "No DMart price could be read this time." };
-  const prices: DmartPrices = { checked_on: todayIST(), items };
+  const prices: DmartPrices = { checked_on: today, items, ...(prev ? { prev } : {}) };
   await setSetting(KEY, JSON.stringify(prices), null);
   return { ok: true, prices };
 }
