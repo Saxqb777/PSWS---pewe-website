@@ -4,10 +4,10 @@ import "server-only";
  * Live cricket scores on our own Cricket page, from CricketData.org (CricAPI):
  * the matches being played right now, with each innings' runs, wickets and
  * overs. Needs a key in CRICKETDATA_API_KEY (free: 100 calls a day). The
- * feed gives 25 matches a call, and the international ones can sit below the
- * leagues, so a second page is read too. The first page is kept for
- * CRICKET_REFRESH_SECONDS (20 minutes unless set), the second for an hour:
- * 72 + 24 = 96 calls a day at most, inside the free allowance however many
+ * feed gives 25 matches a call, and on a busy day (68 on 9 Dec 2026) the
+ * international ones sit below the leagues, so up to three pages are read.
+ * Each page is kept for CRICKET_REFRESH_SECONDS (45 minutes unless set):
+ * 3 pages x 32 = 96 calls a day at most, inside the free 100 however many
  * people open the page. Without a key, or if the feed fails, there is simply
  * no live box.
  */
@@ -79,7 +79,9 @@ function sides(raw: Record<string, unknown>[], teams: string[]): LiveInnings[] {
 
 export const liveCricketOn = () => !!process.env.CRICKETDATA_API_KEY;
 
-const refreshSeconds = () => Math.max(60, Number(process.env.CRICKET_REFRESH_SECONDS) || 1200);
+const refreshSeconds = () => Math.max(60, Number(process.env.CRICKET_REFRESH_SECONDS) || 2700);
+/** the most pages read: 75 matches */
+const MOST_PAGES = 3;
 
 /** The feed's matches as it sends them, kept for the refresh time: one call however many ask. */
 /** One page of the feed (25 matches), and how many there are in all. */
@@ -98,16 +100,23 @@ async function feedPage(offset: number, revalidate: number): Promise<{ data: unk
   }
 }
 
-/** The feed's matches: the first page, and the second when there are more (kept an hour). */
+/** The feed's matches: the first page, and the next ones while there are more (three at most). */
 async function feed(): Promise<unknown[] | null> {
   const first = await feedPage(0, refreshSeconds());
   if (!first) return null;
-  if (first.total <= first.data.length) return first.data;
-  const second = await feedPage(first.data.length, Math.max(3600, refreshSeconds()));
-  if (!second) return first.data;
-  // the two pages are read at different times, so a match can be on both: once is enough
-  const ids = new Set(first.data.map((m) => String((m as { id?: unknown }).id ?? "")));
-  return [...first.data, ...second.data.filter((m) => !ids.has(String((m as { id?: unknown }).id ?? "")))];
+  const size = first.data.length || 25;
+  const pages = Math.min(MOST_PAGES, Math.ceil(first.total / size));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => feedPage(size * (i + 1), refreshSeconds())));
+  // pages are kept from slightly different times, so a match can be on two: once is enough
+  const ids = new Set<string>();
+  const out: unknown[] = [];
+  for (const m of [first, ...rest].flatMap((p) => p?.data ?? [])) {
+    const id = String((m as { id?: unknown }).id ?? "");
+    if (id && ids.has(id)) continue;
+    ids.add(id);
+    out.push(m);
+  }
+  return out;
 }
 
 export interface FeedMatch {
