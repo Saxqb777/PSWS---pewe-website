@@ -1,0 +1,114 @@
+/* the chat button: square, Papa's green with a brass edge, no shadow; above the phone's bottom bar */
+.fab {
+  position: fixed;
+  inset-inline-end: 16px;
+  bottom: calc(64px + 16px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 18px 10px 12px;
+  color: #fff;
+  text-decoration: none;
+  background: #1f5b3a;
+  border: 2px solid #dcbb74;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.fab:hover {
+  background: #123a2b;
+  transform: translateY(-2px);
+}
+
+.fab:focus-visible {
+  outline: 3px solid #dcbb74;
+  outline-offset: 3px;
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #123a2b;
+  background: #dcbb74;
+}
+
+/* a small green dot: the room is open */
+.live {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  width: 12px;
+  height: 12px;
+  background: #3fbf6f;
+  border: 2px solid #1f5b3a;
+  animation: livePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.words {
+  display: grid;
+  line-height: 1.15;
+}
+
+.words b {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.words small {
+  font-size: 12.5px;
+  color: #f3e6c4;
+}
+
+/* small phones: the icon and the name only */
+@media (max-width: 360px) {
+  .words small {
+    display: none;
+  }
+}
+
+/* wide screens: no bottom bar, so lower */
+@media (min-width: 840px) {
+  .fab {
+    bottom: 24px;
+    inset-inline-end: 24px;
+    min-height: 70px;
+    padding: 12px 22px 12px 14px;
+  }
+
+  .words b {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live {
+    animation: none;
+  }
+
+  .fab,
+  .fab:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media print {
+  .fab {
+    display: none;
+  }
+}

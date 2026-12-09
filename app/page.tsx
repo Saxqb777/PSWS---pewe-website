@@ -33,6 +33,7 @@ import { Holding } from "@/components/pewe/holding";
 import { PLACE_BY_ID } from "@/components/pewe/places";
 import { SiteBar, BottomSpace } from "@/components/site/bar";
 import { SiteFooter } from "@/components/site/footer";
+import { ChatFab } from "@/components/site/chat-fab";
 import { PageTools } from "@/components/site/page-tools";
 import { PlaceRedirect } from "@/components/site/place-redirect";
 import { IdleVillage } from "@/components/site/idle-village";
@@ -278,6 +279,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </section>
       </main>
       <SiteFooter lang={lang} />
+      <ChatFab lang={lang} />
       <BottomSpace />
       <IdleVillage lang={lang} />
       <OfflineReady />
