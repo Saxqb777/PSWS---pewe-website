@@ -80,7 +80,8 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
 }
 
 /** The most a paper may be: a photo is shrunk on the phone, a PDF comes as it is. */
-export const MOST_PAPER = 10 * 1024 * 1024;
+/** A file with a form: the website carries about 4 MB in all, so 3 MB a file. */
+export const MOST_PAPER = 3 * 1024 * 1024;
 
 /** Up to three papers with a request, a photo or a PDF each: checked and kept against it. The first problem stops the lot. */
 export async function keepPapers(data: FormData, enquiryId: number, uploadedBy: number | null): Promise<string | null> {

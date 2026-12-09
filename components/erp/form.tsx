@@ -13,6 +13,9 @@ import styles from "./erp.module.css";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
+/** What the website takes with one form, all files together. */
+const MOST_FORM = 3.8 * 1024 * 1024;
+
 const FormCtx = createContext<{ pending: boolean; errors: Record<string, string> }>({ pending: false, errors: {} });
 
 export function ErpForm({
@@ -22,6 +25,7 @@ export function ErpForm({
   className,
   resetOnDone = false,
   checkText = "Please check the boxes marked in red. (Laal wale box dekhiye.)",
+  failText = "It did not go. If you added a big file, add a photo of it instead and send again. (Nahin gaya, photo lagaakar phir bhejiye.)",
 }: {
   action: Action;
   children: React.ReactNode;
@@ -32,8 +36,22 @@ export function ErpForm({
   resetOnDone?: boolean;
   /** the line at the top when boxes are marked, in the page's language */
   checkText?: string;
+  /** when the send does not go (the files too big, or the line dropped), in the page's language */
+  failText?: string;
 }) {
-  const [state, dispatch, pending] = useActionState(action, null);
+  const [state, dispatch, pending] = useActionState(async (prev: FormState, data: FormData): Promise<FormState> => {
+    // the website carries about 4 MB with a form; more than that never reaches the office
+    let size = 0;
+    for (const [, v] of data) if (typeof v !== "string") size += v.size;
+    if (size > MOST_FORM) return { error: failText };
+    try {
+      return await action(prev, data);
+    } catch (err) {
+      // a move to the next page is not a failure
+      if (err && typeof err === "object" && "digest" in err && String(err.digest).startsWith("NEXT_")) throw err;
+      return { error: failText };
+    }
+  }, null);
   const [seen, setSeen] = useState<FormState>(null);
   const [round, setRound] = useState(0);
   if (state !== seen) {

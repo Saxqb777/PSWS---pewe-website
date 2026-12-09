@@ -44,7 +44,7 @@ export async function addPostInOffice(_: FormState, data: FormData): Promise<For
   const { f, errors } = readPost(data, true);
   const pic = KIND_BOXES[f.kind].file ? data.get("file") : null;
   const hasPic = !!pic && typeof pic !== "string" && pic.size > 0;
-  if (hasPic && (pic as File).size > MOST_PAPER) errors.file = "This file is too big (10 MB at most).";
+  if (hasPic && (pic as File).size > MOST_PAPER) errors.file = "This file is too big (3 MB at most). Add a photo of it instead.";
   else if (hasPic) {
     const checked = await pictureBytes(pic, { papers: true });
     if (checked && "error" in checked) errors.file = checked.error;

@@ -71,12 +71,18 @@ export function FileInput({
               setProblem(words.bad);
               return clear();
             }
-            if (file.size > 10 * 1024 * 1024) {
+            // a photo is made small first; a PDF goes as it is
+            if (file.size > (isPdf ? MOST_SENT : 40 * 1024 * 1024)) {
               setProblem(words.big);
               return clear();
             }
             setBusy(true);
             const ready = isPdf ? file : await shrink(file).catch(() => file);
+            if (ready.size > MOST_SENT) {
+              setBusy(false);
+              setProblem(words.big);
+              return clear();
+            }
             if (input.current && ready !== file) {
               const box = new DataTransfer();
               box.items.add(ready);
@@ -94,6 +100,9 @@ export function FileInput({
     </div>
   );
 }
+
+/** The most one file can be: the website carries about 4 MB with a form, all files together. */
+export const MOST_SENT = 3 * 1024 * 1024;
 
 /** At most 1600 pixels on the long side, as a JPEG: a photo of a letter stays readable and goes quickly. */
 async function shrink(file: File): Promise<File> {

@@ -218,7 +218,7 @@ export function BoardForm({
   );
 
   return (
-    <ErpForm action={action} className={className ?? d.form} resetOnDone={office}>
+    <ErpForm action={action} className={className ?? d.form} resetOnDone={office} failText={TEXT[lang].eSendFail}>
       {picking && !allKinds ? (
         <fieldset className={d.kindPick}>
           <legend>{w.what}</legend>

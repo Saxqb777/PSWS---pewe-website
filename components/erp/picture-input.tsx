@@ -70,6 +70,11 @@ export function PictureInput({
             }
             setBusy(true);
             const small = await shrink(file).catch(() => file);
+            if (small.size > 3 * 1024 * 1024) {
+              setBusy(false);
+              setProblem("This picture is too big. A screenshot is enough.");
+              return clear();
+            }
             if (input.current && small !== file) {
               const box = new DataTransfer();
               box.items.add(small);

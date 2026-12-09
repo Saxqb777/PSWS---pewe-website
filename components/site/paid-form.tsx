@@ -39,7 +39,7 @@ export function PaidForm({ fund }: { fund: PaidFund }) {
         name="shot"
         label="The payment screenshot"
         hint="Optional. Helps the Accountant find it"
-        words={{ add: "Add the screenshot", another: "Choose another", remove: "Remove", readying: "Getting it ready…", bad: "Choose a photo or a PDF.", big: "This file is too big (10 MB at most)." }}
+        words={{ add: "Add the screenshot", another: "Choose another", remove: "Remove", readying: "Getting it ready…", bad: "Choose a photo or a PDF.", big: "This file is too big (3 MB at most). Add a photo of it instead." }}
       />
       <input
         type="text"

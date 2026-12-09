@@ -50,7 +50,7 @@ export function RequestForm({ lang }: { lang: Lang }) {
     return () => mo.disconnect();
   }, []);
   return (
-    <ErpForm action={sendRequest} className={d.form} checkText={t.eCheck}>
+    <ErpForm action={sendRequest} className={d.form} checkText={t.eCheck} failText={t.eSendFail}>
       <input type="hidden" name="lang" value={lang} />
       <div ref={wrap}>
         <div className={rs.progress} aria-live="polite">

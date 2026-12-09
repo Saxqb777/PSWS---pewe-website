@@ -20,7 +20,7 @@ const TYPES: Record<string, (b: Buffer) => boolean> = {
 
 /** The phone shrinks a picture before sending it; this is the most the office keeps of one. A PDF may be bigger. */
 const MOST = 3 * 1024 * 1024;
-const MOST_PDF = 10 * 1024 * 1024;
+const MOST_PDF = 3 * 1024 * 1024;
 
 /** A picture from a form, checked: its bytes and what it is. Null when none was chosen. */
 export async function pictureBytes(
@@ -28,7 +28,7 @@ export async function pictureBytes(
   { papers = false }: { papers?: boolean } = {},
 ): Promise<{ bytes: Buffer; mime: string } | { error: string } | null> {
   if (!file || typeof file === "string" || file.size === 0) return null;
-  if (file.size > (papers ? MOST_PDF : MOST)) return { error: papers ? "This file is too big (10 MB at most)." : "This picture is too big. A screenshot is enough." };
+  if (file.size > (papers ? MOST_PDF : MOST)) return { error: papers ? "This file is too big (3 MB at most). Add a photo of it instead." : "This picture is too big. A screenshot is enough." };
   const bytes = Buffer.from(await file.arrayBuffer());
   // what the file is, from its first bytes, not from its name
   const mime = Object.keys(TYPES).find((t) => TYPES[t](bytes));
