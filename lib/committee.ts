@@ -85,3 +85,69 @@ export const ELECTION = {
 };
 
 export const MEETING_DATE = "13 September 2026";
+
+/**
+ * The chart on the About page, as Papa drew it (December 2026): each
+ * office bearer with what the post does, and each committee head with the
+ * members of that committee. The minutes keep their own record above;
+ * this is only for the chart.
+ */
+export interface ChartMember {
+  name: string;
+  lead?: boolean;
+  /** helps the committee but is not on the management committee */
+  outside?: boolean;
+}
+
+export const CHART = {
+  president: "Akhtar Khan",
+  secretary: { name: "Irfan Anwar Khan", does: "Administrative and secretarial work" },
+  treasurer: { name: "Abdul Qayyum Khan", does: "Financial management and accounts" },
+  teams: [
+    {
+      id: "zakat",
+      post: "Head, Zakat Committee",
+      head: "Afzal Abdul Rahiman Khan Sarguroh",
+      does: "Manages Zakat collection and its fair distribution to deserving families, for medical help and education.",
+      title: "Zakat Committee members",
+      members: [
+        { name: "Afzal Sarguroh", lead: true },
+        { name: "Ibrahim Sarguroh" },
+        { name: "Shafi Sarguroh" },
+        { name: "Abdul Qayyum Sarguroh" },
+        { name: "Mohd Hussein Mukri" },
+        { name: "Abdul Rahim Sarguroh", outside: true },
+        { name: "Faizan Nisar Sarguroh", outside: true },
+      ] as ChartMember[],
+    },
+    {
+      id: "development",
+      post: "Head, Development Committee",
+      head: "Mubeen Mohiuddin Pevekar",
+      does: "Looks after Pewe's development works: roads, water, lights and other village works.",
+      title: "Development Committee members",
+      members: [
+        { name: "Mubin Pevekar", lead: true },
+        { name: "Musaddiq Khan" },
+        { name: "Irfan Anwar Khan" },
+        { name: "Nisar Usman Khan" },
+        { name: "Khalid Khan" },
+        { name: "Maqbool Pevekar" },
+        { name: "Abdul Gaffar Khan", outside: true },
+        { name: "Saleem Khan", outside: true },
+      ] as ChartMember[],
+    },
+    {
+      id: "advisory",
+      post: "Head, Advisory Committee",
+      head: "Aslam Ahmed Khan",
+      does: "Looks into matters sent to it and gives guidance; may bring in technical or professional people when needed.",
+      title: "Advisory Committee members",
+      members: [
+        { name: "Janab Aslam Ahmed Khan", lead: true },
+        { name: "Shafi Gulzar Khan" },
+        { name: "Gayasuddin Mahmood Khan" },
+      ] as ChartMember[],
+    },
+  ],
+} as const;

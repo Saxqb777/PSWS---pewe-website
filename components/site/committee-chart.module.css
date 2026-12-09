@@ -1,18 +1,33 @@
-/* the committee as a chart: levels joined by ink lines, the President at the top */
+/* the committee as a chart, as Papa drew it: square boxes, ink lines, a colour for each committee */
 .chart {
-  margin: 24px 0 0;
+  margin: 18px 0 0;
   padding: 0;
+}
+
+.sub {
+  display: inline-block;
+  margin: 0 0 22px;
+  padding: 5px 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+  background: #fff;
+  border: 1px solid #d9ddd6;
+}
+
+.tree {
+  position: relative;
 }
 
 .level {
   position: relative;
   display: flex;
   justify-content: center;
-  gap: 14px;
-  padding-top: 26px;
+  gap: 24px;
+  padding-top: 28px;
 }
 
-.level:first-child {
+.level:first-child,
+.rail + .rail + .level {
   padding-top: 0;
 }
 
@@ -21,161 +36,316 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 50%;
+  left: calc(50% - 1px);
   width: 2px;
-  height: 26px;
+  height: 28px;
   background: var(--ink);
 }
 
 .card {
   position: relative;
   display: grid;
-  /* the post and the name at the top of every box, so the names line up across a row */
   align-content: start;
   gap: 4px;
-  /* how thick the box's top edge is, so the joining lines meet it exactly */
-  --bt: 1.5px;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 14px 18px;
   text-align: center;
-  background: var(--paper);
+  background: #fff;
   border: 1.5px solid var(--ink);
-}
-
-/* the President: the same white box as everyone, marked only by a gold top edge (Papa: no black) */
-.top {
-  --bt: 5px;
-  min-width: min(320px, 100%);
-  background: var(--paper);
-  border-top: 5px solid #a8833a;
-}
-
-.top .role {
-  color: #8a6a25;
+  /* how thick the top edge is, so the lines meet it exactly */
+  --bt: 1.5px;
 }
 
 .role {
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--laterite);
+}
+
+.roleGreen {
+  color: #1f5b3a;
 }
 
 .name {
   font-family: var(--serif);
   font-size: 21px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
 }
 
 .does {
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: 14.5px;
   line-height: 1.45;
   color: var(--ink-2);
 }
 
-.zakat {
-  --bt: 5px;
-  border-top: 5px solid #1f5a46;
+/* the President: Papa's dark box with a gold edge */
+.top {
+  --bt: 2px;
+  width: min(420px, 100%);
+  padding: 16px 20px;
+  background: #1b2620;
+  border: 2px solid #c9a14a;
 }
 
-.dev {
-  --bt: 5px;
-  border-top: 5px solid #2d5f86;
+.top .role {
+  color: #dcbb74;
 }
 
-.advice {
+.top .name {
+  color: #fff;
+  font-size: 23px;
+}
+
+/* a committee: its head on top, its members underneath */
+.team {
+  --tone: #1f5b3a;
+  --tint: #e4efe8;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.team[data-team="development"] {
+  --tone: #2d4f8e;
+  --tint: #e4eaf5;
+}
+
+.team[data-team="advisory"] {
+  --tone: #b8862b;
+  --tint: #f7ecd6;
+}
+
+.head {
   --bt: 5px;
-  border-top: 5px solid #e0a83a;
+  border-top: 5px solid var(--tone);
+}
+
+.head .role {
+  color: var(--tone);
 }
 
 .members {
-  width: 100%;
-  max-width: 900px;
+  position: relative;
+  margin-top: 28px;
+  padding: 12px 14px 14px;
+  text-align: start;
+  background: #fff;
+  border: 2px solid var(--tone);
 }
 
-.members ul {
+/* the line from the head down to its members, with a small square where it meets */
+.members::before {
+  content: "";
+  position: absolute;
+  top: -30px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 28px;
+  background: var(--ink);
+}
+
+.members::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  background: var(--tone);
+}
+
+.membersTitle {
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--tone);
+  background: var(--tint);
+}
+
+.members ol {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
-  gap: 10px 20px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
+  gap: 6px;
+  margin: 0;
+  list-style: decimal outside;
+  padding-inline-start: 24px;
   font-size: 16px;
   line-height: 1.35;
 }
 
-/* each name on its own line, never broken in the middle of a name when there is room */
-.members li {
-  text-wrap: balance;
+.tag {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--tone);
+  vertical-align: 1px;
+  border: 1px solid var(--tone);
+}
+
+.tagQuiet {
+  font-weight: 500;
+  color: var(--ink-3);
+  border-color: #c9ccc5;
 }
 
 .caption {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-size: 14.5px;
+  font-style: italic;
   text-align: center;
   color: var(--ink-3);
 }
 
-/* side by side from a wide phone up: one line joins the boxes of a row, from the middle of the first to the middle of the last */
-@media (min-width: 640px) {
-  .two > .card,
-  .three > .card {
-    flex: 1 1 0;
-    max-width: 320px;
+.rail {
+  display: none;
+}
+
+/* a phone: one below the other, joined by a line */
+@media (max-width: 899px) {
+  .two,
+  .three {
+    flex-direction: column;
+    gap: 14px;
   }
 
-  /* the line down into each box */
-  .two > .card::before,
-  .three > .card::before {
+  .three {
+    gap: 28px;
+  }
+
+  .team + .team {
+    position: relative;
+  }
+
+  .team + .team::before {
     content: "";
     position: absolute;
-    top: calc(-13px - var(--bt));
+    top: -28px;
     left: calc(50% - 1px);
     width: 2px;
-    height: 13px;
+    height: 28px;
+    background: var(--ink);
+  }
+}
+
+/* wide: side by side, lines along each row, and side lines from the President to the committees */
+@media (min-width: 900px) {
+  .tree {
+    padding: 0 30px;
+  }
+
+  .two > .card {
+    flex: 0 1 400px;
+  }
+
+  .three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    grid-auto-flow: column;
+    column-gap: 24px;
+    row-gap: 0;
+  }
+
+  /* heads in one row and members in the next, so every box lines up */
+  .team {
+    display: contents;
+  }
+
+  /* the line down into each box of a row */
+  .two > .card::before,
+  .head::before {
+    content: "";
+    position: absolute;
+    top: calc(-14px - var(--bt));
+    left: calc(50% - 1px);
+    width: 2px;
+    height: 14px;
     background: var(--ink);
   }
 
-  /* the line along the row: each box draws its own piece, out to the middle of the gap */
+  /* the line along a row: each box draws its piece, out to the middle of the gap */
   .two > .card::after,
-  .three > .card::after {
+  .head::after {
     content: "";
     position: absolute;
-    top: calc(-13px - var(--bt));
-    left: -8px;
-    right: -8px;
+    top: calc(-14px - var(--bt));
+    left: -13px;
+    right: -13px;
     height: 2px;
     background: var(--ink);
   }
 
   .two > .card:first-child::after,
-  .three > .card:first-child::after {
+  .head.first::after {
     left: calc(50% - 1px);
   }
 
   .two > .card:last-child::after,
-  .three > .card:last-child::after {
+  .head.last::after {
     right: calc(50% - 1px);
   }
 
-  /* the line down from the level above stops at the row line; through the Secretary and Treasurer row it carries on down the middle, on to the committee heads */
-  .three::before {
-    height: 15px !important;
-  }
-
+  /* through the Secretary and Treasurer row the line carries on down the middle */
   .two::before {
     height: 100% !important;
   }
+
+  .three::before {
+    height: 16px !important;
+  }
+
+  /* the side lines: from the President's box out and down to the first and last committee */
+  .rail {
+    display: block;
+    position: absolute;
+    top: 44px;
+    bottom: 120px;
+    width: calc(50% - 210px - 8px);
+    border-top: 2px solid var(--ink);
+    pointer-events: none;
+  }
+
+  .railLeft {
+    left: 8px;
+    border-left: 2px solid var(--ink);
+  }
+
+  .railRight {
+    right: 8px;
+    border-right: 2px solid var(--ink);
+  }
+
+  /* where a side line meets the committee box */
+  .rail::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 22px;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .railLeft::after {
+    left: -2px;
+  }
+
+  .railRight::after {
+    right: -2px;
+  }
 }
 
-/* a phone: one below the other on a rail */
-@media (max-width: 639px) {
-  .two,
-  .three {
-    flex-direction: column;
-    gap: 10px;
+@media print {
+  .rail {
+    display: none;
   }
 }

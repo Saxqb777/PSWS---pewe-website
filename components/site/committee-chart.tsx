@@ -1,57 +1,66 @@
-import { COMMITTEE_WORK, MEMBERS_WITHOUT_OFFICE, OFFICE_BEARERS } from "@/lib/committee";
+import { CHART } from "@/lib/committee";
 import s from "./committee-chart.module.css";
 
-const post = (p: string) => OFFICE_BEARERS.find((o) => o.post === p)?.name ?? "";
-
 /**
- * The management committee as a chart: the President at the top, the General
- * Secretary and Treasurer, the three committee heads with what each committee
- * does, and the members, who all report to the President. From the minutes.
+ * The management committee as a chart, as Papa drew it: the President at the
+ * top, the General Secretary and Treasurer with what each does, the three
+ * committee heads, and under each head the members of that committee. Lines
+ * join each level, and side lines show that every committee reports straight
+ * to the President.
  */
 export function CommitteeChart() {
-  const heads = [
-    { post: "Head, Zakat Committee", name: post("Head, Zakat Committee"), does: COMMITTEE_WORK.zakat, tone: s.zakat },
-    { post: "Head, Development Committee", name: post("Head, Development Committee"), does: COMMITTEE_WORK.development, tone: s.dev },
-    { post: "Head, Advisory Committee", name: post("Head, Advisory Committee"), does: "Advises the committee on its decisions.", tone: s.advice },
-  ];
   return (
     <figure className={s.chart} aria-label="The management committee" data-tour="committee">
-      <div className={s.level}>
-        <div className={`${s.card} ${s.top}`}>
-          <span className={s.role}>President</span>
-          <b className={s.name}>{post("President")}</b>
-        </div>
-      </div>
-      <div className={`${s.level} ${s.two}`}>
-        <div className={s.card}>
-          <span className={s.role}>General Secretary</span>
-          <b className={s.name}>{post("General Secretary")}</b>
-        </div>
-        <div className={s.card}>
-          <span className={s.role}>Treasurer</span>
-          <b className={s.name}>{post("Treasurer")}</b>
-        </div>
-      </div>
-      <div className={`${s.level} ${s.three}`}>
-        {heads.map((h) => (
-          <div key={h.post} className={`${s.card} ${h.tone}`}>
-            <span className={s.role}>{h.post}</span>
-            <b className={s.name}>{h.name}</b>
-            <span className={s.does}>{h.does}</span>
+      <p className={s.sub}>Pewe Social Welfare Society (PSWS): how the committee is organised</p>
+      <div className={s.tree}>
+        <span className={`${s.rail} ${s.railLeft}`} aria-hidden="true" />
+        <span className={`${s.rail} ${s.railRight}`} aria-hidden="true" />
+
+        <div className={s.level}>
+          <div className={`${s.card} ${s.top}`}>
+            <span className={s.role}>President</span>
+            <b className={s.name}>{CHART.president}</b>
           </div>
-        ))}
-      </div>
-      <div className={s.level}>
-        <div className={`${s.card} ${s.members}`}>
-          <span className={s.role}>Members of the committee</span>
-          <ul>
-            {MEMBERS_WITHOUT_OFFICE.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
+        </div>
+
+        <div className={`${s.level} ${s.two}`}>
+          <div className={s.card}>
+            <span className={`${s.role} ${s.roleGreen}`}>General Secretary</span>
+            <b className={s.name}>{CHART.secretary.name}</b>
+            <span className={s.does}>{CHART.secretary.does}</span>
+          </div>
+          <div className={s.card}>
+            <span className={s.role}>Treasurer</span>
+            <b className={s.name}>{CHART.treasurer.name}</b>
+            <span className={s.does}>{CHART.treasurer.does}</span>
+          </div>
+        </div>
+
+        <div className={`${s.level} ${s.three}`}>
+          {CHART.teams.map((t, i) => (
+            <div key={t.id} className={s.team} data-team={t.id}>
+              <div className={`${s.card} ${s.head} ${i === 0 ? s.first : i === CHART.teams.length - 1 ? s.last : ""}`}>
+                <span className={s.role}>{t.post}</span>
+                <b className={s.name}>{t.head}</b>
+                <span className={s.does}>{t.does}</span>
+              </div>
+              <div className={s.members}>
+                <p className={s.membersTitle}>{t.title}</p>
+                <ol>
+                  {t.members.map((m) => (
+                    <li key={m.name}>
+                      {m.name}
+                      {m.lead && <span className={s.tag}>Lead</span>}
+                      {m.outside && <span className={`${s.tag} ${s.tagQuiet}`}>Non-management</span>}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-      <figcaption className={s.caption}>Every committee head and member reports to the President.</figcaption>
+      <figcaption className={s.caption}>Every committee head and member reports directly to the President.</figcaption>
     </figure>
   );
 }
