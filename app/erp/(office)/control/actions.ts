@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { setCollectMakers } from "@/lib/erp/collect";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
@@ -27,7 +28,7 @@ import {
 } from "@/lib/erp/control";
 import { clean, normalPhone } from "@/lib/erp/labels";
 import { logChange } from "@/lib/erp/db";
-import type { FormState } from "@/lib/erp/form-state";
+import { toId, type FormState } from "@/lib/erp/form-state";
 
 /** The control room's fixes: only the website owner, and every one written to the history. */
 
@@ -193,4 +194,13 @@ export async function takeBackAction(_: FormState): Promise<FormState> {
   await noteHandOver(u, id, null);
   revalidatePath("/erp/control");
   return { done: "You hold the Accountant's account again. Its password is cleared and it is signed out everywhere." };
+}
+
+/** Who may make collection links: chosen by the website owner. */
+export async function collectMakersAction(_: FormState, data: FormData): Promise<FormState> {
+  const u = await requireOwner();
+  const ids = [...new Set(data.getAll("makers").map((v) => toId(v)).filter((n): n is number => n !== null))];
+  await setCollectMakers(u, ids);
+  revalidatePath("/erp/control");
+  return { done: ids.length ? `Saved: ${ids.length} can make collection links.` : "Saved: no one can make collection links now." };
 }

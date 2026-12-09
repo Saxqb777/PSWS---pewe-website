@@ -82,21 +82,21 @@
   color: var(--ink-2);
 }
 
-/* the President: Papa's dark box with a gold edge */
+/* the President: a white box with a gold edge, a little bigger than the rest */
 .top {
-  --bt: 2px;
+  --bt: 5px;
   width: min(420px, 100%);
   padding: 16px 20px;
-  background: #1b2620;
+  background: #fff;
   border: 2px solid #c9a14a;
+  border-top-width: 5px;
 }
 
 .top .role {
-  color: #dcbb74;
+  color: #9a7426;
 }
 
 .top .name {
-  color: #fff;
   font-size: 23px;
 }
 

@@ -56,6 +56,8 @@ export function isOpenPath(pathname: string): boolean {
   if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/business", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/walk", "/gulf", "/card"].includes(pathname)) return true;
   // a PSWS business card, opened by its own link; the page checks the card was made
   if (/^\/card\/[a-z0-9]{8}(\/vcf)?$/.test(pathname)) return true;
+  // a collection link shared on WhatsApp, and a giver's own link back to it; the page checks the collection
+  if (/^\/c\/[a-z0-9]{6}(\/[a-z0-9]{12})?$/.test(pathname)) return true;
   // the helper that keeps pages for no internet
   if (pathname === "/sw.js") return true;
   // the panchang PDFs on the Calendar page

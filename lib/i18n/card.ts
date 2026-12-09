@@ -29,11 +29,19 @@ export interface CardText {
     noteHint: string;
     optional: string;
     required: string;
+    socials: string;
+    socialsHint: string;
+    socialAdd: string;
+    socialRemove: string;
+    socialPh: string;
+    marathiAuto: string;
+    marathiSelf: string;
+    businessMr: string;
   };
   send: string;
   sending: string;
   done: string;
-  e: { name: string; title: string; phone: string; email: string; wadi: string; note: string; tooMany: string; check: string };
+  e: { name: string; title: string; phone: string; email: string; wadi: string; note: string; tooMany: string; check: string; social: string };
   page: {
     call: string;
     wa: string;
@@ -46,6 +54,7 @@ export interface CardText {
     scan: string;
     shareText: (name: string) => string;
     askYours: string;
+    follow: string;
   };
   guide: Guide;
 }
@@ -65,7 +74,7 @@ export const CARD: Record<Lang, CardText> = {
       title: "What you do",
       titleHint: "For example: Electrician, Teacher, Driver, Shop owner",
       titleMr: "What you do, in Marathi",
-      business: "Business or shop name",
+      business: "Company or shop name",
       phone: "Mobile on the card",
       phoneHint: "Indian mobile, 10 digits",
       whatsapp: "WhatsApp number, if different",
@@ -78,6 +87,14 @@ export const CARD: Record<Lang, CardText> = {
       noteHint: "For the committee only, to check you are from Pewe. Not on the card.",
       optional: "Optional",
       required: "Needed",
+      socials: "Social media",
+      socialsHint: "Instagram, Facebook, YouTube or a website. Add one or more.",
+      socialAdd: "+ Add another",
+      socialRemove: "Remove",
+      socialPh: "@name or the link",
+      marathiAuto: "No Marathi keyboard? No problem. Write in English: the Marathi side of the card is written for you, and the committee checks it.",
+      marathiSelf: "I want to type the Marathi myself",
+      businessMr: "Company or shop, in Marathi",
     },
     send: "Ask for my card",
     sending: "Sending…",
@@ -91,6 +108,7 @@ export const CARD: Record<Lang, CardText> = {
       note: "Say whose family you are, so the committee can check.",
       tooMany: "Too many requests from this connection today. Try again tomorrow.",
       check: "Please check the boxes marked in red.",
+      social: "Check the social media handle or link.",
     },
     page: {
       call: "Call",
@@ -104,6 +122,7 @@ export const CARD: Record<Lang, CardText> = {
       scan: "Scan to open this card",
       shareText: (n) => `${n}: PSWS business card`,
       askYours: "Ask for your own PSWS card",
+      follow: "Follow",
     },
     guide: {
       title: "How the card works",
@@ -129,7 +148,7 @@ export const CARD: Record<Lang, CardText> = {
       title: "Aap kya kaam karte hain",
       titleHint: "Jaise: Electrician, Teacher, Driver, Dukaan",
       titleMr: "Kaam, Marathi mein",
-      business: "Dukaan ya kaarobaar ka naam",
+      business: "Company ya dukaan ka naam",
       phone: "Card par mobile",
       phoneHint: "Indian mobile, 10 ank",
       whatsapp: "WhatsApp number, agar alag ho",
@@ -142,6 +161,14 @@ export const CARD: Record<Lang, CardText> = {
       noteHint: "Sirf committee ke liye, Pewe ke hain yeh check karne ko. Card par nahin.",
       optional: "Zaroori nahin",
       required: "Zaroori",
+      socials: "Social media",
+      socialsHint: "Instagram, Facebook, YouTube ya website. Ek ya zyada daaliye.",
+      socialAdd: "+ Aur daaliye",
+      socialRemove: "Hataiye",
+      socialPh: "@naam ya link",
+      marathiAuto: "Marathi keyboard nahin hai? Koi baat nahin. English mein likhiye: card ki Marathi side hum likh denge, committee check karegi.",
+      marathiSelf: "Marathi main khud likhna chahta hoon",
+      businessMr: "Company ya dukaan, Marathi mein",
     },
     send: "Mera card maangiye",
     sending: "Bhej rahe hain…",
@@ -155,6 +182,7 @@ export const CARD: Record<Lang, CardText> = {
       note: "Kis parivaar se hain likhiye, taaki committee check kar sake.",
       tooMany: "Aaj is connection se bahut darkhwast. Kal phir try kariye.",
       check: "Laal wale box dekhiye.",
+      social: "Social media ka naam ya link check kijiye.",
     },
     page: {
       call: "Call",
@@ -168,6 +196,7 @@ export const CARD: Record<Lang, CardText> = {
       scan: "Yeh card kholne ke liye scan kariye",
       shareText: (n) => `${n}: PSWS business card`,
       askYours: "Apna PSWS card maangiye",
+      follow: "Follow kijiye",
     },
     guide: {
       title: "Card kaise milta hai",
@@ -193,7 +222,7 @@ export const CARD: Record<Lang, CardText> = {
       title: "आप क्या काम करते हैं",
       titleHint: "जैसे: इलेक्ट्रीशियन, शिक्षक, ड्राइवर, दुकान",
       titleMr: "काम, मराठी में",
-      business: "दुकान या कारोबार का नाम",
+      business: "कंपनी या दुकान का नाम",
       phone: "कार्ड पर मोबाइल",
       phoneHint: "भारतीय मोबाइल, 10 अंक",
       whatsapp: "व्हाट्सऐप नंबर, अगर अलग हो",
@@ -206,6 +235,14 @@ export const CARD: Record<Lang, CardText> = {
       noteHint: "सिर्फ़ कमेटी के लिए, पेवे के हैं यह जाँचने को। कार्ड पर नहीं।",
       optional: "ज़रूरी नहीं",
       required: "ज़रूरी",
+      socials: "सोशल मीडिया",
+      socialsHint: "Instagram, Facebook, YouTube या वेबसाइट। एक या ज़्यादा डालिए।",
+      socialAdd: "+ और डालिए",
+      socialRemove: "हटाइए",
+      socialPh: "@नाम या लिंक",
+      marathiAuto: "मराठी कीबोर्ड नहीं है? कोई बात नहीं। अंग्रेज़ी में लिखिए: कार्ड की मराठी तरफ़ हम लिख देंगे, कमेटी जाँचेगी।",
+      marathiSelf: "मराठी मैं खुद लिखना चाहता हूँ",
+      businessMr: "कंपनी या दुकान, मराठी में",
     },
     send: "मेरा कार्ड माँगिए",
     sending: "भेज रहे हैं…",
@@ -219,6 +256,7 @@ export const CARD: Record<Lang, CardText> = {
       note: "किस परिवार से हैं लिखिए, ताकि कमेटी जाँच सके।",
       tooMany: "आज इस कनेक्शन से बहुत अर्ज़ियाँ। कल फिर कोशिश कीजिए।",
       check: "लाल वाले बॉक्स देखिए।",
+      social: "सोशल मीडिया का नाम या लिंक जाँचिए।",
     },
     page: {
       call: "कॉल",
@@ -232,6 +270,7 @@ export const CARD: Record<Lang, CardText> = {
       scan: "यह कार्ड खोलने के लिए स्कैन कीजिए",
       shareText: (n) => `${n}: PSWS बिज़नेस कार्ड`,
       askYours: "अपना PSWS कार्ड माँगिए",
+      follow: "फ़ॉलो कीजिए",
     },
     guide: {
       title: "कार्ड कैसे मिलता है",
@@ -257,7 +296,7 @@ export const CARD: Record<Lang, CardText> = {
       title: "तुम्ही काय काम करता",
       titleHint: "उदा.: इलेक्ट्रिशियन, शिक्षक, ड्रायव्हर, दुकान",
       titleMr: "काम, मराठीत",
-      business: "दुकान किंवा व्यवसायाचे नाव",
+      business: "कंपनी किंवा दुकानाचे नाव",
       phone: "कार्डवरचा मोबाइल",
       phoneHint: "भारतीय मोबाइल, 10 अंक",
       whatsapp: "व्हॉट्सॲप नंबर, वेगळा असल्यास",
@@ -270,6 +309,14 @@ export const CARD: Record<Lang, CardText> = {
       noteHint: "फक्त समितीसाठी, तुम्ही पेवेचे आहात हे तपासण्यासाठी. कार्डवर नाही.",
       optional: "ऐच्छिक",
       required: "आवश्यक",
+      socials: "सोशल मीडिया",
+      socialsHint: "Instagram, Facebook, YouTube किंवा वेबसाइट. एक किंवा जास्त टाका.",
+      socialAdd: "+ आणखी टाका",
+      socialRemove: "काढा",
+      socialPh: "@नाव किंवा लिंक",
+      marathiAuto: "मराठी कीबोर्ड नाही? हरकत नाही. इंग्रजीत लिहा: कार्डची मराठी बाजू आम्ही लिहून देऊ, समिती तपासेल.",
+      marathiSelf: "मराठी मी स्वतः लिहीन",
+      businessMr: "कंपनी किंवा दुकान, मराठीत",
     },
     send: "माझे कार्ड मागा",
     sending: "पाठवत आहे…",
@@ -283,6 +330,7 @@ export const CARD: Record<Lang, CardText> = {
       note: "कोणाच्या कुटुंबातील आहात ते लिहा, म्हणजे समिती तपासू शकेल.",
       tooMany: "आज या कनेक्शनवरून खूप विनंत्या. उद्या पुन्हा प्रयत्न करा.",
       check: "लाल खुणा केलेले बॉक्स पाहा.",
+      social: "सोशल मीडियाचे नाव किंवा लिंक तपासा.",
     },
     page: {
       call: "कॉल",
@@ -296,6 +344,7 @@ export const CARD: Record<Lang, CardText> = {
       scan: "हे कार्ड उघडण्यासाठी स्कॅन करा",
       shareText: (n) => `${n}: PSWS व्हिजिटिंग कार्ड`,
       askYours: "तुमचे स्वतःचे PSWS कार्ड मागा",
+      follow: "फॉलो करा",
     },
     guide: {
       title: "कार्ड कसे मिळते",
@@ -321,7 +370,7 @@ export const CARD: Record<Lang, CardText> = {
       title: "آپ کیا کام کرتے ہیں",
       titleHint: "جیسے: الیکٹریشین، ٹیچر، ڈرائیور، دکان",
       titleMr: "کام، مراٹھی میں",
-      business: "دکان یا کاروبار کا نام",
+      business: "کمپنی یا دکان کا نام",
       phone: "کارڈ پر موبائل",
       phoneHint: "بھارتی موبائل، 10 ہندسے",
       whatsapp: "واٹس ایپ نمبر، اگر الگ ہو",
@@ -334,6 +383,14 @@ export const CARD: Record<Lang, CardText> = {
       noteHint: "صرف کمیٹی کے لیے، آپ پیوے کے ہیں یہ جانچنے کو۔ کارڈ پر نہیں۔",
       optional: "ضروری نہیں",
       required: "ضروری",
+      socials: "سوشل میڈیا",
+      socialsHint: "Instagram، Facebook، YouTube یا ویب سائٹ۔ ایک یا زیادہ ڈالیں۔",
+      socialAdd: "+ اور ڈالیں",
+      socialRemove: "ہٹائیں",
+      socialPh: "@نام یا لنک",
+      marathiAuto: "مراٹھی کی بورڈ نہیں ہے؟ کوئی بات نہیں۔ انگریزی میں لکھیں: کارڈ کی مراٹھی طرف ہم لکھ دیں گے، کمیٹی دیکھے گی۔",
+      marathiSelf: "مراٹھی میں خود لکھنا چاہتا ہوں",
+      businessMr: "کمپنی یا دکان، مراٹھی میں",
     },
     send: "میرا کارڈ مانگیے",
     sending: "بھیج رہے ہیں…",
@@ -347,6 +404,7 @@ export const CARD: Record<Lang, CardText> = {
       note: "کس خاندان سے ہیں لکھیے، تاکہ کمیٹی جانچ سکے۔",
       tooMany: "آج اس کنکشن سے بہت درخواستیں۔ کل پھر کوشش کیجیے۔",
       check: "لال والے خانے دیکھیے۔",
+      social: "سوشل میڈیا کا نام یا لنک دیکھیں۔",
     },
     page: {
       call: "کال",
@@ -360,6 +418,7 @@ export const CARD: Record<Lang, CardText> = {
       scan: "یہ کارڈ کھولنے کے لیے اسکین کیجیے",
       shareText: (n) => `${n}: PSWS بزنس کارڈ`,
       askYours: "اپنا PSWS کارڈ مانگیے",
+      follow: "فالو کریں",
     },
     guide: {
       title: "کارڈ کیسے ملتا ہے",

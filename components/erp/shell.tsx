@@ -7,12 +7,14 @@ import styles from "./erp.module.css";
 
 /** The office's menu: a rail on a computer, a sheet behind a button on a phone. */
 
-const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boolean; portal?: boolean; owner?: boolean; money?: boolean }[][] = [
+const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boolean; portal?: boolean; owner?: boolean; money?: boolean; collect?: boolean }[][] = [
   [
     { href: "/erp", label: "Home" },
     { href: "/erp/dashboard", label: "Dashboard" },
     { href: "/erp/money", label: "Money" },
     { href: "/erp/payments", label: "Payments to find", money: true },
+    { href: "/erp/ack", label: "Acknowledgement" },
+    { href: "/erp/collect", label: "Collection links", collect: true },
     { href: "/erp/accounts", label: "Accounts" },
     { href: "/erp/families", label: "Families" },
     { href: "/erp/stipends", label: "Monthly Stipend" },
@@ -59,8 +61,17 @@ export function Nav({
   cards = 0,
   paid = null,
   accountant = false,
+  letters = 0,
+  collect = false,
+  collectWaiting = 0,
 }: {
   admin: boolean;
+  /** letters waiting for this person to approve or sign */
+  letters?: number;
+  /** may make collection links, or handles the money they bring */
+  collect?: boolean;
+  /** payments from collection links waiting to be checked */
+  collectWaiting?: number;
   /** the PSWS Accountant: keeps the namaz times too */
   accountant?: boolean;
   needsMe?: number;
@@ -84,7 +95,7 @@ export function Nav({
         <div key={i}>
           {i > 0 && <div className={styles.navGroup} />}
           {g
-            .filter((l) => (admin || !l.admin || (accountant && !!l.accountant)) && (portal !== null || !l.portal) && (owner || !l.owner) && (paid !== null || !l.money))
+            .filter((l) => (admin || !l.admin || (accountant && !!l.accountant)) && (portal !== null || !l.portal) && (owner || !l.owner) && (paid !== null || !l.money) && (collect || !l.collect))
             .map((l) => (
               <Link
                 key={l.href}
@@ -96,6 +107,16 @@ export function Nav({
                 {l.href === "/erp/approvals" && needsMe > 0 && (
                   <span className={styles.badge} aria-label={`${needsMe} waiting for you`}>
                     {needsMe}
+                  </span>
+                )}
+                {l.href === "/erp/ack" && letters > 0 && (
+                  <span className={styles.badge} aria-label={`${letters} letters waiting for you`}>
+                    {letters}
+                  </span>
+                )}
+                {l.href === "/erp/collect" && collectWaiting > 0 && (
+                  <span className={styles.badge} aria-label={`${collectWaiting} payments to check`}>
+                    {collectWaiting}
                   </span>
                 )}
                 {l.href === "/erp/payments" && !!paid && (
@@ -142,9 +163,15 @@ export function MobileMenu({
   social = 0,
   cards = 0,
   paid = null,
+  letters = 0,
+  collect = false,
+  collectWaiting = 0,
 }: {
   admin: boolean;
   name: string;
+  letters?: number;
+  collect?: boolean;
+  collectWaiting?: number;
   needsMe?: number;
   board?: number;
   social?: number;
@@ -175,7 +202,9 @@ export function MobileMenu({
         onClick={() => setOpen((o) => !o)}
       >
         {open ? "Close" : "Menu"}
-        {!open && needsMe + board + social + cards + (paid ?? 0) + (portal ?? 0) > 0 && <span className={styles.badge}>{needsMe + board + social + cards + (paid ?? 0) + (portal ?? 0)}</span>}
+        {!open && needsMe + board + social + cards + letters + collectWaiting + (paid ?? 0) + (portal ?? 0) > 0 && (
+          <span className={styles.badge}>{needsMe + board + social + cards + letters + collectWaiting + (paid ?? 0) + (portal ?? 0)}</span>
+        )}
       </button>
       {open && (
         <div id="erp-menu" className={styles.menuSheet}>
@@ -188,7 +217,7 @@ export function MobileMenu({
               </>
             )}
           </p>
-          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} social={social} cards={cards} paid={paid} />
+          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} social={social} cards={cards} paid={paid} letters={letters} collect={collect} collectWaiting={collectWaiting} />
         </div>
       )}
     </>

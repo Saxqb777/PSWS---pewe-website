@@ -8,7 +8,8 @@ import { showIndian } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
 import { cardByCode } from "@/lib/erp/cards";
 import { qrRows, qrSvg } from "@/lib/qr";
-import { BizCard } from "@/components/site/biz-card";
+import { BizCard, socialLine } from "@/components/site/biz-card";
+import { socialOf } from "@/lib/socials";
 import { CardTools } from "@/components/site/card-tools";
 import pewe from "@/components/pewe/pewe.module.css";
 import k from "@/components/site/card-page.module.css";
@@ -49,8 +50,11 @@ export default async function OneCard({ params, searchParams }: Props) {
         draw={{
           name: card.name,
           nameMr: card.name_mr ?? card.name,
-          role: [card.title, card.business].filter(Boolean).join(" · "),
-          roleMr: [card.title_mr ?? card.title, card.business].filter(Boolean).join(" · "),
+          role: card.title ?? "",
+          roleMr: card.title_mr ?? card.title ?? "",
+          company: card.business,
+          companyMr: card.business_mr ?? card.business,
+          socials: card.socials.length ? socialLine(card.socials) : null,
           phone: showIndian(card.phone),
           whatsapp: card.whatsapp ? showIndian(card.whatsapp) : null,
           email: card.email,
@@ -59,6 +63,18 @@ export default async function OneCard({ params, searchParams }: Props) {
         }}
         faces={{ en: <BizCard card={card} face="en" qr={qr} />, mr: <BizCard card={card} face="mr" qr={qr} /> }}
       />
+      {card.socials.length > 0 && (
+        <nav className={k.follow} aria-label={t.page.follow}>
+          {card.socials.map((x) => {
+            const s = socialOf(x.kind)!;
+            return (
+              <a key={`${x.kind}-${x.handle}`} href={s.link(x.handle)} target="_blank" rel="noopener noreferrer" dir="ltr">
+                {s.name} {x.kind === "website" ? x.handle : s.show(x.handle)}
+              </a>
+            );
+          })}
+        </nav>
+      )}
       <p style={{ textAlign: "center", marginTop: 24 }}>
         <a className={k.askYours} href="/card">
           {t.page.askYours} →

@@ -4,6 +4,7 @@ import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
 import { showIndian } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
+import { socialOf } from "@/lib/socials";
 import { GREETING, LIVE_URL } from "@/lib/site";
 import { decideCardAction } from "./actions";
 import styles from "@/components/erp/erp.module.css";
@@ -20,8 +21,14 @@ function Waiting({ c }: { c: Card }) {
         <b style={{ fontSize: 18 }}>{c.name}</b>
         {c.name_mr ? ` · ${c.name_mr}` : ""}
         <br />
-        {[c.title, c.title_mr, c.business].filter(Boolean).join(" · ")}
+        {[c.title, c.business].filter(Boolean).join(" · ")}
         <br />
+        {c.socials.length > 0 && (
+          <>
+            {c.socials.map((x) => `${socialOf(x.kind)!.name} ${socialOf(x.kind)!.show(x.handle)}`).join(" · ")}
+            <br />
+          </>
+        )}
         <a href={`tel:+${c.phone}`}>{showIndian(c.phone)}</a>
         {c.whatsapp ? ` · WhatsApp ${showIndian(c.whatsapp)}` : ""}
         {c.email ? ` · ${c.email}` : ""}
@@ -34,6 +41,22 @@ function Waiting({ c }: { c: Card }) {
       </p>
       <ErpForm action={decideCardAction}>
         <input type="hidden" name="id" value={c.id} />
+        <p style={{ margin: 0 }} className={styles.muted}>
+          The Marathi side, written from their English. Correct it if anything is wrong.
+        </p>
+        <Field label="Name in Marathi" name="name_mr">
+          <input name="name_mr" lang="mr" maxLength={60} defaultValue={c.name_mr ?? ""} />
+        </Field>
+        {c.title && (
+          <Field label="Work in Marathi" name="title_mr">
+            <input name="title_mr" lang="mr" maxLength={60} defaultValue={c.title_mr ?? ""} />
+          </Field>
+        )}
+        {c.business && (
+          <Field label="Company in Marathi" name="business_mr">
+            <input name="business_mr" lang="mr" maxLength={60} defaultValue={c.business_mr ?? ""} />
+          </Field>
+        )}
         <Field label="Note (only if you say no)" name="note" wide>
           <input name="note" maxLength={200} />
         </Field>

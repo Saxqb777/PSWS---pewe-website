@@ -872,3 +872,110 @@ CREATE TABLE IF NOT EXISTS pewe_khatam_juz (
   PRIMARY KEY (round_id, juz)
 );
 CREATE INDEX IF NOT EXISTS pewe_khatam_juz_device ON pewe_khatam_juz (device);
+
+-- ---------------------------------------------------------------- acknowledgement: letters approved, e-signed and stamped
+-- The office makes a letter: a NEFT letter to the bank (the payees and their
+-- bank details) or any other letter. The approvers approve it, then the
+-- signatories sign it with the signature each drew once in the office, and
+-- it carries the society's e-stamp. Who approves and who signs is kept in
+-- erp_setting (ack_rules), set by an admin; it is copied onto each letter
+-- when it is sent for approval, so a later change does not move old letters.
+CREATE TABLE IF NOT EXISTS erp_letter (
+  id           bigserial   PRIMARY KEY,
+  no           text        NOT NULL UNIQUE,              -- PSWS/NEFT/2026-27/001
+  kind         text        NOT NULL CHECK (kind IN ('neft', 'letter')),
+  letter_date  date        NOT NULL,
+  to_lines     text        NOT NULL,                     -- The Bank Manager / Bank of India / Chiplun Branch ...
+  subject      text        NOT NULL,
+  body         text,                                     -- a letter's own words; a NEFT letter's are fixed
+  payees       jsonb,                                    -- NEFT: [{name, bank, branch, account_no, ifsc, amount_paise}]
+  total_paise  bigint      CHECK (total_paise IS NULL OR total_paise > 0),
+  approvers    bigint[]    NOT NULL,
+  need_yes     int         NOT NULL CHECK (need_yes >= 1),
+  signers      jsonb       NOT NULL,                     -- [{post, user_id}]
+  need_signs   int         NOT NULL CHECK (need_signs >= 1),
+  status       text        NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'approved', 'signed', 'declined', 'withdrawn')),
+  made_by      bigint      REFERENCES erp_user(id),
+  made_at      timestamptz NOT NULL DEFAULT now(),
+  approved_at  timestamptz,
+  signed_at    timestamptz,
+  closed_at    timestamptz,
+  close_note   text
+);
+CREATE INDEX IF NOT EXISTS erp_letter_status ON erp_letter (status, made_at DESC);
+
+-- each approver's yes or no, and each signatory's e-signature
+CREATE TABLE IF NOT EXISTS erp_letter_mark (
+  letter_id bigint      NOT NULL REFERENCES erp_letter(id),
+  user_id   bigint      NOT NULL REFERENCES erp_user(id),
+  step      text        NOT NULL CHECK (step IN ('approve', 'sign')),
+  vote      text        NOT NULL CHECK (vote IN ('yes', 'no')),
+  post      text,                                        -- for a signature: president, secretary, treasurer
+  sig       bytea,                                       -- the signature as it was when they signed
+  note      text,
+  at        timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (letter_id, user_id, step)
+);
+
+-- a signatory's signature, drawn once with a finger, as a picture
+CREATE TABLE IF NOT EXISTS erp_signature (
+  user_id    bigint      PRIMARY KEY REFERENCES erp_user(id),
+  png        bytea       NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------- collection links
+-- A collection for one thing (a carpet, a repair, a function): the office
+-- makes a link and shares it on WhatsApp. Whoever opens it says "I have paid",
+-- with the screenshot, or "I will pay" (a commitment), and comes back with
+-- their own link to add the screenshot once they pay. It stops taking new
+-- names on its last day, or once the target is met; commitments already made
+-- can still be paid. The Accountant finds each payment in the bank and makes
+-- the receipt. Who may make links is kept in erp_setting (collect_makers).
+CREATE TABLE IF NOT EXISTS erp_collect (
+  id              bigserial   PRIMARY KEY,
+  code            text        NOT NULL UNIQUE,
+  title           text        NOT NULL,
+  about           text,
+  each_paise      bigint      CHECK (each_paise IS NULL OR each_paise > 0),     -- the amount asked of each person, if any
+  target_paise    bigint      CHECK (target_paise IS NULL OR target_paise > 0),
+  ends_on         date,
+  close_when_full boolean     NOT NULL DEFAULT true,
+  status          text        NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+  closed_why      text        CHECK (closed_why IN ('date', 'full', 'office')),
+  made_by         bigint      REFERENCES erp_user(id),
+  made_at         timestamptz NOT NULL DEFAULT now(),
+  closed_at       timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS erp_collect_entry (
+  id           bigserial   PRIMARY KEY,
+  collect_id   bigint      NOT NULL REFERENCES erp_collect(id),
+  token        text        NOT NULL UNIQUE,              -- the giver's own link back to their entry
+  name         text        NOT NULL,
+  phone        text        NOT NULL,                     -- for the office only
+  place        text,
+  amount_paise bigint      NOT NULL CHECK (amount_paise > 0),
+  status       text        NOT NULL CHECK (status IN ('promised', 'paid', 'found', 'not_found', 'dropped')),
+  pay_by       date,                                     -- a commitment: when they will pay
+  method       text        CHECK (method IN ('upi', 'bank', 'cash')),
+  reference    text,
+  paid_on      date,
+  ip_hash      text,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  paid_at      timestamptz,
+  money_in_id  bigint      REFERENCES erp_money_in(id),
+  checked_by   bigint      REFERENCES erp_user(id),
+  checked_at   timestamptz,
+  check_note   text
+);
+CREATE INDEX IF NOT EXISTS erp_collect_entry_of ON erp_collect_entry (collect_id, status);
+ALTER TABLE erp_file ADD COLUMN IF NOT EXISTS collect_entry_id bigint REFERENCES erp_collect_entry(id);
+ALTER TABLE erp_file DROP CONSTRAINT IF EXISTS erp_file_kind_check;
+ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof', 'ask_photo', 'enquiry', 'cv', 'paid', 'post', 'collect'));
+
+-- ---------------------------------------------------------------- business cards: the company, and social media
+-- The company or shop in Marathi (written for them from the English, like
+-- the name and the work), and one or more social media handles: [{kind, handle}].
+ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS business_mr text;
+ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS socials     jsonb;

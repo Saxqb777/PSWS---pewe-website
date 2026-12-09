@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { db, logChange, num } from "./db";
 import { tellCommittee } from "./push";
 import type { User } from "./auth";
+import { cardInMarathi } from "./card-marathi";
+import { socialList, type Social } from "@/lib/socials";
 
 /**
  * PSWS business cards, for Pewe's people only. Anyone asks from the Card
@@ -18,6 +20,10 @@ export interface CardFields {
   title: string | null;
   title_mr: string | null;
   business: string | null;
+  /** the company or shop in Marathi */
+  business_mr: string | null;
+  /** one or more social media handles */
+  socials: Social[];
   phone: string;
   whatsapp: string | null;
   email: string | null;
@@ -46,6 +52,8 @@ const toCard = (r: Record<string, unknown>): Card => ({
   title: (r.title as string) ?? null,
   title_mr: (r.title_mr as string) ?? null,
   business: (r.business as string) ?? null,
+  business_mr: (r.business_mr as string) ?? null,
+  socials: socialList(r.socials),
   phone: String(r.phone),
   whatsapp: (r.whatsapp as string) ?? null,
   email: (r.email as string) ?? null,
@@ -57,7 +65,7 @@ const toCard = (r: Record<string, unknown>): Card => ({
   decided_by_name: (r.decided_by_name as string) ?? null,
 });
 
-const COLS = `c.id, c.code, c.name, c.name_mr, c.title, c.title_mr, c.business, c.phone, c.whatsapp, c.email, c.wadi, c.city, c.note,
+const COLS = `c.id, c.code, c.name, c.name_mr, c.title, c.title_mr, c.business, c.business_mr, c.socials, c.phone, c.whatsapp, c.email, c.wadi, c.city, c.note,
   c.status, c.created_at, u.name AS decided_by_name`;
 
 /** Up to five a day from one connection. */
@@ -69,8 +77,9 @@ export async function askedTooMuch(ip: string | null): Promise<boolean> {
 
 export async function askForCard(f: CardFields, ip: string | null): Promise<number> {
   const rows = await db()`
-    INSERT INTO erp_card (name, name_mr, title, title_mr, business, phone, whatsapp, email, wadi, city, note, ip_hash)
-    VALUES (${f.name}, ${f.name_mr}, ${f.title}, ${f.title_mr}, ${f.business}, ${f.phone}, ${f.whatsapp}, ${f.email}, ${f.wadi}, ${f.city}, ${f.note}, ${ip})
+    INSERT INTO erp_card (name, name_mr, title, title_mr, business, business_mr, socials, phone, whatsapp, email, wadi, city, note, ip_hash)
+    VALUES (${f.name}, ${f.name_mr}, ${f.title}, ${f.title_mr}, ${f.business}, ${f.business_mr}, ${f.socials.length ? JSON.stringify(f.socials) : null}::jsonb,
+            ${f.phone}, ${f.whatsapp}, ${f.email}, ${f.wadi}, ${f.city}, ${f.note}, ${ip})
     RETURNING id`;
   tellCommittee({ title: "A PSWS business card to make", body: `${f.name}: check they are from Pewe, then make the card.`, url: "/erp/cards", tag: "card" });
   return num(rows[0].id);
@@ -93,8 +102,37 @@ export async function cardsWaitingCount(): Promise<number> {
   }
 }
 
+/**
+ * The Marathi side, written from the English for whoever did not type it:
+ * only the boxes left empty are filled. Run after the form has answered.
+ */
+export async function fillMarathi(id: number): Promise<void> {
+  const rows = await db()`SELECT name, name_mr, title, title_mr, business, business_mr FROM erp_card WHERE id = ${id}`;
+  const c = rows[0];
+  if (!c || (c.name_mr && (c.title_mr || !c.title) && (c.business_mr || !c.business))) return;
+  const mr = await cardInMarathi({ name: String(c.name), title: (c.title as string) ?? null, business: (c.business as string) ?? null });
+  if (!mr) return;
+  const cut = (v: string | null) => (v ? v.trim().slice(0, 60) || null : null);
+  await db()`
+    UPDATE erp_card SET name_mr = coalesce(name_mr, ${cut(mr.name_mr)}), title_mr = coalesce(title_mr, ${c.title ? cut(mr.title_mr) : null}),
+           business_mr = coalesce(business_mr, ${c.business ? cut(mr.business_mr) : null})
+    WHERE id = ${id}`;
+}
+
 /** Make the card (its link is born), say no, or take a made card down. Null when someone else already did. */
-export async function decideCard(u: User, id: number, to: "made" | "declined" | "removed", note: string | null): Promise<Card | null> {
+export async function decideCard(
+  u: User,
+  id: number,
+  to: "made" | "declined" | "removed",
+  note: string | null,
+  marathi: { name_mr: string | null; title_mr: string | null; business_mr: string | null } | null = null,
+): Promise<Card | null> {
+  // the committee's own corrections to the Marathi side, kept as the card is made
+  if (to === "made" && marathi)
+    await db()`
+      UPDATE erp_card SET name_mr = coalesce(${marathi.name_mr}, name_mr), title_mr = coalesce(${marathi.title_mr}, title_mr),
+             business_mr = coalesce(${marathi.business_mr}, business_mr)
+      WHERE id = ${id} AND status = 'waiting'`;
   const code = to === "made" ? Array.from(randomBytes(8), (b) => LETTERS[b % LETTERS.length]).join("") : null;
   const rows = await db()`
     UPDATE erp_card SET status = ${to}, code = coalesce(code, ${code}), decided_at = now(), decided_by = ${u.id}, decision_note = ${note}

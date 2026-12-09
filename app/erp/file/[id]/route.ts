@@ -4,6 +4,7 @@ import { toId } from "@/lib/erp/form-state";
 import { getAsk, memberMaySee } from "@/lib/erp/portal";
 import { seesNames } from "@/lib/erp/privacy";
 import { canDo } from "@/lib/erp/labels";
+import { seesLinks } from "@/lib/erp/collect";
 
 /**
  * A picture, only for someone signed in who may see it. A payment screenshot:
@@ -28,6 +29,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   else if (f.kind === "post") may = canDo(u.role, "editor");
   // a payment screenshot sent with "I have paid" on the Donate page: the Accountant and the owner
   else if (f.kind === "paid") may = u.role === "accountant" || u.phone === OWNER_PHONE;
+  // a payment screenshot sent through a collection link: whoever makes the links, the Accountant and the owner
+  else if (f.kind === "collect") may = await seesLinks(u);
   else if (f.ask_id) {
     const a = await getAsk(f.ask_id);
     may = !!a && memberMaySee(a, u.id, u.role !== "member");

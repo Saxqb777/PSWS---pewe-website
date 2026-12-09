@@ -8,6 +8,8 @@ import { waitingCount } from "@/lib/erp/board";
 import { socialWaitingCount } from "@/lib/erp/social";
 import { cardsWaitingCount } from "@/lib/erp/cards";
 import { paidWaitingCount } from "@/lib/erp/paid";
+import { lettersForMe } from "@/lib/erp/ack";
+import { collectWaitingCount, seesLinks } from "@/lib/erp/collect";
 import { MobileMenu, Nav } from "@/components/erp/shell";
 import { DemoTour } from "@/components/erp/demo-tour";
 import styles from "@/components/erp/erp.module.css";
@@ -21,7 +23,7 @@ export default async function OfficeLayout({ children }: { children: React.React
   const u = await requireUser();
   const admin = canDo(u.role, "admin");
   const accountant = u.role === "accountant";
-  const [needsMe, portal, behind, holder, board, paid, social, cards] = await Promise.all([
+  const [needsMe, portal, behind, holder, board, paid, social, cards, letters, collect] = await Promise.all([
     waitingForMe(u.id),
     portalOn() ? officeWaiting(u.id).then((w) => w.pledges + w.asks + w.messages) : Promise.resolve(null),
     accountant ? whoBehind() : Promise.resolve(null),
@@ -35,7 +37,12 @@ export default async function OfficeLayout({ children }: { children: React.React
     canDo(u.role, "editor") ? socialWaitingCount() : Promise.resolve(0),
     // business cards waiting to be made
     canDo(u.role, "editor") ? cardsWaitingCount() : Promise.resolve(0),
+    // letters waiting for this person to approve or sign
+    lettersForMe(u.id),
+    // collection links: those who make them, and whoever handles the money they bring
+    seesLinks(u).catch(() => false),
   ]);
+  const collectWaiting = collect && (accountant || u.phone === OWNER_PHONE) ? await collectWaitingCount() : 0;
   return (
     <>
       <header className={styles.top}>
@@ -63,6 +70,9 @@ export default async function OfficeLayout({ children }: { children: React.React
           social={social}
           cards={cards}
           paid={paid}
+          letters={letters}
+          collect={collect}
+          collectWaiting={collectWaiting}
         />
       </header>
       {behind && (
@@ -83,7 +93,20 @@ export default async function OfficeLayout({ children }: { children: React.React
       )}
       <div className={styles.frame}>
         <aside className={styles.rail}>
-          <Nav admin={admin} accountant={accountant} needsMe={needsMe} portal={portal} owner={u.phone === OWNER_PHONE} board={board} social={social} cards={cards} paid={paid} />
+          <Nav
+            admin={admin}
+            accountant={accountant}
+            needsMe={needsMe}
+            portal={portal}
+            owner={u.phone === OWNER_PHONE}
+            board={board}
+            social={social}
+            cards={cards}
+            paid={paid}
+            letters={letters}
+            collect={collect}
+            collectWaiting={collectWaiting}
+          />
         </aside>
         <main className={styles.main}>{children}</main>
       </div>

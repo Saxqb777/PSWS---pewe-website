@@ -177,7 +177,8 @@
     margin: 12mm;
   }
 
-  body * {
+  /* only on a page that has the card to print: never on any other page this sheet reaches */
+  :where(body:has(.printArea)) * {
     visibility: hidden;
   }
 
@@ -217,4 +218,49 @@
   .form > label:last-of-type {
     grid-column: 1 / -1;
   }
+}
+
+/* the Marathi side: written for them; their own typing, if they want, behind one tap */
+.mrNote {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  background: #fff8e6;
+  border: 1px solid var(--brass);
+}
+
+.mrSelf > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--laterite);
+  cursor: pointer;
+}
+
+.mrSelf[open] {
+  display: grid;
+  gap: 14px;
+}
+
+/* the card's social media under it, each a link */
+.follow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.follow a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--ink);
 }

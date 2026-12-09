@@ -11,7 +11,7 @@ const SEEN = "pewe_whats_new";
 const TOUR = "pewe_tour";
 
 /** Pages where nothing pops up: the office, sign-in, forms being filled, the 3D village. */
-const QUIET = /^\/(erp|login|enter|kyc|mom|minutes|vote|request|give|board\/send|card|village|api|__no-such-page)(\/|$)/;
+const QUIET = /^\/(erp|login|enter|kyc|mom|minutes|vote|request|give|board\/send|card|c|village|api|__no-such-page)(\/|$)/;
 
 const read = (k: string) => {
   try {

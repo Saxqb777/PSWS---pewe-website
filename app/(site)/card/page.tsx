@@ -8,6 +8,7 @@ import { qrSvg } from "@/lib/qr";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageTools } from "@/components/site/page-tools";
 import { BizCard, type CardFace } from "@/components/site/biz-card";
+import { SocialRows } from "@/components/site/social-rows";
 import { askCard } from "./actions";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -32,7 +33,9 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
     name_mr: "तुमचे नाव",
     title: "What you do",
     title_mr: "तुमचे काम",
-    business: null,
+    business: "Your company",
+    business_mr: "तुमची कंपनी",
+    socials: [{ kind: "instagram", handle: "yourname" }],
     phone: "910000000000",
     whatsapp: null,
     email: null,
@@ -67,18 +70,15 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <Field label={t.f.name} hint={t.f.nameHint} name="name">
               <input name="name" autoComplete="name" maxLength={60} />
             </Field>
-            <Field label={opt(t.f.nameMr)} name="name_mr">
-              <input name="name_mr" autoComplete="off" maxLength={60} lang="mr" />
-            </Field>
             <Field label={t.f.title} hint={t.f.titleHint} name="title">
               <input name="title" autoComplete="organization-title" maxLength={60} />
-            </Field>
-            <Field label={opt(t.f.titleMr)} name="title_mr">
-              <input name="title_mr" autoComplete="off" maxLength={60} lang="mr" />
             </Field>
             <Field label={opt(t.f.business)} name="business">
               <input name="business" autoComplete="organization" maxLength={60} />
             </Field>
+            <SocialRows
+              words={{ label: t.f.socials, hint: t.f.socialsHint, add: t.f.socialAdd, remove: t.f.socialRemove, ph: t.f.socialPh, optional: t.f.optional }}
+            />
             <Field label={t.f.phone} hint={t.f.phoneHint} name="phone">
               <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" />
             </Field>
@@ -106,6 +106,21 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <Field label={t.f.note} hint={t.f.noteHint} name="note" wide>
               <input name="note" autoComplete="off" maxLength={200} />
             </Field>
+            <p className={k.mrNote} style={{ gridColumn: "1 / -1" }}>
+              {t.f.marathiAuto}
+            </p>
+            <details className={k.mrSelf} style={{ gridColumn: "1 / -1" }}>
+              <summary>{t.f.marathiSelf}</summary>
+              <Field label={opt(t.f.nameMr)} name="name_mr">
+                <input name="name_mr" autoComplete="off" maxLength={60} lang="mr" />
+              </Field>
+              <Field label={opt(t.f.titleMr)} name="title_mr">
+                <input name="title_mr" autoComplete="off" maxLength={60} lang="mr" />
+              </Field>
+              <Field label={opt(t.f.businessMr)} name="business_mr">
+                <input name="business_mr" autoComplete="off" maxLength={60} lang="mr" />
+              </Field>
+            </details>
             <input
               type="text"
               name="website"

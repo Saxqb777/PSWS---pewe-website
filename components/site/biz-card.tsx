@@ -1,6 +1,7 @@
 import { SOCIETY } from "@/lib/site";
 import { showIndian } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
+import { socialOf, type Social } from "@/lib/socials";
 import c from "./biz-card.module.css";
 
 /** What a card face shows: the person's own lines, nothing the office keeps for itself. */
@@ -10,6 +11,8 @@ export interface CardFace {
   title: string | null;
   title_mr: string | null;
   business: string | null;
+  business_mr: string | null;
+  socials: Social[];
   phone: string;
   whatsapp: string | null;
   email: string | null;
@@ -19,6 +22,16 @@ export interface CardFace {
 
 const PLACE = { en: "Pewe · Guhagar · Ratnagiri", mr: "पेवे · गुहागर · रत्नागिरी" };
 const LIVES = { en: "Lives in", mr: "राहणे" };
+
+/** "IG @printage · FB /printage": the first three, short enough for a card. */
+export const socialLine = (list: Social[]) =>
+  list
+    .slice(0, 3)
+    .map((x) => {
+      const s = socialOf(x.kind)!;
+      return x.kind === "website" ? s.show(x.handle) : `${s.short} ${s.show(x.handle)}`;
+    })
+    .join("  ·  ");
 
 /** The faint lines in the corner: Pewe's hills as the front page's map draws them. */
 function Contours() {
@@ -42,6 +55,7 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
   const mr = face === "mr";
   const name = mr ? (card.name_mr ?? card.name) : card.name;
   const title = mr ? (card.title_mr ?? card.title) : card.title;
+  const company = mr ? (card.business_mr ?? card.business) : card.business;
   const wadi = wadiName(card.wadi, mr ? "mr" : "en");
   return (
     <figure className={`${c.card} ${mr ? c.mr : ""} ${sample ? c.sample : ""}`} lang={mr ? "mr" : "en"} data-face={face}>
@@ -58,7 +72,8 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
       <div className={c.body}>
         <div className={c.who}>
           <p className={c.name}>{name}</p>
-          {(title || card.business) && <p className={c.role}>{[title, card.business].filter(Boolean).join(" · ")}</p>}
+          {title && <p className={c.role}>{title}</p>}
+          {company && <p className={c.company}>{company}</p>}
         </div>
         {qr && <div className={c.qr} dangerouslySetInnerHTML={{ __html: qr }} />}
       </div>
@@ -72,6 +87,11 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
           )}
         </p>
         {card.email && <p className={c.line}>{card.email}</p>}
+        {card.socials.length > 0 && (
+          <p className={c.line} dir="ltr">
+            {socialLine(card.socials)}
+          </p>
+        )}
         <p className={c.line}>
           {wadi}
           {card.city ? ` · ${LIVES[face]} ${card.city}` : ""}

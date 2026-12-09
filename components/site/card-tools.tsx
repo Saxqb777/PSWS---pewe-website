@@ -14,6 +14,9 @@ export interface CardDraw {
   nameMr: string;
   role: string;
   roleMr: string;
+  company: string | null;
+  companyMr: string | null;
+  socials: string | null;
   phone: string;
   whatsapp: string | null;
   email: string | null;
@@ -143,10 +146,19 @@ async function draw(face: "en" | "mr", c: CardDraw, qr: string[]): Promise<Blob 
   ctx.fillStyle = ink;
   ctx.fillText(fit(ctx, name, textW), padL, bodyMid + size * 0.2);
   const role = face === "mr" ? c.roleMr : c.role;
+  let below = bodyMid + size * 0.2;
   if (role) {
+    below += 5 * cq;
     ctx.fillStyle = red;
     ctx.font = `400 ${3.1 * cq}px ${sans}`;
-    ctx.fillText(fit(ctx, role, textW), padL, bodyMid + size * 0.2 + 5 * cq);
+    ctx.fillText(fit(ctx, role, textW), padL, below);
+  }
+  const company = face === "mr" ? (c.companyMr ?? c.company) : c.company;
+  if (company) {
+    below += 4.4 * cq;
+    ctx.fillStyle = ink;
+    ctx.font = `600 ${3.1 * cq}px ${sans}`;
+    ctx.fillText(fit(ctx, company, textW), padL, below);
   }
 
   // the foot: a rule, the number, the email, the wadi
@@ -161,7 +173,7 @@ async function draw(face: "en" | "mr", c: CardDraw, qr: string[]): Promise<Blob 
   ctx.fillText(fit(ctx, `☎ ${c.phone}${c.whatsapp ? `  ·  WA ${c.whatsapp}` : ""}`, W - padL - padR), padL, y);
   ctx.fillStyle = "#4a4f48";
   ctx.font = `400 ${2.7 * cq}px ${sans}`;
-  for (const line of [c.email, face === "mr" ? c.whereMr : c.where]) {
+  for (const line of [c.email, c.socials, face === "mr" ? c.whereMr : c.where]) {
     if (!line) continue;
     y += 4 * cq;
     ctx.fillText(fit(ctx, line, W - padL - padR), padL, y);

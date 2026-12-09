@@ -6,8 +6,6 @@ import { PLACES_NAV } from "@/lib/nav";
 import { after } from "next/server";
 import { ensureRatesFresh, fuelPrices, market } from "@/lib/erp/rates";
 import { ensureMarketFresh, marketRates } from "@/lib/erp/market";
-import { dmartPrices, ensureDmartFresh } from "@/lib/erp/dmart";
-import { DMART_ITEMS, packName } from "@/lib/dmart";
 import { VEG_SOURCE, vegPrices } from "@/lib/erp/veg-prices";
 import { inTime } from "@/lib/in-time";
 import { MARKET_ITEMS, bandText } from "@/lib/market";
@@ -45,15 +43,6 @@ const JUMP: Record<Lang, { money: string; gold: string; fuel: string; market: st
   ur: { money: "پیسہ", gold: "سونا چاندی", fuel: "پیٹرول", market: "سبزی، مچھلی، گوشت، کریانہ", all: (n) => `سب ${n} دکھائیے` },
 };
 
-/** A big supermarket's prices in Mumbai, read every three days. The store is not named on the site. */
-const STORE_WORDS: Record<Lang, { title: string; price: string; seen: (d: string) => string }> = {
-  en: { title: "Supermarket, Mumbai", price: "Shop price", seen: (d) => `Supermarket prices in Mumbai: checked ${d}, again every 3 days. Your shop's price can differ.` },
-  hn: { title: "Supermarket, Mumbai", price: "Dukaan ka daam", seen: (d) => `Mumbai ke supermarket ke daam: ${d} ko dekhe, har 3 din mein phir. Aapki dukaan mein daam alag ho sakta hai.` },
-  hi: { title: "सुपरमार्केट, मुंबई", price: "दुकान का दाम", seen: (d) => `मुंबई के सुपरमार्केट के दाम: ${d} को देखे, हर 3 दिन में फिर। आपकी दुकान में दाम अलग हो सकता है।` },
-  mr: { title: "सुपरमार्केट, मुंबई", price: "दुकानातील किंमत", seen: (d) => `मुंबईतील सुपरमार्केटच्या किंमती: ${d} रोजी पाहिल्या, दर 3 दिवसांनी पुन्हा. तुमच्या दुकानातील किंमत वेगळी असू शकते.` },
-  ur: { title: "سپر مارکیٹ، ممبئی", price: "دکان کی قیمت", seen: (d) => `ممبئی کے سپر مارکیٹ کی قیمتیں: ${d} کو دیکھیں، ہر 3 دن میں پھر۔ آپ کی دکان میں قیمت الگ ہو سکتی ہے۔` },
-};
-
 /** beside a price: "wholesale" when that is what was found; under a vegetable, the market price */
 const WHOLESALE: Record<Lang, string> = { en: "wholesale", hn: "wholesale", hi: "थोक", mr: "घाऊक", ur: "تھوک" };
 const MARKET_PRICE: Record<Lang, (n: number) => string> = {
@@ -70,12 +59,12 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   const sv = SILVER[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   // an outside price page that is slow is left out this time, never waited on
-  const [m, fuel, saved, veg, dm] = await Promise.all([inTime(market(), 3000, null), inTime(fuelPrices(), 3000, null), inTime(marketRates(), 3000, null), inTime(vegPrices(), 3000, null), inTime(dmartPrices(), 3000, null)]);
+  const [m, fuel, saved, veg] = await Promise.all([inTime(market(), 3000, null), inTime(fuelPrices(), 3000, null), inTime(marketRates(), 3000, null), inTime(vegPrices(), 3000, null)]);
   // vegetables from today's page, fish and meat from the weekly check, groceries from the daily one
   const mk = saved || veg ? { ...(saved ?? { checked_on: veg!.date, by: "ai" as const, sources: [] }), rows: { ...(saved?.rows ?? {}), ...(veg?.rows ?? {}) } } : null;
   const mt = MARKET[lang];
   // missing or old fuel prices, or market rates a week old: fetch them after the page has gone out
-  after(() => Promise.all([ensureRatesFresh(), ensureMarketFresh(), ensureDmartFresh()]));
+  after(() => Promise.all([ensureRatesFresh(), ensureMarketFresh()]));
   const rate = (code: string) => m?.inr[code] ?? null;
   const moves = await rateMoves({ aed: rate("AED"), sar: rate("SAR"), usd: rate("USD"), gold24: m?.gold24 ?? null });
   const currencies = RATE_GROUPS.flatMap((g) => g.currencies.map((x) => ({ code: x.code, name: x.name })));
@@ -381,41 +370,6 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                 )}
                 {saved && <p className={r.note}>{mt.seen(day(saved.checked_on))}</p>}
                 {saved?.grocery_on && <p className={r.note}>{mt.grocerySeen(day(saved.grocery_on))}</p>}
-                {dm && DMART_ITEMS.some((id) => dm.items[id]) && (
-                  <div id="supermarket" className={`${r.fuelTable} ${r.market} ${r.store}`} style={{ marginTop: 28 }}>
-                    <div className={r.fuelHead}>
-                      <span>{STORE_WORDS[lang].title}</span>
-                      <span>{STORE_WORDS[lang].price}</span>
-                      <span>MRP</span>
-                    </div>
-                    {DMART_ITEMS.filter((id) => dm.items[id]).map((id) => {
-                      const x = dm.items[id]!;
-                      return (
-                        <div key={id} className={r.fuelRow}>
-                          <span>
-                            {mt.names[id]}
-                            <small>{packName(x.product)}</small>
-                          </span>
-                          <b>
-                            ₹{x.price.toLocaleString("en-IN")}
-                            {(() => {
-                              const before = dm.prev?.[id];
-                              if (!before || before === x.price) return null;
-                              const up = x.price > before;
-                              return (
-                                <small className={r.move} data-move={up ? "dearer" : "cheaper"}>
-                                  {up ? "▲" : "▼"} ₹{Math.abs(x.price - before).toLocaleString("en-IN")}
-                                </small>
-                              );
-                            })()}
-                          </b>
-                          <b>{x.mrp ? <s style={{ fontWeight: 400, opacity: 0.7 }}>₹{x.mrp.toLocaleString("en-IN")}</s> : "—"}</b>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                {dm && DMART_ITEMS.some((id) => dm.items[id]) && <p className={r.note}>{STORE_WORDS[lang].seen(day(dm.checked_on))}</p>}
               </>
             ) : (
               <p className={r.note}>{mt.wait}</p>

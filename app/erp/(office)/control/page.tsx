@@ -6,7 +6,8 @@ import { showPhone, showWhen } from "@/lib/erp/labels";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { accountantLinkAction, handOverAction, takeBackAction, workAsAccountantAction } from "./actions";
+import { accountantLinkAction, collectMakersAction, handOverAction, takeBackAction, workAsAccountantAction } from "./actions";
+import { collectMakers } from "@/lib/erp/collect";
 
 export const metadata = { title: "Control room" };
 
@@ -87,7 +88,7 @@ export default async function ControlRoom({
 }) {
   await requireOwner();
   const sp = await searchParams;
-  const [acc, people] = await Promise.all([getAccountant(), officePeople()]);
+  const [acc, people, makers] = await Promise.all([getAccountant(), officePeople(), collectMakers()]);
   const show: Show = sp.show && sp.show in SHOW ? (sp.show as Show) : "all";
   const q = (sp.q ?? "").trim().toLowerCase().replace(/[\s-]/g, "");
   const all = await listAccounts();
@@ -236,6 +237,30 @@ export default async function ControlRoom({
         ))}
       </ul>
       {!shown.length && <p className={styles.p}>Nobody here.</p>}
+
+      <section className={styles.card} style={{ marginBottom: 20 }}>
+        <h2 className={styles.h2} style={{ marginTop: 0 }}>
+          Who can make collection links
+        </h2>
+        <p className={styles.p}>
+          They make a link for any collection, share it on WhatsApp and see who paid and who committed. The Accountant always
+          sees them too, to find the payments in the bank.
+        </p>
+        <ErpForm action={collectMakersAction}>
+          <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))" }}>
+            {people.map((p) => (
+              <label key={p.id} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44 }}>
+                <input type="checkbox" name="makers" value={p.id} defaultChecked={makers.includes(p.id)} style={{ width: 22, height: 22 }} />
+                <span>{p.name}</span>
+              </label>
+            ))}
+          </div>
+          <Submit>Save</Submit>
+        </ErpForm>
+        <p className={styles.p}>
+          Letters (Acknowledgement): <Link href="/erp/ack/rules">who approves, who signs, and who may change that</Link>.
+        </p>
+      </section>
 
       <h2 className={styles.h2}>Every page</h2>
       {PAGES.filter((g) => portal || g.group !== "A member's portal").map((g) => (

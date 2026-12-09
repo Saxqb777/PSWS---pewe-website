@@ -1,8 +1,10 @@
 "use server";
 
+import { after } from "next/server";
 import { headers } from "next/headers";
 import { ipHash } from "@/lib/erp/enquiry";
-import { askForCard, askedTooMuch } from "@/lib/erp/cards";
+import { askForCard, askedTooMuch, fillMarathi } from "@/lib/erp/cards";
+import { readHandle, socialOf, type Social, type SocialKind } from "@/lib/socials";
 import { clean } from "@/lib/erp/labels";
 import { readEmail } from "@/lib/erp/board-read";
 import { indianMobile } from "@/lib/board";
@@ -34,17 +36,30 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
   if (!WADIS.some((w) => w.id === wadi)) errors.wadi = t.e.wadi;
   const note = clean(data.get("note"), 200);
   if (!note || note.length < 3) errors.note = t.e.note;
+  // one or more social media handles: the site, and the handle or link typed for it
+  const kinds = data.getAll("social_kind").map(String);
+  const handles = data.getAll("social_handle");
+  const socials: Social[] = [];
+  kinds.forEach((k, i) => {
+    const typed = String(handles[i] ?? "").trim();
+    if (!typed || !socialOf(k)) return;
+    const handle = readHandle(k as SocialKind, typed);
+    if (handle) socials.push({ kind: k as SocialKind, handle });
+    else errors.socials = t.e.social;
+  });
   if (Object.keys(errors).length) return { errors };
 
   const ip = ipHash((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null);
   if (await askedTooMuch(ip)) return { error: t.e.tooMany };
-  await askForCard(
+  const id = await askForCard(
     {
       name: name!,
       name_mr: clean(data.get("name_mr"), 60),
       title,
       title_mr: clean(data.get("title_mr"), 60),
       business: clean(data.get("business"), 60),
+      business_mr: clean(data.get("business_mr"), 60),
+      socials: socials.slice(0, 6),
       phone: phone!,
       whatsapp: whatsapp && whatsapp !== phone ? whatsapp : null,
       email: email || null,
@@ -54,5 +69,7 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
     },
     ip,
   );
+  // the Marathi side, written from the English for the boxes left empty, once the form has answered
+  after(() => fillMarathi(id).catch(() => {}));
   return { done: t.done };
 }

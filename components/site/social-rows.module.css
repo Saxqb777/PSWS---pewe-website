@@ -1,0 +1,29 @@
+/* social media on the card form: the site, the handle, and a way to take it off */
+.socials {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.socials legend {
+  margin-bottom: 6px;
+}
+
+.socialRow {
+  display: grid;
+  grid-template-columns: minmax(138px, 0.9fr) minmax(0, 1.3fr) auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.socialX {
+  min-width: 48px;
+  font: inherit;
+  font-size: 22px;
+  background: var(--card);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}

@@ -74,8 +74,35 @@
   color: #f3e6c4;
 }
 
+/* a normal phone: smaller, so it covers less of what is being read */
+@media (max-width: 839px) {
+  .fab {
+    gap: 9px;
+    min-height: 50px;
+    padding: 6px 12px 6px 7px;
+  }
+
+  .mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mark svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .words b {
+    font-size: 16.5px;
+  }
+
+  .words small {
+    font-size: 11.5px;
+  }
+}
+
 /* small phones: the icon and the name only */
-@media (max-width: 360px) {
+@media (max-width: 400px) {
   .words small {
     display: none;
   }

@@ -1,0 +1,105 @@
+/* ============================================================
+   A letter on the society's letterhead: A4, as Papa's NEFT
+   letters are laid out. The panel above it (what is left to
+   do) is for the screen only; printing gives the sheet alone.
+   ============================================================ */
+
+@page { size: A4; margin: 14mm 14mm 12mm; }
+
+/* ---------- the panel: approval, signatures, stamp ---------- */
+
+.lt-panel-out { max-width: 760px; margin: 0 auto; padding: 0 20px 22px; display: grid; gap: 14px; }
+.lt-note { margin: 0; padding: 12px 14px; border: 1px solid var(--color-ink); background: #fff; }
+.lt-ok { border-color: #2f6f46; background: #e8f3ec; }
+
+.lt-steps { margin: 0; padding: 14px 16px 14px 40px; background: #fff; border: 1px solid #d6c9b2; display: grid; gap: 8px; font-size: 15px; }
+.lt-steps > li::marker { font-weight: 700; }
+.lt-steps > li[data-done="1"]::marker { color: #2f6f46; }
+.lt-steps > li[data-done="1"] > b { color: #2f6f46; }
+.lt-steps > li[data-no="1"] > b { color: #8c2f24; }
+.lt-steps ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: #4a4239; }
+
+.lt-act { padding: 16px; background: #fff; border: 2px solid var(--color-ink); display: grid; gap: 10px; }
+.lt-act h2 { margin: 0; font-family: var(--font-newsreader), Georgia, serif; font-size: 21px; }
+.lt-act p { margin: 0; }
+
+.lt-tool {
+  font-size: 13px; padding: 7px 14px; white-space: nowrap; text-decoration: none;
+  color: var(--color-ink); background: #fff; border: 1px solid var(--color-ink);
+}
+
+/* ---------- the sheet ---------- */
+
+.lt-sheet {
+  position: relative;
+  background: #fff;
+  color: #111;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.lt-sheet p { margin: 0 0 9px; }
+
+.lt-draft {
+  position: absolute; inset: 34% 0 auto; z-index: 2; pointer-events: none;
+  text-align: center; transform: rotate(-24deg);
+  font-size: 30px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(140, 47, 36, 0.16);
+}
+
+.lt-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid #111; }
+.lt-head-id { text-align: center; min-width: 0; }
+.lt-name { font-size: 19px; font-weight: 800; letter-spacing: 0.02em; color: #8c2f24; line-height: 1.15; }
+.lt-name-mr { font-family: var(--font-tiro-marathi), serif; font-size: 19px; font-weight: 700; color: #1f3a8a; line-height: 1.25; }
+.lt-name-ur { font-size: 16px; color: #1f5b3a; line-height: 1.3; }
+.lt-reg { display: inline-block; margin-top: 4px; padding: 1px 10px; border: 1.5px solid #111; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+.lt-head-addr { font-size: 10.5px; line-height: 1.5; text-align: right; color: #333; }
+
+.lt-refrow { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 0 10px; font-weight: 700; }
+.lt-to { margin-bottom: 12px; }
+.lt-u { font-weight: 700; text-decoration: underline; }
+.lt-ul { text-decoration: underline; }
+
+.lt-signs { position: relative; margin: 18px 0 14px; }
+.lt-signs-for { font-family: var(--font-tiro-marathi), serif; font-size: 15px; font-weight: 700; color: #1f3a8a; }
+.lt-signs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 4px; }
+.lt-sign { min-width: 0; }
+.lt-sign-ink { height: 62px; display: flex; align-items: flex-end; border-bottom: 1px solid #555; }
+.lt-sign-ink img { max-height: 60px; max-width: 100%; }
+.lt-sign-post { margin-top: 3px; font-family: var(--font-tiro-marathi), serif; font-size: 14px; font-weight: 700; }
+.lt-sign-post span { font-family: Arial, Helvetica, sans-serif; font-size: 11px; font-weight: 400; color: #555; margin-left: 4px; }
+.lt-sign-when { font-size: 9.5px; color: #555; line-height: 1.3; }
+.lt-stamp { position: absolute; right: -6px; top: -54px; }
+
+.lt-encl { margin-top: 8px; font-weight: 700; }
+.lt-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.lt-table th, .lt-table td { border: 1px solid #333; padding: 6px 7px; text-align: left; vertical-align: top; }
+.lt-table th { background: #f2efe8; font-weight: 700; }
+.lt-table small { display: block; font-size: 10.5px; color: #555; }
+.lt-n { text-align: right !important; white-space: nowrap; }
+.lt-mono { font-family: "Courier New", monospace; letter-spacing: 0.02em; white-space: nowrap; }
+.lt-total td { font-weight: 700; }
+
+.lt-ack { margin-top: 18px; padding-top: 8px; border-top: 1px solid #ccc; font-size: 9.5px; line-height: 1.5; color: #555; }
+
+/* ---------- a phone: the sheet stays a sheet, a little smaller ---------- */
+
+@media (max-width: 700px) {
+  .lt-panel-out { padding: 0 12px 18px; }
+  .min-paper .lt-sheet { font-size: 12.5px; }
+  .lt-head { grid-template-columns: auto 1fr; }
+  .lt-head-addr { grid-column: 1 / -1; text-align: left; }
+  .lt-name, .lt-name-mr { font-size: 16px; }
+  .lt-table { display: block; overflow-x: auto; }
+  .lt-stamp { position: static; margin-top: 8px; }
+  .lt-signs-row { gap: 8px; }
+}
+
+/* ---------- print: the sheet alone ---------- */
+
+@media print {
+  .lt-panel-out { display: none !important; }
+  .lt-stamp { position: absolute; right: -6px; top: -54px; }
+}

@@ -14,7 +14,11 @@ export async function decideCardAction(_: FormState, data: FormData): Promise<Fo
   if (!id) return { error: "Which card?" };
   const raw = data.get("to");
   const to = raw === "made" ? "made" : raw === "removed" ? "removed" : "declined";
-  const card = await decideCard(u, id, to, clean(data.get("note"), 200));
+  const card = await decideCard(u, id, to, clean(data.get("note"), 200), {
+    name_mr: clean(data.get("name_mr"), 60),
+    title_mr: clean(data.get("title_mr"), 60),
+    business_mr: clean(data.get("business_mr"), 60),
+  });
   if (!card) return { error: "Already done by someone else. Refresh the page." };
   // a made card keeps its place until the page is opened again, so the WhatsApp button to send its link stays in view
   if (to !== "made") revalidatePath("/erp/cards");

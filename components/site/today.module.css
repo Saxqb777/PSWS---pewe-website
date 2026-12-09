@@ -462,6 +462,8 @@
 
 .gulfLine {
   display: flex;
+  align-items: center;
+  min-height: 40px;
   gap: 14px;
   font-size: 13.5px;
   color: var(--ink-2);

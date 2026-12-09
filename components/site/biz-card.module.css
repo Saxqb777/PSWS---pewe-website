@@ -105,6 +105,17 @@
   color: #a4472b;
 }
 
+/* the company or shop, under the work */
+.company {
+  margin: 0.8cqw 0 0;
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-size: 3.1cqw;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: #18201d;
+}
+
 .qr {
   width: 19cqw;
   padding: 1.2cqw;

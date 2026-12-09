@@ -1,5 +1,6 @@
 import { cardByCode } from "@/lib/erp/cards";
 import { LIVE_URL, SOCIETY } from "@/lib/site";
+import { socialOf } from "@/lib/socials";
 import { wadiName } from "@/lib/wadis";
 
 /** "Save contact": the card as a contact file every phone opens. */
@@ -23,6 +24,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ code: stri
     card.email ? `EMAIL:${esc(card.email)}` : null,
     `ADR;TYPE=HOME:;;${esc(wadiName(card.wadi, "en") ?? "Pewe")};Guhagar;Ratnagiri;;India`,
     `URL:${LIVE_URL}/card/${code}`,
+    // their social media, as links a phone's contacts can open
+    ...card.socials.map((x) => `URL:${socialOf(x.kind)!.link(x.handle)}`),
     `NOTE:${esc(`${SOCIETY.name}, Pewe`)}`,
     "END:VCARD",
   ].filter(Boolean);
