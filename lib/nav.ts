@@ -63,6 +63,9 @@ export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceK
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "zakat", "works", "about", "card", "members", "village"] },
 ];
 
+/** Each group's own colour (Papa's look): green every day, brick for Pewe, gold for tools, blue for the Society. */
+export const GROUP_COLOUR: Record<string, string> = { daily: "#1f5b3a", pewe: "#a8442a", leisure: "#8a6214", society: "#2d4f8e" };
+
 /**
  * Pages that belong together, shown as tabs at the top of each: the menu
  * names one door, the tabs open the rooms. The addresses stay the same, so

@@ -1,0 +1,48 @@
+/* the countdown on a wedding, function or match: three square cells, Teko numbers, Papa's green */
+.box {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin: 8px 0 4px;
+  direction: ltr;
+}
+
+.cell {
+  display: grid;
+  justify-items: center;
+  min-width: 58px;
+  padding: 6px 8px 5px;
+  color: #fff;
+  background: #1f5b3a;
+  outline: 1px solid #dcbb74;
+  outline-offset: -3px;
+}
+
+.cell b {
+  font-family: var(--font-teko), "Arial Narrow", sans-serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.cell small {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #dfe8e2;
+}
+
+.to {
+  align-self: center;
+  margin-inline-start: 6px;
+  font-weight: 600;
+  color: #1f5b3a;
+}
+
+.today {
+  display: inline-block;
+  margin: 8px 0 4px;
+  padding: 4px 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #c0262d;
+}

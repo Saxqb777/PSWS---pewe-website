@@ -627,3 +627,157 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
     display: none;
   }
 }
+
+/* ================================================================== Papa's panel (Dec 2026)
+ * Papa's layout, made square: a green tab bar; under it the Khatam, a page
+ * of the book with the ayah of the day, and the buttons, side by side on a
+ * wide screen and one under another on a phone; the surahs read most as
+ * square chips along the bottom. Cream, one gold rule round it, no shadows.
+ */
+.hub {
+  display: block;
+  background: var(--paper);
+  border: 1px solid #c9b27a;
+}
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  color: #fff;
+  background: #1f5b3a;
+}
+
+.tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  text-decoration: none;
+}
+
+a.tab:hover {
+  background: #123a2b;
+}
+
+.tabOn {
+  color: #1f5b3a;
+  font-weight: 600;
+  background: var(--paper);
+}
+
+.body {
+  display: grid;
+  gap: 0;
+}
+
+.colKhatam .khatam {
+  padding: 14px 16px;
+}
+
+.body .page {
+  margin: 12px 14px;
+  background: #fffdf6;
+}
+
+.actions {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid #e3d5b1;
+}
+
+.act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f5b3a;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #1f5b3a;
+}
+
+.act:hover {
+  background: #e3efe7;
+}
+
+.actMain {
+  color: #fff;
+  background: #1f5b3a;
+}
+
+.actMain:hover {
+  background: #123a2b;
+}
+
+.actNote {
+  margin: 0;
+  font-size: 13.5px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.hub .quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid #e3d5b1;
+}
+
+.hub .quick a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  color: #5c4a1c;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #c9b27a;
+}
+
+.hub .quick a::after {
+  content: none;
+}
+
+.hub .quick a:hover,
+.hub .quickOn {
+  color: #fff;
+  background: #1f5b3a;
+  border-color: #1f5b3a;
+}
+
+@media (min-width: 900px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    padding: 14px 0;
+  }
+
+  .colKhatam {
+    border-inline-end: 1px solid #e3d5b1;
+  }
+
+  .body .page {
+    margin: 0 18px;
+  }
+
+  .actions {
+    border-top: 0;
+    border-inline-start: 1px solid #e3d5b1;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

@@ -144,3 +144,31 @@
   padding: 12px 0;
   margin: -12px 0;
 }
+
+/* Papa's look: the groups in their colours, a picture beside every page */
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-weight: 700;
+  color: var(--g);
+}
+
+.groupMark {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--g);
+}
+
+.iconLink {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+}
+
+.iconLink svg {
+  flex: none;
+  color: var(--g);
+}

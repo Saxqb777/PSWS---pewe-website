@@ -142,7 +142,8 @@
   padding: 10px 14px;
   color: #fff;
   background: #b3261e;
-  animation: urgentFlash 1.4s ease-in-out 4;
+  /* Papa: it keeps flashing, slowly, until it is closed or its day is over */
+  animation: urgentFlash 2s ease-in-out infinite;
 }
 
 @media (min-width: 840px) {

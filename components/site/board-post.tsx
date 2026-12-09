@@ -9,6 +9,7 @@ import { ContactButtons } from "@/components/site/contact-buttons";
 import { NUMBERS } from "@/lib/i18n/numbers";
 import { LIVE_URL } from "@/lib/site";
 import type { Post } from "@/lib/erp/board";
+import { Countdown } from "./countdown";
 import b from "./board.module.css";
 
 /** A number on a post, to call, WhatsApp or SMS (a landline only to call). */
@@ -68,6 +69,7 @@ export function PostCard({ p, office, lang = "en" }: { p: Post; office: Contact[
         {p.place && <span>{p.place}</span>}
       </p>
       <h3 className={b.cardTitle}>{p.title}</h3>
+      {p.event_on && (p.kind === "marriage" || p.kind === "function" || p.kind === "tournament") && <Countdown iso={p.event_on} lang={lang} />}
       {p.kind === "death" && <DeathLine words={p.words} lang={lang} className={b.dua} />}
       {field && <p className={b.field}>{field}</p>}
       {p.body && <p className={b.body}>{p.body}</p>}

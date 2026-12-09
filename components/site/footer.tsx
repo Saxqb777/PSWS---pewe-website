@@ -6,7 +6,8 @@ import { PeweAlertsSettings } from "@/components/site/pewe-alerts";
 import { pushPublicKey } from "@/lib/erp/push";
 import { officeContacts } from "@/lib/erp/contacts";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
-import { BAR_WORDS, NAV_GROUPS, PLACES_NAV, type Place } from "@/lib/nav";
+import { BAR_WORDS, GROUP_COLOUR, NAV_GROUPS, PLACES_NAV, type Place } from "@/lib/nav";
+import { PlaceIcon, type IconName } from "./place-icon";
 import { NUMBERS } from "@/lib/i18n/numbers";
 import pewe from "@/components/pewe/pewe.module.css";
 import f from "./footer.module.css";
@@ -80,14 +81,17 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
         </div>
         <nav className={`${pewe.footerCols} ${f.cols}`} aria-label="More">
           {NAV_GROUPS.map((g) => (
-            <div key={g.id} className={f.group}>
-              <p className={pewe.footerHead}>
-                {g.name[lang]} {lang === "en" && <span>{g.line}</span>}
+            <div key={g.id} className={f.group} style={{ "--g": GROUP_COLOUR[g.id] } as React.CSSProperties}>
+              {/* Papa's look: each group in its colour, each page with its picture */}
+              <p className={`${pewe.footerHead} ${f.groupHead}`}>
+                <span aria-hidden="true" className={f.groupMark} />
+                {g.name[lang]}
               </p>
               {g.places.map((k) => {
                 const x: Place = PLACES_NAV[k];
                 return (
-                  <a key={k} href={x.href}>
+                  <a key={k} href={x.href} className={f.iconLink}>
+                    <PlaceIcon name={k as IconName} size={17} />
                     {x.name[lang]}
                   </a>
                 );

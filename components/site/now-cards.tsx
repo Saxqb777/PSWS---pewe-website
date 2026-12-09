@@ -43,7 +43,7 @@ const secondsIST = () => Math.floor(Date.now() / 1000 + 5.5 * 3600) % 86400;
  * time": there is no live news of the bus), the weather with the humidity
  * and the wind, and the money the Gulf families watch. Each opens its page.
  */
-export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weather; money: Money }) {
+export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: Weather; money: Money; lead?: React.ReactNode }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(secondsIST());
@@ -59,7 +59,8 @@ export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weathe
   const arrow = lang === "ur" ? "←" : "→";
 
   return (
-    <section className={s.cards} aria-label="Pewe now">
+    <section className={`${s.cards} ${lead ? s.cardsThree : ""}`} aria-label="Pewe now">
+      {lead}
       <a className={`${s.card} ${s.bus}`} href="/bus">
         <span className={s.top}>
           <span className={`${s.icon} ${s.iconBus}`}>
@@ -126,6 +127,7 @@ export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weathe
         </a>
       )}
 
+      {money.length > 0 && (
       <a className={`${s.card} ${s.gulf}`} href="/rates">
         <span className={s.top}>
           <span className={`${s.icon} ${s.iconMoney}`}>
@@ -148,6 +150,7 @@ export function NowCards({ lang, weather, money }: { lang: Lang; weather: Weathe
           {w.all} <span aria-hidden="true">{arrow}</span>
         </span>
       </a>
+      )}
 
       {fasting && (
         <a className={s.zakat} href="/give#zakat">

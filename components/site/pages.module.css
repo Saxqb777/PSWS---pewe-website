@@ -39,8 +39,8 @@
 /* ----------------------------------------------------------- page head */
 
 .head {
-  padding-top: 40px;
-  padding-bottom: 44px;
+  padding-top: 26px;
+  padding-bottom: 30px;
 }
 
 /* the page opens: the words first, then the plate */
@@ -67,19 +67,20 @@
 }
 
 .title {
-  margin: 16px 0 0;
+  margin: 10px 0 0;
   font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(42px, 5.2vw, 74px);
-  line-height: 0.98;
+  font-weight: 600;
+  /* Papa's look: a clear title, not a poster */
+  font-size: clamp(34px, 4.2vw, 54px);
+  line-height: 1.04;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .title em {
-  font-style: italic;
-  font-weight: 400;
-  color: var(--laterite);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--green);
 }
 
 .headActions {

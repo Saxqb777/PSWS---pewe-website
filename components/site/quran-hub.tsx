@@ -10,12 +10,12 @@ import { ThingIcon } from "./thing-icon";
 import { WaIcon } from "./contact-buttons";
 import s from "./quran-hub.module.css";
 
-const W: Record<Lang, { name: string; today: string; listen: string; pause: string; share: string; go: string; open: string; start: string; page: string; friday: string; quick: string }> = {
-  en: { name: "The Holy Quran", today: "Ayah of the day", listen: "Listen", pause: "Pause", share: "Share", go: "Continue", open: "Open", start: "Start reading", page: "page", friday: "Friday: read Surah Al-Kahf", quick: "Read now" },
-  hn: { name: "Quran Shareef", today: "Aaj ki ayat", listen: "Suniye", pause: "Rokiye", share: "Bhejiye", go: "Jaari rakhiye", open: "Kholiye", start: "Padhna shuru kijiye", page: "safha", friday: "Jumma: Surah Al-Kahf padhiye", quick: "Abhi padhiye" },
-  hi: { name: "क़ुरआन शरीफ़", today: "आज की आयत", listen: "सुनिए", pause: "रोकिए", share: "भेजिए", go: "जारी रखिए", open: "खोलिए", start: "पढ़ना शुरू कीजिए", page: "सफ़्हा", friday: "जुमा: सूरह अल-कहफ़ पढ़िए", quick: "अभी पढ़िए" },
-  mr: { name: "कुरआन शरीफ", today: "आजची आयत", listen: "ऐका", pause: "थांबवा", share: "पाठवा", go: "पुढे वाचा", open: "उघडा", start: "वाचायला सुरुवात करा", page: "पान", friday: "जुम्मा: सूरा अल-कहफ वाचा", quick: "आत्ता वाचा" },
-  ur: { name: "قرآنِ مجید", today: "آج کی آیت", listen: "سنیے", pause: "روکیے", share: "بھیجیے", go: "جاری رکھیے", open: "کھولیے", start: "پڑھنا شروع کیجیے", page: "صفحہ", friday: "جمعہ: سورۃ الکہف پڑھیے", quick: "ابھی پڑھیے" },
+const W: Record<Lang, { name: string; today: string; listen: string; pause: string; share: string; go: string; open: string; start: string; page: string; friday: string; quick: string; read: string; khatam: string; recite: string; was: string }> = {
+  en: { name: "The Holy Quran", today: "Ayah of the day", listen: "Listen", pause: "Pause", share: "Share", go: "Continue reading", open: "Open", start: "Start reading", page: "page", friday: "Friday: read Surah Al-Kahf", quick: "Read now", read: "Read", khatam: "Khatam", recite: "Listen to the recitation", was: "You were reading" },
+  hn: { name: "Quran Shareef", today: "Aaj ki ayat", listen: "Suniye", pause: "Rokiye", share: "Bhejiye", go: "Padhna jaari rakhiye", open: "Kholiye", start: "Padhna shuru kijiye", page: "safha", friday: "Jumma: Surah Al-Kahf padhiye", quick: "Abhi padhiye", read: "Padhiye", khatam: "Khatam", recite: "Tilawat suniye", was: "Aap padh rahe the" },
+  hi: { name: "क़ुरआन शरीफ़", today: "आज की आयत", listen: "सुनिए", pause: "रोकिए", share: "भेजिए", go: "पढ़ना जारी रखिए", open: "खोलिए", start: "पढ़ना शुरू कीजिए", page: "सफ़्हा", friday: "जुमा: सूरह अल-कहफ़ पढ़िए", quick: "अभी पढ़िए", read: "पढ़िए", khatam: "ख़त्म", recite: "तिलावत सुनिए", was: "आप पढ़ रहे थे" },
+  mr: { name: "कुरआन शरीफ", today: "आजची आयत", listen: "ऐका", pause: "थांबवा", share: "पाठवा", go: "पुढे वाचा", open: "उघडा", start: "वाचायला सुरुवात करा", page: "पान", friday: "जुम्मा: सूरा अल-कहफ वाचा", quick: "आत्ता वाचा", read: "वाचा", khatam: "खत्म", recite: "तिलावत ऐका", was: "तुम्ही वाचत होता" },
+  ur: { name: "قرآنِ مجید", today: "آج کی آیت", listen: "سنیے", pause: "روکیے", share: "بھیجیے", go: "پڑھنا جاری رکھیے", open: "کھولیے", start: "پڑھنا شروع کیجیے", page: "صفحہ", friday: "جمعہ: سورۃ الکہف پڑھیے", quick: "ابھی پڑھیے", read: "پڑھیے", khatam: "ختم", recite: "تلاوت سنیے", was: "آپ پڑھ رہے تھے" },
 };
 
 /** The surahs read most in Pewe, one tap each. */
@@ -74,77 +74,108 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
 
   return (
     <section className={`${s.hub} ${fontClass}`} aria-label={w.name} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" ? "rtl" : undefined}>
-      {/* a page of the book itself: the double gold frame, the name, the ayah of the day */}
-      <div className={s.page}>
-        <p className={s.pageHead}>
-          <b lang="ar" dir="rtl">
-            القرآن الكريم
-          </b>
-          <span>{w.name}</span>
-        </p>
-        {ayah ? (
-          <figure className={s.ayah}>
-            <figcaption className={s.ayahLabel}>
-              {w.today} · <a href={`/quran#${ayah.surah}`}>{ayah.surahName} {ayah.ref}</a>
-            </figcaption>
-            <blockquote className={s.ayahText} lang="ar" dir="rtl">
-              {ayah.arabic}
-              <span className={s.ayahEnd}>{ayah.ayah.toLocaleString("ar-EG")}</span>
-            </blockquote>
-            <p className={s.ayahMeaning}>{ayah.meaning}</p>
-            <div className={s.ayahButtons}>
-              <button type="button" className={s.play} onClick={play} aria-pressed={playing}>
-                {playing ? (
-                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                    <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                    <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                  </svg>
+      {/* Papa's tabs along the top, in the green */}
+      <nav className={s.tabs} aria-label={w.name}>
+        <a className={s.tab} href={href}>
+          <ThingIcon name="book" size={17} />
+          {w.read}
+        </a>
+        <a className={s.tab} href={href}>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+            <rect x="3" y="14" width="4" height="6" />
+            <rect x="17" y="14" width="4" height="6" />
+          </svg>
+          {w.listen}
+        </a>
+        <a className={s.tab} href="/quran#khatam">
+          <ThingIcon name="khatam" size={17} />
+          {w.khatam}
+        </a>
+        <span className={`${s.tab} ${s.tabOn}`} aria-current="true">
+          <ThingIcon name="paper" size={17} />
+          {w.today}
+        </span>
+      </nav>
+
+      <div className={s.body}>
+        {/* the village's Khatam: the 30 juz as a row of boxes */}
+        <div className={s.colKhatam}>
+          <Khatam lang={lang} />
+        </div>
+
+        {/* a page of the book itself: the double gold frame and the ayah of the day */}
+        <div className={s.page}>
+          {ayah ? (
+            <figure className={s.ayah}>
+              <figcaption className={s.ayahLabel}>
+                {w.today} · <a href={`/quran#${ayah.surah}`}>{ayah.surahName} {ayah.ref}</a>
+              </figcaption>
+              <blockquote className={s.ayahText} lang="ar" dir="rtl">
+                {ayah.arabic}
+                <span className={s.ayahEnd}>{ayah.ayah.toLocaleString("ar-EG")}</span>
+              </blockquote>
+              <p className={s.ayahMeaning}>{ayah.meaning}</p>
+              <div className={s.ayahButtons}>
+                <button type="button" className={s.play} onClick={play} aria-pressed={playing}>
+                  {playing ? (
+                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                      <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+                    </svg>
+                  )}
+                  {playing ? w.pause : w.listen}
+                </button>
+                {share && (
+                  <a className={s.share} href={share} target="_blank" rel="noopener noreferrer">
+                    <WaIcon size={16} />
+                    {w.share}
+                  </a>
                 )}
-                {playing ? w.pause : w.listen}
-              </button>
-              {share && (
-                <a className={s.share} href={share} target="_blank" rel="noopener noreferrer">
-                  <WaIcon size={16} />
-                  {w.share}
-                </a>
-              )}
-            </div>
-          </figure>
-        ) : (
-          <p className={s.bismillah} lang="ar" dir="rtl">
-            بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+              </div>
+            </figure>
+          ) : (
+            <p className={s.bismillah} lang="ar" dir="rtl">
+              بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+            </p>
+          )}
+        </div>
+
+        {/* the buttons: back to where this phone left the book, the recitation, the 30 juz */}
+        <div className={s.actions}>
+          <a className={`${s.act} ${s.actMain}`} href={href}>
+            {kahf ? w.friday : last ? w.go : w.start} <span aria-hidden="true">{arrow}</span>
+          </a>
+          <a className={s.act} href={href}>
+            <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+            </svg>
+            {w.recite}
+          </a>
+          <a className={s.act} href="/quran#khatam">
+            <ThingIcon name="khatam" size={16} />
+            {w.khatam} · 30
+          </a>
+          <p className={s.actNote}>
+            {kahf ? `18. ${surahName(lang, 18)}` : lastLine ? `${w.was}: ${lastLine}` : `1. ${surahName(lang, 1)}`}
           </p>
-        )}
+        </div>
       </div>
 
-      {/* beside the page: back to where this phone left the book, the surahs read most, the village's Khatam */}
-      <div className={s.aside}>
-        <a className={s.continue} href={href}>
-          <small>
-            <ThingIcon name="book" size={15} />
-            {kahf ? w.friday : last ? w.go : w.start}
-          </small>
-          <b>{kahf ? `18. ${surahName(lang, 18)}` : (lastLine ?? `1. ${surahName(lang, 1)}`)}</b>
-          <span className={s.continueGo} aria-hidden="true">
-            {arrow}
-          </span>
-        </a>
-        <nav className={s.quick} aria-label={w.quick}>
-          <span className={s.quickLabel}>
-            <ThingIcon name="bookmark" size={14} />
-            {w.quick}
-          </span>
-          {QUICK.map((n) => (
-            <a key={n} href={`/quran#${n}`} className={n === 18 && friday ? s.quickOn : undefined}>
-              {surahName(lang, n)}
-            </a>
-          ))}
-        </nav>
-        <Khatam lang={lang} />
-      </div>
+      <nav className={s.quick} aria-label={w.quick}>
+        <span className={s.quickLabel}>
+          <ThingIcon name="bookmark" size={14} />
+          {w.quick}
+        </span>
+        {QUICK.map((n) => (
+          <a key={n} href={`/quran#${n}`} className={n === 18 && friday ? s.quickOn : undefined}>
+            {surahName(lang, n)}
+          </a>
+        ))}
+      </nav>
     </section>
   );
 }

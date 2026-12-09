@@ -391,3 +391,177 @@
     font-size: 112px;
   }
 }
+
+/* ================================================================== Papa's date row (Dec 2026) */
+.dayRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.dayDate {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.dayDate b {
+  font-family: var(--serif);
+  font-size: clamp(21px, 2.4vw, 26px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.hijriTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  font-size: 13px;
+  color: #5c4a1c;
+  background: #fbf6ea;
+  border: 1px solid #c9b27a;
+}
+
+.dayClock {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.bigClock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 6px 18px 4px;
+  color: #fff;
+  background: #123a2b;
+  outline: 1px solid #dcbb74;
+  outline-offset: -4px;
+  font-family: var(--font-teko), "Arial Narrow", sans-serif;
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.03em;
+}
+
+.bigClock small {
+  font-size: 26px;
+  color: #dcbb74;
+}
+
+.bigClock i {
+  margin-inline-start: 6px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.gulfLine {
+  display: flex;
+  gap: 14px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.gulfLine b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dayTools {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .dayRow {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .dayClock {
+    justify-items: center;
+  }
+
+  .dayTools {
+    justify-self: end;
+  }
+}
+
+/* Papa's Next namaz card: a white card with the green edge, an icon square, the time large, a bar of the wait */
+.namazCard {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 16px;
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #d9ddd6;
+  border-top: 3px solid #1f5b3a;
+}
+
+.namazCard:hover {
+  border-color: rgba(24, 32, 29, 0.4);
+  border-top-color: #1f5b3a;
+}
+
+.namazIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  color: #1f5b3a;
+  background: #e3efe7;
+}
+
+.namazText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.namazLabel {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.namazWhat {
+  font-size: 19px;
+  font-weight: 600;
+  color: #1f5b3a;
+}
+
+.namazAt {
+  font-family: var(--font-teko), "Arial Narrow", sans-serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.namazWhat small {
+  font-size: 14px;
+}
+
+.namazLeft {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.namazBar {
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  background: #e3efe7;
+}
+
+.namazBar span {
+  display: block;
+  height: 6px;
+  background: #1f5b3a;
+}

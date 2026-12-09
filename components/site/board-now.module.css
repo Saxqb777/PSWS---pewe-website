@@ -231,3 +231,28 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .kind {
   align-items: center;
   gap: 6px;
 }
+
+/* Papa's filter chips: square bordered buttons in a row */
+.chips {
+  gap: 6px;
+  margin: 10px 0 14px;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.chips a {
+  min-height: 38px;
+  margin-bottom: 0;
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #d9ddd6;
+}
+
+.chips a:hover {
+  color: #fff;
+  background: #1f5b3a;
+  border-color: #1f5b3a;
+}

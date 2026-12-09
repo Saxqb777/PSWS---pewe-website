@@ -103,6 +103,106 @@ export function TodayHead({ lang, iso, hijri, worldLabel }: { lang: Lang; iso: s
   );
 }
 
+const NEXT_WORDS: Record<Lang, { next: string; jamaat: string }> = {
+  en: { next: "Next namaz", jamaat: "jamaat time" },
+  hn: { next: "Agli namaz", jamaat: "jamaat ka waqt" },
+  hi: { next: "अगली नमाज़", jamaat: "जमात का वक़्त" },
+  mr: { next: "पुढची नमाज", jamaat: "जमातची वेळ" },
+  ur: { next: "اگلی نماز", jamaat: "جماعت کا وقت" },
+};
+
+/** Papa's "Next namaz" card: the next one, its jamaat time large, how long to go, and a bar of the time since the last. */
+export function NamazCard({ lang, jamaat }: { lang: Lang; jamaat?: Jamaat }) {
+  const now = useNow();
+  const nw = NAMAZ_WORDS[lang];
+  const t = namazTimes();
+  const five = todaysFive(t, jamaat);
+  const sec = now ? secondIST() : null;
+  const minute = sec === null ? -1 : Math.floor(sec / 60);
+  const i = sec === null ? 0 : five.findIndex((x) => minutesOf(x.at) > minute);
+  const next = five[i >= 0 ? i : 0];
+  const tomorrow = sec !== null && i < 0;
+  // after Isha the last was today's Isha; before Fajr it was last night's
+  const prevAt = i > 0 ? minutesOf(five[i - 1].at) : i < 0 ? minutesOf(five[four(five)].at) : minutesOf(five[four(five)].at) - 1440;
+  const nextAt = minutesOf(next.at) + (tomorrow ? 1440 : 0);
+  const left = sec === null ? null : Math.max(0, nextAt * 60 - sec);
+  const done = sec === null ? 0 : Math.min(100, Math.max(0, ((minute - prevAt) / Math.max(1, nextAt - prevAt)) * 100));
+  const [at, ap] = next.at.split(" ");
+  return (
+    <a className={s.namazCard} href={`/namaz${lang === "en" ? "" : `?lang=${lang}`}`}>
+      <span className={s.namazIcon} aria-hidden="true">
+        <ThingIcon name={next.name.toLowerCase() as ThingName} size={26} />
+      </span>
+      <span className={s.namazText}>
+        <span className={s.namazLabel}>{NEXT_WORDS[lang].next}</span>
+        <b className={s.namazWhat}>
+          {namazName(lang, next.name)} · <bdi className={s.namazAt}>{at}</bdi> <small>{ap}</small>
+        </b>
+        <span className={s.namazLeft}>
+          {left !== null ? (left <= 60 ? NOW_WORD[lang] : nw.in(durationIn(lang, Math.ceil(left / 60)))) : "\u00a0"} · {NEXT_WORDS[lang].jamaat}
+        </span>
+        <span className={s.namazBar} aria-hidden="true">
+          <span style={{ width: `${done}%` }} />
+        </span>
+      </span>
+    </a>
+  );
+}
+
+const NOW_WORD: Record<Lang, string> = { en: "now", hn: "abhi", hi: "अभी", mr: "आत्ता", ur: "ابھی" };
+/** the last of the five */
+const four = (five: unknown[]) => five.length - 1;
+
+/**
+ * Papa's date row: the date written out with the Hijri date as a small tag,
+ * the clock large in a green box with Dubai and Riyadh under it, and on the
+ * right whatever the page passes (the language, the text size, the guide).
+ */
+export function DayRow({ lang, iso, hijri, worldLabel, children }: { lang: Lang; iso: string; hijri: string; worldLabel: string; children?: React.ReactNode }) {
+  const now = useNow();
+  const d = new Date(`${iso}T00:00:00Z`);
+  const date = d.toLocaleDateString(LOCALE[lang], { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const clock = now ? hm(wallClock(PEWE_TZ, now).minutes) : null;
+  const gulf = ["dubai", "riyadh"].map((id) => CITIES.find((c) => c.id === id)!);
+  return (
+    <div className={s.dayRow}>
+      <div className={s.dayDate}>
+        <b>{date}</b>
+        <span className={s.hijriTag}>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5 7 7 0 0 1-6-14.5Z" />
+          </svg>
+          <bdi>{hijri}</bdi>
+        </span>
+      </div>
+      <div className={s.dayClock}>
+        <span className={s.bigClock} dir="ltr" aria-label={clock ? `${worldLabel} ${clock.t} ${clock.ap}` : undefined}>
+          {clock ? (
+            <>
+              <bdi>{clock.t}</bdi>
+              <small>:{String(now!.getSeconds()).padStart(2, "0")}</small>
+              <i>{clock.ap}</i>
+            </>
+          ) : (
+            "\u00a0"
+          )}
+        </span>
+        <a className={s.gulfLine} href={`/world${lang === "en" ? "" : `?lang=${lang}`}`}>
+          {gulf.map((c) => {
+            const g = now ? hm(wallClock(c.tz, now).minutes) : null;
+            return (
+              <span key={c.id}>
+                {c.names[lang]} <b dir="ltr">{g ? `${g.t} ${g.ap}` : "\u00a0"}</b>
+              </span>
+            );
+          })}
+        </a>
+      </div>
+      <div className={s.dayTools}>{children}</div>
+    </div>
+  );
+}
+
 /**
  * The namaz board, as it hangs in the masjid: a green board, the five in
  * Arabic and in the village's words, the jamaat time large in white and the

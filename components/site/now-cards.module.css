@@ -259,3 +259,10 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .label {
     grid-column: 1 / -1;
   }
 }
+
+/* Papa's Pewe now: the next namaz, the bus and the weather, three across on a wide screen */
+@media (min-width: 900px) {
+  .cardsThree {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

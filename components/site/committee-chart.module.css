@@ -38,15 +38,15 @@
   border: 1.5px solid var(--ink);
 }
 
+/* the President: the same white box as everyone, marked only by a gold top edge (Papa: no black) */
 .top {
   min-width: min(320px, 100%);
-  color: var(--paper);
-  background: var(--ink);
-  border-top: 5px solid var(--laterite);
+  background: var(--paper);
+  border-top: 5px solid #a8833a;
 }
 
 .top .role {
-  color: #f3c9b9;
+  color: #8a6a25;
 }
 
 .role {
