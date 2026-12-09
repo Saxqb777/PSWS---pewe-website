@@ -18,21 +18,13 @@ import { tellUser } from "./push";
  * sent with.
  */
 
-export type Post = "president" | "secretary" | "treasurer";
-export const POSTS: { id: Post; en: string; mr: string }[] = [
-  { id: "president", en: "President", mr: "अध्यक्ष" },
-  { id: "secretary", en: "Secretary", mr: "सचिव" },
-  { id: "treasurer", en: "Treasurer", mr: "खजिनदार" },
-];
-export const postName = (p: string) => POSTS.find((x) => x.id === p)?.en ?? p;
-
 export interface AckRules {
   /** who approves a letter before it is signed */
   approvers: number[];
   /** how many of them must say yes */
   need_yes: number;
-  /** who signs for each post */
-  signers: Record<Post, number | null>;
+  /** who may sign: people, no titles */
+  signers: number[];
   /** how many signatures make it complete (the bank's mandate: often any two of three) */
   need_signs: number;
   /** who may change these rules (the website owner always can) */
@@ -40,7 +32,7 @@ export interface AckRules {
 }
 
 const RULES_KEY = "ack_rules";
-const NO_RULES: AckRules = { approvers: [], need_yes: 1, signers: { president: null, secretary: null, treasurer: null }, need_signs: 2, keepers: [] };
+const NO_RULES: AckRules = { approvers: [], need_yes: 1, signers: [], need_signs: 2, keepers: [] };
 
 const ids = (v: unknown): number[] => (Array.isArray(v) ? v.map(Number).filter((n) => Number.isSafeInteger(n) && n > 0) : []);
 
@@ -49,12 +41,12 @@ export async function ackRules(): Promise<AckRules> {
   if (!raw) return NO_RULES;
   try {
     const r = JSON.parse(raw);
-    const s = r.signers ?? {};
-    const one = (v: unknown) => (Number.isSafeInteger(Number(v)) && Number(v) > 0 ? Number(v) : null);
+    // signatories are a list of people; rules kept before were one person for each post
+    const signers = Array.isArray(r.signers) ? ids(r.signers) : ids(Object.values(r.signers ?? {}).filter((v) => v != null));
     return {
       approvers: ids(r.approvers),
       need_yes: Math.max(1, Number(r.need_yes) || 1),
-      signers: { president: one(s.president), secretary: one(s.secretary), treasurer: one(s.treasurer) },
+      signers,
       need_signs: Math.max(1, Number(r.need_signs) || 2),
       keepers: ids(r.keepers),
     };
@@ -107,7 +99,7 @@ export interface Letter {
   total_paise: number | null;
   approvers: number[];
   need_yes: number;
-  signers: { post: Post; user_id: number }[];
+  signers: { user_id: number }[];
   need_signs: number;
   status: LetterStatus;
   made_by: number | null;
@@ -133,7 +125,7 @@ const toLetter = (r: Record<string, unknown>, marks: Mark[] = []): Letter => ({
   total_paise: r.total_paise == null ? null : num(r.total_paise),
   approvers: ids(r.approvers),
   need_yes: num(r.need_yes),
-  signers: ((r.signers as { post: Post; user_id: number }[]) ?? []).map((s) => ({ post: s.post, user_id: num(s.user_id) })),
+  signers: ((r.signers as { user_id: number }[]) ?? []).map((s) => ({ user_id: num(s.user_id) })),
   need_signs: num(r.need_signs),
   status: r.status as LetterStatus,
   made_by: r.made_by == null ? null : num(r.made_by),
@@ -176,7 +168,7 @@ export async function makeLetter(u: User, f: NewLetter): Promise<{ id: number } 
   const approvers = r.approvers.filter((id) => id !== u.id);
   if (!approvers.length)
     return { error: "No one is set to approve letters yet (or only you are). Ask Irfan or Afzal to choose the approvers under Who approves and signs." };
-  const signers = POSTS.flatMap((p) => (r.signers[p.id] ? [{ post: p.id, user_id: r.signers[p.id]! }] : []));
+  const signers = r.signers.map((user_id) => ({ user_id }));
   if (!signers.length) return { error: "No signatories are set yet. Ask Irfan or Afzal to choose them under Who approves and signs." };
   const need_yes = Math.min(r.need_yes, approvers.length);
   const need_signs = Math.min(r.need_signs, signers.length);
@@ -292,11 +284,11 @@ export async function signLetter(u: User, id: number): Promise<string | null> {
   if (!(await hasSignature(u.id))) return "Draw your signature first.";
   // the signature as it is now goes onto the letter: drawing it again later does not change signed letters
   await db()`
-    INSERT INTO erp_letter_mark (letter_id, user_id, step, vote, post, sig)
-    SELECT ${id}, ${u.id}, 'sign', 'yes', ${mine.post}, s.png FROM erp_signature s WHERE s.user_id = ${u.id}
+    INSERT INTO erp_letter_mark (letter_id, user_id, step, vote, sig)
+    SELECT ${id}, ${u.id}, 'sign', 'yes', s.png FROM erp_signature s WHERE s.user_id = ${u.id}
     ON CONFLICT DO NOTHING`;
   const signs = l.marks.filter((m) => m.step === "sign").length + 1;
-  await logChange(u.id, "decided", "letter", id, `E-signed ${l.no} as ${postName(mine.post)}`);
+  await logChange(u.id, "decided", "letter", id, `E-signed ${l.no}`);
   if (signs >= l.need_signs) {
     await db()`UPDATE erp_letter SET status = 'signed', signed_at = now() WHERE id = ${id} AND status = 'approved'`;
     if (l.made_by) tellUser(l.made_by, { title: "Letter signed and stamped", body: `${l.no} is ready to print.`, url: `/erp/ack/${id}`, tag: `letter-${id}` });

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/erp/auth";
 import {
-  POSTS,
   ackRules,
   approveLetter,
   keepsRules,
@@ -127,9 +126,9 @@ export async function saveRulesAction(_: FormState, data: FormData): Promise<For
   const now = await ackRules();
   if (!keepsRules(u, now)) return { error: "Only those chosen to keep these rules can change them." };
   const approvers = idList(data, "approvers");
-  const signers = Object.fromEntries(POSTS.map((p) => [p.id, toId(data.get(`signer_${p.id}`))])) as AckRules["signers"];
+  const signers = idList(data, "signers");
   const need_yes = Math.max(1, Math.min(Number(data.get("need_yes")) || 1, Math.max(approvers.length, 1)));
-  const named = Object.values(signers).filter(Boolean).length;
+  const named = signers.length;
   const need_signs = Math.max(1, Math.min(Number(data.get("need_signs")) || 2, Math.max(named, 1)));
   const errors: Record<string, string> = {};
   if (!approvers.length) errors.approvers = "Choose at least one approver.";

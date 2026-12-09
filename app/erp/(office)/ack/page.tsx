@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
-import { ackRules, hasSignature, keepsRules, letters, officePeople, postName, POSTS, type Letter } from "@/lib/erp/ack";
+import { ackRules, hasSignature, keepsRules, letters, officePeople, type Letter } from "@/lib/erp/ack";
 import { inr, showDate } from "@/lib/erp/labels";
 import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
@@ -128,11 +128,9 @@ export default async function AckPage() {
             <span>
               <b>Approve:</b> {rules.approvers.map((id) => nameOf(id)).join(", ")} · {rules.need_yes} must say yes
             </span>
-            {POSTS.map((p) => (
-              <span key={p.id}>
-                <b>{postName(p.id)} signs:</b> {nameOf(rules.signers[p.id])}
-              </span>
-            ))}
+            <span>
+              <b>Sign:</b> {rules.signers.map((id) => nameOf(id)).join(", ")}
+            </span>
             <span>
               <b>{rules.need_signs}</b> signature{rules.need_signs === 1 ? "" : "s"} make a letter complete. Then the e-stamp goes on.
             </span>

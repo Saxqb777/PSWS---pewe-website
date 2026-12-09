@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/erp/auth";
-import { POSTS, getLetter, hasSignature, officePeople, postName, type Letter } from "@/lib/erp/ack";
+import { getLetter, hasSignature, officePeople, type Letter } from "@/lib/erp/ack";
 import { bankDetails } from "@/lib/erp/bank";
 import { inr, rupeesInWords, showWhen } from "@/lib/erp/labels";
 import { toId } from "@/lib/erp/form-state";
@@ -32,7 +32,7 @@ const STAGE: Record<Letter["status"], string> = {
 };
 
 /** The letter on the society's letterhead, as Papa's NEFT letters are laid out. */
-function Sheet({ l, accountNo }: { l: Letter; accountNo: string }) {
+function Sheet({ l, accountNo, nameOf }: { l: Letter; accountNo: string; nameOf: (id: number) => string }) {
   const signs = l.marks.filter((m) => m.step === "sign");
   const stage = STAGE[l.status];
   return (
@@ -106,21 +106,22 @@ function Sheet({ l, accountNo }: { l: Letter; accountNo: string }) {
       <div className="lt-signs">
         <div className="lt-signs-for">{SOCIETY.nameMarathi}</div>
         <div className="lt-signs-row">
-          {POSTS.map((p) => {
-            const s = signs.find((m) => m.post === p.id);
-            return (
-              <div key={p.id} className="lt-sign">
-                <div className="lt-sign-ink">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {s && <img src={`/erp/letter/${l.id}/sig/${s.user_id}`} alt={`Signature of ${s.name}`} />}
+          {/* once signed, only the people who signed; before that, a line for each signatory */}
+          {l.signers
+            .filter((p) => l.status !== "signed" || signs.some((m) => m.user_id === p.user_id))
+            .map((p) => {
+              const s = signs.find((m) => m.user_id === p.user_id);
+              return (
+                <div key={p.user_id} className="lt-sign">
+                  <div className="lt-sign-ink">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {s && <img src={`/erp/letter/${l.id}/sig/${s.user_id}`} alt={`Signature of ${s.name}`} />}
+                  </div>
+                  <div className="lt-sign-name">{s?.name ?? nameOf(p.user_id)}</div>
+                  {s && <div className="lt-sign-when">e-signed {showWhen(s.at)}</div>}
                 </div>
-                <div className="lt-sign-post">
-                  {p.mr} <span>{p.en}</span>
-                </div>
-                {s && <div className="lt-sign-when">e-signed by {s.name}, {showWhen(s.at)}</div>}
-              </div>
-            );
-          })}
+              );
+            })}
         </div>
         {l.status === "signed" && (
           <div className="lt-stamp">
@@ -174,7 +175,7 @@ function Sheet({ l, accountNo }: { l: Letter; accountNo: string }) {
           .filter((m) => m.step === "approve" && m.vote === "yes")
           .map((m) => ` · Approved by ${m.name}, ${showWhen(m.at)}`)
           .join("")}
-        {signs.map((m) => ` · e-signed by ${m.name} (${postName(m.post ?? "")}), ${showWhen(m.at)}`).join("")}
+        {signs.map((m) => ` · e-signed by ${m.name}, ${showWhen(m.at)}`).join("")}
         {l.status === "signed" && l.signed_at ? ` · e-stamped ${showWhen(l.signed_at)}` : ""}
       </footer>
     </div>
@@ -263,8 +264,8 @@ export default async function LetterPage({ params, searchParams }: { params: Pro
               {l.signers.map((s) => {
                 const m = signs.find((x) => x.user_id === s.user_id);
                 return (
-                  <li key={s.post}>
-                    {postName(s.post)}, {nameOf(s.user_id)}: {m ? `e-signed, ${showWhen(m.at)}` : l.status === "approved" ? "waiting" : l.status === "signed" ? "not needed" : "after approval"}
+                  <li key={s.user_id}>
+                    {nameOf(s.user_id)}: {m ? `e-signed, ${showWhen(m.at)}` : l.status === "approved" ? "waiting" : l.status === "signed" ? "not needed" : "after approval"}
                   </li>
                 );
               })}
@@ -303,9 +304,9 @@ export default async function LetterPage({ params, searchParams }: { params: Pro
 
         {toSign && (
           <div className="lt-act">
-            <h2>Sign as {postName(mySigner!.post)}</h2>
+            <h2>Your signature</h2>
             {iHaveSig ? (
-              <ErpForm action={signLetterAction.bind(null, l.id)} confirm={`Put your signature on ${l.no} as ${postName(mySigner!.post)}?`}>
+              <ErpForm action={signLetterAction.bind(null, l.id)} confirm={`Put your signature on ${l.no}?`}>
                 <p style={{ margin: 0 }}>Your saved signature goes on the letter, with today&apos;s date and time.</p>
                 <Submit busy="Signing…">Sign this letter</Submit>
               </ErpForm>
@@ -329,7 +330,7 @@ export default async function LetterPage({ params, searchParams }: { params: Pro
 
       <div className="min-paper-out">
         <div className="min-paper">
-          <Sheet l={l} accountNo={accountNo} />
+          <Sheet l={l} accountNo={accountNo} nameOf={nameOf} />
         </div>
       </div>
     </div>

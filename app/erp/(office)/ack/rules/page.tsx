@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/erp/auth";
-import { POSTS, ackRules, keepsRules, officePeople } from "@/lib/erp/ack";
+import { ackRules, keepsRules, officePeople } from "@/lib/erp/ack";
 import { OWNER_PHONE } from "@/lib/erp/labels";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
@@ -57,22 +57,20 @@ export default async function RulesPage() {
 
         <fieldset className={styles.card} style={{ margin: 0, display: "grid", gap: 10 }}>
           <legend style={{ fontWeight: 700, padding: "0 6px" }}>2. Who signs</legend>
-          {POSTS.map((post) => (
-            <Field key={post.id} label={`${post.en} (${post.mr})`} name="signers">
-              <select name={`signer_${post.id}`} defaultValue={rules.signers[post.id] ?? ""}>
-                <option value="">No one</option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                    {p.post ? ` · ${p.post}` : ""}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          ))}
+          <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))" }}>
+            {people.map((p) => (
+              <label key={p.id} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 44 }}>
+                <input type="checkbox" name="signers" value={p.id} defaultChecked={rules.signers.includes(p.id)} style={{ width: 22, height: 22 }} />
+                <span>
+                  {p.name}
+                  {p.post ? <span className={styles.muted}> · {p.post}</span> : null}
+                </span>
+              </label>
+            ))}
+          </div>
           <Field label="How many signatures make a letter complete" hint="as the bank's mandate says, often any 2 of 3" name="need_signs">
             <select name="need_signs" defaultValue={rules.need_signs}>
-              {[1, 2, 3].map((n) => (
+              {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
