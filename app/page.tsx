@@ -34,6 +34,9 @@ import { PLACE_BY_ID } from "@/components/pewe/places";
 import { SiteBar, BottomSpace } from "@/components/site/bar";
 import { SiteFooter } from "@/components/site/footer";
 import { ChatFab } from "@/components/site/chat-fab";
+import { ReminderStrip } from "@/components/site/reminder-strip";
+import { officeReminder } from "@/lib/erp/reminder";
+import { inTime } from "@/lib/in-time";
 import { PageTools } from "@/components/site/page-tools";
 import { PlaceRedirect } from "@/components/site/place-redirect";
 import { IdleVillage } from "@/components/site/idle-village";
@@ -138,7 +141,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t = HOME[lang];
   const t2 = HOME2[lang];
   const kinds = BOARD_FORM[lang].kinds;
-  const [f, ayah] = await Promise.all([todayFacts(), ayahOfDay(lang)]);
+  const [f, ayah, ownReminder] = await Promise.all([todayFacts(), ayahOfDay(lang), inTime(officeReminder(), 2500, null)]);
   // the day's Guhagar stories are gathered again after the page has gone out, when a day old
   after(() => ensureGuhagarNews());
   // one line over every death notice when they all carry the same words
@@ -173,6 +176,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <DayRow lang={lang} iso={f.date} hijri={f.hijri} worldLabel={PLACES_NAV.world.name[lang]}>
               <PageTools lang={lang} guide={t.guide} />
             </DayRow>
+            {/* the Islamic reminder of the day, by the Hijri date (or the office's own) */}
+            <ReminderStrip lang={lang} office={ownReminder} fontClass={quranFont.variable} />
             {f.deaths.length > 0 && (
               <a className={h.deaths} href="/board?f=death" {...say}>
                 <ThingIcon name="dua" size={24} className={h.deathsIcon} />

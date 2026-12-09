@@ -1,0 +1,91 @@
+/* the reminder of the day: Papa's cream with a brass edge, square, no shadow */
+.strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 18px;
+  background: #fbf6ea;
+  border: 1px solid #e6d6ac;
+  border-inline-start: 5px solid #a8833a;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #fbf6ea;
+  background: #1f5b3a;
+}
+
+.body {
+  min-width: 0;
+}
+
+.label {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a6a25;
+}
+
+.title {
+  margin: 2px 0 6px;
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.4vw, 24px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #123a2b;
+}
+
+.text {
+  margin: 0;
+  max-width: 62em;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 10px 0 0;
+}
+
+.ref {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.share {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: #1f5b3a;
+}
+
+.share:hover {
+  background: #123a2b;
+}
+
+@media print {
+  .share {
+    display: none;
+  }
+}
+
+/* the sign after the Prophet's name, in the Quran font the front page already loads */
+.saw {
+  font-family: var(--font-quran), "Amiri Quran", "Noto Naskh Arabic", serif;
+  font-size: 1.25em;
+  line-height: 1;
+}

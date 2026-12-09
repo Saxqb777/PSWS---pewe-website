@@ -3,7 +3,8 @@ import { siteMessage } from "@/lib/erp/notices";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { saveMessage } from "./actions";
+import { saveMessage, saveReminder } from "./actions";
+import { officeReminderSaved } from "@/lib/erp/reminder";
 
 export const metadata = { title: "Website message" };
 export const dynamic = "force-dynamic";
@@ -11,7 +12,8 @@ export const dynamic = "force-dynamic";
 /** A message on every page of the website: in the bell, for five seconds when a page opens, and in red if it is urgent. */
 export default async function MessagePage() {
   await requireUser("editor");
-  const m = await siteMessage();
+  const [m, r] = await Promise.all([siteMessage(), officeReminderSaved()]);
+  const todayIso = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   const in3 = new Date(Date.now() + 330 * 60000 + 3 * 86400000).toISOString().slice(0, 10);
   return (
     <>
@@ -43,6 +45,43 @@ export default async function MessagePage() {
           {m && (
             <Submit quiet name="remove" value="1">
               Take the message down
+            </Submit>
+          )}
+        </div>
+      </ErpForm>
+
+      <h2 style={{ margin: "40px 0 6px" }}>Islamic reminder on the front page</h2>
+      <p className={styles.muted}>
+        The front page shows a reminder for each day by itself (the sacred nights, Jumu&apos;ah, the fasts, a dua). To show your own instead, for
+        example a message from the masjid, write it here with its days. Check the words before you save: only what is sure.
+      </p>
+      <p className={styles.muted}>
+        {r && r.until >= todayIso ? (
+          <>
+            Yours: <b>{r.title}</b>, {r.from} to {r.until}.
+          </>
+        ) : (
+          "None of yours now: the front page shows the reminder for the day."
+        )}
+      </p>
+      <ErpForm action={saveReminder}>
+        <Field label="Heading" hint="Short, like: The first night of Rajab" name="title" wide>
+          <input name="title" maxLength={80} defaultValue={r?.title ?? ""} />
+        </Field>
+        <Field label="The reminder" hint="A few lines. Plain words." name="text" wide>
+          <textarea name="text" rows={4} maxLength={500} defaultValue={r?.text ?? ""} />
+        </Field>
+        <Field label="First day it shows" name="from">
+          <input name="from" type="date" defaultValue={r?.from ?? todayIso} />
+        </Field>
+        <Field label="Last day it shows" name="until">
+          <input name="until" type="date" defaultValue={r?.until ?? todayIso} />
+        </Field>
+        <div className={styles.actions}>
+          <Submit>Show it on the front page</Submit>
+          {r && r.until >= todayIso && (
+            <Submit quiet name="remove" value="1">
+              Take it down
             </Submit>
           )}
         </div>
