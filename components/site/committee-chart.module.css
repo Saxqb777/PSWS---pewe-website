@@ -30,7 +30,11 @@
 .card {
   position: relative;
   display: grid;
+  /* the post and the name at the top of every box, so the names line up across a row */
+  align-content: start;
   gap: 4px;
+  /* how thick the box's top edge is, so the joining lines meet it exactly */
+  --bt: 1.5px;
   min-width: 0;
   padding: 14px 16px;
   text-align: center;
@@ -40,6 +44,7 @@
 
 /* the President: the same white box as everyone, marked only by a gold top edge (Papa: no black) */
 .top {
+  --bt: 5px;
   min-width: min(320px, 100%);
   background: var(--paper);
   border-top: 5px solid #a8833a;
@@ -72,14 +77,17 @@
 }
 
 .zakat {
+  --bt: 5px;
   border-top: 5px solid #1f5a46;
 }
 
 .dev {
+  --bt: 5px;
   border-top: 5px solid #2d5f86;
 }
 
 .advice {
+  --bt: 5px;
   border-top: 5px solid #e0a83a;
 }
 
@@ -90,12 +98,18 @@
 
 .members ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 6px 16px;
-  margin: 8px 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 10px 20px;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
   font-size: 16px;
+  line-height: 1.35;
+}
+
+/* each name on its own line, never broken in the middle of a name when there is room */
+.members li {
+  text-wrap: balance;
 }
 
 .caption {
@@ -105,7 +119,7 @@
   color: var(--ink-3);
 }
 
-/* side by side from a wide phone up, with a line joining each row */
+/* side by side from a wide phone up: one line joins the boxes of a row, from the middle of the first to the middle of the last */
 @media (min-width: 640px) {
   .two > .card,
   .three > .card {
@@ -113,31 +127,47 @@
     max-width: 320px;
   }
 
-  .two::after,
-  .three::after {
-    content: "";
-    position: absolute;
-    top: 13px;
-    left: 18%;
-    right: 18%;
-    height: 2px;
-    background: var(--ink);
-  }
-
-  .three::after {
-    left: 16%;
-    right: 16%;
-  }
-
+  /* the line down into each box */
   .two > .card::before,
   .three > .card::before {
     content: "";
     position: absolute;
-    top: -13px;
-    left: 50%;
+    top: calc(-13px - var(--bt));
+    left: calc(50% - 1px);
     width: 2px;
     height: 13px;
     background: var(--ink);
+  }
+
+  /* the line along the row: each box draws its own piece, out to the middle of the gap */
+  .two > .card::after,
+  .three > .card::after {
+    content: "";
+    position: absolute;
+    top: calc(-13px - var(--bt));
+    left: -8px;
+    right: -8px;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .two > .card:first-child::after,
+  .three > .card:first-child::after {
+    left: calc(50% - 1px);
+  }
+
+  .two > .card:last-child::after,
+  .three > .card:last-child::after {
+    right: calc(50% - 1px);
+  }
+
+  /* the line down from the level above stops at the row line; through the Secretary and Treasurer row it carries on down the middle, on to the committee heads */
+  .three::before {
+    height: 15px !important;
+  }
+
+  .two::before {
+    height: 100% !important;
   }
 }
 
