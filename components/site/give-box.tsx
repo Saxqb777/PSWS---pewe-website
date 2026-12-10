@@ -79,7 +79,11 @@ export function GiveBox({
           <h2 className={g.stepTitle}>{t.steps.pay}</h2>
         </div>
         <div className={g.stepBody}>
-          {amount && fund === "zakat" && <p className={g.fromCalc}>{t.fromCalc(rupees(amount))}</p>}
+          {amount && fund === "zakat" && (
+            <p className={g.fromCalc}>
+              {t.fromCalc(rupees(amount))} <Copy text={String(Math.round(amount))} what="amount" />
+            </p>
+          )}
           {bank ? (
             <dl className={p.bankRows}>
               <div>

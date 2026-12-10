@@ -288,7 +288,7 @@ export function ZakatCalculator({ lang, gold24, silver, payHref }: { lang: Lang;
             <div className={z.actions}>
               {r.total > 0 && (
                 <a className={z.pay} href={`${payHref}&amount=${r.total}`}>
-                  {t.pay} →
+                  {t.pay} <span className="fwd" aria-hidden="true">→</span>
                 </a>
               )}
               <a className={z.share} href={share()} target="_blank" rel="noopener noreferrer">

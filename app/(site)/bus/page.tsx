@@ -48,7 +48,7 @@ export default async function BusPage({ searchParams }: { searchParams: Promise<
                   {t.to ? `${t.to} ` : ""}
                   {b.to}
                 </span>
-                <b>{b.time}</b>
+                <b className="ltr">{b.time}</b>
                 {b.tomorrow && <span>{t.tomorrow}</span>}
               </div>
             ))}
@@ -64,8 +64,8 @@ export default async function BusPage({ searchParams }: { searchParams: Promise<
           <dl className={dl.rows}>
             {BUS_TIMES.map((b) => (
               <div key={b.route}>
-                <dt>{b.route}</dt>
-                <dd>{b.times}</dd>
+                <dt className="ltr" lang="en">{b.route}</dt>
+                <dd className="ltr" lang="en">{b.times}</dd>
               </div>
             ))}
           </dl>

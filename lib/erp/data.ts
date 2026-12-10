@@ -1130,19 +1130,27 @@ export interface HistoryLine {
   summary: string;
 }
 
-export async function history(limit = 300, entity: string | null = null): Promise<HistoryLine[]> {
+export async function history(limit = 300, entity: string | null = null, sees = false): Promise<HistoryLine[]> {
   const rows = await db()`
     SELECT a.id, a.at,
            CASE WHEN u.phone = 'owner' THEN 'Office'
                 WHEN h.id IS NOT NULL THEN u.name || ' (held by ' || CASE WHEN h.phone = 'owner' THEN 'the website owner' ELSE h.name END || ')'
                 ELSE u.name END AS who,
-           a.action, a.entity, a.entity_id, a.summary
+           a.action, a.entity, a.entity_id, a.summary, r.family_id
     FROM erp_audit a LEFT JOIN erp_user u ON u.id = a.user_id LEFT JOIN erp_user h ON h.id = a.held_by
+      LEFT JOIN erp_request r ON a.entity = 'request' AND r.id = a.entity_id
     WHERE (${entity}::text IS NULL OR a.entity = ${entity})
       -- the website owner's private-link sign-ins are not part of the office's record
       AND NOT (coalesce(u.phone, '') = 'owner' AND a.summary = 'Signed in with the private link')
     ORDER BY a.at DESC, a.id DESC LIMIT ${limit}`;
-  return rows.map((r) => ({ ...r, id: num(r.id), entity_id: r.entity_id == null ? null : num(r.entity_id) }) as HistoryLine);
+  return rows.map(({ family_id, ...r }) => {
+    let summary = r.summary as string;
+    // lines written before names were kept out of the history still hold the family's name: shown as its code to those who may not see names
+    if (!sees && r.entity === "request" && family_id != null && /^Request from /.test(summary) && !/^Request from Family Z-/.test(summary)) {
+      summary = summary.replace(/^Request from .+?(?=: | approved| not approved|$)/, `Request from ${familyCode(num(family_id))}`);
+    }
+    return { ...r, summary, id: num(r.id), entity_id: r.entity_id == null ? null : num(r.entity_id) } as HistoryLine;
+  });
 }
 
 
@@ -1251,7 +1259,7 @@ export async function sheet(kind: string, fy: string, month: string | null, sees
       };
     }
     case "history": {
-      const rows = await history(10000, null);
+      const rows = await history(10000, null, sees);
       return {
         columns: ["When", "Who", "Did", "What"],
         rows: rows.map((r) => [showWhen(r.at), r.who, r.action, r.summary]),

@@ -1,3 +1,4 @@
+import { seesNames } from "@/lib/erp/privacy";
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
 import { history } from "@/lib/erp/data";
@@ -36,10 +37,10 @@ const HREF: Record<string, (id: number) => string> = {
 };
 
 export default async function HistoryPage({ searchParams }: { searchParams: Promise<{ of?: string }> }) {
-  await requireUser();
+  const u = await requireUser();
   const sp = await searchParams;
   const of = KINDS.some(([k]) => k && k === sp.of) ? String(sp.of) : null;
-  const lines = await history(400, of);
+  const lines = await history(400, of, seesNames(u));
   return (
     <>
       <PageHead title="Who changed what" sub="Every entry, change and cancellation, newest first." />

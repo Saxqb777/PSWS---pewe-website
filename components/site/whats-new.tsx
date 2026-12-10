@@ -274,7 +274,7 @@ export function WhatsNew() {
           </button>
           {!here ? (
             <button type="button" className={s.primary} onClick={() => goTo(step)}>
-              {w.go} →
+              {w.go} <span className="fwd" aria-hidden="true">→</span>
             </button>
           ) : last ? (
             <button type="button" className={s.primary} onClick={end}>
@@ -282,7 +282,7 @@ export function WhatsNew() {
             </button>
           ) : (
             <button type="button" className={s.primary} onClick={() => goTo(step + 1)}>
-              {w.next} →
+              {w.next} <span className="fwd" aria-hidden="true">→</span>
             </button>
           )}
         </div>

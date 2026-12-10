@@ -10,7 +10,7 @@ const STRONG = [
   // English
   "fuck", "fuk", "fck", "motherfucker", "bitch", "bastard", "asshole", "cunt", "whore", "slut", "dickhead", "pussy", "nigger", "faggot",
   // Hindi / Urdu, Roman letters
-  "madarchod", "maderchod", "mc bc", "behenchod", "bhenchod", "benchod", "bhanchod", "chutiya", "chutia", "chootiya", "chutiye", "gaandu", "gandu", "gaand", "rundi", "bhosdi", "bhosdike", "bhosda", "bhosadi", "laude", "lauda", "lavda", "lawda", "chodu", "harami", "haramkhor", "haraamzada", "haramzada", "kutiya", "suar ki aulad", "teri maa ki", "teri behen ki", "jhaat", "jhant",
+  "madarchod", "maderchod", "mc bc", "behenchod", "bhenchod", "benchod", "bhanchod", "chutiya", "chutia", "chootiya", "chutiye", "gaandu", "gandu", "gaand", "rundi", "bhosdi", "bhosdike", "bhosda", "bhosadi", "laude", "lauda", "lavda", "lawda", "chodu", "harami", "haramkhor", "haraamzada", "haramzada", "kutiya", "suar ki aulad", "jhaat", "jhant",
   // Marathi, Roman letters
   "zavnya", "zhavnya", "zavadya", "zhavadya", "aai zav", "aaizavli", "bhadva", "bhadvya", "bhadwa", "chinal", "raand", "lavdya", "gandit",
   // Devanagari
@@ -36,18 +36,41 @@ const starred = (word: string) => new RegExp(`^${word.replace(/[.+?^${}()|[\]\\]
 
 /** True when the text holds strong swearing. */
 export function isAbusive(text: string): boolean {
-  const flat = squash(text);
-  if (!flat) return false;
-  for (const w of STRONG) {
-    const root = squash(w);
-    if (root.length >= 4 && flat.includes(root)) return true;
-  }
   const words = lower(text)
     .replace(/[0-9@$!]/g, (c) => LEET[c] ?? c)
     .split(/[^\p{L}\p{M}*]+/u)
     .filter(Boolean);
+  if (!words.length) return false;
+  // Look inside each word, never across words: "who read" is not "whore", "a bit cheaper" is not "bitch".
+  // Letters spaced out one by one ("f u c k", "f.u.c.k") are joined back first, and two pieces of one
+  // word ("fu-ck") are checked as a pair, but only for an exact match.
+  const pieces: string[] = [];
+  let run = "";
+  for (const w of words) {
+    if ([...w].length === 1) run += w;
+    else {
+      if (run) pieces.push(run);
+      run = "";
+      pieces.push(w);
+    }
+  }
+  if (run) pieces.push(run);
+  const roots = STRONG.map(squash);
+  const phrase = ` ${words.join(" ")} `;
+  for (let i = 0; i < pieces.length; i++) {
+    const p = squash(pieces[i]);
+    const pair = i + 1 < pieces.length ? p + squash(pieces[i + 1]) : "";
+    for (let k = 0; k < STRONG.length; k++) {
+      const root = roots[k];
+      if (STRONG[k].includes(" ")) continue;
+      if (root.length >= 4 && (p.includes(root) || pair === root)) return true;
+      if (root.length < 4 && p === root) return true;
+    }
+    if (WHOLE.includes(p)) return true;
+  }
+  // the few roots that are more than one word ("suar ki aulad"), as whole words in a row
+  for (const w of STRONG) if (w.includes(" ") && phrase.includes(` ${lower(w)} `)) return true;
   for (const word of words) {
-    if (WHOLE.includes(word) || STRONG.some((w) => squash(w).length < 4 && squash(w) === word)) return true;
     // a word with stars: matched against every strong root of the same length
     if (word.includes("*")) {
       const re = starred(word);

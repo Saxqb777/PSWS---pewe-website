@@ -80,7 +80,7 @@ export function CollectForm({ action, lang, each }: { action: Action; lang: Coll
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+        style={{ position: "absolute", insetInlineStart: 0, width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)", opacity: 0, pointerEvents: "none" }}
       />
       <Submit busy={t.sending}>{mode === "paid" ? t.sendPaid : t.sendLater}</Submit>
     </ErpForm>

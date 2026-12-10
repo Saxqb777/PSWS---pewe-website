@@ -70,13 +70,11 @@ export const metadata: Metadata = {
     "Pewe", "Pewe Social Welfare Society", "PSWS", "Guhagar", "Ratnagiri",
     "Konkan", "village welfare society", "Zakat", "Maharashtra",
   ],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SOCIETY.name,
     title: `${SOCIETY.name} — Pewe, Guhagar, Ratnagiri`,
     description: DESCRIPTION,
-    url: SITE_URL,
     locale: "en_IN",
     images: [
       {

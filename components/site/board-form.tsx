@@ -308,7 +308,7 @@ export function BoardForm({
           tabIndex={-1}
           autoComplete="off"
           aria-hidden="true"
-          style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+          style={{ position: "absolute", insetInlineStart: 0, width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)", opacity: 0, pointerEvents: "none" }}
         />
       )}
       {kind && <Submit busy={w.sending}>{office ? "Put it up on the board" : w.send}</Submit>}

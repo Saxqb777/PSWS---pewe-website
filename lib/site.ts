@@ -23,8 +23,7 @@ export const SOCIETY = {
 
   phone: "+91 2359 247253",
   phoneHref: "tel:+912359247253",
-  email: "office@pewe-sws.org",
-  website: "www.pewe-sws.org",
+  website: "pewe-psws.com",
 
   /**
    * HERO ARTWORK

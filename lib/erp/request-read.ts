@@ -1,6 +1,6 @@
 import "server-only";
 import type { EnquiryFields } from "./enquiry";
-import { keepPicture } from "./files";
+import { keepPicture, pictureBytes } from "./files";
 import { KINDS, REQUEST_BANKS, clean, cleanLong, isCountry, isKey, normalPhone, toPaise } from "./labels";
 import { normalState } from "@/lib/states";
 import { TEXT, type Lang } from "@/lib/request-text";
@@ -84,6 +84,16 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
 export const MOST_PAPER = 3 * 1024 * 1024;
 
 /** Up to three papers with a request, a photo or a PDF each: checked and kept against it. The first problem stops the lot. */
+/** Each paper read and cleaned as it would be kept, before the request is saved: a box that will not take its file, and why. */
+export async function checkPapers(data: FormData): Promise<Record<string, string>> {
+  const errors: Record<string, string> = {};
+  for (const box of ["photo1", "photo2", "photo3"]) {
+    const r = await pictureBytes(data.get(box), { papers: true });
+    if (r && "error" in r) errors[box] = r.error;
+  }
+  return errors;
+}
+
 export async function keepPapers(data: FormData, enquiryId: number, uploadedBy: number | null): Promise<string | null> {
   for (const box of ["photo1", "photo2", "photo3"]) {
     const r = await keepPicture(data.get(box), "enquiry", uploadedBy, { enquiryId });

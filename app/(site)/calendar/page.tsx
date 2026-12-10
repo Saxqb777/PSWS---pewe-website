@@ -66,7 +66,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <div className={`${pewe.plate} ${p.plateBody}`}>
             <p className={p.plateTitle}>Today in Pewe</p>
             <p className={c.today}>{holidayDate(today, true)}</p>
-            <p className={c.hijri}>{r.hijri}</p>
+            <p className={`${c.hijri} ltr`} lang="en">{r.hijri}</p>
             <ul className={c.next}>
               {bank && (
                 <li>

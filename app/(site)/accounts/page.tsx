@@ -153,7 +153,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
                 households on monthly help, families helped. Members already see the accounts in their portal.
               </p>
               <a className={p.more} href="/members">
-                The members&rsquo; portal →
+                The members&rsquo; portal <span className="fwd" aria-hidden="true">→</span>
               </a>
             </>
           )}

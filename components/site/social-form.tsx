@@ -51,7 +51,7 @@ export function SocialForm({ lang }: { lang: Lang }) {
         <Field label={t.yourMobile} hint={t.mobileHint} name="phone">
           <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" />
         </Field>
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", insetInlineStart: 0, width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)", opacity: 0, pointerEvents: "none" }} />
         <Submit busy={t.sending}>{t.send}</Submit>
       </ErpForm>
     </div>

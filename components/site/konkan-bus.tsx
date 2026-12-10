@@ -58,7 +58,7 @@ export function KonkanBus({ lang, offices }: { lang: Lang; offices: BusOffice[] 
       <div className={s.route} aria-live="polite">
         <p className={s.routeName}>
           <span>{from}</span>
-          <span className={s.arrow} aria-hidden="true">
+          <span className={`${s.arrow} fwd`} aria-hidden="true">
             →
           </span>
           <span>{to}</span>

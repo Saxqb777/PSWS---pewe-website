@@ -113,8 +113,16 @@ export async function sendChat(input: { device: string; name: string; wadi: stri
   return { ok: true };
 }
 
-/** A report from a phone; the third hides the message until a moderator looks. */
-export async function reportChat(id: number, device: string): Promise<void> {
+/** A report from a phone; the third hides the message until a moderator looks. One network address makes at most ten a day. */
+export async function reportChat(id: number, device: string, ip: string): Promise<void> {
+  const key = `chat_report:${todayIST()}:${hashIp(ip)}`;
+  const n = await db()`
+    INSERT INTO erp_setting (key, value, updated_at) VALUES (${key}, '1', now())
+    ON CONFLICT (key) DO UPDATE SET value = ((erp_setting.value)::int + 1)::text, updated_at = now()
+    RETURNING value`;
+  if (Number(n[0]?.value ?? 0) > 10) return;
+  // the day's counters are forgotten the next day
+  if (Math.random() < 0.05) await db()`DELETE FROM erp_setting WHERE key LIKE 'chat_report:%' AND updated_at < now() - interval '2 days'`;
   const added = await db()`
     INSERT INTO pewe_chat_report (message_id, device) VALUES (${id}, ${device})
     ON CONFLICT DO NOTHING RETURNING message_id`;
@@ -142,4 +150,24 @@ export async function moderateChat(u: User, id: number, action: ModAction): Prom
     VALUES (${rows[0].device as string}, ${(rows[0].ip_hash as string) ?? null},
       CASE WHEN ${days}::int IS NULL THEN NULL ELSE now() + make_interval(days => ${days}::int) END,
       ${u.id}, ${action})`;
+}
+
+/** The room as a moderator sees it in the office: hidden messages first, then the newest. */
+export async function chatForOffice(): Promise<(ChatMessage & { reports: number })[]> {
+  const rows = await db()`
+    SELECT id, at, name, wadi, body, hidden, reports
+    FROM pewe_chat
+    WHERE removed_at IS NULL AND at > now() - interval '30 days'
+    ORDER BY hidden DESC, id DESC
+    LIMIT 120`;
+  return rows.map((r) => ({
+    id: Number(r.id),
+    at: new Date(r.at as string).toISOString(),
+    name: r.name as string,
+    wadi: (r.wadi as string) ?? null,
+    body: r.body as string,
+    hidden: !!r.hidden,
+    mine: false,
+    reports: Number(r.reports ?? 0),
+  }));
 }

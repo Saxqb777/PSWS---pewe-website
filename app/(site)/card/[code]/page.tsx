@@ -4,7 +4,7 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CARD } from "@/lib/i18n/card";
 import { LIVE_URL } from "@/lib/site";
-import { showIndian } from "@/lib/board";
+import { showIndianPlain } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
 import { cardByCode } from "@/lib/erp/cards";
 import { qrRows, qrSvg } from "@/lib/qr";
@@ -55,8 +55,8 @@ export default async function OneCard({ params, searchParams }: Props) {
           company: card.business,
           companyMr: card.business_mr ?? card.business,
           socials: card.socials.length ? socialLine(card.socials) : null,
-          phone: showIndian(card.phone),
-          whatsapp: card.whatsapp ? showIndian(card.whatsapp) : null,
+          phone: showIndianPlain(card.phone),
+          whatsapp: card.whatsapp ? showIndianPlain(card.whatsapp) : null,
           email: card.email,
           where: place("en"),
           whereMr: place("mr"),
@@ -77,7 +77,7 @@ export default async function OneCard({ params, searchParams }: Props) {
       )}
       <p style={{ textAlign: "center", marginTop: 24 }}>
         <a className={k.askYours} href="/card">
-          {t.page.askYours} →
+          {t.page.askYours} <span className="fwd" aria-hidden="true">→</span>
         </a>
       </p>
     </section>

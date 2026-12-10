@@ -244,3 +244,21 @@ html:lang(ur)
 body {
   zoom: var(--pewe-zoom, 1);
 }
+
+/* Phone numbers read left to right in Urdu too: the groups must never come out backwards */
+[dir="rtl"] a[href^="tel:"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* a "go on" arrow points the way the line reads: left in Urdu */
+.fwd:dir(rtl) {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* English, numbers, times and amounts inside Urdu keep their own order */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

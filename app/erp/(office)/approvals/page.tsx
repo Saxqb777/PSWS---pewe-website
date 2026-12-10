@@ -31,7 +31,11 @@ export default async function ApprovalsPage() {
     <>
       <PageHead
         title="Approvals"
-        sub={`Deleting or changing money, and removing a family, member or work, needs all ${names.length || 4} approvers within 7 days: ${names.join(", ") || "not set yet"}.`}
+        sub={
+          names.length >= 2
+            ? `Deleting or changing money, and removing a family, member or work, needs all ${names.length} approvers within 7 days: ${names.join(", ")}.`
+            : `Deleting or changing money, and removing a family, member or work, needs at least two approvers, and ${names.length ? `only one is set (${names[0]})` : "none are set"}. Until two are set, nothing can be changed or deleted. Ask the General Secretary to have the approvers set.`
+        }
       />
 
       {portal && (

@@ -150,11 +150,13 @@ export function PeweChat({ lang, first, firstMod }: { lang: Lang; first: ChatMes
   }
 
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const day = new Intl.DateTimeFormat(HTML_LANG[lang], { day: "numeric", month: "long" });
-  const time = new Intl.DateTimeFormat(HTML_LANG[lang], { hour: "numeric", minute: "2-digit" });
-  const dayOf = (iso: string) => new Date(iso).toDateString();
-  const today = new Date().toDateString();
-  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  // India time on the server and in the phone alike, so the first paint and the page agree
+  const day = new Intl.DateTimeFormat(HTML_LANG[lang], { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+  const time = new Intl.DateTimeFormat(HTML_LANG[lang], { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  const ymd = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Kolkata" });
+  const dayOf = (iso: string) => ymd.format(new Date(iso));
+  const today = ymd.format(new Date());
+  const yesterday = ymd.format(new Date(Date.now() - 86400000));
   const dayName = (iso: string) => (dayOf(iso) === today ? t.today : dayOf(iso) === yesterday ? t.yesterday : day.format(new Date(iso)));
   const wadiOf = (w: string | null) => (w === "out" ? t.wadiOther : w ? wadiName(w, lang) : null);
 

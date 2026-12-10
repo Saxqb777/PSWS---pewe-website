@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { addEnquiry, closedToday, ipHash, tooMany } from "@/lib/erp/enquiry";
-import { MOST_PAPER, keepPapers, readRequest } from "@/lib/erp/request-read";
+import { MOST_PAPER, checkPapers, keepPapers, readRequest } from "@/lib/erp/request-read";
 import { checkRequest } from "@/lib/erp/request-check";
 import type { FormState } from "@/lib/erp/form-state";
 import { TEXT, isLang, type Lang } from "@/lib/request-text";
@@ -43,6 +43,9 @@ export async function sendRequest(_: FormState, data: FormData): Promise<FormSta
     if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) pdf++;
   }
   if (Object.keys(errors).length) return { errors };
+  // a paper the website cannot read sends the form back before anything is saved, so sending again makes no copy
+  const paperErrors = await checkPapers(data);
+  if (Object.keys(paperErrors).length) return { errors: paperErrors };
 
   const ip = ipHash((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null);
   if (await tooMany(ip)) return { error: t.eMany };

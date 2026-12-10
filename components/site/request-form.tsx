@@ -119,7 +119,7 @@ export function RequestForm({ lang }: { lang: Lang }) {
             tabIndex={-1}
             autoComplete="off"
             aria-hidden="true"
-            style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+            style={{ position: "absolute", insetInlineStart: 0, width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)", opacity: 0, pointerEvents: "none" }}
           />
           <p className={d.approval}>{t.approval}</p>
           <div className={rs.nav}>

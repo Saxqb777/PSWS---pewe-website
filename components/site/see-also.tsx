@@ -19,7 +19,7 @@ export function SeeAlso({ lang, items }: { lang: Lang; items: { href: string; la
         <a key={x.href} href={x.href}>
           <PlaceIcon name={x.icon} size={20} />
           {x.label}
-          <span aria-hidden="true">→</span>
+          <span className="fwd" aria-hidden="true">→</span>
         </a>
       ))}
     </nav>

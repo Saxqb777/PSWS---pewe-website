@@ -7,7 +7,9 @@ import { CollectUpi, CopyRow } from "./collect-form";
 import s from "./collect.module.css";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const day = (d: string) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+export const day = (d: string) => `\u2066${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}\u2069`;
+/** An amount kept in its own order inside Urdu: "₹500", never "500₹". */
+const amt = (paise: number) => `\u2066${inr(paise)}\u2069`;
 
 /** The three languages, as links: the page itself in the chosen one. */
 export function LangSwitch({ lang, href }: { lang: CollectLang; href: string }) {
@@ -32,11 +34,11 @@ export function CollectTop({ c, t }: { c: Collect; t: CollectText }) {
       <h1 className={s.title}>{c.title}</h1>
       {c.about && <p className={s.about}>{c.about}</p>}
       <div className={s.facts}>
-        {c.each_paise && <span>{t.each(inr(c.each_paise))}</span>}
+        {c.each_paise && <span>{t.each(amt(c.each_paise))}</span>}
         {c.ends_on && <span>{t.lastDay(day(c.ends_on))}</span>}
       </div>
       <div className={s.meter}>
-        <b>{c.target_paise ? t.raised(inr(got), inr(c.target_paise)) : t.raisedNoTarget(inr(got))}</b>
+        <b>{c.target_paise ? t.raised(amt(got), amt(c.target_paise)) : t.raisedNoTarget(amt(got))}</b>
         {pct !== null && (
           <span className={s.bar} aria-hidden="true">
             <span style={{ width: `${pct}%` }} />

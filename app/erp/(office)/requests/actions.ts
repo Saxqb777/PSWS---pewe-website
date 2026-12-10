@@ -7,7 +7,7 @@ import { addEnquiry, closeEnquiry, decideEnquiry, markTold, noteCall, releaseEnq
 import { clean, toPaise } from "@/lib/erp/labels";
 import { toId } from "@/lib/erp/form-state";
 import type { FormState } from "@/lib/erp/form-state";
-import { keepPapers, readRequest } from "@/lib/erp/request-read";
+import { checkPapers, keepPapers, readRequest } from "@/lib/erp/request-read";
 
 /** What the office does with a request: types one in, notes the call, decides it, closes it. */
 
@@ -20,6 +20,8 @@ export async function addRequestInOffice(_: FormState, data: FormData): Promise<
   const u = await requireUser("editor");
   const { f, errors } = await readRequest(data, true);
   if (Object.keys(errors).length) return { errors };
+  const paperErrors = await checkPapers(data);
+  if (Object.keys(paperErrors).length) return { errors: paperErrors };
   const id = await addEnquiry(f, null, { source: "office", user: u });
   const bad = await keepPapers(data, id, u.id);
   if (bad) return { errors: { photo1: bad } };

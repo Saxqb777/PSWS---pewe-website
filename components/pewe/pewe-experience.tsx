@@ -696,7 +696,7 @@ export function PeweExperience({
             {today && (
               <a className={styles.todayDate} href="/calendar" title="Calendar and holidays">
                 <b>{today.date}</b>
-                <span>{today.hijri}</span>
+                <span className="ltr">{today.hijri}</span>
               </a>
             )}
             <nav className={styles.todayStrip} aria-label="Pewe today">
@@ -741,7 +741,7 @@ export function PeweExperience({
               {dirham && (
                 <a className={styles.todayPill} href="/rates">
                   <b>{dirham}</b>
-                  <span>1 dirham · rates</span>
+                  <span className="ltr">1 dirham · rates</span>
                 </a>
               )}
               <a className={styles.todayPill} href="/board">

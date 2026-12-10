@@ -104,7 +104,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
               {t.thenNow.pairs.map(([a, b]) => (
                 <p key={a} className={s.tnRow}>
                   <span>{a}</span>
-                  <span aria-hidden="true" className={s.arrow}>
+                  <span aria-hidden="true" className={`${s.arrow} fwd`}>
                     →
                   </span>
                   <b>{b}</b>
@@ -146,7 +146,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
             <p className={pewe.text}>{t.sources.text}</p>
             <p className={s.small}>{t.sources.notMandangad}</p>
             <a className={s.share} href="/board/send?kind=news">
-              {t.sources.share} →
+              {t.sources.share} <span className="fwd" aria-hidden="true">→</span>
             </a>
           </div>
         </section>

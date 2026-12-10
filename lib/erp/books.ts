@@ -551,7 +551,7 @@ export async function askApproval(u: User, a: AskInput): Promise<{ id: number } 
   const approvers = await approverIds();
   // two at least, so that no one can ask for a change and approve it alone
   if (approvers.length < 2)
-    return { error: "At least two approvers must be set before a change or deletion can be asked for. Ask PSWS admin to set them." };
+    return { error: "A change or deletion needs at least two approvers, and fewer are set now. Ask the General Secretary to have the approvers set." };
   const rows = await db()`
     INSERT INTO erp_approval (entity, entity_id, entity_key, action, summary, change_lines, changes, reason, approvers, asked_by,
                               expires_at)

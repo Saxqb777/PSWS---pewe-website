@@ -3,7 +3,7 @@ import { Seal } from "@/components/seal";
 import { SOCIETY } from "@/lib/site";
 
 export const metadata = {
-  title: "Under development",
+  title: "Members only",
   robots: { index: false, follow: false },
 };
 
@@ -20,10 +20,10 @@ export default async function EnterPage({
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
           <p className="text-[12.5px] leading-tight">
             <span className="font-semibold uppercase tracking-[0.12em] text-brass-light">
-              Under development
+              Members only
             </span>
             <span className="mx-2 opacity-40">|</span>
-            The rest of the site is still being built.
+            These pages are for members of the Society.
           </p>
           <p className="num hidden text-[12.5px] opacity-70 sm:block">{SOCIETY.website}</p>
         </div>
@@ -46,11 +46,11 @@ export default async function EnterPage({
               </div>
 
               <h1 className="display mt-7 text-[25px] leading-[1.18]">
-                This part of the site is still being built.
+                This page is for members of the Society.
               </h1>
               <p className="mt-3 text-[15.5px] leading-[1.7] text-ink-2">
-                Members of the Society can look at what is being built as it is
-                pushed. Enter the password the committee shared.
+                Enter the password the committee shared. The rest of the website is
+                open to everyone.
               </p>
 
               <form method="POST" action="/api/enter" className="mt-7">

@@ -44,7 +44,7 @@ export function LiveClock({ lang, label }: { lang: Lang; label: string }) {
             </span>
           );
         })}
-        <span aria-hidden="true"> →</span>
+        {" "}<span className="fwd" aria-hidden="true">→</span>
       </a>
     </>
   );

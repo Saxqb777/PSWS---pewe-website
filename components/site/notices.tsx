@@ -102,7 +102,7 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
               window.dispatchEvent(new Event("pewe:whats-new"));
             }}
           >
-            {NEW_WORDS[lang].bell} →
+            {NEW_WORDS[lang].bell} <span className="fwd" aria-hidden="true">→</span>
           </button>
         </div>
       )}

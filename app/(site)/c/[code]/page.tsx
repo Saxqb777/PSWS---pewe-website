@@ -42,8 +42,8 @@ export default async function CollectPage({ params, searchParams }: { params: Pr
         <CollectTop c={c} t={t} />
         {mine && (
           <p className={s.yours}>
-            <b>{t.mine}:</b> {inr(mine.amount_paise)} · {t.status[mine.status]}{" "}
-            <Link href={`/c/${code}/${mine.token}?lang=${lang}`}>→</Link>
+            <b>{t.mine}:</b> <span className="ltr">{inr(mine.amount_paise)}</span> · {t.status[mine.status]}{" "}
+            <Link href={`/c/${code}/${mine.token}?lang=${lang}`} aria-label={t.mine}><span className="fwd" aria-hidden="true">→</span></Link>
           </p>
         )}
         {c.status === "open" ? (

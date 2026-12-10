@@ -235,5 +235,10 @@ export function indianNumber(raw: unknown): string | null {
 export function showIndian(d: string | null | undefined): string {
   if (!d || !/^91\d{10}$/.test(d)) return "";
   const n = d.slice(2);
-  return /^[6-9]/.test(n) ? `+91 ${n.slice(0, 5)} ${n.slice(5)}` : `+91 ${n.slice(0, 4)} ${n.slice(4)}`;
+  const shown = /^[6-9]/.test(n) ? `+91 ${n.slice(0, 5)} ${n.slice(5)}` : `+91 ${n.slice(0, 4)} ${n.slice(4)}`;
+  // kept left to right inside Urdu text, so the groups never come out backwards
+  return `\u2066${shown}\u2069`;
 }
+
+/** The same number without the direction marks, for drawing on a picture (a canvas). */
+export const showIndianPlain = (d: string | null | undefined): string => showIndian(d).replace(/[\u2066\u2069]/g, "");

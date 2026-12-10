@@ -8,6 +8,9 @@ import { isHijriShift, saveHijriShift } from "@/lib/erp/hijri-shift";
 import { clean } from "@/lib/erp/labels";
 import type { FormState } from "@/lib/erp/form-state";
 
+/** Today in Pewe, as 2026-12-10. */
+const todayIso = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+
 /** The committee puts a message on every page of the website, until its last day; an urgent one flashes in red. */
 export async function saveMessage(_: FormState, data: FormData): Promise<FormState> {
   const u = await requireUser("editor");
@@ -21,6 +24,7 @@ export async function saveMessage(_: FormState, data: FormData): Promise<FormSta
   const errors: Record<string, string> = {};
   if (!text || text.length < 3) errors.text = "Write the message in a line or two.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(until)) errors.until = "Pick the last day it shows.";
+  else if (until < todayIso()) errors.until = "That day has gone. Pick today or a day after it.";
   if (Object.keys(errors).length) return { errors };
   await saveSiteMessage(u, { text: text!, urgent: data.get("urgent") === "on", until, at: new Date().toISOString() });
   revalidatePath("/", "layout");
@@ -45,6 +49,7 @@ export async function saveReminder(_: FormState, data: FormData): Promise<FormSt
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) errors.from = "Pick the first day it shows.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(until)) errors.until = "Pick the last day it shows.";
   else if (from && until < from) errors.until = "The last day cannot be before the first.";
+  else if (until < todayIso()) errors.until = "That day has gone. Pick today or a day after it.";
   if (Object.keys(errors).length) return { errors };
   await saveOfficeReminder(u, { title: title!, text: text!, from, until, at: new Date().toISOString() });
   revalidatePath("/");

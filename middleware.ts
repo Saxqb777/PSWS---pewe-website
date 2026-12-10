@@ -6,7 +6,7 @@ import { LANG_COOKIE, isLang } from "@/lib/lang";
 const PRIVATE = /^\/(login|kyc|mom|og-preview|preview|api)(\/|$)/;
 
 /** The office, the gate and the votes are in English; every other page follows the reader's language. */
-const ENGLISH_ONLY = /^\/(erp|enter|vote|minutes|api)(\/|$)/;
+const ENGLISH_ONLY = /^\/(erp|enter|vote|minutes|api|kyc)(\/|$)/;
 
 /**
  * Holds everything but the front page behind the committee's shared

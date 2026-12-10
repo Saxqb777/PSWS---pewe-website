@@ -47,6 +47,8 @@ const RULES = [
 export default async function AboutPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  // the body of this page is in English: in Urdu it keeps its own direction, so a full stop stays at the end
+  const en = { lang: "en", dir: "ltr" as const };
   const t = ABOUT[lang];
   const contacts = officeContacts();
   return (
@@ -61,13 +63,13 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
             <h1 className={p.title} {...say}>
               {t.title} <em>{t.titleEm}</em>
             </h1>
-            <p className={pewe.text}>
+            <p className={pewe.text} {...en}>
               A public trust of Village Pewe, Taluka Guhagar, District Ratnagiri, registered under the Maharashtra Public
               Trusts Act, 1950. Since {SOCIETY.foundedYear} it has collected Zakat and donations from Pewe&rsquo;s people at
               home and abroad, stood behind families in need, and carried the village&rsquo;s own works: water, roads,
               lights and wells.
             </p>
-            <p className={pewe.text}>
+            <p className={pewe.text} {...en}>
               Pewe&rsquo;s people work in Mumbai, Dubai, Riyadh and beyond, and they still give at home. The Society
               gives that money one door and one book.
             </p>
@@ -91,7 +93,7 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
                 </p>
               </div>
             </div>
-            <dl className={pewe.facts}>
+            <dl className={pewe.facts} {...en}>
               <div>
                 <dt>Public Trust Reg.</dt>
                 <dd>{SOCIETY.registrationNo}</dd>
@@ -131,11 +133,11 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
           <h2 className={pewe.sectionTitle} {...say}>
             {t.h2.what}
           </h2>
-          <p className={pewe.text}>
+          <p className={pewe.text} {...en}>
             The trust was set up for three things: to develop the village, to collect and distribute Zakat, and to carry
             out welfare projects. Everything the Society does falls under one of them.
           </p>
-          <ul className={pewe.threeHeads}>
+          <ul className={pewe.threeHeads} {...en}>
             {THREE_HEADS.map((h) => (
               <li key={h.key}>
                 <a className={pewe.threeHead} href={HEAD_PAGE[h.key] ?? "/"}>
@@ -157,12 +159,12 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
           <h2 className={pewe.sectionTitle} {...say}>
             {t.h2.runs}
           </h2>
-          <p className={pewe.text}>
+          <p className={pewe.text} {...en}>
             The Society keeps its record in its own office system, built on these rules. Right now{" "}
             {STATEMENT.stipendHouseholds} households receive monthly help through it, paid straight to their own bank
             account.
           </p>
-          <ul className={p.rules}>
+          <ul className={p.rules} {...en}>
             {RULES.map((r) => (
               <li key={r.head}>
                 <h3 className={p.ruleHead}>{r.head}</h3>
@@ -179,12 +181,12 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
           <h2 className={pewe.sectionTitle} {...say}>
             {t.h2.committee}
           </h2>
-          <p className={pewe.text}>
+          <p className={pewe.text} {...en}>
             The general election for Pewe was held on {COMMITTEE.electionDate}. {COMMITTEE.voted} of the{" "}
             {COMMITTEE.registered} registered members voted, and {COMMITTEE.elected} were returned. On{" "}
             {COMMITTEE.meetingDate} they appointed six office bearers, for two years.
           </p>
-          <dl className={pewe.electionStats}>
+          <dl className={pewe.electionStats} {...en}>
             {COMMITTEE.stats.map((s) => (
               <div key={s.l}>
                 <dd>{s.v}</dd>
@@ -192,11 +194,11 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
               </div>
             ))}
           </dl>
-          <h3 className={pewe.subTitle}>The committee, as a chart</h3>
+          <h3 className={pewe.subTitle} {...en}>The committee, as a chart</h3>
           <CommitteeChart />
-          <p className={pewe.committeeNote}>
+          <p className={pewe.committeeNote} {...en}>
             Office bearers serve two years, with a review of the work after the first. From the minutes of the meeting of {COMMITTEE.meetingDate}.{" "}
-            <a href="/minutes">Read the minutes →</a>
+            <a href="/minutes">Read the minutes <span className="fwd" aria-hidden="true">→</span></a>
           </p>
         </div>
       </section>
@@ -208,11 +210,11 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
             <h2 className={pewe.sectionTitle} {...say}>
               {t.h2.contact}
             </h2>
-            <p className={pewe.text}>
+            <p className={pewe.text} {...en}>
               The office&rsquo;s numbers, WhatsApp, the map, namaz and the bus are all on one place:{" "}
-              <a href="/#today">Pewe today →</a>
+              <a href="/#today">Pewe today <span className="fwd" aria-hidden="true">→</span></a>
             </p>
-            <dl className={pewe.facts}>
+            <dl className={pewe.facts} {...en}>
               <div>
                 <dt>Address</dt>
                 <dd>
@@ -222,7 +224,7 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
               <div>
                 <dt>Members</dt>
                 <dd>
-                  <a href="/members">The members&rsquo; portal →</a>
+                  <a href="/members">The members&rsquo; portal <span className="fwd" aria-hidden="true">→</span></a>
                 </dd>
               </div>
             </dl>
