@@ -21,6 +21,8 @@ export interface LiveWords {
   peweTime: string;
   gulfTime: string;
   settings: string;
+  /** the footer's heading over sign in, alerts and the greeting */
+  account: string;
   language: string;
   textSize: string;
   how: string;
@@ -128,6 +130,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     peweTime: "Time in Pewe",
     gulfTime: "Dubai and Riyadh",
     settings: "Language and text size",
+    account: "Sign in and alerts",
     language: "Language",
     textSize: "Text size",
     how: "How to use",
@@ -242,6 +245,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     peweTime: "Pewe ka waqt",
     gulfTime: "Dubai aur Riyadh",
     settings: "Bhasha aur akshar",
+    account: "Sign in aur alerts",
     language: "Bhasha",
     textSize: "Akshar ka size",
     how: "Kaise use karein",
@@ -356,6 +360,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     peweTime: "पेवे का समय",
     gulfTime: "दुबई और रियाद",
     settings: "भाषा और अक्षर",
+    account: "साइन इन और अलर्ट",
     language: "भाषा",
     textSize: "अक्षर का आकार",
     how: "कैसे इस्तेमाल करें",
@@ -470,6 +475,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     peweTime: "पेवेची वेळ",
     gulfTime: "दुबई आणि रियाध",
     settings: "भाषा आणि अक्षरे",
+    account: "साइन इन आणि सूचना",
     language: "भाषा",
     textSize: "अक्षरांचा आकार",
     how: "कसे वापरावे",
@@ -584,6 +590,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     peweTime: "پیوے کا وقت",
     gulfTime: "دبئی اور ریاض",
     settings: "زبان اور حروف",
+    account: "سائن اِن اور الرٹ",
     language: "زبان",
     textSize: "حروف کا سائز",
     how: "کیسے استعمال کریں",
@@ -694,3 +701,36 @@ export const TOGETHER_ALL: { lang: Lang; text: string }[] = [
   { lang: "ur", text: "پیوے، ساتھ ساتھ" },
   { lang: "hn", text: "Pewe, saath saath" },
 ];
+
+/**
+ * "How to use", brought up to the new front page: the steps that changed
+ * (the bottom bar, Donate, the language button) by their place in the old
+ * guide (lib/i18n/home.ts); the others stay as they were.
+ */
+export const LIVE_GUIDE_STEPS: Record<Lang, Record<number, string>> = {
+  en: {
+    1: "The bar at the bottom of the screen takes you Home, to the Namaz times, the Board and Ask for help, and opens the Menu with every page.",
+    3: "To give Zakat or a donation, tap Donate: at the top on a computer, in the Menu on a phone.",
+    4: "The globe button at the top changes the language (English, Hinglish, Hindi, Marathi or Urdu) and makes the letters bigger.",
+  },
+  hn: {
+    1: "Neeche ki patti se Home, Namaz, Board aur Madad khulte hain, aur Menu mein saare pages hain.",
+    3: "Zakat ya daan dene ke liye 'Daan' dabaiye: computer par upar, phone par Menu mein.",
+    4: "Upar globe wala button bhasha badalta hai (English, Hinglish, Hindi, Marathi ya Urdu) aur akshar bade karta hai.",
+  },
+  hi: {
+    1: "नीचे की पट्टी से होम, नमाज़, बोर्ड और मदद खुलते हैं, और मेन्यू में सारे पेज हैं।",
+    3: "ज़कात या दान देने के लिए 'दान' दबाइए: कंप्यूटर पर ऊपर, फ़ोन पर मेन्यू में।",
+    4: "ऊपर ग्लोब वाला बटन भाषा बदलता है (English, Hinglish, हिन्दी, मराठी या اردو) और अक्षर बड़े करता है।",
+  },
+  mr: {
+    1: "खालच्या पट्टीतून मुख्यपान, नमाज, फलक आणि मदत उघडतात, आणि मेनूमध्ये सगळी पाने आहेत.",
+    3: "जकात किंवा दान देण्यासाठी 'दान' दाबा: संगणकावर वर, फोनवर मेनूमध्ये.",
+    4: "वरचे ग्लोबचे बटण भाषा बदलते (English, Hinglish, हिन्दी, मराठी किंवा اردو) आणि अक्षरे मोठी करते.",
+  },
+  ur: {
+    1: "نیچے کی پٹی سے ہوم، نماز، بورڈ اور مدد کھلتے ہیں، اور مینو میں سارے صفحے ہیں۔",
+    3: "زکوٰۃ یا عطیہ دینے کے لیے 'عطیہ' دبائیں: کمپیوٹر پر اوپر، فون پر مینو میں۔",
+    4: "اوپر گلوب والا بٹن زبان بدلتا ہے (English، Hinglish، हिन्दी، मराठी یا اردو) اور حروف بڑے کرتا ہے۔",
+  },
+};

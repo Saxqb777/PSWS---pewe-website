@@ -474,3 +474,132 @@
     font-size: 34px;
   }
 }
+
+/* ---------------------------------------------------------------
+   The new front page's skin ("Pewe, live"): one huge pill of a box
+   on ink, the mic and Ask inside it in laterite, the examples as
+   outlined pills. The answer card keeps its light ground.
+   --------------------------------------------------------------- */
+.live {
+  --lead: #0e5a43;
+  --lead-2: #0a4636;
+  --ink: #111412;
+  --card: #f2ede2;
+  margin: 0;
+}
+
+.live .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.live .row {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px;
+  background: #f2ede2;
+}
+
+.live .row:focus-within {
+  outline: 3px solid #e0522a;
+  outline-offset: 3px;
+}
+
+.live .input {
+  min-height: 64px;
+  font-size: 22px;
+  padding-inline-start: 52px;
+}
+
+.live .icon {
+  inset-inline-start: 22px;
+}
+
+.live .mic {
+  width: 64px;
+  min-height: 64px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.live .go {
+  min-width: 96px;
+  min-height: 64px;
+  font-size: 18px;
+  color: #111412;
+  background: #e0522a;
+  border-radius: 999px;
+}
+
+.live .go:hover:not(:disabled) {
+  background: #ea6a45;
+}
+
+.live .go:disabled {
+  opacity: 1;
+}
+
+.live .listening,
+.live .micNote,
+.live .try,
+.live .none,
+.live .more {
+  color: rgba(242, 237, 226, 0.82);
+}
+
+.live .chips {
+  margin-top: 14px;
+}
+
+.live .chip {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 17px;
+  color: #f2ede2;
+  background: transparent;
+  border: 1.5px solid rgba(242, 237, 226, 0.45);
+  border-radius: 999px;
+}
+
+.live .chip:hover {
+  color: #111412;
+  background: #f2ede2;
+  border-color: #f2ede2;
+}
+
+.live .card {
+  margin-top: 18px;
+  padding: 22px;
+  border: 0;
+  border-radius: 22px;
+  border-top: 6px solid #e0522a;
+}
+
+.live .place {
+  border-radius: 999px;
+}
+
+@media (min-width: 840px) {
+  .live .input {
+    min-height: 84px;
+    font-size: 28px;
+    padding-inline-start: 60px;
+  }
+  .live .icon {
+    inset-inline-start: 26px;
+  }
+  .live .mic,
+  .live .go {
+    min-height: 84px;
+  }
+  .live .mic {
+    width: 84px;
+  }
+  .live .go {
+    min-width: 128px;
+    font-size: 20px;
+  }
+}

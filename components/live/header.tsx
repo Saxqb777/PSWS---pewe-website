@@ -1,0 +1,207 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { HTML_LANG, LANGS, LANG_COOKIE, LANG_NAMES, RTL, type Lang } from "@/lib/lang";
+import { CITIES, PEWE_TZ, offsetMinutes } from "@/lib/world";
+import { TEXT_SIZES, TEXT_SIZE_KEY } from "@/lib/text-size";
+import type { Highlight } from "@/lib/erp/notices";
+import { LIVE } from "@/lib/i18n/live";
+import { NoticeBell } from "@/components/site/notices";
+import l from "./shell.module.css";
+
+const hm = (m: number) => {
+  const x = ((m % 1440) + 1440) % 1440;
+  const h = Math.floor(x / 60);
+  return `${h % 12 || 12}:${String(x % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+};
+const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
+
+/**
+ * The header: the seal; the section counter ("03 / 09" in big digits and
+ * the section's name, written in by the page's motion); the live pill with
+ * Pewe's time and sky (a tap shows Dubai and Riyadh); What's new; one
+ * control for the language, the text size and the guide; Donate; and the
+ * menu on a wide screen. A ruler under it fills as the page is read. Once
+ * the page scrolls, it becomes a floating ink pill.
+ */
+export function LiveHeader({
+  lang,
+  at,
+  weather,
+  notices,
+  guide,
+}: {
+  lang: Lang;
+  /** the minute of the day (IST) the page was drawn at */
+  at: number;
+  weather: { temp: number; sky: string } | null;
+  notices: Highlight[];
+  guide: { title: string; steps: string[] };
+}) {
+  const w = LIVE[lang];
+  const [min, setMin] = useState(at);
+  const [gulf, setGulf] = useState(false);
+  const [size, setSize] = useState(0);
+  const sheet = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const tick = () => setMin(minuteNow());
+    tick();
+    const id = window.setInterval(tick, 15000);
+    try {
+      const i = TEXT_SIZES.indexOf(parseFloat(localStorage.getItem(TEXT_SIZE_KEY) ?? "1"));
+      if (i > 0) setSize(i);
+    } catch {}
+    return () => window.clearInterval(id);
+  }, []);
+
+  const noon = new Date();
+  const city = (id: string) => {
+    const c = CITIES.find((x) => x.id === id)!;
+    return { name: c.names[lang], t: hm(min + offsetMinutes(c.tz, noon) - offsetMinutes(PEWE_TZ, noon)) };
+  };
+  const dubai = city("dubai");
+  const riyadh = city("riyadh");
+
+  const choose = (x: Lang) => {
+    document.cookie = `${LANG_COOKIE}=${x}; path=/; max-age=31536000; samesite=lax`;
+    const u = new URL(window.location.href);
+    u.searchParams.set("lang", x);
+    window.location.assign(u.toString());
+  };
+  const setText = (i: number) => {
+    setSize(i);
+    try {
+      localStorage.setItem(TEXT_SIZE_KEY, String(TEXT_SIZES[i]));
+    } catch {}
+    document.documentElement.style.setProperty("--pewe-zoom", String(TEXT_SIZES[i]));
+  };
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+
+  return (
+    <header className={l.hdr} {...say}>
+      <div className={l.bar}>
+        <a className={l.seal} href="/" aria-label="Pewe Social Welfare Society">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/psws-seal.jpg" alt="" width={38} height={38} />
+          <span className={l.sealWord}>Pewe</span>
+        </a>
+
+        <p className={l.counter} aria-hidden="true" style={{ margin: 0 }}>
+          <span className={l.cNum} data-c-num dir="ltr">
+            01
+          </span>
+          <span className={l.cOf} dir="ltr">
+            / 09
+          </span>
+          <span className={l.cName} data-c-name>
+            {w.sections[0]}
+          </span>
+        </p>
+
+        <button type="button" className={l.livePill} onClick={() => setGulf((g) => !g)} aria-pressed={gulf} aria-label={gulf ? `${w.gulfTime}: ${dubai.name} ${dubai.t}, ${riyadh.name} ${riyadh.t}` : `${w.peweTime}: ${hm(min)}${weather ? `, ${weather.sky} ${weather.temp}°` : ""}`}>
+          <i className={l.liveDot} aria-hidden="true" />
+          {gulf ? (
+            <span aria-hidden="true">
+              <span>{dubai.name} </span>
+              <b dir="ltr">{dubai.t}</b>
+              <span className={l.pillLong}>
+                {" "}
+                · {riyadh.name} <b dir="ltr">{riyadh.t}</b>
+              </span>
+            </span>
+          ) : (
+            <span aria-hidden="true">
+              <span className={l.pillLong}>Pewe · </span>
+              <b dir="ltr">{hm(min)}</b>
+              {weather && (
+                <span className={l.pillWx}>
+                  {" "}
+                  · <span className={l.pillLong}>{weather.sky} </span>
+                  <b dir="ltr">{weather.temp}°</b>
+                </span>
+              )}
+            </span>
+          )}
+        </button>
+
+        <span className={l.bellWrap}>
+          <NoticeBell items={notices} lang={lang} />
+        </span>
+
+        <button type="button" className={l.iconBtn} onClick={() => sheet.current?.showModal()} aria-label={w.settings} title={w.settings}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" />
+          </svg>
+        </button>
+
+        <a className={`${l.btn} ${l.lat} ${l.donate}`} href="/give">
+          {w.donate}
+        </a>
+
+        <button type="button" className={`${l.iconBtn} ${l.menuTop}`} onClick={() => window.dispatchEvent(new Event("live:menu"))} aria-label={w.menu} title={w.menu}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h10" />
+          </svg>
+        </button>
+      </div>
+      <div className={l.ruler} aria-hidden="true">
+        <span className={l.rulerFill} />
+      </div>
+
+      <dialog
+        ref={sheet}
+        className={l.sheet}
+        aria-labelledby="live-settings-h"
+        onClick={(e) => {
+          if (e.target === sheet.current) sheet.current?.close();
+        }}
+      >
+        <div className={l.sheetIn}>
+          <div className={l.sheetHead}>
+            <h2 id="live-settings-h">{w.settings}</h2>
+            <button type="button" className={`${l.iconBtn} ${l.close}`} onClick={() => sheet.current?.close()} aria-label={w.close}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <div className={l.group} role="group" aria-labelledby="live-lang-h">
+            <p className={l.mono} id="live-lang-h">
+              {w.language}
+            </p>
+            <div className={l.choices}>
+              {LANGS.map((x) => (
+                <button key={x} type="button" className={l.choice} aria-pressed={x === lang} lang={HTML_LANG[x]} onClick={() => x !== lang && choose(x)}>
+                  {LANG_NAMES[x]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className={l.group} role="group" aria-labelledby="live-size-h">
+            <p className={l.mono} id="live-size-h">
+              {w.textSize}
+            </p>
+            <div className={l.choices}>
+              {TEXT_SIZES.map((z, i) => (
+                <button key={z} type="button" className={l.choice} aria-pressed={i === size} onClick={() => setText(i)} style={{ fontSize: 16 + i * 3 }}>
+                  A{"+".repeat(i)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className={l.group}>
+            <p className={l.mono}>{w.how}</p>
+            <p style={{ fontWeight: 600 }}>{guide.title}</p>
+            <ol className={l.steps}>
+              {guide.steps.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </dialog>
+    </header>
+  );
+}

@@ -1,0 +1,1285 @@
+/*
+ * "Pewe, live": the new front page's own look. Ink, paper, Pewe green,
+ * laterite (the red stone of the Konkan), and gold kept for the Islamic
+ * calendar. Every token is prefixed --l- so the older parts the page
+ * reuses (the search box, the bell, the alerts) keep their own colours.
+ *
+ * Fonts come from app/live-fonts.css: Live Display (Teko) for the walls and
+ * headings and big live numbers, Live Mono (Martian
+ * Mono) for tracked labels, Live Serif for quotes, Live Body (Mukta) for
+ * everything read.
+ */
+
+.live {
+  /* one per cent of the screen as the page lays it out: the A+ zoom is taken out, so big type never outgrows the page */
+  --vw: calc(1vw / var(--pewe-zoom, 1));
+  --l-ink: #111412;
+  --l-ink-2: #1b201d;
+  --l-ink-3: #2a302c;
+  --l-paper: #f2ede2;
+  --l-paper-2: #e8e1d1;
+  --l-paper-3: #dcd2bd;
+  --l-green: #0e5a43;
+  --l-green-2: #0a4636;
+  --l-green-3: #137050;
+  --l-lat: #e0522a;
+  --l-lat-ink: #b7401d;
+  --l-gold: #c9a24a;
+  --l-muted: #4d524e;
+  --l-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
+  --l-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --l-t1: 180ms;
+  --l-t2: 360ms;
+  --l-t3: 600ms;
+  --l-gut: 16px;
+  --l-max: 1240px;
+  --l-hdr: 66px;
+
+  --l-display: var(--live-display);
+  /* big live numbers: the tall caps face (Teko), each digit in an even slot (see digits.tsx) */
+  --l-num: var(--live-display);
+  --l-mono: var(--live-mono);
+  --l-serif: var(--live-serif);
+  --l-body: var(--live-body);
+  --l-quote: var(--l-serif);
+
+  position: relative;
+  min-height: 100vh;
+  font-family: var(--l-body);
+  font-size: 18px;
+  line-height: 1.55;
+  font-synthesis: none;
+  color: var(--l-ink);
+  background: var(--l-paper);
+  overflow-x: clip;
+  transition: background-color var(--l-t3) var(--l-out);
+}
+
+/* the Hindi and Marathi quote face; Urdu reads in its own Nastaliq only when Urdu is chosen */
+html:is(:lang(hi), :lang(mr)) .live {
+  --l-quote: var(--live-serif-deva);
+}
+
+html:lang(ur) .live {
+  --l-body: var(--live-urdu), var(--live-body);
+  --l-quote: var(--live-urdu);
+  line-height: 1.9;
+}
+
+@media (min-width: 720px) {
+  .live {
+    --l-gut: 28px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .live {
+    --l-gut: 44px;
+    --l-hdr: 72px;
+  }
+}
+
+/* paper grain over everything, very faint (a single tile, painted once) */
+.live::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+/* ---------------------------------------------------------- tones */
+
+/* a part's own tone; with the page awake, every part takes the tone of the part in view */
+.live:not([data-shift]) [data-tone="paper"],
+.live [data-keep][data-tone="paper"],
+.live[data-shift][data-tone="paper"] [data-section]:not([data-keep]) {
+  --bg: var(--l-paper);
+  --fg: var(--l-ink);
+  --sub: var(--l-muted);
+  --acc: var(--l-lat-ink);
+  --rule: rgba(17, 20, 18, 0.2);
+  --card: var(--l-paper-2);
+}
+
+.live:not([data-shift]) [data-tone="green"],
+.live [data-keep][data-tone="green"],
+.live[data-shift][data-tone="green"] [data-section]:not([data-keep]) {
+  --bg: var(--l-green);
+  --fg: var(--l-paper);
+  --sub: rgba(242, 237, 226, 0.84);
+  --acc: #ffc2ad;
+  --rule: rgba(242, 237, 226, 0.26);
+  --card: var(--l-green-2);
+}
+
+.live:not([data-shift]) [data-tone="ink"],
+.live [data-keep][data-tone="ink"],
+.live[data-shift][data-tone="ink"] [data-section]:not([data-keep]) {
+  --bg: var(--l-ink);
+  --fg: var(--l-paper);
+  --sub: rgba(242, 237, 226, 0.78);
+  --acc: #f0714d;
+  --rule: rgba(242, 237, 226, 0.2);
+  --card: var(--l-ink-2);
+}
+
+.live [data-tone] {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+/* with the page awake, the whole page takes the colour of the part in view, and the parts let it show */
+.live[data-shift] [data-tone][data-section]:not([data-keep]) {
+  background-color: transparent;
+  transition: color var(--l-t3) var(--l-out);
+}
+
+.live[data-shift][data-tone="paper"] {
+  background-color: var(--l-paper);
+}
+
+.live[data-shift][data-tone="green"] {
+  background-color: var(--l-green);
+}
+
+.live[data-shift][data-tone="ink"] {
+  background-color: var(--l-ink);
+}
+
+/* ---------------------------------------------------------- shared */
+
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--l-max) + 2 * var(--l-gut));
+  margin-inline: auto;
+  padding-inline: var(--l-gut);
+}
+
+/* links take their section's colour; :where() keeps this weaker than any button's own colour */
+.live :where(a) {
+  color: inherit;
+}
+
+.live :focus-visible {
+  outline: 3px solid var(--l-lat);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--l-paper);
+  border-radius: 6px;
+}
+
+/* one even slot per digit of a live number (digits.tsx) */
+.dg {
+  display: inline-block;
+  width: 0.5em;
+  text-align: center;
+}
+
+.pix {
+  font-family: var(--l-num);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* "(03) TODAY IN PEWE ........ THU 10 DEC": the section's number, its name, and what it is right now */
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 22px;
+  font-family: var(--l-mono);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+
+.labelRow::after {
+  content: "";
+  order: 2;
+  flex: 1;
+  min-width: 24px;
+  border-bottom: 1px dotted currentColor;
+  transform: translateY(-4px);
+}
+
+.labelRow > :last-child {
+  order: 3;
+}
+
+.labelNum {
+  color: var(--fg);
+}
+
+/* Martian Mono has no Devanagari: Hindi and Marathi labels in Mukta, spaced out between words (spacing inside a word would break the line over its letters) */
+html:is(:lang(hi), :lang(mr)) .labelRow,
+html:is(:lang(hi), :lang(mr)) .mono {
+  font-family: var(--l-body);
+  font-weight: 600;
+  font-size: 15px;
+  word-spacing: 0.35em;
+}
+
+html:lang(ur) .labelRow,
+html:lang(ur) .mono {
+  font-family: var(--l-body);
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.mono {
+  font-family: var(--l-mono);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: var(--l-display);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+html:is(:lang(hi), :lang(mr)) .display {
+  line-height: 1.12;
+}
+
+html:lang(ur) .display {
+  font-family: var(--l-body);
+  line-height: 1.5;
+  text-transform: none;
+}
+
+/* ---- buttons: pills, 52px tall, a letter roll on hover */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.1;
+  text-decoration: none;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: transform var(--l-t2) var(--l-spring), background-color var(--l-t1) ease, color var(--l-t1) ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn svg {
+  flex: none;
+}
+
+.lat {
+  background: var(--l-lat);
+  color: var(--l-ink);
+}
+
+.lat:hover {
+  background: #ea6a45;
+}
+
+.ink {
+  background: var(--l-ink);
+  color: var(--l-paper);
+}
+
+.paper {
+  background: var(--l-paper);
+  color: var(--l-ink);
+}
+
+.ghost {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+.ghost:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.big {
+  min-height: 64px;
+  padding: 0 32px;
+  font-size: 21px;
+}
+
+/* the letter roll: the word slides up and the same word follows it from below */
+.roll {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.25;
+}
+
+.roll > span {
+  display: block;
+  transition: transform var(--l-t2) var(--l-spring);
+}
+
+.roll::after {
+  content: attr(data-text);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 100%;
+  white-space: nowrap;
+  transition: transform var(--l-t2) var(--l-spring);
+}
+
+:is(a, button):hover > .roll > span,
+:is(a, button):hover > .roll::after {
+  transform: translateY(-100%);
+}
+
+/* WAIT, GO, DONE */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 12px;
+  font-family: var(--l-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  white-space: nowrap;
+}
+
+html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
+  font-family: var(--l-body);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pillGo {
+  color: var(--l-ink);
+  background: #6fe0a7;
+  border-color: #6fe0a7;
+}
+
+.pillGo::before {
+  animation: blink 1s steps(2) infinite;
+}
+
+.pillDone {
+  color: var(--l-paper);
+  background: var(--l-green);
+  border-color: var(--l-green);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---- reveals (only once the page is awake and motion is welcome) */
+
+.live[data-motion] [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity var(--l-t3) var(--l-out), transform var(--l-t3) var(--l-spring);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.live[data-motion] [data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+/* mask-rise: a heading's lines come up out of their own line */
+.rise {
+  display: block;
+}
+
+.rise > span {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.rise > span > span {
+  display: block;
+}
+
+.live[data-motion] .rise > span > span {
+  transform: translateY(105%);
+  transition: transform 700ms var(--l-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.live[data-motion] .rise[data-in] > span > span {
+  transform: none;
+}
+
+/* blur to sharp, for the story */
+.live[data-motion] [data-blur] {
+  opacity: 0.15;
+  filter: blur(10px);
+  transition: opacity 900ms var(--l-out), filter 900ms var(--l-out);
+}
+
+.live[data-motion] [data-blur][data-in] {
+  opacity: 1;
+  filter: none;
+}
+
+/* the placeholder photos are plainly marked, so each can be replaced */
+.photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background-color: var(--ph, var(--l-lat));
+  color: var(--l-ink);
+  isolation: isolate;
+}
+
+/* a halftone screen over the block */
+.photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at center, rgba(17, 20, 18, 0.55) 0 32%, transparent 34%);
+  background-size: 9px 9px;
+  mask-image: linear-gradient(160deg, #000 10%, transparent 75%);
+  z-index: -1;
+}
+
+.photoTag {
+  position: absolute;
+  inset-inline-start: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  font-family: var(--l-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--l-paper);
+  background: var(--l-ink);
+  border-radius: 6px;
+}
+
+/* ---------------------------------------------------------- header */
+
+.hdr {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 70;
+  padding: 0;
+  pointer-events: none;
+  transition: padding var(--l-t3) var(--l-spring);
+}
+
+.bar {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 58px;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0 10px;
+  color: var(--l-ink);
+  background: var(--l-paper);
+  border-bottom: 1px solid rgba(17, 20, 18, 0.16);
+  transition:
+    max-width var(--l-t3) var(--l-spring),
+    border-radius var(--l-t3) var(--l-spring),
+    background-color var(--l-t2) ease,
+    color var(--l-t2) ease,
+    height var(--l-t3) var(--l-spring),
+    box-shadow var(--l-t2) ease;
+}
+
+.live[data-compact] .hdr {
+  padding: 10px 10px 0;
+}
+
+.live[data-compact] .bar {
+  max-width: 880px;
+  height: 56px;
+  border-radius: 999px;
+  border-bottom-color: transparent;
+  color: var(--l-paper);
+  background: var(--l-ink);
+  box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.5);
+}
+
+.seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+.seal img {
+  border-radius: 50%;
+}
+
+.sealWord {
+  display: none;
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  padding-top: 3px;
+}
+
+/* the section counter: "03 / 09 TODAY IN PEWE" */
+.counter {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.cNum {
+  font-family: var(--l-num);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--l-lat-ink);
+}
+
+.live[data-compact] .cNum {
+  color: var(--l-lat);
+}
+
+.cOf {
+  font-family: var(--l-mono);
+  font-size: 12px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* on the narrowest phones the counter keeps only its number */
+@media (max-width: 380px) {
+  .cOf {
+    display: none;
+  }
+}
+
+.cName {
+  display: none;
+  font-family: var(--l-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
+  font-family: var(--l-body);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+/* the live pill: Pewe's time and sky, a tap for Dubai and Riyadh */
+.livePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-family: var(--l-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: inherit;
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.livePill b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2fae64;
+  box-shadow: 0 0 0 0 rgba(47, 174, 100, 0.6);
+  animation: pulse 2.4s ease-out infinite;
+}
+
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 8px rgba(47, 174, 100, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(47, 174, 100, 0);
+  }
+}
+
+.pillLong {
+  display: none;
+}
+
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+}
+
+.iconBtn:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.donate {
+  display: none;
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+
+.menuTop {
+  display: none;
+}
+
+/* the ruler under the bar: ticks every few pixels, a longer one every tenth, the part read in laterite */
+.ruler {
+  pointer-events: none;
+  position: relative;
+  height: 9px;
+  max-width: 100%;
+  margin-inline: auto;
+  color: var(--l-ink);
+  background:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 80px) top / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 8px) top / 100% 4px no-repeat;
+  opacity: 0.55;
+  transition: max-width var(--l-t3) var(--l-spring);
+}
+
+.rulerFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  background: var(--l-lat);
+  transform-origin: left;
+  transform: scaleX(var(--scroll, 0));
+}
+
+[dir="rtl"] .rulerFill {
+  transform-origin: right;
+}
+
+.live[data-compact] .ruler {
+  max-width: 820px;
+  margin-top: 6px;
+  color: var(--l-paper);
+  mix-blend-mode: difference;
+}
+
+@media (min-width: 420px) {
+  .cName {
+    display: block;
+    max-width: calc(34 * var(--vw));
+  }
+}
+
+/* phones: the live pill gives the counter room for "01 / 09" */
+@media (max-width: 479px) {
+  .livePill {
+    gap: 6px;
+    padding: 0 9px;
+    letter-spacing: 0.01em;
+  }
+  .counter {
+    gap: 5px;
+  }
+  .cNum {
+    font-size: 20px;
+  }
+  /* as the floating pill, the counter keeps its number only */
+  .live[data-compact] .cOf {
+    display: none;
+  }
+  /* with bigger letters (A+), the header keeps the time and the number only */
+  :global(html:is([style*="--pewe-zoom: 1.1"], [style*="--pewe-zoom: 1.2"])) .cOf,
+  :global(html:is([style*="--pewe-zoom: 1.1"], [style*="--pewe-zoom: 1.2"])) .pillWx {
+    display: none;
+  }
+}
+
+@media (min-width: 720px) {
+  .bar {
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .sealWord {
+    display: block;
+  }
+  .pillShort {
+    display: none;
+  }
+  .pillLong {
+    display: inline;
+  }
+  .donate {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 900px) {
+  .menuTop {
+    display: inline-grid;
+  }
+  .bar {
+    height: 64px;
+  }
+  .cName {
+    max-width: calc(22 * var(--vw));
+  }
+}
+
+/* ---- the one control for language, text size and the guide */
+
+.sheet {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  margin: auto;
+  padding: 0;
+  color: var(--l-ink);
+  background: var(--l-paper);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+}
+
+.sheet::backdrop {
+  background: rgba(17, 20, 18, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.sheetIn {
+  display: grid;
+  gap: 22px;
+  padding: 22px;
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheetHead h2 {
+  margin: 0;
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+html:lang(ur) .sheetHead h2 {
+  font-family: var(--l-body);
+  font-size: 26px;
+  line-height: 1.6;
+}
+
+.close {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid currentColor;
+}
+
+.group {
+  display: grid;
+  gap: 10px;
+}
+
+.group > p {
+  margin: 0;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  min-height: 48px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--l-ink);
+  background: transparent;
+  border: 1.5px solid rgba(17, 20, 18, 0.3);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.choice[aria-pressed="true"] {
+  color: var(--l-paper);
+  background: var(--l-ink);
+  border-color: var(--l-ink);
+}
+
+.steps {
+  margin: 0;
+  padding-inline-start: 22px;
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------- bottom bar on phones */
+
+.dock {
+  position: fixed;
+  z-index: 70;
+  inset-inline: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  max-width: 520px;
+  margin-inline: auto;
+  padding: 6px;
+  color: var(--l-paper);
+  background: var(--l-ink);
+  border-radius: 999px;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.55);
+  transition: transform var(--l-t3) var(--l-spring);
+}
+
+.dockItem {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+html:lang(ur) .dockItem {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.dockItem span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dockHelp {
+  flex: 1.35;
+  color: var(--l-ink);
+  background: var(--l-lat);
+}
+
+.dockSpace {
+  height: 92px;
+}
+
+@media (min-width: 900px) {
+  .dock,
+  .dockSpace {
+    display: none;
+  }
+}
+
+/* ---- the menu: every place, in the four groups */
+
+.menu {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--l-ink);
+  background: var(--l-paper);
+  border: 0;
+}
+
+.menu::backdrop {
+  background: var(--l-ink);
+}
+
+.menuIn {
+  display: grid;
+  gap: 26px;
+  padding: 18px var(--l-gut) 120px;
+  max-width: calc(var(--l-max) + 2 * var(--l-gut));
+  margin-inline: auto;
+}
+
+.menuActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.live[data-menu] .dock {
+  transform: translateY(0);
+}
+
+/* ---------------------------------------------------------- 00 intro */
+
+.intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+  color: var(--l-paper);
+  background: var(--l-ink);
+  transition: opacity 320ms ease, visibility 320ms;
+}
+
+:global(html[data-intro]) .intro {
+  display: grid;
+  /* whatever the script does, the intro is gone a second and a half after the first paint */
+  animation: introGone 300ms ease 1.25s forwards;
+}
+
+@keyframes introGone {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+:global(html[data-intro="out"]) .intro {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.introIn {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(calc(92 * var(--vw)), 760px);
+}
+
+.introNum {
+  font-family: var(--l-num);
+  font-weight: 600;
+  font-size: clamp(96px, calc(30 * var(--vw)), 240px);
+  line-height: 0.9;
+  color: var(--l-lat);
+  text-shadow: 0 0 24px rgba(224, 82, 42, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.introHorizon {
+  width: 100%;
+  height: auto;
+  color: var(--l-paper);
+}
+
+.skip {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  inset-inline-end: 14px;
+  min-height: 48px;
+  padding: 0 20px;
+  font: inherit;
+  font-family: var(--l-mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--l-paper);
+  background: transparent;
+  border: 1.5px solid rgba(242, 237, 226, 0.5);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------- footer */
+
+.foot {
+  position: relative;
+  color: var(--l-paper);
+  background: #1d1620;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* the dusk over the creek: a placeholder drawing until the photograph comes */
+.footSky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #2b2340 0%, #6b3a4f 34%, #c2593a 58%, #e3965a 66%, #2c2a33 67%, #14161a 100%);
+}
+
+.footSky svg {
+  position: absolute;
+  inset-inline: 0;
+  top: 52%;
+  width: 100%;
+  height: auto;
+  color: #14161a;
+}
+
+.footSky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(17, 20, 18, 0.15), rgba(17, 20, 18, 0.55) 48%, rgba(17, 20, 18, 0.92) 70%);
+}
+
+.footIn {
+  display: grid;
+  gap: 40px;
+  padding-top: 84px;
+  padding-bottom: 40px;
+}
+
+.sos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.sosBtn {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-height: 92px;
+  padding: 12px 16px;
+  text-decoration: none;
+  color: var(--l-ink);
+  background: var(--l-paper);
+  border-radius: 18px;
+  transition: transform var(--l-t2) var(--l-spring);
+}
+
+.sosBtn:first-child {
+  background: var(--l-lat);
+}
+
+.sosBtn:hover {
+  transform: translateY(-3px);
+}
+
+.sosBtn b {
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 0.9;
+}
+
+.sosBtn span {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.footGrid {
+  display: grid;
+  gap: 28px;
+}
+
+.footGrid h3 {
+  margin: 0 0 12px;
+}
+
+.footRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footRow .btn {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+
+.addr {
+  margin: 0;
+  font-style: normal;
+  color: rgba(242, 237, 226, 0.86);
+}
+
+.clock {
+  font-family: var(--l-num);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--l-lat);
+}
+
+.footBase {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(242, 237, 226, 0.22);
+  font-size: 15px;
+  color: rgba(242, 237, 226, 0.8);
+}
+
+.footBase a {
+  text-underline-offset: 3px;
+}
+
+/* the old settings buttons (alerts, greeting, install) take the footer's look */
+.setting {
+  min-height: 48px !important;
+  padding: 0 18px !important;
+  font-size: 16px !important;
+  color: var(--l-paper) !important;
+  background: transparent !important;
+  border: 1.5px solid rgba(242, 237, 226, 0.6) !important;
+  border-radius: 999px !important;
+}
+
+@media (min-width: 720px) {
+  .sosBtn b {
+    font-size: 76px;
+  }
+  .footGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------- less motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .live *,
+  .live *::before,
+  .live *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* What's new (the older bell) in the new header */
+.bellWrap {
+  display: inline-flex;
+  flex: none;
+}
+
+.bellWrap > button {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.bellWrap > button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.bellWrap > button > span {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  color: var(--l-ink);
+  background: var(--l-lat);
+  border-radius: 999px;
+}

@@ -1,0 +1,142 @@
+/* ============================================================
+   LIVE FONT KIT: self-hosted, subset woff2 files in public/fonts/live.
+   Every face has a unicode-range, so a browser downloads a file only
+   (the rupee sign is only in the Latin files: listed in a Devanagari file
+   too, it would fetch that file for every "₹" on an English page)
+   when the page actually shows one of its characters. Hinting is
+   stripped; OpenType layout (Devanagari conjuncts, Arabic joining)
+   is kept. Licences (SIL OFL 1.1): public/fonts/live/licences/.
+
+   Hero preload (put in <head>, only on pages that show the hero):
+   <link rel="preload" href="/fonts/live/display-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="preload" href="/fonts/live/display-deva-600.woff2" as="font" type="font/woff2" crossorigin>
+   ============================================================ */
+
+/* LIVE DISPLAY: Teko SemiBold 600. Latin + Devanagari files; each loads only if the page has its characters. */
+@font-face {
+  font-family: "Live Display";
+  src: url(/fonts/live/display-latin-600.woff2) format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00BB, U+00BF-00FF, U+2013-2014, U+2018-201A, U+201C-201D, U+2022, U+2026, U+20B9;
+}
+
+@font-face {
+  font-family: "Live Display";
+  src: url(/fonts/live/display-deva-600.woff2) format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0901-0903, U+0905-090C, U+090F-0911, U+0913-0928, U+092A-0939, U+093C-0944, U+0946-0949, U+094B-094D, U+0950, U+0958-095E, U+0960-0970, U+200C-200D, U+25CC;
+}
+
+/* LIVE MONO: Martian Mono Medium (wdth 100, wght 500). Has no ₹ or ↗; those fall back to the next font. */
+@font-face {
+  font-family: "Live Mono";
+  src: url(/fonts/live/mono-500.woff2) format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00B0, U+00B7, U+2013-2014, U+2019, U+2022, U+2190-2193;
+}
+
+/* LIVE SERIF: Instrument Serif Italic. */
+@font-face {
+  font-family: "Live Serif";
+  src: url(/fonts/live/serif-italic.woff2) format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00A3, U+00A5, U+00A7-00AB, U+00AE-00B0, U+00B4, U+00B6-00B8, U+00BA-00BB, U+00BF-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+/* LIVE SERIF DEVA: Tiro Devanagari Hindi Italic, for Hindi/Marathi quotes only. */
+@font-face {
+  font-family: "Live Serif Deva";
+  src: url(/fonts/live/serif-deva-italic.woff2) format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+0900-097F, U+200C-200D, U+20B9, U+25CC, U+A830-A839, U+A8FC-A8FF;
+}
+
+/* LIVE BODY: Mukta 400 and 600, Latin + Devanagari per weight. Bold (700) text uses the 600 face.
+   Mukta has tnum: font-variant-numeric: tabular-nums gives even-width Latin digits. */
+@font-face {
+  font-family: "Live Body";
+  src: url(/fonts/live/body-latin-400.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201A, U+201C-201D, U+2022, U+2026, U+20B9;
+}
+
+@font-face {
+  font-family: "Live Body";
+  src: url(/fonts/live/body-deva-400.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-0977, U+0979-097F, U+1CD0-1CF6, U+200C-200D, U+25CC, U+A8FB;
+}
+
+@font-face {
+  font-family: "Live Body";
+  src: url(/fonts/live/body-latin-600.woff2) format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201A, U+201C-201D, U+2022, U+2026, U+20B9;
+}
+
+@font-face {
+  font-family: "Live Body";
+  src: url(/fonts/live/body-deva-600.woff2) format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-0977, U+0979-097F, U+1CD0-1CF6, U+200C-200D, U+25CC, U+A8FB;
+}
+
+/* LIVE URDU: Gulzar (Nastaliq). Large; only fetched where Urdu text is set in var(--live-urdu).
+   The hero Urdu is an SVG (components/live/urdu-greeting.tsx) and never needs this file. */
+@font-face {
+  font-family: "Live Urdu";
+  src: url(/fonts/live/urdu-400.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-0040, U+0600-0604, U+060C, U+060E-0614, U+061B, U+061F, U+0621-063A, U+0641-0658, U+065B, U+0660-0669, U+066E-0671, U+0679, U+067E, U+0686, U+0688, U+0691, U+0698, U+06A1, U+06A9-06AA, U+06AF, U+06BA, U+06BE, U+06C1-06C3, U+06CC, U+06D2-06D4, U+06DD, U+06F0-06F9, U+0768, U+200C, U+FBB0, U+FD3E-FD3F, U+FD4C, U+FDF4, U+FDFA-FDFD, U+FEAA, U+FEEE, U+FEFB-FEFC;
+}
+
+/* LIVE ARABIC: Amiri, subset to the prayer names, Hijri months and Arabic-Indic digits only. */
+@font-face {
+  font-family: "Live Arabic";
+  src: url(/fonts/live/arabic-400.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020, U+0621-0623, U+0627-0629, U+062C-0631, U+0634-0636, U+0638-063A, U+0641-0642, U+0644-064A, U+0660-0669;
+}
+
+:root {
+  --live-display: "Live Display", "Teko", Impact, sans-serif;
+  --live-mono: "Live Mono", ui-monospace, "SF Mono", monospace;
+  --live-serif: "Live Serif", Georgia, serif;
+  --live-serif-deva: "Live Serif Deva", "Live Serif", serif;
+  --live-body: "Live Body", system-ui, sans-serif;
+  --live-urdu: "Live Urdu", "Noto Nastaliq Urdu", serif;
+  --live-arabic: "Live Arabic", serif;
+}
+
+/* On the new front page, the site's older parts that show there (What's new,
+   the greeting, phone alerts, Join in) take the new letters too: one look,
+   and none of the old font files to fetch. Other pages are untouched. */
+html:has([data-live]) {
+  --font-newsreader: "Live Display";
+  --font-plex-sans: "Live Body";
+  --font-plex-mono: "Live Mono";
+  --font-teko: "Live Display";
+  --font-tiro-marathi: "Live Body";
+}

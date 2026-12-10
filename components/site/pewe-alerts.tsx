@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { peweSettings, testPewe, turnOffPewe, turnOnPewe } from "@/app/(site)/push-actions";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import a from "./pewe-alerts.module.css";
@@ -379,6 +379,8 @@ export function PeweAlertsSettings({ lang, publicKey, className }: { lang: Lang;
   const w = WORDS[lang];
   const { state, prefs, turnOn, save, turnOff, test } = useAlerts(lang, publicKey);
   const dialog = useRef<HTMLDialogElement>(null);
+  // its own id, so the alerts can be offered twice on one page
+  const titleId = useId();
   const [draft, setDraft] = useState<Prefs>(prefs);
   const [said, setSaid] = useState<string | null>(null);
 
@@ -397,13 +399,13 @@ export function PeweAlertsSettings({ lang, publicKey, className }: { lang: Lang;
       <dialog
         ref={dialog}
         className={a.dialog}
-        aria-labelledby="alerts-title"
+        aria-labelledby={titleId}
         lang={HTML_LANG[lang]}
         dir={RTL[lang] ? "rtl" : undefined}
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}
       >
         <div className={a.dialogHead}>
-          <h2 id="alerts-title">{w.button}</h2>
+          <h2 id={titleId}>{w.button}</h2>
           <button type="button" className={a.close} onClick={() => dialog.current?.close()}>
             {w.close}
           </button>

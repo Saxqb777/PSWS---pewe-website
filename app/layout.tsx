@@ -17,6 +17,8 @@ const newsreader = Newsreader({
   style: ["normal", "italic"],
   variable: "--font-newsreader",
   display: "swap",
+  // not fetched ahead: the front page has its own letters (app/live-fonts.css); the other pages load these as they draw
+  preload: false,
 });
 
 const plexSans = IBM_Plex_Sans({
@@ -24,6 +26,8 @@ const plexSans = IBM_Plex_Sans({
   weight: ["400", "500", "600"],
   variable: "--font-plex-sans",
   display: "swap",
+  // not fetched ahead: the front page has its own letters (app/live-fonts.css); the other pages load these as they draw
+  preload: false,
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -31,6 +35,8 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-plex-mono",
   display: "swap",
+  // not fetched ahead: the front page has its own letters (app/live-fonts.css); the other pages load these as they draw
+  preload: false,
 });
 
 /** The numbers of the village's own boards: the namaz board, the date, the clock, the bus. */
@@ -39,6 +45,8 @@ const teko = Teko({
   weight: ["400", "500", "600"],
   variable: "--font-teko",
   display: "swap",
+  // not fetched ahead: the front page has its own letters (app/live-fonts.css); the other pages load these as they draw
+  preload: false,
 });
 
 const tiroMarathi = Tiro_Devanagari_Marathi({
@@ -46,6 +54,8 @@ const tiroMarathi = Tiro_Devanagari_Marathi({
   weight: ["400"],
   variable: "--font-tiro-marathi",
   display: "swap",
+  // not fetched ahead: the front page has its own letters (app/live-fonts.css); the other pages load these as they draw
+  preload: false,
 });
 
 /**

@@ -1,0 +1,84 @@
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
+import { LIVE } from "@/lib/i18n/live";
+import l from "./shell.module.css";
+
+const Icon = ({ d }: { d: string }) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+/**
+ * On a phone: the floating ink pill at the bottom (Home, Namaz, Board, Ask
+ * for help in laterite, Menu), and the menu itself, a full sheet with every
+ * place in the four groups (the same tiles as on the page, passed in).
+ */
+export function Dock({ lang, children }: { lang: Lang; children: ReactNode }) {
+  const w = LIVE[lang];
+  const menu = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const open = () => menu.current?.showModal();
+    window.addEventListener("live:menu", open);
+    return () => window.removeEventListener("live:menu", open);
+  }, []);
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  const q = lang === "en" ? "" : `?lang=${lang}`;
+  return (
+    <>
+      <nav className={l.dock} aria-label={w.menu} {...say}>
+        <a className={l.dockItem} href="/" aria-current="page">
+          <Icon d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />
+          <span>{w.home}</span>
+        </a>
+        <a className={l.dockItem} href={`/namaz${q}`}>
+          <Icon d="M12 3a5 5 0 0 0 0 10 5 5 0 0 1 0-10ZM4 21h16M6 21v-6h12v6M12 13v2" />
+          <span>{w.namaz}</span>
+        </a>
+        <a className={l.dockItem} href="/board">
+          <Icon d="M4 4h16v12H4zM8 20h8M12 16v4M8 8h8M8 12h5" />
+          <span>{w.board}</span>
+        </a>
+        <a className={`${l.dockItem} ${l.dockHelp}`} href="/request">
+          <Icon d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z" />
+          <span>{w.help}</span>
+        </a>
+        <button type="button" className={l.dockItem} onClick={() => menu.current?.showModal()} aria-haspopup="dialog">
+          <Icon d="M4 7h16M4 12h16M4 17h10" />
+          <span>{w.menu}</span>
+        </button>
+      </nav>
+
+      <dialog ref={menu} className={l.menu} aria-label={w.menu} {...say}>
+        <div className={l.menuIn}>
+          <div className={l.sheetHead}>
+            <h2>{w.menu}</h2>
+            <button type="button" className={`${l.iconBtn} ${l.close}`} onClick={() => menu.current?.close()} aria-label={w.close}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <div className={l.menuActs}>
+            <a className={`${l.btn} ${l.lat}`} href="/give">
+              {w.donate}
+            </a>
+            <a className={`${l.btn} ${l.ink}`} href="/request">
+              {w.askHelp}
+            </a>
+            <a className={`${l.btn} ${l.ghost}`} href="/members">
+              {w.membersIn}
+            </a>
+            <a className={`${l.btn} ${l.ghost}`} href="/erp/login">
+              {w.officeIn}
+            </a>
+          </div>
+          {children}
+        </div>
+      </dialog>
+      <div className={l.dockSpace} aria-hidden="true" />
+    </>
+  );
+}
