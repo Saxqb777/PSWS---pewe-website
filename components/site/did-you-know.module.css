@@ -1,0 +1,77 @@
+/* "Did you know?": one fact of Pewe's history a day, on the front page */
+.band {
+  /* the same 1200px column as the cards above it, plus the 16px side gutter */
+  max-width: 1232px;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+}
+
+.card {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 22px 24px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--gold);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.card:hover .go,
+.card:focus-visible .go {
+  text-decoration: underline;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--lead);
+  color: var(--gold-hi);
+}
+
+.body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.fact {
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.3;
+}
+
+.go {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lead);
+}
+
+@media (max-width: 520px) {
+  .card {
+    padding: 18px;
+    gap: 14px;
+  }
+  .icon {
+    width: 44px;
+    height: 44px;
+  }
+}

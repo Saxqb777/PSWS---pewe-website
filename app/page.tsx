@@ -49,6 +49,7 @@ import { flashNow, type FlashItem } from "@/lib/flash";
 import { SkyBoard } from "@/components/site/sky-board";
 import { CareBand } from "@/components/site/care-band";
 import { RatesStrip } from "@/components/site/rates-strip";
+import { DidYouKnow } from "@/components/site/did-you-know";
 import { minutesNowIST } from "@/lib/namaz";
 import { THEME_COLOR } from "@/lib/palette";
 
@@ -325,6 +326,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
           </div>
         </div>
+
+        {/* one fact from Pewe's history a day, leading to the History page */}
+        <DidYouKnow lang={lang} />
 
         {/* Join in: the things Pewe does together, all in sight */}
         <section className={h.part}>
