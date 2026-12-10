@@ -167,11 +167,16 @@ fill='none' stroke='%23B08A4A' stroke-width='1.2'/>\
 .rule-strong { border-top: 2px solid var(--color-ink); }
 .rule-brass  { border-top: 1px solid var(--color-brass); }
 
-/* ---------- Focus: visible, square, brass (3:1 on ivory and on navy) ---------- */
+/* ---------- Focus: visible, square, brass ----------
+   A thin white edge fills the gap between the element and the brass ring,
+   so the ring shows on emerald as well as on ivory (brass alone is too
+   close to emerald). Pages' own focus rules keep their ring; the edge
+   comes from here. */
 
 *:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--card);
 }
 
 /* ---------- Selection ---------- */

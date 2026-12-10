@@ -22,16 +22,16 @@
   --rule: #e7e2d6;
   --rule-2: #cec7b5;
 
-  /* the lead: bright blue (the owner chose it over the darker navy) */
-  --lead: #1f56b3;       /* bright blue, 6.4:1 on paper */
-  --lead-2: #17458f;     /* hover, pressed */
-  --lead-tint: #e5edfb;  /* pale blue wash */
+  /* the lead: emerald (the owner chose it from four pairings: it matches the cream and the brass, and was the first design's colour) */
+  --lead: #0f6b4f;       /* emerald, 6.0:1 on paper */
+  --lead-2: #0b5540;     /* hover, pressed */
+  --lead-tint: #e3f1eb;  /* pale emerald wash */
   --on-lead: #f7f4ec;    /* text on navy */
-  --on-lead-2: #dbe3f2;  /* quieter text on blue, 5.1:1 */
+  --on-lead-2: #dcebe3;  /* quieter text on emerald, 5.0:1 */
 
   /* brass */
   --gold: #b08a4a;       /* lines, icons, marks; 2.9:1 on paper, never body text on light */
-  --gold-hi: #f0d9a8;    /* brass on blue, 5.0:1 */
+  --gold-hi: #f0d9a8;    /* brass on emerald, 4.7:1 */
   --gold-ink: #7a5a22;   /* brass-coloured text on light, 5.8:1 on paper, 6.3:1 on white */
   --gold-soft: #f4ecda;  /* pale brass wash */
   --gold-line: #dccaa0;  /* fine brass rule */
