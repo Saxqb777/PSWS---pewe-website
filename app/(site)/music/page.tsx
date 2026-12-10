@@ -3,7 +3,7 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { MUSIC } from "@/lib/i18n/media";
 import { musicList } from "@/lib/erp/music";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { MusicPlayer } from "@/components/site/music-player";
 import { RadioPlayer } from "@/components/site/radio-player";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -24,17 +24,15 @@ export default async function MusicPage({ searchParams }: { searchParams: Promis
   const songs = await musicList();
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
+    <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
     <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-      <PageTools lang={lang} guide={t.guide} />
       <div {...say}>
-        <p className={pewe.eyebrow}>{t.eyebrow}</p>
-        <h1 className={p.title}>
-          {t.title} <em>{t.titleEm}</em>
-        </h1>
         <RadioPlayer lang={lang} t={t.radio} />
         <MusicPlayer songs={songs} t={t} />
         <p className={m.note}>{t.offline}</p>
       </div>
     </section>
+    </>
   );
 }

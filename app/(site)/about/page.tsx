@@ -2,7 +2,7 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { CommitteeChart } from "@/components/site/committee-chart";
 import { pageLang } from "@/lib/lang-server";
 import { ABOUT } from "@/lib/i18n/society";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { Seal } from "@/components/seal";
 import { ContactLines } from "@/components/site/contact-links";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -53,16 +53,10 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
   const contacts = officeContacts();
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div className={p.headGrid}>
           <div>
-            <p className={pewe.eyebrow} {...say}>
-              {t.eyebrow}
-            </p>
-            <h1 className={p.title} {...say}>
-              {t.title} <em>{t.titleEm}</em>
-            </h1>
             <p className={pewe.text} {...en}>
               A public trust of Village Pewe, Taluka Guhagar, District Ratnagiri, registered under the Maharashtra Public
               Trusts Act, 1950. Since {SOCIETY.foundedYear} it has collected Zakat and donations from Pewe&rsquo;s people at

@@ -5,7 +5,7 @@ import { pageLang } from "@/lib/lang-server";
 import { CHAT } from "@/lib/i18n/chat";
 import { currentUser } from "@/lib/erp/auth";
 import { isModerator, listChat, type ChatMessage } from "@/lib/erp/chat";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { PeweChat } from "@/components/site/pewe-chat";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -46,13 +46,9 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={`${pewe.text} ${c.intro}`}>{t.intro}</p>
         </div>
       </section>

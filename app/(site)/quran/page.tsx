@@ -3,7 +3,7 @@ import { Amiri_Quran } from "next/font/google";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { QURAN } from "@/lib/i18n/media";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { QuranReader } from "@/components/site/quran-reader";
 import { Khatam } from "@/components/site/khatam";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -25,13 +25,10 @@ export default async function QuranPage({ searchParams }: { searchParams: Promis
   const t = QURAN[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
+    <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
     <section className={`${pewe.section} ${p.head} ${dl.head} ${quranFont.variable}`}>
-      <PageTools lang={lang} guide={t.guide} />
       <div {...say}>
-        <p className={pewe.eyebrow}>{t.eyebrow}</p>
-        <h1 className={`${p.title} ${m.quranTitle}`}>
-          {t.title} <em>{t.titleEm}</em>
-        </h1>
         <QuranReader t={t} lang={lang} />
         {/* the village's Khatam: all 30 juz by name, each free one ready to take */}
         <div className={m.khatamBlock}>
@@ -39,5 +36,6 @@ export default async function QuranPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
     </section>
+    </>
   );
 }

@@ -6,7 +6,7 @@ import { LIVE_URL } from "@/lib/site";
 import { WADIS } from "@/lib/wadis";
 import { qrSvg } from "@/lib/qr";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { BizCard, type CardFace } from "@/components/site/biz-card";
 import { SocialRows } from "@/components/site/social-rows";
 import { askCard } from "./actions";
@@ -45,14 +45,10 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
   const opt = (s: string) => `${s} · ${t.f.optional}`;
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say} className={k.top}>
           <div>
-            <p className={pewe.eyebrow}>{t.eyebrow}</p>
-            <h1 className={p.title}>
-              {t.title} <em>{t.titleEm}</em>
-            </h1>
             <p className={z.lead}>{t.lead}</p>
           </div>
           <div className={k.samples} aria-label={t.sample}>

@@ -1,7 +1,7 @@
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { ensureGuhagarNews, guhagarNews } from "@/lib/erp/guhagar-news";
@@ -47,14 +47,10 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   after(() => ensureGuhagarNews());
   return (
     <>
+      <PageHead lang={lang} title={tx.title} em={tx.titleEm} guide={tx.guide} />
       <section className={`${pewe.section} ${p.head}`}>
-        <PageTools lang={lang} guide={tx.guide} />
         <div className={p.headGrid}>
           <div {...say}>
-            <p className={pewe.eyebrow}>{tx.eyebrow}</p>
-            <h1 className={p.title}>
-              {tx.title} <em>{tx.titleEm}</em>
-            </h1>
             <p className={pewe.text}>{tx.lead}</p>
             <div className={p.headActions}>
               <a className={pewe.primary} href="/board/send?kind=news">

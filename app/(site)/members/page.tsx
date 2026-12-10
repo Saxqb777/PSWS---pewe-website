@@ -1,7 +1,7 @@
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { MEMBERS_TEXT } from "@/lib/i18n/society";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { officeContacts } from "@/lib/erp/contacts";
 import { GREETING } from "@/components/site/contact-links";
@@ -51,16 +51,10 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const contacts = officeContacts();
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div className={p.headGrid}>
           <div>
-            <p className={pewe.eyebrow} {...say}>
-              {t.eyebrow}
-            </p>
-            <h1 className={p.title} {...say}>
-              {t.title} <em>{t.titleEm}</em>
-            </h1>
             <p className={pewe.text}>
               If you are from Pewe, or your family is, you can be a member of the Society. Members have their own page:
               their receipts and passbook, the appeals that are open, the notices, the votes, and the accounts as they

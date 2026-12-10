@@ -1,7 +1,7 @@
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import type { Metadata } from "next";
 import { cricket } from "@/lib/erp/cricket";
 import { liveCricket } from "@/lib/erp/live-cricket";
@@ -71,14 +71,10 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
     [holidayDate(m.date) + (m.time ? `, ${m.time}` : ""), m.venue].filter(Boolean).join(" · ");
   return (
     <>
+      <PageHead lang={lang} title={tx.title} em={tx.titleEm} guide={tx.guide} />
       <section className={`${pewe.section} ${p.head}`}>
-        <PageTools lang={lang} guide={tx.guide} />
         <div className={p.headGrid}>
           <div style={{ minWidth: 0 }} {...say}>
-            <p className={pewe.eyebrow}>{tx.eyebrow}</p>
-            <h1 className={p.title}>
-              {tx.title} <em>{tx.titleEm}</em>
-            </h1>
             {/* with the live feed on, the scores are here: no sending people to ESPN */}
             <p className={pewe.text}>{live ? lv.lead : tx.lead}</p>
             {live && (

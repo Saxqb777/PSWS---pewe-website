@@ -3212,6 +3212,12 @@
   border-bottom: 0;
 }
 
+/* one paper everywhere, so a hairline marks where one part ends and the next begins */
+.pages main > .section + .section,
+.pages main > * > .section + .section {
+  border-top: 1px solid var(--rule);
+}
+
 .pages main > .section:first-child,
 .pages main > :first-child > .section:first-child {
   padding-top: 28px;

@@ -15,7 +15,7 @@ import { holidayDate } from "@/lib/holidays";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { RATES, SILVER } from "@/lib/i18n/rates";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { RatesCalculator } from "@/components/site/rates-calculator";
 import dl from "@/components/site/daily.module.css";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -70,14 +70,10 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   const currencies = RATE_GROUPS.flatMap((g) => g.currencies.map((x) => ({ code: x.code, name: x.name })));
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say} className={r.headPair}>
           <div>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <div className={`${pewe.plate} ${p.plateBody} ${r.today}`}>
             <p className={p.plateTitle}>
               {t.today}

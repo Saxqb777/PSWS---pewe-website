@@ -10,7 +10,7 @@ import { pageLang } from "@/lib/lang-server";
 import { DAILY, SHARE } from "@/lib/i18n/daily";
 import { LIVE_URL } from "@/lib/site";
 import { BUS_TIMES, nextBuses } from "@/components/pewe/content";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -31,13 +31,9 @@ export default async function BusPage({ searchParams }: { searchParams: Promise<
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={dl.answerLabel} style={{ marginTop: 18 }}>
             {t.next}
           </p>

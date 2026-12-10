@@ -7,7 +7,7 @@ import { ramadan } from "@/lib/namaz";
 import { hijriShift } from "@/lib/erp/hijri-shift";
 import { rupees } from "@/lib/rates";
 import { NISAB_GRAMS } from "@/lib/zakat";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { ZakatCalculator } from "@/components/site/zakat-calculator";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -32,13 +32,9 @@ export default async function ZakatPage({ searchParams }: { searchParams: Promis
   const when = rm.day ? t.inRamadan(rm.day) : rm.startsOn ? t.dateLine(dateIn(lang, rm.startsOn.toISOString().slice(0, 10), { long: true })) : null;
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={s.lead}>{t.lead}</p>
           {(gold24 || silver) && (
             <dl className={s.today} aria-label={t.today}>

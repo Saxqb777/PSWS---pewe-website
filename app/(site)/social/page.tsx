@@ -8,7 +8,7 @@ import { PLATFORMS, WA_GROUP_URL, youtubeId, type Platform } from "@/lib/social"
 import { wadiName } from "@/lib/wadis";
 import { liveSocial } from "@/lib/erp/social";
 import { channelId, channelVideos, followedVideos, type Video } from "@/lib/erp/youtube";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { FacebookIcon } from "@/components/site/facebook-box";
 import { PlatformIcon } from "@/components/site/platform-icon";
 import { VideoCard } from "@/components/site/video-card";
@@ -64,13 +64,9 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
   const ago = (iso: string) => (iso ? t.ago(Math.max(0, Math.floor((now - Date.parse(iso)) / 3600000))) : "");
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={s.lead}>{t.lead}</p>
         </div>
       </section>

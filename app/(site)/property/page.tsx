@@ -5,7 +5,7 @@ import { pageLang } from "@/lib/lang-server";
 import { PROPERTY } from "@/lib/i18n/property";
 import { READY_RECKONER, RATE_ROWS } from "@/lib/property";
 import { ensurePropertyFresh, propertyRates } from "@/lib/erp/property";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { LandTools, type ShownRate } from "@/components/site/land-tools";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -38,13 +38,9 @@ export default async function PropertyPage({ searchParams }: { searchParams: Pro
   const checked = pr.by === "start" ? t.rates.start : t.rates.checked(dateIn(lang, pr.checked_on));
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={z.lead}>{t.lead}</p>
         </div>
       </section>

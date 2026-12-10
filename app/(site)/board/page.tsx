@@ -9,7 +9,7 @@ import { todayInPewe } from "@/lib/holidays";
 import { BOARD } from "@/lib/i18n/board";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { PostCard } from "@/components/site/board-post";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import b from "@/components/site/board.module.css";
@@ -66,21 +66,14 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         {/* the board keeps itself up to date while it is open: new posts appear without a tap */}
         <AutoRefresh seconds={240} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <div className={b.actions}>
             <a className={pewe.primary} href="/board/send">
               {BOARD_FORM[lang].page.title}
-            </a>
-            <a className={pewe.secondary} href="/board/marriages">
-              {t.h2.calendar}
             </a>
           </div>
           <nav className={b.filters} aria-label="Show">

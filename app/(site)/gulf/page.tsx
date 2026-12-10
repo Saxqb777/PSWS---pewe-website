@@ -3,7 +3,7 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { GULF } from "@/lib/i18n/gulf";
 import { HORMUZ_MONITOR, SEA_LANES, gulfWatch } from "@/lib/erp/sea-lanes";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { TapFrame } from "@/components/site/tap-frame";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -28,14 +28,10 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
   const time = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say} className={s.top}>
           <div>
-            <p className={pewe.eyebrow}>{t.eyebrow}</p>
-            <h1 className={p.title}>
-              {t.title} <em>{t.titleEm}</em>
-            </h1>
             <p className={z.lead}>{t.lead}</p>
           </div>
 

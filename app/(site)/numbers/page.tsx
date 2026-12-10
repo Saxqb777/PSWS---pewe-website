@@ -6,7 +6,7 @@ import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { NUMBERS } from "@/lib/i18n/numbers";
 import { DIRECTORY_IN } from "@/lib/i18n/directory";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { EMERGENCY } from "@/lib/site";
 import { ContactLines, GREETING, waLink } from "@/components/site/contact-links";
 import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
@@ -93,14 +93,10 @@ export default async function NumbersPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div className={p.headGrid} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
           <div style={{ minWidth: 0 }}>
-            <p className={pewe.eyebrow}>{t.eyebrow}</p>
-            <h1 className={p.title}>
-              {t.title} <em>{t.titleEm}</em>
-            </h1>
             <p className={pewe.text}>{t.lead}</p>
             <nav className={n.jump} aria-label="Groups">
               {groups

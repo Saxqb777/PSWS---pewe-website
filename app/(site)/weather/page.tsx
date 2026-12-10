@@ -7,7 +7,7 @@ import { CITIES } from "@/lib/world";
 import { HOME2 } from "@/lib/i18n/home2";
 import { AIR } from "@/lib/i18n/air";
 import { WEATHER_PAGE, clockLabel, hourLabel, uvLevel } from "@/lib/i18n/weather";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { PlaceIcon } from "@/components/site/place-icon";
 import { SkyIcon } from "@/components/site/sky-icon";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -39,13 +39,9 @@ export default async function WeatherPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={z.lead}>{t.lead}</p>
         </div>
       </section>

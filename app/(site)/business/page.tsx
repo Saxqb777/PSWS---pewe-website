@@ -5,7 +5,7 @@ import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { AREAS, AREA_NAME, areaOf } from "@/lib/business-area";
 import { PostCard } from "@/components/site/board-post";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { ThingIcon } from "@/components/site/thing-icon";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -36,13 +36,9 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
   const office = officeContacts();
   return (
     <>
+      <PageHead lang={lang} title={w.title} em={w.em} guide={{ title: w.how, steps: w.guide.split(/(?<=[.।۔])\s+/).filter(Boolean) }} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={{ title: w.how, steps: w.guide.split(/(?<=[.।۔])\s+/).filter(Boolean) }} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{w.eyebrow}</p>
-          <h1 className={p.title}>
-            {w.title} <em>{w.em}</em>
-          </h1>
           <p className={s.line}>{w.line}</p>
           <nav className={s.jump} aria-label={w.eyebrow}>
             {AREAS.map((a) => (

@@ -1,7 +1,7 @@
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { ACCOUNTS_TEXT } from "@/lib/i18n/society";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { SOCIETY } from "@/lib/site";
 import { STATEMENT } from "@/lib/record";
 import { HEADS, PURPOSES, inr, labelOf, showDate } from "@/lib/erp/labels";
@@ -21,16 +21,10 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div className={p.headGrid}>
           <div>
-            <p className={pewe.eyebrow} {...say}>
-              {t.eyebrow}
-            </p>
-            <h1 className={p.title} {...say}>
-              {t.title} <em>{t.titleEm}</em>
-            </h1>
             <p className={pewe.text}>
               Totals only, never a name. What is shown here is verified against the bank. The year-by-year accounts
               are with the office and the Society&rsquo;s auditor, and members see them on request.

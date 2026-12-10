@@ -6,7 +6,7 @@ import { isPostKind } from "@/lib/board";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { ContactLines, GREETING } from "@/components/site/contact-links";
 import { sendPost } from "../actions";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -31,16 +31,11 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
   const kind = isPostKind(sp.kind) ? sp.kind : undefined;
   const date = kind && sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : undefined;
   return (
+    <>
+    <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} tabs={false} />
     <div className={d.door} style={{ minHeight: 0 }}>
       <section className={`${pewe.section} ${p.head} ${d.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div className={`${p.headGrid} ${d.grid}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
-          <div className={d.titleBlock}>
-            <p className={pewe.eyebrow}>{t.eyebrow}</p>
-            <h1 className={p.title}>
-              {t.title} <em>{t.titleEm}</em>
-            </h1>
-          </div>
           <div className={`${pewe.plate} ${d.plate}`}>
             {sent ? (
               <div>
@@ -71,5 +66,6 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
         </div>
       </section>
     </div>
+    </>
   );
 }

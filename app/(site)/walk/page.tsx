@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { WALK } from "@/lib/i18n/walk";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { WalkTracker } from "@/components/site/walk-tracker";
 import { WalkGroups } from "@/components/site/walk-groups";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -22,13 +22,9 @@ export default async function WalkPage({ searchParams }: { searchParams: Promise
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={z.lead}>{t.lead}</p>
         </div>
       </section>

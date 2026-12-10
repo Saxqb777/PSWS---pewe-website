@@ -3,7 +3,7 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { HISTORY } from "@/lib/i18n/history";
 import { WADIS } from "@/lib/wadis";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { CreekMap } from "@/components/site/creek-map";
 import { Reveal } from "@/components/site/reveal";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -24,13 +24,9 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={s.lead}>{t.lead}</p>
           <dl className={s.facts}>
             {t.facts.map((f) => (

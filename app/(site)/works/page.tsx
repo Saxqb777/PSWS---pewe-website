@@ -1,7 +1,7 @@
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { WORKS_TEXT } from "@/lib/i18n/society";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { WORKS } from "@/components/pewe/content";
 import { showDate } from "@/lib/erp/labels";
 import { runningWorks } from "@/lib/erp/public-figures";
@@ -31,16 +31,10 @@ export default async function WorksPage({ searchParams }: { searchParams: Promis
   const running = await runningWorks();
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div className={p.headGrid}>
           <div>
-            <p className={pewe.eyebrow} {...say}>
-              {t.eyebrow}
-            </p>
-            <h1 className={p.title} {...say}>
-              {t.title} <em>{t.titleEm}</em>
-            </h1>
             <p className={pewe.text}>
               The Society carries the works the village needs and nobody else will do. They are paid for out of the
               Village Work fund, kept apart from Zakat, and every payment is receipted and goes through the

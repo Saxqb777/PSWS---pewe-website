@@ -4,7 +4,7 @@ import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { BOARD } from "@/lib/i18n/board";
 import { MarriageCalendar } from "@/components/site/marriage-calendar";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import b from "@/components/site/board.module.css";
@@ -33,11 +33,9 @@ export default async function MarriagesPage({ searchParams }: { searchParams: Pr
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>
+      <PageHead lang={lang} title={t.h2.calendar} guide={GUIDE[lang]} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={GUIDE[lang]} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>{t.h2.calendar}</h1>
           <p className={pewe.text}>{t.calendarLine}</p>
           <div className={b.actions}>
             <a className={pewe.primary} href="/board/send?kind=marriage">

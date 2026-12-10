@@ -10,7 +10,7 @@ import { DAILY, SHARE } from "@/lib/i18n/daily";
 import { LIVE_URL } from "@/lib/site";
 import { NamazToday } from "@/components/site/namaz";
 import { NextNamaz } from "@/components/site/next-namaz";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -36,13 +36,9 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say} className={dl.namazHead}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <NextNamaz
             lang={lang}
             jamaat={jamaat}

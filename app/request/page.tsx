@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { closedToday } from "@/lib/erp/enquiry";
 import { RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
-import { PageTools } from "@/components/site/page-tools";
 import { Door } from "@/components/site/door";
 import { RequestForm } from "@/components/site/request-form";
 import { ZakatSlab } from "@/components/site/zakat-slab";
@@ -85,7 +84,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
   return (
     <Door
       navLang={lang}
-      tools={<PageTools lang={lang} guide={g} />}
+      site={{ lang, title: t.title, em: t.titleEm, guide: g, look: "ask" }}
       lang={HTML_LANG[lang]}
       dir={RTL[lang] ? "rtl" : undefined}
       eyebrow={t.eyebrow}

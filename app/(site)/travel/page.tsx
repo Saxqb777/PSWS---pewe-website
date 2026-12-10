@@ -6,7 +6,7 @@ import { TrainPlanner } from "@/components/site/train-planner";
 import { KonkanBus, type BusOffice } from "@/components/site/konkan-bus";
 import { KONKAN } from "@/lib/i18n/konkan-bus";
 import { livePosts } from "@/lib/erp/board";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -92,13 +92,9 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
   ];
   return (
     <>
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
-        <PageTools lang={lang} guide={t.guide} />
         <div {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
           <p className={z.lead}>{t.lead}</p>
           <nav className={s.jump} aria-label={t.title}>
             {cards.map((c) => (
