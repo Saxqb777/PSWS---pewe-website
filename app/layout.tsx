@@ -48,8 +48,8 @@ const tiroMarathi = Tiro_Devanagari_Marathi({
 
 /**
  * The site's own address, pewe-psws.com. Link previews need absolute URLs,
- * so this has to be right; NEXT_PUBLIC_SITE_URL overrides it. The old
- * vercel.app address keeps working for phones that installed the app there.
+ * so this has to be right; NEXT_PUBLIC_SITE_URL overrides it. Any vercel.app
+ * address sends the reader here (middleware.ts).
  */
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://pewe-psws.com";
 

@@ -378,7 +378,7 @@ export async function firstSignIn(phone: string, email: string, password: string
 /** This site's address, for links sent on WhatsApp. */
 export async function siteOrigin(): Promise<string> {
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "psws-pewe-website.vercel.app";
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "pewe-psws.com";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   return `${proto}://${host}`;
 }

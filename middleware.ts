@@ -15,6 +15,13 @@ const ENGLISH_ONLY = /^\/(erp|enter|vote|minutes|api)(\/|$)/;
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
+  // The site lives only at pewe-psws.com. Any vercel.app address (the old one, or a build's own)
+  // sends the reader to the same page there. /api stays, so the daily jobs keep running.
+  const host = (req.headers.get("host") ?? "").toLowerCase();
+  if (host.endsWith(".vercel.app") && !pathname.startsWith("/api/")) {
+    return NextResponse.redirect(new URL(pathname + search, "https://pewe-psws.com"), 308);
+  }
+
   // A site set up for one vote (VOTE_ONLY=water) shows that vote and nothing else.
   const only = process.env.VOTE_ONLY;
   if (only && !pathname.startsWith("/vote/")) {

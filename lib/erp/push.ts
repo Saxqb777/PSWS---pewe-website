@@ -38,7 +38,7 @@ function subject(): string {
   const ok = (s: string | undefined) => !!s && /^(https:|mailto:)/.test(s);
   if (ok(process.env.VAPID_SUBJECT)) return process.env.VAPID_SUBJECT!;
   if (ok(process.env.NEXT_PUBLIC_SITE_URL)) return process.env.NEXT_PUBLIC_SITE_URL!;
-  return "https://psws-pewe-website.vercel.app";
+  return "https://pewe-psws.com";
 }
 
 let ready: boolean | null = null;
