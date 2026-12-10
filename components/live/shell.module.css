@@ -13,6 +13,8 @@
 .live {
   /* one per cent of the screen as the page lays it out: the A+ zoom is taken out, so big type never outgrows the page */
   --vw: calc(1vw / var(--pewe-zoom, 1));
+  /* and one per cent of the screen's height, the same way: what is pinned fits the screen at any text size */
+  --svh: calc(1svh / var(--pewe-zoom, 1));
   --l-ink: #111412;
   --l-ink-2: #1b201d;
   --l-ink-3: #2a302c;
@@ -454,15 +456,13 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
   transform: none;
 }
 
-/* blur to sharp, for the story */
+/* blur to sharp, for the story; no fade, so the colour keeps full contrast */
 .live[data-motion] [data-blur] {
-  opacity: 0.15;
   filter: blur(10px);
-  transition: opacity 900ms var(--l-out), filter 900ms var(--l-out);
+  transition: filter 900ms var(--l-out);
 }
 
 .live[data-motion] [data-blur][data-in] {
-  opacity: 1;
   filter: none;
 }
 
@@ -543,7 +543,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
 }
 
 .live[data-compact] .bar {
-  max-width: 880px;
+  /* room for the part's whole name beside the live pill */
+  max-width: 1000px;
   height: 56px;
   border-radius: 999px;
   border-bottom-color: transparent;
@@ -742,7 +743,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
 }
 
 .live[data-compact] .ruler {
-  max-width: 820px;
+  max-width: 940px;
   margin-top: 6px;
   color: var(--l-paper);
   mix-blend-mode: difference;

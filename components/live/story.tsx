@@ -18,9 +18,9 @@ export function Story({ lang }: { lang: Lang }) {
   const d = HISTORY[lang].didYouKnow;
   const fact = d.facts[dayNumberIST(new Date()) % d.facts.length];
   return (
-    <section className={`${s.section} ${s.story}`} id="story" data-section="7" data-name={w.sections[6]} data-tone="green" aria-labelledby="story-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined} data-story>
+    <section className={`${s.section} ${s.story}`} id="story" data-section="8" data-name={w.sections[7]} data-tone="green" aria-labelledby="story-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined} data-story>
       <div className={l.wrap}>
-        <LabelRow n={7} name={w.sections[6]} status="1970 → 2026" />
+        <LabelRow n={8} name={w.sections[7]} status="1970 → 2026" />
         <h2 className={l.sr} id="story-h">
           {w.storyTitle}
         </h2>

@@ -3,7 +3,7 @@ import type { Post } from "@/lib/erp/board";
 import { POST_KINDS, deathWords } from "@/lib/board";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 import { LIVE } from "@/lib/i18n/live";
-import { fieldText } from "@/components/site/board-post";
+import { fieldText } from "@/components/site/board-field";
 import { deathOnBoard } from "@/components/site/flash-strip";
 import { KIND_ICON, ThingIcon } from "@/components/site/thing-icon";
 import { CallIcon, WaIcon } from "@/components/site/contact-buttons";

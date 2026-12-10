@@ -9,7 +9,7 @@ import { useEffect } from "react";
  *  - reveals: [data-reveal], [data-reveal-rise] and [data-blur] get data-in once seen;
  *  - the part in view: the header's counter and name, and the page's colour (paper, green, ink);
  *  - the scroll: the ruler under the header, the header's turn into a pill, the fly through
- *    the gate (--fly), the Zakat steps (WAIT, then DONE) and the boat across the creek (--boat).
+ *    the gate (--fly), One by one (a card at a time) and the boat across the creek (--boat).
  * For those who ask for less motion it only writes the counter and the ruler.
  */
 export function Motion() {
@@ -57,33 +57,53 @@ export function Motion() {
     sections.forEach((el) => active.observe(el));
 
     const gate = root.querySelector<HTMLElement>("#gate");
-    const zakat = root.querySelector<HTMLElement>("[data-zakat]");
-    const steps = zakat ? Array.from(zakat.querySelectorAll<HTMLElement>("[data-zstep]")) : [];
-    const photos = zakat ? Array.from(zakat.querySelectorAll<HTMLElement>("[data-zphoto]")) : [];
     const story = root.querySelector<HTMLElement>("[data-story]");
-    let lastStep = -2;
+    const ac = new AbortController();
 
     const progress = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       const span = r.height - window.innerHeight;
       return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : r.top < 0 ? 1 : 0;
     };
-    // the done pill's class name, learnt once from the server's markup (all start done)
-    const doneClass = steps[0]?.querySelector<HTMLElement>("[data-pill]")?.className.split(" ").find((c) => c.includes("pillDone"));
-    const setStepPills = (k: number) => {
-      if (k === lastStep) return;
-      lastStep = k;
-      steps.forEach((st, i) => {
-        st.dataset.state = i < k ? "done" : i === k ? "now" : "wait";
-        const pill = st.querySelector<HTMLElement>("[data-pill]");
-        if (!pill) return;
-        const done = i <= k;
-        pill.textContent = (done ? pill.dataset.done : pill.dataset.wait) ?? "";
-        pill.dataset.state = done ? "done" : "wait";
-        if (doneClass) pill.classList.toggle(doneClass, done);
+
+    // One by one: the card for the place the scroll has reached; the rest are put out of reach
+    const one = still ? null : root.querySelector<HTMLElement>("[data-one]");
+    const oItems = one ? Array.from(one.querySelectorAll<HTMLElement>("[data-ostep]")) : [];
+    const oCards = one ? Array.from(one.querySelectorAll<HTMLElement>("[data-ocard]")) : [];
+    const oList = one?.querySelector<HTMLElement>("[data-olist]") ?? null;
+    const oBar = one?.querySelector<HTMLElement>("[data-obar]") ?? null;
+    let lastOne = -1;
+    const setOne = (k: number) => {
+      if (k === lastOne) return;
+      lastOne = k;
+      oItems.forEach((b, i) => (i === k ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+      oCards.forEach((c, i) => {
+        c.toggleAttribute("data-on", i === k);
+        c.toggleAttribute("inert", i !== k);
       });
-      photos.forEach((p, i) => (i === Math.max(0, k) ? p.setAttribute("data-on", "") : p.removeAttribute("data-on")));
+      // on a phone the places are a row of chips: keep this one in sight (sideways only, the page stays put)
+      const b = oItems[k];
+      if (oList && b && oList.scrollWidth > oList.clientWidth) {
+        const lr = oList.getBoundingClientRect();
+        const br = b.getBoundingClientRect();
+        oList.scrollBy({ left: br.left + br.width / 2 - (lr.left + lr.width / 2), behavior: "smooth" });
+      }
     };
+    if (one && oCards.length) {
+      setOne(0);
+      // a tap on a place scrolls the page to its card
+      oItems.forEach((b, i) =>
+        b.addEventListener(
+          "click",
+          () => {
+            const top = window.scrollY + one.getBoundingClientRect().top;
+            const span = one.getBoundingClientRect().height - window.innerHeight;
+            window.scrollTo({ top: top + Math.max(0, span) * ((i + 0.5) / oItems.length), behavior: "smooth" });
+          },
+          { signal: ac.signal },
+        ),
+      );
+    }
 
     let ticking = false;
     const onScroll = () => {
@@ -98,9 +118,10 @@ export function Motion() {
         else root.removeAttribute("data-compact");
         if (still) return;
         if (gate) gate.style.setProperty("--fly", progress(gate).toFixed(4));
-        if (zakat && steps.length) {
-          const p = progress(zakat);
-          setStepPills(p <= 0 ? -1 : Math.min(steps.length - 1, Math.floor(p * steps.length * 1.05)));
+        if (one && oCards.length) {
+          const p = progress(one);
+          setOne(Math.min(oCards.length - 1, Math.floor(p * oCards.length)));
+          oBar?.style.setProperty("--p", p.toFixed(4));
         }
         if (story) {
           const r = story.getBoundingClientRect();
@@ -115,6 +136,7 @@ export function Motion() {
     return () => {
       seen.disconnect();
       active.disconnect();
+      ac.abort();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };

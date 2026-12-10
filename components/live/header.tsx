@@ -17,7 +17,7 @@ const hm = (m: number) => {
 const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
 
 /**
- * The header: the seal; the section counter ("03 / 09" in big digits and
+ * The header: the seal; the section counter ("03 / 10" in big digits and
  * the section's name, written in by the page's motion); the live pill with
  * Pewe's time and sky (a tap shows Dubai and Riyadh); What's new; one
  * control for the language, the text size and the guide; Donate; and the
@@ -92,14 +92,15 @@ export function LiveHeader({
             01
           </span>
           <span className={l.cOf} dir="ltr">
-            / 09
+            / 10
           </span>
           <span className={l.cName} data-c-name>
             {w.sections[0]}
           </span>
         </p>
 
-        <button type="button" className={l.livePill} onClick={() => setGulf((g) => !g)} aria-pressed={gulf} aria-label={gulf ? `${w.gulfTime}: ${dubai.name} ${dubai.t}, ${riyadh.name} ${riyadh.t}` : `${w.peweTime}: ${hm(min)}${weather ? `, ${weather.sky} ${weather.temp}°` : ""}`}>
+        <button type="button" className={l.livePill} onClick={() => setGulf((g) => !g)} aria-pressed={gulf}>
+          <span className={l.sr}>{gulf ? `${w.gulfTime}: ${dubai.name} ${dubai.t}, ${riyadh.name} ${riyadh.t}` : `${w.peweTime}: ${hm(min)}${weather ? `, ${weather.sky} ${weather.temp}°` : ""}`}</span>
           <i className={l.liveDot} aria-hidden="true" />
           {gulf ? (
             <span aria-hidden="true">

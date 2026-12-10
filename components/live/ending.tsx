@@ -41,9 +41,9 @@ export function Everything({ lang, f, children }: { lang: Lang; f: TodayFacts; c
     { id: "inquilab", name: "Inquilab", items: f.papers.inquilab, more: "/news#papers", urdu: true },
   ].filter((t) => t.items.length);
   return (
-    <section className={s.section} id="everything" data-section="8" data-name={w.sections[7]} data-tone="paper" aria-labelledby="everything-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="everything" data-section="9" data-name={w.sections[8]} data-tone="paper" aria-labelledby="everything-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <div className={l.wrap}>
-        <LabelRow n={8} name={w.sections[7]} status={<span dir="ltr">{pages}</span>} />
+        <LabelRow n={9} name={w.sections[8]} status={<span dir="ltr">{pages}</span>} />
         <h2 className={`${s.h2} ${l.rise}`} id="everything-h" data-reveal-rise>
           <span>
             <span>{w.everything}</span>
@@ -159,9 +159,9 @@ export function Closing({ lang }: { lang: Lang }) {
     </>
   );
   return (
-    <section className={`${s.section} ${s.closing}`} id="together" data-section="9" data-name={w.sections[8]} data-tone="ink" aria-labelledby="together-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+    <section className={`${s.section} ${s.closing}`} id="together" data-section="10" data-name={w.sections[9]} data-tone="ink" aria-labelledby="together-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <div className={l.wrap}>
-        <LabelRow n={9} name={w.sections[8]} status="5 ●" />
+        <LabelRow n={10} name={w.sections[9]} status="5 ●" />
         <h2 className={s.together} id="together-h">
           {TOGETHER_ALL.map((x) =>
             x.lang === "ur" ? (

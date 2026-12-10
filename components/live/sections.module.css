@@ -8,9 +8,14 @@
   contain-intrinsic-size: auto 1000px;
 }
 
-/* the Society's torn edge reaches above it, and its Zakat steps are pinned: it is always drawn */
+/* the Society's torn edge reaches above it: it is always drawn */
 .section[id="society"] {
   content-visibility: visible;
+}
+
+/* One by one is pinned and many screens tall: its guess before it is drawn is closer to that */
+.section[id="one"] {
+  contain-intrinsic-size: auto 5200px;
 }
 
 @media (min-width: 1100px) {
@@ -72,14 +77,14 @@ html:lang(ur) .h2 {
   --s: calc(var(--p) / (var(--p) + var(--d)));
   --fz: calc(var(--fly, 0) * var(--d) * 0.86);
   position: relative;
-  height: 200svh;
+  height: calc(200 * var(--svh));
   background: var(--l-paper);
 }
 
 .gateStick {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: calc(100 * var(--svh));
   overflow: hidden;
   perspective: calc(var(--p) * 1px);
   perspective-origin: 50% 50%;
@@ -376,7 +381,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .hint {
 /* less motion: the tunnel stands still, one screen tall */
 @media (prefers-reduced-motion: reduce) {
   .gate {
-    height: 100svh;
+    height: calc(100 * var(--svh));
   }
   .tunnel {
     transform: none;
@@ -1479,143 +1484,761 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .statK {
   }
 }
 
-/* the pinned Zakat journey */
-.zakat {
+/* Zakat, in one line: the four steps, and the page that tells it in full */
+.zLine {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin: 0 0 40px;
+  padding: 22px 0;
+  border-block: 1px solid var(--rule);
+}
+
+.zLine p {
+  margin: 0;
+}
+
+.zFlow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.zFlow span[aria-hidden] {
+  color: var(--acc);
+}
+
+/* ---------------------------------------------------------- 06 one by one */
+
+/* before the page wakes, and for those who ask for less motion: every card shows, one after another */
+.one {
   position: relative;
-  height: 380svh;
-  margin-bottom: 40px;
+  margin-top: 8px;
 }
 
-.zStick {
-  position: sticky;
-  top: calc(var(--l-hdr) + 26px);
-  display: grid;
-  gap: 14px;
-  /* on phones the bottom bar takes the foot of the screen */
-  height: calc(100svh - var(--l-hdr) - 130px);
-  align-content: start;
-}
-
-.zSteps {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: z;
-}
-
-.zStep {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 14px;
-  padding: 12px 0;
-  border-top: 1px solid rgba(17, 20, 18, 0.18);
-  opacity: 0.45;
-  transition: opacity var(--l-t2) ease;
-}
-
-.zStep::before {
-  counter-increment: z;
-  content: counter(z, decimal-leading-zero);
-  font-family: var(--l-num);
-  font-weight: 600;
-  font-size: 26px;
-  color: var(--l-lat-ink);
-}
-
-.zStep b {
-  font-family: var(--l-display);
-  font-weight: 600;
-  font-size: clamp(30px, calc(6 * var(--vw)), 52px);
-  line-height: 0.95;
-  text-transform: uppercase;
-}
-
-html:is(:lang(hi), :lang(mr)) .zStep b {
-  font-size: clamp(26px, calc(5 * var(--vw)), 40px);
-  line-height: 1.2;
-}
-
-html:lang(ur) .zStep b {
-  font-family: var(--l-body);
-  font-size: 24px;
-  line-height: 1.7;
-  text-transform: none;
-}
-
-.zStep p {
-  grid-column: 2 / -1;
-  margin: 0;
-  max-width: 40ch;
-  font-size: 17px;
-  color: var(--l-muted);
+.oNav {
   display: none;
 }
 
-.zStep[data-state="now"],
-.zStep[data-state="done"] {
-  opacity: 1;
+.oCards {
+  display: grid;
+  gap: 14px;
 }
 
-.zStep[data-state="now"] p {
-  display: block;
+@media (min-width: 720px) {
+  .oCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.zPill[data-state="wait"] {
+@media (min-width: 1100px) {
+  .oCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.oCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 20px 20px;
+  border-radius: 26px;
+  background: var(--l-paper);
+  color: var(--l-ink);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 22px 44px -26px rgba(0, 0, 0, 0.55);
+}
+
+.oTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  margin: 0;
   color: var(--l-muted);
 }
 
-.zPhotos {
+.oHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--l-green);
+}
+
+.oHead svg {
+  flex: none;
+}
+
+.oHead h3 {
+  margin: 0;
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: clamp(34px, calc(5 * var(--vw)), 64px);
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: var(--l-ink);
+}
+
+html:is(:lang(hi), :lang(mr)) .oHead h3 {
+  font-size: clamp(30px, calc(4.2 * var(--vw)), 52px);
+  line-height: 1.15;
+}
+
+html:lang(ur) .oHead h3 {
+  font-family: var(--l-body);
+  font-size: 28px;
+  line-height: 1.6;
+  text-transform: none;
+}
+
+.oLine {
+  max-width: 44ch;
+  margin: 0;
+  font-size: 18px;
+  color: var(--l-muted);
+}
+
+.oBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  flex: 1;
+  min-height: 0;
+}
+
+.oActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.oNote {
+  margin: 0;
+  font-size: 18px;
+  color: var(--l-muted);
+}
+
+.oSay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.oBig {
+  font-family: var(--l-num);
+  font-weight: 600;
+  font-size: clamp(64px, calc(9 * var(--vw)), 120px);
+  line-height: 0.85;
+  color: var(--l-green);
+}
+
+/* the news: the office, Guhagar, a paper */
+.oNews {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oNews li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(17, 20, 18, 0.16);
+}
+
+.oNews li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.oNews li > span {
+  color: var(--l-lat-ink);
+  font-size: 12px;
+}
+
+.oNews a {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.35;
+  text-decoration: none;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.oNews a:hover {
+  text-decoration: underline;
+}
+
+/* the rates: gold big, the rest in a ruled table */
+.oRates {
+  display: grid;
+  gap: 14px;
+}
+
+.oGold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.oGold > span:first-child {
+  flex-basis: 100%;
+  color: var(--l-muted);
+}
+
+.oGold b {
+  font-family: var(--l-num);
+  font-weight: 600;
+  font-size: clamp(56px, calc(8 * var(--vw)), 104px);
+  line-height: 0.85;
+}
+
+.oRates dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  margin: 0;
+}
+
+.oRates dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(17, 20, 18, 0.16);
+}
+
+.oRates dt {
+  font-size: 15px;
+  color: var(--l-muted);
+}
+
+.oRates dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.oUp,
+.oDown {
+  font-size: 0.75em;
+}
+
+.oUp {
+  color: var(--l-green-3);
+}
+
+.oDown {
+  color: var(--l-lat-ink);
+}
+
+/* the chat: two bubbles and someone typing */
+.oChat {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 320px);
+}
+
+.oChat > span {
+  width: 72%;
+  height: 34px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--l-paper-3);
+}
+
+.oChat > span:nth-child(2) {
+  justify-self: end;
+  width: 56%;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--l-green);
+}
+
+.oChat > span:nth-child(3) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 84px;
+}
+
+.oChat i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--l-muted);
+  opacity: 0.5;
+}
+
+/* the history: from the first year to this one */
+.oYears {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  font-family: var(--l-num);
+  font-weight: 600;
+  font-size: clamp(56px, calc(8 * var(--vw)), 104px);
+  line-height: 0.85;
+}
+
+.oYears > span {
+  font-size: 0.5em;
+  color: var(--l-lat-ink);
+}
+
+/* the match */
+.oMatch {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.oMatch b {
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: clamp(30px, calc(4 * var(--vw)), 48px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.oScore {
+  font-family: var(--l-num);
+  font-weight: 600;
+  font-size: clamp(44px, calc(6 * var(--vw)), 72px);
+  line-height: 0.9;
+  color: var(--l-green);
+}
+
+/* music: an equaliser */
+.oBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 88px;
+}
+
+.oBars i {
+  width: 12px;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--l-green);
+  transform-origin: bottom;
+  transform: scaleY(0.4);
+}
+
+.oBars i:nth-child(odd) {
+  transform: scaleY(0.75);
+}
+
+/* learn: three first letters */
+.oLetters {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  margin: 0;
+  font-size: clamp(64px, calc(9 * var(--vw)), 112px);
+  line-height: 1.1;
+}
+
+.oLetters span:nth-child(1) {
+  font-family: var(--l-display);
+  font-weight: 600;
+  color: var(--l-green);
+}
+
+.oLetters span:nth-child(2) {
+  font-family: var(--live-arabic), serif;
+  color: var(--l-lat-ink);
+}
+
+.oLetters span:nth-child(3) {
+  font-family: var(--live-body);
+  font-weight: 600;
+}
+
+/* the walk: footsteps */
+.oSteps {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 80px;
+}
+
+.oSteps i {
+  width: 14px;
+  height: 22px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--l-green);
+  opacity: 0.25;
+  transform: translateY(-12px) rotate(-10deg);
+}
+
+.oSteps i:nth-child(even) {
+  transform: translateY(12px) rotate(10deg);
+}
+
+/* property: the land units */
+.oUnits {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.oUnits li {
+  padding: 10px 0;
+  border-top: 1px solid rgba(17, 20, 18, 0.16);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.oUnits li:first-child {
+  padding-top: 0;
+  border-top: 0;
+  font-size: 21px;
+  text-wrap: balance;
+}
+
+/* the list of places, and how far along */
+.oList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oPlace {
   position: relative;
-  height: min(16svh, 150px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--fg);
+  background: transparent;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity var(--l-t1) ease, background-color var(--l-t1) ease, color var(--l-t1) ease, padding var(--l-t2) var(--l-out);
 }
 
-.zPhotos .zPhoto {
-  position: absolute;
-  inset: 0;
+.oPlace:hover {
+  opacity: 1;
+}
+
+.oPlace[aria-current] {
+  color: var(--l-ink);
+  background: var(--l-paper);
+  border-color: var(--l-paper);
+  opacity: 1;
+}
+
+.oNum {
+  display: none;
+  font-family: var(--l-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.oFoot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.oBar {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--rule);
+}
+
+.oBar span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+[dir="rtl"] .oBar span {
+  transform-origin: right;
+}
+
+.oSkip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+
+/* with the page awake: the part pins, one card at a time */
+[data-motion] .one {
+  height: calc((var(--n) * 50 + 100) * var(--svh));
+}
+
+[data-motion] .oStick {
+  position: sticky;
+  top: var(--l-hdr);
+  /* on phones the bottom bar takes the foot of the screen */
+  height: calc(100 * var(--svh) - var(--l-hdr));
+  padding-block: 12px 100px;
+}
+
+[data-motion] .oGrid {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  height: 100%;
+}
+
+[data-motion] .oNav {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+[data-motion] .oList {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  padding-inline: 14px;
+  margin-inline: -14px;
+}
+
+[data-motion] .oList::-webkit-scrollbar {
+  display: none;
+}
+
+[data-motion] .oCards {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+[data-motion] .oCard {
+  grid-area: 1 / 1;
+  min-height: 0;
+  overflow: hidden;
   opacity: 0;
-  transform: scale(0.96) rotate(-1.5deg);
+  transform: translateY(28px) scale(0.97);
   transition: opacity var(--l-t2) ease, transform var(--l-t3) var(--l-spring);
+  pointer-events: none;
 }
 
-.zPhotos .zPhoto[data-on] {
+[data-motion] .oCard[data-on] {
   opacity: 1;
   transform: none;
+  pointer-events: auto;
+}
+
+/* the card in view moves a little: the bars play, the dots type, the steps walk */
+[data-motion] .oCard[data-on] .oBars i {
+  animation: oEq 0.9s ease-in-out infinite alternate;
+}
+
+[data-motion] .oCard[data-on] .oBars i:nth-child(2) { animation-delay: -0.3s; }
+[data-motion] .oCard[data-on] .oBars i:nth-child(3) { animation-delay: -0.6s; }
+[data-motion] .oCard[data-on] .oBars i:nth-child(4) { animation-delay: -0.15s; }
+[data-motion] .oCard[data-on] .oBars i:nth-child(5) { animation-delay: -0.45s; }
+[data-motion] .oCard[data-on] .oBars i:nth-child(6) { animation-delay: -0.75s; }
+[data-motion] .oCard[data-on] .oBars i:nth-child(7) { animation-delay: -0.2s; }
+
+@keyframes oEq {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+[data-motion] .oCard[data-on] .oChat i {
+  animation: oDot 1.2s ease-in-out infinite;
+}
+
+[data-motion] .oCard[data-on] .oChat i:nth-child(2) { animation-delay: 0.15s; }
+[data-motion] .oCard[data-on] .oChat i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes oDot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.4;
+    translate: 0 0;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -4px;
+  }
+}
+
+[data-motion] .oCard[data-on] .oSteps i {
+  animation: oStep 2.4s ease-in-out infinite;
+}
+
+[data-motion] .oCard[data-on] .oSteps i:nth-child(2) { animation-delay: 0.4s; }
+[data-motion] .oCard[data-on] .oSteps i:nth-child(3) { animation-delay: 0.8s; }
+[data-motion] .oCard[data-on] .oSteps i:nth-child(4) { animation-delay: 1.2s; }
+[data-motion] .oCard[data-on] .oSteps i:nth-child(5) { animation-delay: 1.6s; }
+[data-motion] .oCard[data-on] .oSteps i:nth-child(6) { animation-delay: 2s; }
+
+@keyframes oStep {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+
+/* a short phone: the line under each name, the second buttons and the last rates give way; the news keeps two stories */
+[data-motion] .oBody {
+  overflow: hidden;
+}
+
+@media (max-height: 740px) {
+  [data-motion] .oLine,
+  [data-motion] .oActs > a + a,
+  [data-motion] .oRates dl div:nth-child(n + 3),
+  [data-motion] .oNews li:nth-child(3),
+  [data-motion] .oUnits li:nth-child(3) {
+    display: none;
+  }
+  [data-motion] .oCard {
+    gap: 10px;
+    padding: 16px 18px;
+  }
+  [data-motion] .oGold b,
+  [data-motion] .oYears {
+    font-size: 56px;
+  }
+}
+
+/* bigger text (A+) on a phone leaves a short screen too: the same */
+@media (max-width: 899px) {
+  :global(html:is([style*="--pewe-zoom: 1.1"], [style*="--pewe-zoom: 1.2"])) [data-motion] :is(.oLine, .oActs > a + a, .oRates dl div:nth-child(n + 3), .oNews li:nth-child(n + 2), .oUnits li:nth-child(n + 2)) {
+    display: none;
+  }
+  :global(html:is([style*="--pewe-zoom: 1.1"], [style*="--pewe-zoom: 1.2"])) [data-motion] .oCard {
+    gap: 10px;
+    padding: 16px 18px;
+  }
+  :global(html:is([style*="--pewe-zoom: 1.1"], [style*="--pewe-zoom: 1.2"])) [data-motion] :is(.oGold b, .oYears) {
+    font-size: 52px;
+  }
+}
+
+.oMatch .oGuess {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.3;
 }
 
 @media (min-width: 900px) {
-  .zStick {
-    grid-template-columns: 1.1fr 0.9fr;
-    align-items: center;
-    align-content: center;
-    gap: 48px;
-    height: calc(100svh - var(--l-hdr) - 50px);
+  [data-motion] .oStick {
+    padding-block: 28px;
   }
-  .zPhotos {
-    order: 2;
-    height: min(62svh, 560px);
+  [data-motion] .oGrid {
+    grid-template-columns: minmax(250px, 0.75fr) minmax(0, 1.25fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(32px, calc(4 * var(--vw)), 64px);
+    align-items: center;
+  }
+  [data-motion] .oNav {
+    gap: 12px;
+  }
+  [data-motion] .oList {
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  [data-motion] .oPlace {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 4px;
+    font-size: 18px;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+    opacity: 0.6;
+  }
+  [data-motion] .oPlace[aria-current] {
+    padding-inline-start: 18px;
+    color: var(--fg);
+    background: transparent;
+    opacity: 1;
+  }
+  [data-motion] .oPlace::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--acc);
+    transform: scaleY(0);
+    transition: transform var(--l-t2) var(--l-spring);
+  }
+  [data-motion] .oPlace[aria-current]::before {
+    transform: none;
+  }
+  [data-motion] .oNum {
+    display: inline;
+  }
+  [data-motion] .oCards {
+    height: min(100%, 640px);
+  }
+  [data-motion] .oCard {
+    padding: 34px 36px 32px;
+    gap: 18px;
   }
 }
 
-/* less motion: no pin, every step shown done */
 @media (prefers-reduced-motion: reduce) {
-  .zakat {
-    height: auto;
-  }
-  .zStick {
-    position: static;
-    height: auto;
-  }
-  .zStep {
-    opacity: 1;
-  }
-  .zStep p {
-    display: block;
-  }
-  .zPhotos {
-    display: none;
+  .oCard,
+  .oPlace,
+  .oPlace::before {
+    transition: none;
   }
 }
 
@@ -1864,9 +2487,25 @@ html:lang(ur) .groupH {
   opacity: 0.78;
 }
 
+/* a row that is not full: its last tile takes the rest of the row, so no empty box shows */
+@media (max-width: 719px) {
+  .dir li:last-child:nth-child(2n + 1) {
+    grid-column: span 2;
+  }
+}
+
 @media (min-width: 720px) {
   .dir {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dir li:last-child:nth-child(4n + 1) {
+    grid-column: span 4;
+  }
+  .dir li:last-child:nth-child(4n + 2) {
+    grid-column: span 3;
+  }
+  .dir li:last-child:nth-child(4n + 3) {
+    grid-column: span 2;
   }
 }
 

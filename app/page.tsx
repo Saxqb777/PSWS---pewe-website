@@ -42,6 +42,7 @@ import { Ticker, type TickItem } from "@/components/live/ticker";
 import { Today } from "@/components/live/today";
 import { Board } from "@/components/live/board";
 import { Ask, Society } from "@/components/live/society";
+import { OneByOne } from "@/components/live/one-by-one";
 import { Story } from "@/components/live/story";
 import { Closing, Everything, Foot } from "@/components/live/ending";
 import { Dock } from "@/components/live/dock";
@@ -133,8 +134,9 @@ const dir = (v: number | null): TickItem["move"] => (v ? (v > 0 ? "up" : "down")
  * The front page, "Pewe, live" (the redesign's Phase 1): 00 the intro once
  * a day; 01 the gate (a tunnel of greetings, Pewe by the creek at the far
  * end with the next jamaat counting down); 02 the live line; 03 Today in
- * Pewe; 04 the board; 05 Ask Pewe; 06 the Society; 07 Pewe's story; 08
- * everything else; 09 together; then the footer. The office's urgent
+ * Pewe; 04 the board; 05 Ask Pewe; 06 one by one (every place, a card at
+ * a time); 07 the Society; 08 Pewe's story; 09 everything else; 10
+ * together; then the footer. The office's urgent
  * message shows only on the live line and the board.
  *
  * Every outside read has its own time limit, so one slow source never holds
@@ -221,6 +223,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <Today lang={lang} f={f} nowMs={nowMs} notes={notes} office={ownReminder} khatamDone={counts.khatamDone} />
         <Board lang={lang} posts={f.boardNow} urgent={urgent} />
         <Ask lang={lang} />
+        <OneByOne lang={lang} f={f} flash={flash} notices={notices} />
         <Society lang={lang} />
         <Story lang={lang} />
         <Everything lang={lang} f={f}>

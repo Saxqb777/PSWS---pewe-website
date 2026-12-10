@@ -7,8 +7,8 @@ import type { Lang } from "@/lib/lang";
  * Islamic day) are read from their own files.
  */
 export interface LiveWords {
-  /** 01 to 09, as the header's counter names them */
-  sections: [string, string, string, string, string, string, string, string, string];
+  /** 01 to 10, as the header's counter names them */
+  sections: [string, string, string, string, string, string, string, string, string, string];
   skip: string;
   waking: string;
   welcome: string;
@@ -117,7 +117,7 @@ export interface LiveWords {
 
 export const LIVE: Record<Lang, LiveWords> = {
   en: {
-    sections: ["The gate", "Live", "Today in Pewe", "The board", "Ask Pewe", "The Society", "Pewe's story", "Everything else", "Together"],
+    sections: ["The gate", "Live", "Today in Pewe", "The board", "Ask Pewe", "One by one", "The Society", "Pewe's story", "Everything else", "Together"],
     skip: "Skip",
     waking: "Pewe is opening",
     welcome: "Welcome to Pewe",
@@ -232,7 +232,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     top: "Back to the top",
   },
   hn: {
-    sections: ["Darwaza", "Live", "Aaj Pewe mein", "Board", "Pewe se poochhiye", "Society", "Pewe ki kahani", "Baaki sab", "Saath"],
+    sections: ["Darwaza", "Live", "Aaj Pewe mein", "Board", "Pewe se poochhiye", "Ek ek karke", "Society", "Pewe ki kahani", "Baaki sab", "Saath"],
     skip: "Skip",
     waking: "Pewe khul raha hai",
     welcome: "Pewe mein aapka swagat hai",
@@ -347,7 +347,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     top: "Upar chaliye",
   },
   hi: {
-    sections: ["दरवाज़ा", "लाइव", "आज पेवे में", "बोर्ड", "पेवे से पूछिए", "सोसाइटी", "पेवे की कहानी", "बाक़ी सब", "साथ"],
+    sections: ["दरवाज़ा", "लाइव", "आज पेवे में", "बोर्ड", "पेवे से पूछिए", "एक-एक करके", "सोसाइटी", "पेवे की कहानी", "बाक़ी सब", "साथ"],
     skip: "छोड़ें",
     waking: "पेवे खुल रहा है",
     welcome: "पेवे में आपका स्वागत है",
@@ -462,7 +462,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     top: "ऊपर चलिए",
   },
   mr: {
-    sections: ["प्रवेशद्वार", "लाइव्ह", "आज पेवेत", "फलक", "पेवेला विचारा", "संस्था", "पेवेची कहाणी", "बाकी सर्व", "एकत्र"],
+    sections: ["प्रवेशद्वार", "लाइव्ह", "आज पेवेत", "फलक", "पेवेला विचारा", "एकेक करून", "संस्था", "पेवेची कहाणी", "बाकी सर्व", "एकत्र"],
     skip: "वगळा",
     waking: "पेवे उघडत आहे",
     welcome: "पेवेत आपले स्वागत आहे",
@@ -577,7 +577,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     top: "वर जा",
   },
   ur: {
-    sections: ["دروازہ", "لائیو", "آج پیوے میں", "بورڈ", "پیوے سے پوچھیں", "سوسائٹی", "پیوے کی کہانی", "باقی سب", "ساتھ"],
+    sections: ["دروازہ", "لائیو", "آج پیوے میں", "بورڈ", "پیوے سے پوچھیں", "ایک ایک کرکے", "سوسائٹی", "پیوے کی کہانی", "باقی سب", "ساتھ"],
     skip: "چھوڑیں",
     waking: "پیوے کھل رہا ہے",
     welcome: "پیوے میں خوش آمدید",

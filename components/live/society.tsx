@@ -2,6 +2,7 @@ import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { SOCIETY } from "@/lib/site";
 import { COMPLETED_WORKS, IMPACT } from "@/lib/record";
 import { LIVE } from "@/lib/i18n/live";
+import { ONE } from "@/lib/i18n/one-by-one";
 import { FindBox } from "@/components/site/find-box";
 import { LabelRow, Roll } from "./label-row";
 import { Counter } from "./counter";
@@ -45,11 +46,11 @@ const Torn = () => (
 );
 
 /**
- * 06, the Society: a torn edge leads in; the numbers (the works done, the
+ * 07, the Society: a torn edge leads in; the numbers (the works done, the
  * families and patients helped, the year it began) in big tall digits that
- * count up; how Zakat reaches a family, one step at a time as the page
- * scrolls (WAIT, then DONE); Donate, and Ask for help in private; the two
- * registrations; and the pages about the Society.
+ * count up; how Zakat reaches a family, in one line, with the Zakat page;
+ * Donate, and Ask for help in private; the two registrations; and the pages
+ * about the Society.
  */
 export function Society({ lang }: { lang: Lang }) {
   const w = LIVE[lang];
@@ -60,17 +61,11 @@ export function Society({ lang }: { lang: Lang }) {
     { n: IMPACT.patients, k: w.patients },
     { n: String(SOCIETY.foundedYear), k: w.since },
   ];
-  const photos = [
-    { ph: "var(--l-lat)", file: "zakat-1-giving.jpg" },
-    { ph: "var(--l-gold)", file: "zakat-2-committee.jpg" },
-    { ph: "#6fb08f", file: "zakat-3-family.jpg" },
-    { ph: "#a9b8c9", file: "zakat-4-accounts.jpg" },
-  ];
   return (
-    <section className={s.section} id="society" data-section="6" data-name={w.sections[5]} data-tone="paper" data-keep aria-labelledby="society-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="society" data-section="7" data-name={w.sections[6]} data-tone="paper" data-keep aria-labelledby="society-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <Torn />
       <div className={l.wrap}>
-        <LabelRow n={6} name={w.sections[5]} status={`${w.since} ${SOCIETY.foundedYear}`} />
+        <LabelRow n={7} name={w.sections[6]} status={`${w.since} ${SOCIETY.foundedYear}`} />
         <h2 className={`${s.h2} ${l.rise}`} id="society-h" data-reveal-rise>
           <span>
             <span>{w.societyTitle}</span>
@@ -88,37 +83,20 @@ export function Society({ lang }: { lang: Lang }) {
           ))}
         </dl>
 
-        <div className={s.zakat} data-zakat>
-          <div className={s.zStick}>
-            <div>
-              <p className={l.mono} style={{ margin: "0 0 14px" }}>
-                {ZAKAT[lang]}
-              </p>
-              <h3 className={`${s.h2}`} style={{ fontSize: "clamp(36px, calc(6 * var(--vw)), 76px)", marginBottom: 22 }}>
-                {w.zakatTitle}
-              </h3>
-              <ol className={s.zSteps}>
-                {w.steps.map((step, i) => (
-                  <li key={step} className={s.zStep} data-zstep={i} data-state="done">
-                    <b>{step}</b>
-                    <span className={`${l.pill} ${s.zPill} ${l.pillDone}`} data-pill data-wait={w.waiting} data-done={w.done}>
-                      {w.done}
-                    </span>
-                    <p>{w.stepLines[i]}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className={s.zPhotos} aria-hidden="true">
-              {photos.map((p, i) => (
-                <div key={p.file} className={`${l.photo} ${s.zPhoto}`} data-zphoto={i} data-on={i === 3 || undefined} style={{ ["--ph" as string]: p.ph }}>
-                  <span className={l.photoTag}>
-                    {w.placeholder} · {p.file}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* Zakat in one line: the four steps, and the page that tells it in full */}
+        <div className={s.zLine} data-reveal>
+          <p className={l.mono}>{ZAKAT[lang]}</p>
+          <p className={s.zFlow}>
+            {w.steps.map((step, i) => (
+              <span key={step}>
+                {i > 0 && <span aria-hidden="true">{rtl ? "← " : "→ "}</span>}
+                {step}
+              </span>
+            ))}
+          </p>
+          <a className={`${l.btn} ${l.ghost}`} href="/zakat">
+            {ONE[lang].zakatHow} <Arrow rtl={rtl} />
+          </a>
         </div>
 
         <div className={s.care}>

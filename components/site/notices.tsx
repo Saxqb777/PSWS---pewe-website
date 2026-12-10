@@ -64,8 +64,8 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
           setUnseen(0);
         }}
         aria-expanded={open}
-        aria-label={w.bell}
       >
+        <span className={n.sr}>{w.bell} </span>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20a2 2 0 0 0 4 0" />
         </svg>
