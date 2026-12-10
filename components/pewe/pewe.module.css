@@ -3186,3 +3186,110 @@
   padding: 0;
   overflow-x: visible;
 }
+
+/* =====================================================================
+   THE PUBLIC PAGES (the (site) layout sets .pages beside .site): ivory
+   paper and white cards with a navy top, as on the front page. Only the
+   pages under the navy page head; the front page and the office keep
+   their own look, so every rule here starts with .pages.
+   ===================================================================== */
+.pages {
+  --ctl: #8c826d;
+}
+
+.pages .plate {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--lead);
+}
+
+/* one paper under every section: no grey bands */
+.pages .sectionAlt {
+  background: var(--paper);
+}
+
+.pages .section {
+  border-bottom: 0;
+}
+
+.pages main > .section:first-child,
+.pages main > :first-child > .section:first-child {
+  padding-top: 28px;
+}
+
+.pages .sectionTitle {
+  font-size: clamp(28px, 3.2vw, 36px);
+  line-height: 1.15;
+}
+
+.pages .subTitle {
+  margin-top: 56px;
+  padding-top: 20px;
+  font-size: clamp(24px, 2.6vw, 32px);
+  border-top: 1px solid var(--rule-2);
+}
+
+.pages .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.pages .eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  flex: none;
+  background: var(--gold);
+}
+
+.pages .text {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* facts read as key and value, in plain sentence case */
+.pages .facts {
+  border-top: 1px solid var(--rule-2);
+}
+
+.pages .facts dt {
+  font-family: var(--sans);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+}
+
+.pages .facts dd {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pages .primary,
+.pages .secondary {
+  font-weight: 600;
+  border-width: 1.5px;
+}
+
+.pages .secondary {
+  border-color: var(--lead);
+}
+
+.pages button,
+.pages input,
+.pages select,
+.pages summary {
+  border-radius: 0;
+}
+
+.pages h1,
+.pages h2,
+.pages h3 {
+  overflow-wrap: break-word;
+  min-width: 0;
+}

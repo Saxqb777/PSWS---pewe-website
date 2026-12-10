@@ -55,4 +55,17 @@
      outside the element (outline-offset), so on the wine Donate button
      it sits on the ground around it, not on the wine. */
   --focus: #a07a3a;
+
+  /* the edge of every control on light ground (chips, fields, the number line): 3.8:1 on white */
+  --ctl: #8c826d;
+  /* lines on navy: tool boxes and tabs (4.0:1), and the brass lines of the page head */
+  --line-on-lead: color-mix(in srgb, var(--on-lead) 45%, transparent);
+  --brass-on-lead: color-mix(in srgb, var(--gold-hi) 55%, transparent);
+  /* Donate's brass frame and icon on wine */
+  --give-line: rgba(240, 206, 150, 0.6);
+  --give-ic: #f0ce96;
+  /* the WhatsApp glyph only */
+  --wa: #008069;
+  /* every figure: times, counts, phone numbers */
+  --num: var(--font-teko), "IBM Plex Sans", sans-serif;
 }

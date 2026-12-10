@@ -61,7 +61,7 @@ export type PlaceKey = keyof typeof PLACES_NAV;
 
 /** The menu and the footer: the groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
-  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "weather", "air", "rates", "gulf", "holidays"] },
+  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["quran", "namaz", "bus", "weather", "air", "rates", "gulf", "holidays"] },
   { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "business", "numbers", "news", "chat", "history"] },
   { id: "leisure", name: w("Leisure and tools", "Shauq aur tools", "शौक़ और साधन", "विरंगुळा आणि साधने", "شوق اور اوزار"), line: "Cricket, gaane, seekhiye", places: ["cricket", "music", "learn", "walk", "property"] },
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "zakat", "works", "about", "card", "members", "village"] },

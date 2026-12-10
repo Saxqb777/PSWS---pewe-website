@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { TextSize } from "./text-size";
 import { HTML_LANG, LANGS, LANG_COOKIE, LANG_NAMES, RTL, type Lang } from "@/lib/lang";
+import { HelpInHead, useInFrame } from "./page-head";
 import t from "./page-tools.module.css";
 
 /** The words of the two tools themselves, in each language. */
@@ -26,6 +27,7 @@ export interface Guide {
  */
 export function PageTools({ lang, guide, langs = true, band = false }: { lang: Lang; guide: Guide; langs?: boolean; /** on the front page's navy band */ band?: boolean }) {
   const box = useRef<HTMLDialogElement>(null);
+  const inFrame = useInFrame();
   const w = WORDS[lang];
   const choose = (l: Lang) => {
     document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
@@ -33,6 +35,8 @@ export function PageTools({ lang, guide, langs = true, band = false }: { lang: L
     u.searchParams.set("lang", l);
     window.location.assign(u.toString());
   };
+  // under the navy page head, the language and text size are in the head already: only the guide moves up into it
+  if (inFrame && !band) return <HelpInHead lang={lang} guide={guide} />;
   return (
     <div className={`${t.tools} ${band ? t.band : ""}`}>
       {langs && (

@@ -3,7 +3,9 @@ import { pageLang } from "@/lib/lang-server";
 import { ZAKAT } from "@/lib/i18n/zakat";
 import { GIVE } from "@/lib/i18n/society";
 import { GIVE_MORE } from "@/lib/i18n/give-more";
-import { PageTools } from "@/components/site/page-tools";
+import { PageHead } from "@/components/site/page-head";
+import { PlaceIcon } from "@/components/site/place-icon";
+import { PLACES_NAV } from "@/lib/nav";
 import { GREETING } from "@/components/site/contact-links";
 import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -44,17 +46,24 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
 
   return (
     <>
+      <PageHead
+        lang={lang}
+        title={t.title}
+        em={t.titleEm}
+        lede={t.lead}
+        look="give"
+        guide={t.guide}
+        action
+        side={
+          <a className={g.donateNow} href="#how">
+            <PlaceIcon name="give" size={20} />
+            {PLACES_NAV.give.name[lang]}
+          </a>
+        }
+      />
       {/* ------------------------------------------------ give: the three steps, first */}
-      <section id="how" className={`${pewe.section} ${p.head}`} style={{ paddingTop: 40 }}>
-        <PageTools lang={lang} guide={t.guide} />
+      <section id="how" className={pewe.section} style={{ paddingTop: 28 }}>
         <div style={{ minWidth: 0 }} {...say}>
-          <p className={pewe.eyebrow}>{t.eyebrow}</p>
-          <h1 className={p.title}>
-            {t.title} <em>{t.titleEm}</em>
-          </h1>
-          <p className={pewe.text} style={{ maxWidth: "40em" }}>
-            {t.lead}
-          </p>
           <GiveBox
             initial={initial}
             amount={amount}

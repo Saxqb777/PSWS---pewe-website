@@ -1,0 +1,151 @@
+/* the foot of every page: the group's other pages (the Quran first), then the day's ayah */
+
+.rel {
+  padding: 48px var(--edge) 8px;
+  background: var(--paper);
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0 0 14px;
+  font: 500 1.75rem/1.15 var(--serif);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.h svg {
+  flex: none;
+  color: var(--gold-ink);
+}
+
+.grp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0 var(--pad, 18px);
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--lead);
+}
+
+.grp li {
+  min-width: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.grp a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 4px;
+  font: 500 1rem/1.25 var(--sans);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.grp a span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.grp a svg {
+  flex: none;
+  color: var(--gold-ink);
+}
+
+.grp a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.first a {
+  font-weight: 600;
+  color: var(--lead);
+}
+
+.every a {
+  font-weight: 600;
+  color: var(--lead);
+}
+
+/* the day's ayah, between a short brass double rule */
+.close {
+  max-width: 40em;
+  margin: 0 auto;
+  padding: 40px var(--edge) 48px;
+  text-align: center;
+  background: var(--paper);
+}
+
+.close::before {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 4px;
+  margin: 0 auto 18px;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+}
+
+.closeK {
+  margin: 0;
+  font: 600 0.9375rem/1.3 var(--sans);
+  color: var(--gold-ink);
+}
+
+.verse {
+  display: block;
+  margin: 10px 0 0;
+  font: italic 400 1.375rem/1.4 var(--serif);
+  color: var(--lead);
+  quotes: "\201C" "\201D";
+}
+
+.close:lang(hi) .verse,
+.close:lang(mr) .verse,
+.close:lang(ur) .verse {
+  font-style: normal;
+}
+
+.ref {
+  margin: 10px 0 0;
+  font: 400 0.9375rem/1.4 var(--sans);
+  color: var(--ink-2);
+}
+
+.ref a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-2);
+}
+
+@media (min-width: 1000px) {
+  .rel {
+    padding-top: 72px;
+  }
+
+  .h {
+    font-size: 2.25rem;
+  }
+
+  .grp {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0 24px;
+  }
+
+  .verse {
+    font-size: 1.5rem;
+  }
+}

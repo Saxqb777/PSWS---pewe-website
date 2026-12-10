@@ -248,3 +248,47 @@
     box-sizing: border-box;
   }
 }
+
+/* the public pages (the (site) layout sets .pages): the answer as a white plate with a brass line on top, figures
+   in Teko, labels in sentence case, and the share as a white button with the WhatsApp green only on its glyph */
+.pages .answer {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--gold-hi);
+}
+
+.pages .answer b {
+  font-family: var(--num);
+  font-size: clamp(40px, 10vw, 56px);
+  line-height: 0.95;
+  color: var(--lead);
+}
+
+.pages .answerLabel {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pages .share {
+  gap: 10px;
+  color: var(--lead);
+  background: var(--card);
+  border: 1.5px solid var(--lead);
+}
+
+.pages .share::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: var(--wa);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.2c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.2c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.pages .share:hover {
+  background: var(--lead-tint);
+}

@@ -1602,3 +1602,28 @@
     grid-column: 1 / -1;
   }
 }
+
+/* the public pages (the (site) layout sets .pages): a clear title, not a poster; steps in brass squares */
+.pages .title {
+  font-weight: 500;
+  font-size: clamp(32px, 3.6vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.pages .steps {
+  border-top-color: var(--rule-2);
+}
+
+.pages .steps li::before {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-family: var(--num);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+}
