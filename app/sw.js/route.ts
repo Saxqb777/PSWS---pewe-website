@@ -10,6 +10,8 @@
  * post, the morning note: lib/erp/push.ts), and a tap opens that page.
  */
 
+import { PALETTE } from "@/lib/palette";
+
 /** The pages kept on the phone. */
 const KEEP = ["/", "/namaz", "/numbers", "/quran", "/bus"];
 
@@ -112,10 +114,10 @@ self.addEventListener("fetch", (e) => {
 /** With no internet, for a page that is not kept: what does work. */
 const OFFLINE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>No internet · Pewe</title><style>
-body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#eef1ef;color:#18201d}
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:${PALETTE.paper};color:${PALETTE.ink}}
 main{max-width:480px;margin:0 auto;padding:40px 20px}
 h1{font-size:26px;margin:0 0 6px}p{margin:0 0 14px}
-a{display:block;margin:10px 0;padding:14px 16px;border:1.5px solid #18201d;background:#fff;color:#18201d;font-weight:600;text-decoration:none}
+a{display:block;margin:10px 0;padding:14px 16px;border:1.5px solid ${PALETTE.ink};background:${PALETTE.card};color:${PALETTE.ink};font-weight:600;text-decoration:none}
 </style></head><body><main>
 <h1>No internet</h1>
 <p>Bina internet ke yeh chalte hain · These work with no internet:</p>

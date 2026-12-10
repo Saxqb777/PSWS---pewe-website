@@ -3,9 +3,9 @@
 .status {
   margin-top: 18px;
   padding: 20px 18px;
-  color: #f2f5f3;
-  background: #14223a;
-  border-top: 5px solid #d9534f;
+  color: var(--on-lead);
+  background: var(--lead);
+  border-top: 5px solid var(--gold);
 }
 
 .label {
@@ -14,7 +14,7 @@
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #b9c4d6;
+  color: var(--on-lead-2);
 }
 
 .big {
@@ -36,14 +36,14 @@
 .bar span {
   display: block;
   height: 100%;
-  background: #f2c14e;
+  background: var(--gold-hi);
 }
 
 .line {
   margin: 12px 0 0;
   font-size: 16px;
   line-height: 1.5;
-  color: #dde3ec;
+  color: var(--on-lead-2);
 }
 
 .facts {
@@ -60,7 +60,7 @@
 
 .facts dt {
   font-size: 13.5px;
-  color: #b9c4d6;
+  color: var(--on-lead-2);
 }
 
 .facts dd {
@@ -73,7 +73,7 @@
   margin: 12px 0 0;
   font-family: var(--mono);
   font-size: 12px;
-  color: #b9c4d6;
+  color: var(--on-lead-2);
 }
 
 .down {
@@ -125,11 +125,11 @@
 }
 
 .lv_critical {
-  border-inline-start-color: #b3261e !important;
+  border-inline-start-color: var(--alert) !important;
 }
 
 .lv_critical .level {
-  background: #b3261e;
+  background: var(--alert);
 }
 
 .lv_high {
@@ -137,25 +137,26 @@
 }
 
 .lv_high .level {
-  background: #b86a1c;
+  /* a deeper orange, so the white word on it reads (5.7:1) */
+  background: #9a5512;
 }
 
 .lv_elevated {
-  border-inline-start-color: #c79a2a !important;
+  border-inline-start-color: var(--gold) !important;
 }
 
 .lv_elevated .level {
-  background: #8a6a14;
+  background: var(--gold-ink);
 }
 
 .lv_low,
 .lv_guarded {
-  border-inline-start-color: #2f7d4f !important;
+  border-inline-start-color: var(--lead) !important;
 }
 
 .lv_low .level,
 .lv_guarded .level {
-  background: #2f7d4f;
+  background: var(--lead);
 }
 
 .news {
@@ -178,7 +179,8 @@
 }
 
 .news a:hover b {
-  color: var(--laterite);
+  color: var(--lead);
+  text-decoration: underline;
 }
 
 .news b {
@@ -206,7 +208,7 @@
 }
 
 .sevCritical {
-  background: #b3261e;
+  background: var(--alert);
 }
 
 .links {
@@ -233,8 +235,8 @@
 }
 
 .primary {
-  color: #fff;
-  background: #14223a;
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .secondary {

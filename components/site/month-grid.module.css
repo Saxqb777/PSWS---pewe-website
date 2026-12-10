@@ -1,17 +1,19 @@
-/* the Holidays page: one month as a Kalnirnay leaf, square and flat */
+/* the Holidays page: one month as a Kalnirnay leaf, square and flat.
+   Red days are the wall calendar's convention (the page says so), so they
+   keep red, in the site's alert red. */
 .leaf {
   max-width: 560px;
   margin: 22px 0 0;
-  background: #fff;
-  border: 1px solid #d9ddd6;
-  border-top: 5px solid #c0262d;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-top: 5px solid var(--alert);
 }
 
 .top {
   display: grid;
   grid-template-columns: 48px 1fr 48px;
   align-items: center;
-  border-bottom: 1px solid #d9ddd6;
+  border-bottom: 1px solid var(--rule-2);
 }
 
 .title {
@@ -21,7 +23,7 @@
   font-size: clamp(22px, 3vw, 28px);
   font-weight: 600;
   text-align: center;
-  color: #c0262d;
+  color: var(--alert);
 }
 
 .arrow {
@@ -56,14 +58,14 @@
   text-align: center;
   text-transform: uppercase;
   color: var(--ink-2);
-  border-bottom: 1px solid #d9ddd6;
+  border-bottom: 1px solid var(--rule-2);
 }
 
 .blank,
 .cell {
   min-height: 52px;
-  border-bottom: 1px solid #eceee8;
-  border-inline-end: 1px solid #eceee8;
+  border-bottom: 1px solid var(--rule);
+  border-inline-end: 1px solid var(--rule);
 }
 
 .cell {
@@ -85,7 +87,7 @@
 .sun,
 .sun b,
 .hol b {
-  color: #c0262d;
+  color: var(--alert);
 }
 
 .hol {
@@ -99,20 +101,20 @@
   width: 7px;
   height: 7px;
   margin-left: -3.5px;
-  background: #c0262d;
+  background: var(--alert);
 }
 
 /* the bank Saturdays: grey, banks only */
 .sat {
-  background: #f1f2ee;
+  background: color-mix(in srgb, var(--rule) 50%, var(--paper));
 }
 
 .sat i {
-  background: #8a8f87;
+  background: var(--ink-3);
 }
 
 .today {
-  background: #c0262d;
+  background: var(--alert);
 }
 
 .today b,
@@ -125,8 +127,16 @@
   background: #fff;
 }
 
+/* past days: quieter grey and lighter, but still readable (5.9:1 and more);
+   past Sundays and holidays stay red, only lighter */
 .past b {
-  opacity: 0.45;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.past.sun b,
+.past.hol b {
+  color: var(--alert);
 }
 
 .list {
@@ -142,7 +152,7 @@
   padding: 10px 0;
   font-size: 15.5px;
   line-height: 1.4;
-  border-bottom: 1px solid #eceee8;
+  border-bottom: 1px solid var(--rule);
 }
 
 .list li:last-child {
@@ -156,7 +166,7 @@
 }
 
 .lHol .lDay {
-  color: #c0262d;
+  color: var(--alert);
 }
 
 .lSat {
@@ -169,7 +179,11 @@
 }
 
 .list .past {
-  opacity: 0.5;
+  color: var(--ink-3);
+}
+
+.list .past .lDay {
+  font-weight: 400;
 }
 
 .now {
@@ -177,7 +191,7 @@
   padding: 1px 6px;
   font-size: 12px;
   color: #fff;
-  background: #c0262d;
+  background: var(--alert);
 }
 
 .tag {
@@ -185,8 +199,8 @@
   margin-inline-start: 8px;
   padding: 1px 6px;
   font-size: 11.5px;
-  color: #b5352b;
-  border: 1px solid #b5352b;
+  color: var(--alert);
+  border: 1px solid var(--alert);
 }
 
 .none {

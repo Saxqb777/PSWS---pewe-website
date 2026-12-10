@@ -420,13 +420,13 @@
   margin-top: 16px;
   padding: 0 20px;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   text-decoration: none;
 }
 
 .share:hover {
-  background: var(--laterite);
+  background: var(--lead-2);
 }
 
 /* ------------------------------------------------------------ rising in */

@@ -1,18 +1,19 @@
 /* The daily pages' shared pattern: the answer big in the first screen, one button under it, the details after. */
 
-.head {
+/* doubled class: the padding must win over .section whatever order the stylesheets load in */
+.head.head {
   padding-top: 18px;
   padding-bottom: 36px;
 }
 
 @media (min-width: 840px) {
-  .head {
+  .head.head {
     padding-top: 24px;
     padding-bottom: 40px;
   }
 }
 
-.part {
+.part.part {
   padding-top: 40px;
   padding-bottom: 48px;
 }
@@ -34,7 +35,7 @@
   padding: 16px 18px;
   background: var(--paper);
   border: 1.5px solid var(--ink);
-  border-top: 5px solid var(--laterite);
+  border-top: 5px solid var(--lead);
 }
 
 .answer b {
@@ -55,7 +56,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .twins {
@@ -81,13 +82,14 @@
   max-width: 420px;
   font-size: 16px;
   font-weight: 600;
+  /* WhatsApp's own green, as on every WhatsApp button (white on it: 4.9:1) */
   color: #fff;
-  background: #1f7a4d;
+  background: #008069;
   text-decoration: none;
 }
 
 .share:hover {
-  background: #17603c;
+  background: #006a57;
 }
 
 .rows {
@@ -145,9 +147,13 @@
   min-height: 48px;
   padding: 0 22px;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   text-decoration: none;
+}
+
+.call a:hover {
+  background: var(--lead-2);
 }
 
 .note {
@@ -208,7 +214,7 @@
   }
 
   dl.namazGrid > div[data-next] {
-    border-top: 5px solid var(--laterite);
+    border-top: 5px solid var(--lead);
   }
 
   dl.namazGrid dd {

@@ -15,10 +15,11 @@ import { SiteBar, BottomSpace } from "@/components/site/bar";
 import { siteHighlights } from "@/lib/erp/notices";
 import { pageLang } from "@/lib/lang-server";
 import pewe from "@/components/pewe/pewe.module.css";
+import { THEME_COLOR } from "@/lib/palette";
 
 export const dynamic = "force-dynamic";
 
-export const viewport: Viewport = { themeColor: "#eef1ef", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: THEME_COLOR, width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: `Pewe in 3D · ${SOCIETY.name}`,

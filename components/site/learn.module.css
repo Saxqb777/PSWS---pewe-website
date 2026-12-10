@@ -20,8 +20,8 @@
 }
 
 .tabOn {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .today {
@@ -80,8 +80,8 @@
   font: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   cursor: pointer;
 }
@@ -228,13 +228,13 @@
 .right {
   margin: 10px 0 0;
   font-weight: 700;
-  color: #1d6b3a;
+  color: var(--lead);
 }
 
 .wrong {
   margin: 10px 0 0;
   font-weight: 700;
-  color: var(--laterite);
+  color: var(--alert);
 }
 
 .row {

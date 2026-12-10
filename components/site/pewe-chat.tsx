@@ -5,6 +5,7 @@ import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { CHAT } from "@/lib/i18n/chat";
 import { WADIS, wadiName } from "@/lib/wadis";
 import type { ChatMessage } from "@/lib/erp/chat";
+import { PALETTE } from "@/lib/palette";
 import s from "./pewe-chat.module.css";
 
 type Me = { name: string; wadi: string };
@@ -21,8 +22,9 @@ function loadMe(): Me | null {
   }
 }
 
-/** A soft colour for a name's first letter, the same every time for the same name. */
-const TONES = ["#a4472b", "#1f5b3a", "#7a2e2e", "#a67c3d", "#2f5d7a", "#5d4a7a"];
+/** A soft colour for a name's first letter, the same every time for the same name.
+ *  Six that stay apart and keep white letters readable (6:1 or more): no green, no wine. */
+const TONES = [PALETTE.lead, PALETTE.goldInk, PALETTE.ink2, PALETTE.ink3, "#2f5d7a", "#5d4a7a"];
 const toneOf = (name: string) => TONES[[...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % TONES.length];
 
 /**

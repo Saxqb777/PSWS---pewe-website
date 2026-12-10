@@ -1,4 +1,4 @@
-/* the countdown on a wedding, function or match: three square cells, Teko numbers, Papa's green */
+/* the countdown on a wedding, function or match: three square cells, Teko numbers, navy with a brass edge */
 .box {
   display: flex;
   align-items: stretch;
@@ -12,9 +12,9 @@
   justify-items: center;
   min-width: 58px;
   padding: 6px 8px 5px;
-  color: #fff;
-  background: #1f5b3a;
-  outline: 1px solid #dcbb74;
+  color: var(--on-lead);
+  background: var(--lead);
+  outline: 1px solid var(--gold-hi);
   outline-offset: -3px;
 }
 
@@ -28,14 +28,14 @@
 .cell small {
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: #dfe8e2;
+  color: var(--on-lead-2);
 }
 
 .to {
   align-self: center;
   margin-inline-start: 6px;
   font-weight: 600;
-  color: #1f5b3a;
+  color: var(--lead);
 }
 
 .today {
@@ -43,6 +43,6 @@
   margin: 8px 0 4px;
   padding: 4px 12px;
   font-weight: 700;
-  color: #fff;
-  background: #c0262d;
+  color: var(--on-lead);
+  background: var(--lead);
 }

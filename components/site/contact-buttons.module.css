@@ -22,22 +22,22 @@
 }
 
 .call {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .call:hover {
-  background: var(--laterite);
+  background: var(--lead-2);
 }
 
-/* WhatsApp's own green, so it is found at a glance */
+/* WhatsApp's own green (as on the share buttons), so it is found at a glance */
 .wa {
   color: #fff;
-  background: #1f7a4d;
+  background: #008069;
 }
 
 .wa:hover {
-  background: #17603c;
+  background: #006a57;
 }
 
 .number {
@@ -48,6 +48,6 @@
 
 .call:focus-visible,
 .wa:focus-visible {
-  outline: 3px solid var(--laterite);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

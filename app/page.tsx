@@ -54,6 +54,7 @@ import { KIND_ICON, ThingIcon } from "@/components/site/thing-icon";
 
 import { Amiri_Quran } from "next/font/google";
 import { VillageStrip } from "@/components/site/village-strip";
+import { THEME_COLOR } from "@/lib/palette";
 // the Quran's own letters, for the ayah of the day
 const quranFont = Amiri_Quran({ weight: "400", subsets: ["arabic"], variable: "--font-quran", display: "swap", preload: false });
 
@@ -61,7 +62,7 @@ const quranFont = Amiri_Quran({ weight: "400", subsets: ["arabic"], variable: "-
 export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
-  themeColor: "#eef1ef",
+  themeColor: THEME_COLOR,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

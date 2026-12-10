@@ -19,9 +19,9 @@
   max-height: 92dvh;
   overflow-y: auto;
   padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
-  color: var(--ink, #18201d);
-  background: var(--paper, #eef1ef);
-  border-top: 4px solid var(--laterite, #a4472b);
+  color: var(--ink);
+  background: var(--paper);
+  border-top: 4px solid var(--lead);
   box-shadow: 0 -10px 40px rgba(15, 20, 18, 0.3);
   animation: rise 0.32s ease-out;
 }
@@ -35,7 +35,7 @@
   font: inherit;
   font-size: 26px;
   line-height: 1;
-  color: var(--ink-2, #3a4541);
+  color: var(--ink-2);
   background: none;
   border: 0;
   cursor: pointer;
@@ -48,7 +48,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--laterite, #a4472b);
+  color: var(--gold-ink);
 }
 
 .title {
@@ -63,7 +63,7 @@
   margin: 0 0 14px;
   font-size: 16px;
   line-height: 1.45;
-  color: var(--ink-2, #3a4541);
+  color: var(--ink-2);
 }
 
 .list {
@@ -79,11 +79,11 @@
   align-items: center;
   gap: 12px;
   padding: 9px 0;
-  border-top: 1px solid var(--rule, rgba(24, 32, 29, 0.18));
+  border-top: 1px solid var(--rule);
 }
 
 .list li:last-child {
-  border-bottom: 1px solid var(--rule, rgba(24, 32, 29, 0.18));
+  border-bottom: 1px solid var(--rule);
 }
 
 .icon {
@@ -92,9 +92,9 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  color: var(--laterite, #a4472b);
-  background: #fff;
-  border: 1px solid var(--rule, rgba(24, 32, 29, 0.18));
+  color: var(--lead);
+  background: var(--card);
+  border: 1px solid var(--rule);
 }
 
 .list b {
@@ -105,7 +105,7 @@
 .list small {
   display: block;
   font-size: 14px;
-  color: var(--ink-3, #5d6964);
+  color: var(--ink-3);
 }
 
 .actions,
@@ -127,21 +127,25 @@
 
 .primary {
   flex: 1 1 auto;
-  color: #fff;
-  background: var(--laterite, #a4472b);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
 }
 
+.primary:hover {
+  background: var(--lead-2);
+}
+
 .quiet {
-  color: var(--ink, #18201d);
+  color: var(--ink);
   background: transparent;
-  border: 1.5px solid var(--ink, #18201d);
+  border: 1.5px solid var(--ink);
 }
 
 .primary:focus-visible,
 .quiet:focus-visible,
 .x:focus-visible {
-  outline: 3px solid var(--ink, #18201d);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -150,8 +154,8 @@
 .ring {
   position: fixed;
   z-index: 90;
-  border: 3px solid var(--laterite, #a4472b);
-  border-radius: 10px;
+  border: 3px solid var(--focus);
+  border-radius: 0;
   box-shadow: 0 0 0 9999px rgba(15, 20, 18, 0.5);
   pointer-events: none;
   transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease;
@@ -174,9 +178,9 @@
   max-width: 440px;
   margin-inline: auto;
   padding: 14px 16px 14px;
-  color: var(--ink, #18201d);
-  background: var(--paper, #eef1ef);
-  border-top: 4px solid var(--laterite, #a4472b);
+  color: var(--ink);
+  background: var(--paper);
+  border-top: 4px solid var(--lead);
   box-shadow: 0 10px 34px rgba(15, 20, 18, 0.35);
   animation: rise 0.3s ease-out;
 }
@@ -193,7 +197,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 700;
-  color: var(--laterite, #a4472b);
+  color: var(--gold-ink);
 }
 
 .cardIcon {
@@ -213,7 +217,7 @@
   margin: 0 0 12px;
   font-size: 15px;
   line-height: 1.45;
-  color: var(--ink-2, #3a4541);
+  color: var(--ink-2);
 }
 
 @keyframes fade {

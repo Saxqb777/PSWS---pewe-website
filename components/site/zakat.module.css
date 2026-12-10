@@ -60,8 +60,8 @@
 }
 
 .chip[aria-pressed="true"] {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .chip[aria-pressed="true"]::before {
@@ -108,8 +108,8 @@
 
 .unit button[aria-pressed="true"],
 .nisabBy button[aria-pressed="true"] {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 /* ------------------------------------------------------------ each part of the sheet */
@@ -297,9 +297,9 @@
   gap: 12px;
   min-height: 56px;
   padding: 0 18px;
-  color: var(--paper);
+  color: var(--on-lead);
   text-decoration: none;
-  background: var(--ink);
+  background: var(--lead);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
 }
 

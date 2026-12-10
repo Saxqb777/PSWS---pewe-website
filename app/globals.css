@@ -1,35 +1,46 @@
 @import "tailwindcss";
 
 /* ============================================================
-   PEWE SOCIAL WELFARE SOCIETY — Heritage / Archival
-   Palette drawn from the Society seal (green, seal-red) and the
-   community building itself (cream render, ochre trim, laterite).
+   PEWE SOCIAL WELFARE SOCIETY — Ink and brass
+   The colours live in app/tokens.css (navy lead, brass, ivory,
+   wine for Donate only). The heritage names below keep their
+   names, because the Tailwind classes (bg-paper, text-ink, ...)
+   are built from them, and now read the new tokens.
    Rules: no gradients on text, no glows, no blobs, no drop
    shadows, no pill-rounded everything. Hard edges. Thin rules.
    ============================================================ */
 
 @theme {
-  --color-paper:        #F4EFE6;
-  --color-paper-2:      #EDE6D9;
-  --color-paper-3:      #E2D8C6;
-  --color-rule:         #D6C9B2;
-  --color-rule-strong:  #B9A88C;
+  /* the ivory ground; paper-2 and paper-3 are one and two steps
+     towards the hairline, for the page behind a card and a deeper band */
+  --color-paper:        var(--paper);
+  --color-paper-2:      color-mix(in srgb, var(--rule) 50%, var(--paper));
+  --color-paper-3:      var(--rule);
+  --color-rule:         var(--rule);
+  --color-rule-strong:  var(--rule-2);
 
-  --color-ink:          #1C1815;
-  --color-ink-2:        #4A4239;
-  --color-ink-3:        #786C5D;
+  --color-ink:          var(--ink);
+  --color-ink-2:        var(--ink-2);
+  --color-ink-3:        var(--ink-3);
 
-  --color-maroon:       #7A2E2E;
-  --color-maroon-dark:  #5A1F1F;
-  --color-maroon-tint:  #EFE0DC;
+  /* "maroon" was never the Donate red: it is the gate's, KYC's and
+     the minutes' button, link, note and focus colour. That is chrome,
+     so it now holds the navy lead too (wine stays for Donate only). */
+  --color-maroon:       var(--lead);
+  --color-maroon-dark:  var(--lead-2);
+  --color-maroon-tint:  var(--lead-tint);
 
-  --color-brass:        #A67C3D;
-  --color-brass-light:  #C9A063;
-  --color-brass-tint:   #F0E5D0;
+  /* brass is the gold family: brass for lines and rings, brass-light
+     for brass on dark bands, brass-tint for the pale wash */
+  --color-brass:        var(--gold);
+  --color-brass-light:  var(--gold-hi);
+  --color-brass-tint:   var(--gold-soft);
 
-  --color-pine:         #1F5B3A;
-  --color-pine-tint:    #DEE9E0;
+  /* pine now holds the navy lead (it was the seal green) */
+  --color-pine:         var(--lead);
+  --color-pine-tint:    var(--lead-tint);
 
+  /* rust is a warm red-brown, not green, so it stays as it was */
   --color-rust:         #A34528;
   --color-rust-tint:    #F3E2D9;
 
@@ -90,7 +101,8 @@ body {
   color: var(--color-ink-3);
 }
 
-.label-brass { color: var(--color-brass); }
+/* brass as text: the darker brass, 5.8:1 on paper (--gold is for lines only) */
+.label-brass { color: var(--gold-ink); }
 .label-maroon { color: var(--color-maroon); }
 
 /* Ledger numerals — tabular, right-alignable, never wobbles */
@@ -111,7 +123,7 @@ body {
   height: 14px;
   background-image: url("data:image/svg+xml;utf8,\
 <svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'>\
-<g fill='none' stroke='%23A67C3D' stroke-width='1.5'>\
+<g fill='none' stroke='%23B08A4A' stroke-width='1.5'>\
 <rect x='2.5' y='2.5' width='23' height='23'/>\
 <rect x='8' y='8' width='12' height='12'/>\
 <path d='M14 2.5 L14 8 M14 20 L14 25.5 M2.5 14 L8 14 M20 14 L25.5 14'/>\
@@ -125,7 +137,7 @@ body {
 .jali-column {
   background-image: url("data:image/svg+xml;utf8,\
 <svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'>\
-<g fill='none' stroke='%23A67C3D' stroke-width='1.5'>\
+<g fill='none' stroke='%23B08A4A' stroke-width='1.5'>\
 <rect x='2.5' y='2.5' width='23' height='23'/>\
 <rect x='8' y='8' width='12' height='12'/>\
 <path d='M14 2.5 L14 8 M14 20 L14 25.5 M2.5 14 L8 14 M20 14 L25.5 14'/>\
@@ -142,7 +154,7 @@ body {
   background-image: url("data:image/svg+xml;utf8,\
 <svg xmlns='http://www.w3.org/2000/svg' width='22' height='13' viewBox='0 0 22 13'>\
 <path d='M0 13 L0 7 Q0 0 5.5 0 Q11 0 11 7 L11 13 M11 13 L11 7 Q11 0 16.5 0 Q22 0 22 7 L22 13' \
-fill='none' stroke='%23A67C3D' stroke-width='1.2'/>\
+fill='none' stroke='%23B08A4A' stroke-width='1.2'/>\
 </svg>");
   background-repeat: repeat-x;
   background-position: bottom;
@@ -155,10 +167,10 @@ fill='none' stroke='%23A67C3D' stroke-width='1.2'/>\
 .rule-strong { border-top: 2px solid var(--color-ink); }
 .rule-brass  { border-top: 1px solid var(--color-brass); }
 
-/* ---------- Focus: visible, square, brand-coloured ---------- */
+/* ---------- Focus: visible, square, brass (3:1 on ivory and on navy) ---------- */
 
 *:focus-visible {
-  outline: 2px solid var(--color-maroon);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 

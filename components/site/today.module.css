@@ -1,19 +1,18 @@
 /*
  * The day at the top of the front page, drawn from what hangs on Pewe's
- * walls: the leaf of the wall calendar (red weekday, the date large), the
- * clock, and the green namaz board of the masjid with its painted numbers.
+ * walls: the leaf of the wall calendar (brass weekday, the date large), the
+ * clock, and the namaz board of the masjid (navy, brass edge) with its painted numbers.
  * Flat colour, square corners, thin rules; numbers in the narrow signboard
  * letter (Teko).
  */
 
 .head {
-  --red: #c0262d;
   --num: var(--font-teko), "Teko", "Arial Narrow", sans-serif;
 
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  border: 1px solid rgba(24, 32, 29, 0.22);
-  background: #fff;
+  border: 1px solid var(--rule-2);
+  background: var(--card);
 }
 
 /* ------------------------------------------------------------------ the calendar leaf */
@@ -23,8 +22,8 @@
   flex-direction: column;
   margin: 0;
   padding: 10px 14px 12px;
-  border-top: 5px solid var(--red);
-  border-inline-end: 1px solid rgba(24, 32, 29, 0.14);
+  border-top: 5px solid var(--lead);
+  border-inline-end: 1px solid var(--rule);
 }
 
 .weekday,
@@ -39,7 +38,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--gold-ink);
 }
 
 .day {
@@ -63,7 +62,7 @@
   font-size: 12.5px;
   line-height: 1.35;
   color: var(--ink-2);
-  border-top: 1px dotted rgba(24, 32, 29, 0.3);
+  border-top: 1px dotted var(--rule-2);
 }
 
 /* ------------------------------------------------------------------ the clock */
@@ -73,7 +72,7 @@
   flex-direction: column;
   min-width: 0;
   padding: 10px 14px 12px;
-  border-top: 5px solid var(--ink);
+  border-top: 5px solid var(--lead);
 }
 
 .label {
@@ -117,7 +116,7 @@
   padding-top: 6px;
   color: var(--ink);
   text-decoration: none;
-  border-top: 1px dotted rgba(24, 32, 29, 0.3);
+  border-top: 1px dotted var(--rule-2);
 }
 
 .gulf > span {
@@ -151,10 +150,10 @@
 /* ------------------------------------------------------------------ the namaz board */
 
 .board {
-  --board: #123a2b;
-  --chalk: #f2eee2;
-  --chalk-2: rgba(242, 238, 226, 0.66);
-  --brass: #dcbb74;
+  --board: var(--lead);
+  --chalk: var(--on-lead);
+  --chalk-2: var(--on-lead-2);
+  --brass: var(--gold-hi);
   --num: var(--font-teko), "Teko", "Arial Narrow", sans-serif;
 
   position: relative;
@@ -162,7 +161,7 @@
   color: var(--chalk);
   background: var(--board);
   /* the painted edge of the board */
-  outline: 1px solid rgba(220, 187, 116, 0.55);
+  outline: 1px solid color-mix(in srgb, var(--gold-hi) 55%, transparent);
   outline-offset: -7px;
 }
 
@@ -171,7 +170,7 @@
   align-items: baseline;
   gap: 10px;
   padding: 0 4px 8px;
-  border-bottom: 1px solid rgba(220, 187, 116, 0.45);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold-hi) 45%, transparent);
 }
 
 .boardHead > span:first-child {
@@ -215,7 +214,7 @@
   gap: 12px;
   min-height: 50px;
   padding: 4px 4px;
-  border-bottom: 1px dashed rgba(242, 238, 226, 0.16);
+  border-bottom: 1px dashed color-mix(in srgb, var(--on-lead) 16%, transparent);
 }
 
 .name {
@@ -265,7 +264,7 @@
 
 /* the next one: a brass mark at the edge, its time and countdown in brass */
 .rowNext {
-  background: rgba(220, 187, 116, 0.12);
+  background: color-mix(in srgb, var(--gold-hi) 12%, transparent);
 }
 
 .rowNext::before {
@@ -310,14 +309,14 @@
   right: 0;
   top: 8px;
   height: 1px;
-  background: rgba(242, 238, 226, 0.3);
+  background: color-mix(in srgb, var(--on-lead) 30%, transparent);
 }
 
 .lineDay {
   position: absolute;
   top: 7px;
   height: 3px;
-  background: rgba(220, 187, 116, 0.55);
+  background: color-mix(in srgb, var(--gold-hi) 55%, transparent);
 }
 
 .tick {
@@ -380,7 +379,7 @@
 
   .leaf {
     border-inline-end: 0;
-    border-bottom: 1px solid rgba(24, 32, 29, 0.14);
+    border-bottom: 1px solid var(--rule);
   }
 
   .clockBox {
@@ -419,9 +418,9 @@
   gap: 6px;
   padding: 2px 9px;
   font-size: 13px;
-  color: #5c4a1c;
-  background: #fbf6ea;
-  border: 1px solid #c9b27a;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
 }
 
 .dayClock {
@@ -435,9 +434,9 @@
   align-items: baseline;
   gap: 3px;
   padding: 6px 18px 4px;
-  color: #fff;
-  background: #123a2b;
-  outline: 1px solid #dcbb74;
+  color: var(--on-lead);
+  background: var(--lead);
+  outline: 1px solid var(--gold-hi);
   outline-offset: -4px;
   font-family: var(--font-teko), "Arial Narrow", sans-serif;
   font-size: 42px;
@@ -448,7 +447,7 @@
 
 .bigClock small {
   font-size: 26px;
-  color: #dcbb74;
+  color: var(--gold-hi);
 }
 
 .bigClock i {
@@ -493,7 +492,7 @@
   }
 }
 
-/* Papa's Next namaz card: a white card with the green edge, an icon square, the time large, a bar of the wait */
+/* Papa's Next namaz card: a white card with the navy edge, an icon square, the time large, a bar of the wait */
 .namazCard {
   display: flex;
   gap: 14px;
@@ -501,14 +500,14 @@
   padding: 14px 16px;
   color: var(--ink);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid #d9ddd6;
-  border-top: 3px solid #1f5b3a;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--lead);
 }
 
 .namazCard:hover {
-  border-color: rgba(24, 32, 29, 0.4);
-  border-top-color: #1f5b3a;
+  border-color: var(--rule-2);
+  border-top-color: var(--lead);
 }
 
 .namazIcon {
@@ -517,8 +516,8 @@
   width: 46px;
   height: 46px;
   flex: none;
-  color: #1f5b3a;
-  background: #e3efe7;
+  color: var(--lead);
+  background: var(--lead-tint);
 }
 
 .namazText {
@@ -536,7 +535,7 @@
 .namazWhat {
   font-size: 19px;
   font-weight: 600;
-  color: #1f5b3a;
+  color: var(--lead);
 }
 
 .namazAt {
@@ -559,11 +558,11 @@
   display: block;
   height: 6px;
   margin-top: 8px;
-  background: #e3efe7;
+  background: var(--lead-tint);
 }
 
 .namazBar span {
   display: block;
   height: 6px;
-  background: #1f5b3a;
+  background: var(--lead);
 }

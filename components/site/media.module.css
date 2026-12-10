@@ -33,7 +33,7 @@
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1.5px solid var(--ink);
   border-radius: 0;
 }
@@ -71,17 +71,17 @@
   font: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
-  border: 1.5px solid var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
+  border: 1.5px solid var(--lead);
   text-decoration: none;
   cursor: pointer;
 }
 
 .btnLight {
   composes: btn;
-  color: var(--ink);
-  background: var(--paper);
+  color: var(--lead);
+  background: var(--card);
 }
 
 .btn:disabled {
@@ -109,7 +109,7 @@
   font: inherit;
   font-size: 17px;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1.5px solid var(--ink);
   border-radius: 0;
 }
@@ -158,7 +158,7 @@
 
 .statusOk {
   composes: status;
-  color: #1d6b3a;
+  color: var(--lead);
   font-weight: 600;
 }
 
@@ -189,7 +189,7 @@
   font-family: var(--mono);
   font-size: 13px;
   text-align: center;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .meaning {
@@ -221,7 +221,7 @@
 
 .bismillah .arabic {
   text-align: center;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .arabicName {
@@ -275,8 +275,8 @@
   }
 
   .surahList button[aria-current] {
-    color: var(--paper);
-    background: var(--ink);
+    color: var(--on-lead);
+    background: var(--lead);
   }
 
   .surahNo {
@@ -305,7 +305,7 @@
 /* the song player: a paper box while it loads */
 .player {
   background-color: var(--paper-2) !important;
-  background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgba(24, 32, 29, 0.04) 14px 28px) !important;
+  background-image: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--ink) 4%, transparent) 14px 28px) !important;
 }
 
 /* the Quran page: a quieter heading, so the book itself is on the first screen */
@@ -318,4 +318,9 @@
 .khatamBlock {
   margin-top: 28px;
   scroll-margin-top: 80px;
+}
+
+/* the list scrolls, so the ring sits inside the button or its sides get cut off */
+.surahList button:focus-visible {
+  outline-offset: -3px;
 }

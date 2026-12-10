@@ -8,8 +8,9 @@
 .top,
 .bottom,
 .sheet {
-  --help-green: #1e5b45;
-  --help-green-deep: #164735;
+  /* Ask for help: the site's navy */
+  --help: var(--lead);
+  --help-deep: var(--lead-2);
 }
 
 .top {
@@ -37,7 +38,7 @@
 }
 
 .brand:hover {
-  background: #e2e6e3;
+  background: var(--lead-tint);
 }
 
 .seal {
@@ -45,7 +46,7 @@
   width: 40px;
   height: 40px;
   object-fit: cover;
-  background: #fff;
+  background: var(--card);
   border: 1.5px solid var(--ink);
   border-radius: 50%;
 }
@@ -73,7 +74,7 @@
   font-size: 10.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .brandSub {
@@ -105,9 +106,9 @@
   background: var(--paper-2);
 }
 
-/* the page being read: a laterite line under it */
+/* the page being read: a navy line under it */
 .linkOn {
-  box-shadow: inset 0 -4px 0 var(--laterite);
+  box-shadow: inset 0 -4px 0 var(--lead);
 }
 
 .menuButton,
@@ -129,7 +130,7 @@
   cursor: pointer;
 }
 
-/* the two main doors: Ask for help in green, Donate in laterite, each with its hand */
+/* the two main doors: Ask for help in navy, Donate in wine, each with its hand */
 .help,
 .donate {
   align-items: center;
@@ -137,18 +138,18 @@
   padding: 0 18px;
   font-size: 16px;
   font-weight: 700;
-  color: #fff;
+  color: var(--on-lead);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .help {
-  background: var(--help-green);
-  border-inline-start: 1px solid var(--help-green);
+  background: var(--help);
+  border-inline-start: 1px solid var(--help);
 }
 
 .help:hover {
-  background: var(--help-green-deep);
+  background: var(--help-deep);
 }
 
 .donate {
@@ -156,12 +157,13 @@
   overflow: hidden;
   display: flex;
   font-size: 17px;
-  /* Papa's flat red, square */
-  background: var(--red, #c0262d);
+  /* wine, flat, square: the Donate colour */
+  color: var(--on-give);
+  background: var(--give);
 }
 
 .donate:hover {
-  background: #9e1f25;
+  background: var(--give-2);
 }
 
 /* a soft shine across Donate every few seconds; none for those who ask for less motion */
@@ -253,7 +255,7 @@
   position: fixed;
   inset: 0;
   z-index: 44;
-  background: rgba(24, 32, 29, 0.45);
+  background: color-mix(in srgb, var(--lead-2) 45%, transparent);
 }
 
 .sheet {
@@ -300,10 +302,14 @@
   padding: 0 16px;
   font: inherit;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   cursor: pointer;
+}
+
+.sheetClose:hover {
+  background: var(--lead-2);
 }
 
 .groupName {
@@ -312,7 +318,7 @@
   font-size: 12.5px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .groupName span {
@@ -333,8 +339,8 @@
   align-items: center;
   justify-content: center;
   min-height: 64px;
-  color: var(--paper);
-  background: var(--laterite);
+  color: var(--on-lead);
+  background: var(--alert);
   text-decoration: none;
 }
 
@@ -383,19 +389,19 @@
 }
 
 .tileOn {
-  box-shadow: inset 4px 0 0 var(--laterite);
+  box-shadow: inset 4px 0 0 var(--lead);
 }
 
 .tileHelp {
-  color: #fff;
-  background: var(--help-green);
-  border-color: var(--help-green);
+  color: var(--on-lead);
+  background: var(--help);
+  border-color: var(--help);
 }
 
 .tileGive {
-  color: var(--paper);
-  background: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--on-give);
+  background: var(--give);
+  border-color: var(--give);
 }
 
 .tileHelp span,
@@ -405,11 +411,11 @@
 }
 
 .tileHelp:hover {
-  background: var(--help-green-deep);
+  background: var(--help-deep);
 }
 
 .tileGive:hover {
-  background: #8e3a22;
+  background: var(--give-2);
 }
 
 .sheetFoot {
@@ -474,17 +480,17 @@
   white-space: nowrap;
 }
 
-/* the page being read: a laterite line on top */
+/* the page being read: a navy line on top */
 .bottomOn {
-  box-shadow: inset 0 3px 0 var(--laterite);
+  box-shadow: inset 0 3px 0 var(--lead);
 }
 
 /* Ask for help: the one filled button, in the middle */
 .bottom .bottomHelp {
   margin: 6px 0;
   font-size: 12.5px;
-  color: #fff;
-  background: var(--help-green);
+  color: var(--on-lead);
+  background: var(--help);
 }
 
 @media (min-width: 840px) {
@@ -511,7 +517,7 @@
 
 .tile b svg {
   flex: none;
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 .tileOn b svg,
@@ -579,7 +585,7 @@
 }
 
 .callTop[aria-current="page"] {
-  box-shadow: inset 0 -4px 0 var(--laterite);
+  box-shadow: inset 0 -4px 0 var(--lead);
 }
 
 @media (min-width: 840px) {
@@ -613,24 +619,24 @@
  * buttons; the next place is the line under the page being read. */
 
 .top {
-  background: #fff;
-  border-bottom: 1px solid rgba(24, 32, 29, 0.2);
+  background: var(--card);
+  border-bottom: 1px solid var(--rule-2);
 }
 
 .brand {
   background: transparent;
-  border-inline-end: 1px solid rgba(24, 32, 29, 0.14);
+  border-inline-end: 1px solid var(--rule);
 }
 
 .brand:hover {
-  background: #f3f5f3;
+  background: var(--lead-tint);
 }
 
 .brandHome {
   font-family: var(--sans);
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: #1f5b3a;
+  color: var(--gold-ink);
 }
 
 .link {
@@ -641,34 +647,34 @@
 }
 
 .link svg {
-  color: #1f5b3a;
+  color: var(--lead);
 }
 
 .link:hover {
-  background: #f3f5f3;
+  background: var(--lead-tint);
 }
 
 .linkOn {
-  box-shadow: inset 0 -3px 0 #1f5b3a;
+  box-shadow: inset 0 -3px 0 var(--lead);
 }
 
 .callTop {
   background: transparent;
-  border-inline-start: 1px solid rgba(24, 32, 29, 0.14);
+  border-inline-start: 1px solid var(--rule);
 }
 
 .menuButton {
   background: transparent;
-  border-inline-start: 1px solid rgba(24, 32, 29, 0.14);
+  border-inline-start: 1px solid var(--rule);
 }
 
 .menuButton:hover {
-  background: #f3f5f3;
+  background: var(--lead-tint);
 }
 
 .bottom {
-  background: #fff;
-  border-top: 1px solid rgba(24, 32, 29, 0.2);
+  background: var(--card);
+  border-top: 1px solid var(--rule-2);
 }
 
 /* the places in the wide bar: as many as fit on one line; the rest wait in the Menu */

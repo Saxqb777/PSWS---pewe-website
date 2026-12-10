@@ -59,14 +59,14 @@
 }
 
 .main {
-  color: var(--paper);
-  background: var(--ink);
-  border: 1.5px solid var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
+  border: 1.5px solid var(--lead);
 }
 
 .main:hover {
-  background: var(--laterite);
-  border-color: var(--laterite);
+  background: var(--lead-2);
+  border-color: var(--lead-2);
 }
 
 .main:disabled {

@@ -1,6 +1,6 @@
 /*
  * Pewe, the front page. A website you scroll, opening on a living 3D model
- * of the village. Ink on lime-wash paper, square corners, laterite accents.
+ * of the village. Ink on ivory, square corners, navy and brass (Ink and brass).
  */
 
 :global(html) {
@@ -9,23 +9,27 @@
 }
 
 .site {
-  /* Papa's look: a warm off-white ground, PSWS green and gold, cream for the Quran, red for Donate and urgent */
-  --paper: #f6f6f2;
-  --paper-2: #eceee8;
-  --green: #1f5b3a;
-  --green-dark: #123a2b;
-  --gold: #a8833a;
-  --brass: #dcbb74;
-  --cream: #fbf6ea;
-  --red: #c0262d;
-  --card: #fff;
-  --card-rule: #d9ddd6;
-  --ink: #18201d;
-  --ink-2: #3a4541;
-  --ink-3: #5d6964;
-  --rule: rgba(24, 32, 29, 0.18);
-  /* Papa's red for the warm accent (Donate, emergency, the kind of a post) */
-  --laterite: #b5352b;
+  /* Ink and brass: the values live in app/tokens.css. The old names point at
+     the new tokens, so every var(--green), var(--laterite) ... switches at once.
+     --paper, --card, --ink, --ink-2, --ink-3, --rule and --gold have the same
+     names as the tokens, so they are not set here: they come from :root
+     (--paper: var(--paper) on one element would be a loop and empty it). */
+  /* the page behind a card, hover grounds: halfway from ivory to the hairline */
+  --paper-2: color-mix(in srgb, var(--rule) 50%, var(--paper));
+  /* the old seal green is the navy lead now */
+  --green: var(--lead);
+  --green-dark: var(--lead-2);
+  /* the light brass, used on the dark namaz board */
+  --brass: var(--gold-hi);
+  /* the Quran's page: white with a brass frame, as in the mock-up */
+  --cream: var(--card);
+  /* the flat red was the Donate button */
+  --red: var(--give);
+  --card-rule: var(--rule-2);
+  /* the warm accent was hover, active, bars, outlines and card bands: chrome,
+     so navy. Where it meant Donate (--give), an emergency (--alert), a kicker
+     in brass (--gold-ink) or a fine line (--gold), say so in the rule itself. */
+  --laterite: var(--lead);
   --serif: var(--font-newsreader), "Newsreader", Georgia, serif;
   --sans: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
   /* Papa's look has no typewriter face: the small labels are in the ordinary letters, bold */
@@ -58,7 +62,7 @@
 .site button:focus-visible,
 .site a:focus-visible,
 .site input:focus-visible {
-  outline: 3px solid var(--laterite);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -135,13 +139,13 @@
 
 .navMembers {
   padding: 0 22px;
-  color: var(--paper);
-  background: var(--ink);
-  border-left: 1px solid var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
+  border-left: 1px solid var(--lead);
 }
 
 .navMembers:hover {
-  background: var(--laterite);
+  background: var(--lead-2);
 }
 
 .menuButton {
@@ -172,7 +176,7 @@
   font-family: var(--mono);
   font-size: 14px;
   letter-spacing: 0.04em;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 /* ---------------------------------------------------------------- hero */
@@ -233,7 +237,7 @@
   font-size: 13.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--green);
+  color: var(--gold-ink);
 }
 
 .headline {
@@ -288,8 +292,9 @@
 }
 
 .scrollCue:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--lead);
+  color: var(--on-lead);
+  border-color: var(--lead);
 }
 
 /* ------------------------------------------------------------- buttons */
@@ -312,13 +317,14 @@
 }
 
 .primary {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--lead);
+  color: var(--on-lead);
+  border-color: var(--lead);
 }
 
 .primary:hover {
-  background: var(--laterite);
-  border-color: var(--laterite);
+  background: var(--lead-2);
+  border-color: var(--lead-2);
 }
 
 .primary:disabled {
@@ -327,14 +333,19 @@
 }
 
 .secondary {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--card);
+  color: var(--lead);
+  border-color: var(--lead);
 }
 
-.secondary:hover,
-.secondaryOn {
-  background: var(--ink);
-  color: var(--paper);
+.secondary:hover {
+  background: var(--lead-tint);
+}
+
+.secondaryOn,
+.secondaryOn:hover {
+  background: var(--lead);
+  color: var(--on-lead);
 }
 
 .play {
@@ -370,7 +381,7 @@
 }
 
 .placesItem:hover {
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 .placesMeta {
@@ -395,14 +406,14 @@
   cursor: pointer;
   font: inherit;
   color: inherit;
-  background: rgba(238, 241, 239, 0.4);
-  border-color: rgba(24, 32, 29, 0.35);
+  background: color-mix(in srgb, var(--paper) 40%, transparent);
+  border-color: var(--rule-2);
   -webkit-backdrop-filter: blur(10px) saturate(1.15);
   backdrop-filter: blur(10px) saturate(1.15);
 }
 
 .clock:hover .clockHint {
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 .clockLabel {
@@ -481,7 +492,7 @@
   width: 18px;
   height: 18px;
   margin-top: -8px;
-  background: var(--laterite);
+  background: var(--lead);
   border: 1px solid var(--ink);
 }
 
@@ -489,7 +500,7 @@
   width: 18px;
   height: 18px;
   border-radius: 0;
-  background: var(--laterite);
+  background: var(--lead);
   border: 1px solid var(--ink);
 }
 
@@ -552,8 +563,8 @@
 }
 
 .cardClose:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--lead);
+  color: var(--on-lead);
 }
 
 .coords {
@@ -570,7 +581,7 @@
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .cardTitle {
@@ -593,7 +604,7 @@
   font-family: var(--serif);
   font-size: 40px;
   line-height: 1;
-  color: var(--laterite);
+  color: var(--lead);
   font-variant-numeric: lining-nums;
 }
 
@@ -665,12 +676,12 @@
 }
 
 .cardActionMain {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--lead);
+  color: var(--on-lead);
 }
 
 .cardActionMain:hover {
-  background: var(--laterite);
+  background: var(--lead-2);
 }
 
 /* ---------------------------------------------------------------- tour */
@@ -707,12 +718,12 @@
   right: -1px;
   top: -1px;
   height: 3px;
-  background: rgba(24, 32, 29, 0.15);
+  background: var(--rule);
 }
 
 .progressFill {
   height: 100%;
-  background: var(--laterite);
+  background: var(--lead);
   transition: width 1.2s ease;
 }
 
@@ -776,13 +787,13 @@
   width: 220px;
   height: 1px;
   margin: 34px auto 0;
-  background: rgba(24, 32, 29, 0.2);
+  background: var(--rule);
   overflow: hidden;
 }
 
 .introBarFill {
   height: 100%;
-  background: var(--ink);
+  background: var(--lead);
   transition: width 0.6s ease;
 }
 
@@ -834,14 +845,16 @@
 }
 
 .major:hover .tag {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--lead-tint);
+  border-color: var(--lead);
+  color: var(--lead);
 }
 
-.active .tag {
-  background: var(--laterite);
-  border-color: var(--laterite);
-  color: var(--paper);
+.active .tag,
+.major.active:hover .tag {
+  background: var(--lead);
+  border-color: var(--lead);
+  color: var(--on-lead);
 }
 
 .stem {
@@ -877,7 +890,7 @@
     0 0 2px var(--paper),
     0 0 3px var(--paper),
     0 0 6px var(--paper),
-    0 0 10px rgba(238, 241, 239, 0.8);
+    0 0 10px color-mix(in srgb, var(--paper) 80%, transparent);
 }
 
 .minor .stem,
@@ -906,7 +919,7 @@
   font-weight: 500;
   letter-spacing: 0.42em;
   text-transform: uppercase;
-  color: rgba(28, 28, 28, 0.42);
+  color: var(--ink-3);
   background: none;
   border: 0;
 }
@@ -923,7 +936,7 @@
 }
 
 .city[data-label="world-pewe"] .tag {
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 /* ------------------------------------------------------------ sections */
@@ -1050,8 +1063,8 @@
 }
 
 .mapLink:hover {
-  color: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--lead);
+  border-color: var(--lead);
 }
 
 .works {
@@ -1076,7 +1089,7 @@
   font-family: var(--mono);
   font-size: 12.5px;
   letter-spacing: 0.06em;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .workTitle {
@@ -1127,7 +1140,7 @@
   font-size: clamp(32px, 4vw, 46px);
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 2px solid var(--laterite);
+  border-bottom: 2px solid var(--gold);
 }
 
 /* -------------------------------------------------------------- footer */
@@ -1198,7 +1211,7 @@
 }
 
 .footerCols a:hover {
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 .footerHead {
@@ -1219,7 +1232,7 @@
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .footerCredits {
@@ -1269,12 +1282,12 @@
 }
 
 .heroLinks a:hover {
-  color: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--lead);
+  border-color: var(--lead);
 }
 
 /* the one big button: Donate, in the right corner of the bar at every width */
-/* the two doors in the bar's corner: asking for help in ink, giving in laterite */
+/* the two doors in the bar's corner: asking for help in navy, giving in wine */
 .barHelp,
 .barDonate {
   display: flex;
@@ -1284,26 +1297,27 @@
   font-size: 19px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: var(--paper);
+  color: var(--on-lead);
   text-decoration: none;
   border-left: 1px solid var(--ink);
 }
 
 .barHelp {
   margin-left: auto;
-  background: var(--ink);
+  background: var(--lead);
 }
 
 .barHelp:hover {
-  background: #2c3a34;
+  background: var(--lead-2);
 }
 
 .barDonate {
-  background: var(--laterite);
+  color: var(--on-give);
+  background: var(--give);
 }
 
 .barDonate:hover {
-  background: #8a3a22;
+  background: var(--give-2);
 }
 
 .inlineLink {
@@ -1317,8 +1331,8 @@
 }
 
 .inlineLink:hover {
-  color: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--lead);
+  border-color: var(--lead);
 }
 
 /* a page of the book, read on from a section of the front page */
@@ -1335,18 +1349,18 @@
 }
 
 .more:hover {
-  color: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--lead);
+  border-color: var(--lead);
 }
 
 .moreOnInk {
-  color: var(--paper);
-  border-color: rgba(238, 241, 239, 0.6);
+  color: var(--on-lead);
+  border-color: color-mix(in srgb, var(--on-lead) 60%, transparent);
 }
 
 .moreOnInk:hover {
-  color: #e4a487;
-  border-color: #e4a487;
+  color: var(--gold-hi);
+  border-color: var(--gold-hi);
 }
 
 .moreLine {
@@ -1402,7 +1416,7 @@
   font-family: var(--mono);
   font-size: 13px;
   letter-spacing: 0.1em;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .chartValue {
@@ -1451,7 +1465,7 @@
   display: block;
   width: 100%;
   height: var(--h);
-  background: #9aa59f;
+  background: var(--rule-2);
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 70ms), background-color 0.2s ease;
@@ -1467,7 +1481,7 @@
 
 .chartBarOn .chartFill,
 .chartBarOn:hover .chartFill {
-  background: var(--laterite);
+  background: var(--lead);
 }
 
 .chartTick {
@@ -1528,7 +1542,7 @@
   font-size: 15.5px;
   line-height: 1.6;
   color: var(--ink-2);
-  border-left: 3px solid var(--laterite);
+  border-left: 3px solid var(--lead);
   background: var(--paper);
 }
 
@@ -1605,7 +1619,7 @@
 }
 
 .statementRowOn .statementLabel {
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 .statementSwatch {
@@ -1682,7 +1696,7 @@
   font-family: var(--serif);
   font-style: italic;
   font-size: 17px;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .threeHeadTitle {
@@ -1707,7 +1721,7 @@
   font-family: var(--serif);
   font-size: 36px;
   line-height: 1;
-  color: var(--laterite);
+  color: var(--lead);
   font-variant-numeric: lining-nums;
   border-top: 2px solid var(--ink);
 }
@@ -1818,7 +1832,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .officerName {
@@ -1840,7 +1854,7 @@
 .committees li {
   padding: 20px 22px;
   background: var(--paper-2);
-  border-top: 3px solid var(--ink);
+  border-top: 3px solid var(--lead);
 }
 
 .committeeName {
@@ -1919,8 +1933,8 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .noticeTitle {
@@ -1952,18 +1966,18 @@
 }
 
 .noticeLink:hover {
-  color: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--lead);
+  border-color: var(--lead);
 }
 
 .inkLink {
-  color: var(--paper);
-  border-bottom: 1px solid rgba(238, 241, 239, 0.6);
+  color: var(--on-lead);
+  border-bottom: 1px solid color-mix(in srgb, var(--on-lead) 60%, transparent);
   text-decoration: none;
 }
 
 .inkLink:hover {
-  color: #e4a487;
+  color: var(--gold-hi);
 }
 
 /* ------------------------------------------- for the office to fill */
@@ -1972,13 +1986,13 @@
   margin-top: 28px;
   padding: 16px 20px 14px;
   max-width: 44em;
-  background: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(164, 71, 43, 0.05) 10px 20px);
-  border: 2px dashed var(--laterite);
+  background: repeating-linear-gradient(-45deg, transparent 0 10px, color-mix(in srgb, var(--gold) 10%, transparent) 10px 20px);
+  border: 2px dashed var(--gold);
 }
 
 .toFillOnInk {
   background: none;
-  border-color: #e4a487;
+  border-color: var(--gold-hi);
 }
 
 .toFillTag {
@@ -1987,11 +2001,11 @@
   font-size: 11.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .toFillOnInk .toFillTag {
-  color: #e4a487;
+  color: var(--gold-hi);
 }
 
 .toFillTitle {
@@ -2041,7 +2055,7 @@
 
 .spendFill {
   height: 100%;
-  background: var(--laterite);
+  background: var(--lead);
 }
 
 .spendValue {
@@ -2072,29 +2086,30 @@
   font-family: var(--serif);
   font-style: italic;
   font-size: 17px;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .headTitle span {
   margin-left: 6px;
   font-style: italic;
   font-size: 18px;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 /* ------------------------------------------------------------ give */
 
+/* the dark band: navy, ivory letters, brass on it in the light brass */
 .sectionInk {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .sectionInk .eyebrow {
-  color: #e4a487;
+  color: var(--gold-hi);
 }
 
 .sectionInk .text {
-  color: rgba(238, 241, 239, 0.78);
+  color: var(--on-lead-2);
 }
 
 .primaryOnInk {
@@ -2105,28 +2120,28 @@
   padding: 0 22px;
   font-size: 17px;
   font-weight: 500;
-  color: var(--ink);
+  color: var(--lead);
   text-decoration: none;
-  background: var(--paper);
-  border: 1px solid var(--paper);
+  background: var(--on-lead);
+  border: 1px solid var(--on-lead);
 }
 
 .primaryOnInk:hover {
-  color: var(--paper);
-  background: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--lead);
+  background: var(--gold-hi);
+  border-color: var(--gold-hi);
 }
 
 .ways {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(238, 241, 239, 0.5);
+  border-top: 1px solid color-mix(in srgb, var(--on-lead) 50%, transparent);
 }
 
 .ways li {
   padding: 16px 0;
-  border-bottom: 1px solid rgba(238, 241, 239, 0.18);
+  border-bottom: 1px solid color-mix(in srgb, var(--on-lead) 18%, transparent);
 }
 
 .wayHead {
@@ -2139,13 +2154,13 @@
   margin-left: 6px;
   font-style: italic;
   font-size: 18px;
-  color: #e4a487;
+  color: var(--gold-hi);
 }
 
 .wayLine {
   margin: 4px 0 0;
   font-size: 16.5px;
-  color: rgba(238, 241, 239, 0.75);
+  color: var(--on-lead-2);
 }
 
 .fcra {
@@ -2153,8 +2168,8 @@
   padding: 16px 18px;
   font-size: 16px;
   line-height: 1.55;
-  color: rgba(238, 241, 239, 0.85);
-  border: 1px solid rgba(238, 241, 239, 0.4);
+  color: var(--on-lead-2);
+  border: 1px solid color-mix(in srgb, var(--on-lead) 40%, transparent);
 }
 
 .fcra p {
@@ -2167,7 +2182,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #e4a487;
+  color: var(--gold-hi);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2200,8 +2215,8 @@
     font-size: 13px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--paper);
-    background: var(--ink);
+    color: var(--on-lead);
+    background: var(--lead);
     border: 0;
     cursor: pointer;
   }
@@ -2359,8 +2374,8 @@
     font-size: 13px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--paper);
-    background: var(--ink);
+    color: var(--on-lead);
+    background: var(--lead);
     border: 0;
     cursor: pointer;
   }
@@ -2420,8 +2435,8 @@
   /* on a phone the clock is small and in light glass: time and weather, the village stays the point */
   .clock {
     padding: 6px 11px 7px;
-    background: rgba(238, 241, 239, 0.26);
-    border-color: rgba(24, 32, 29, 0.25);
+    background: color-mix(in srgb, var(--paper) 26%, transparent);
+    border-color: var(--rule-2);
   }
 
   .clockLabel {
@@ -3038,7 +3053,7 @@
 /* the date opens the calendar */
 .todayDate:hover b {
   text-decoration: underline;
-  text-decoration-color: var(--laterite);
+  text-decoration-color: var(--lead);
 }
 
 .todayDate b {
@@ -3117,8 +3132,9 @@
 }
 
 .todayLinks a:hover {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
 }
 
 .todayGrid {

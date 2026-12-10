@@ -28,8 +28,8 @@
 }
 
 .jump a:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--lead);
+  color: var(--on-lead);
 }
 
 .count {
@@ -108,7 +108,7 @@
   font-size: 12.5px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .cardTitle {
@@ -134,7 +134,7 @@
 
 .body a,
 .field a {
-  color: var(--green, #1f5b3a);
+  color: var(--lead);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -218,8 +218,8 @@
 }
 
 .taken {
-  background: var(--laterite);
-  color: var(--paper);
+  background: var(--lead);
+  color: var(--on-lead);
   font-weight: 700;
 }
 
@@ -247,7 +247,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .dirRow {
@@ -329,8 +329,8 @@
 }
 
 .paperLinks a:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--lead);
+  color: var(--on-lead);
 }
 
 @media (max-width: 760px) {
@@ -375,8 +375,8 @@
   min-height: 44px;
   padding: 0 16px;
   font-weight: 500;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   text-decoration: none;
 }
 
@@ -390,8 +390,8 @@
 
 .free:hover,
 .free:focus-visible {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 /* the board's two buttons, and the filter buttons under them: they wrap, never scroll sideways */
@@ -430,8 +430,8 @@
 }
 
 .filters a[aria-current="page"] {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 @media (max-width: 640px) {
@@ -456,7 +456,7 @@
 
 /* today and tomorrow: set apart at the top */
 .soon {
-  border-top: 5px solid var(--laterite);
+  border-top: 5px solid var(--lead);
 }
 
 /* Call and WhatsApp on a post with its own number: big, above the line of who sent it */
@@ -491,12 +491,16 @@
 }
 
 .newsJump a span {
-  color: var(--laterite);
+  color: var(--gold-ink);
+}
+
+.newsJump a:hover span {
+  color: var(--gold-hi);
 }
 
 .newsJump a:hover {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 /* "This year in Pewe": the four counts in one row on a wide screen */
@@ -508,11 +512,11 @@
 }
 
 /* ---------------------------------------------------------- the board as pinned paper slips */
-/* each kind of post its own slip: a black edge for a death, a laterite frame for a marriage,
-   green for a function, blue for work and jobs, mango for lost and found; a pin at the top */
+/* each kind of post its own slip: a black edge for a death, a brass frame for a marriage,
+   a navy edge for a function and for work and jobs, brass for lost and found; a brass pin at the top */
 .card {
   position: relative;
-  box-shadow: 0 1px 0 var(--rule), 0 8px 18px -14px rgba(24, 32, 29, 0.45);
+  box-shadow: 0 1px 0 var(--rule), 0 8px 18px -14px color-mix(in srgb, var(--ink) 45%, transparent);
 }
 
 .card::before {
@@ -523,7 +527,7 @@
   width: 12px;
   height: 12px;
   margin-left: -6px;
-  background: radial-gradient(circle at 35% 35%, #e6866a, var(--laterite) 60%, #6e2c19);
+  background: radial-gradient(circle at 35% 35%, var(--gold-hi), var(--gold) 60%, var(--gold-ink));
   border-radius: 50%;
   box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
 }
@@ -541,31 +545,31 @@
 }
 
 .card[data-kind="death"]::before {
-  background: radial-gradient(circle at 35% 35%, #6b7570, var(--ink) 65%);
+  background: radial-gradient(circle at 35% 35%, var(--ink-3), var(--ink) 65%);
 }
 
 .card[data-kind="marriage"] {
-  border: 1px solid var(--laterite);
-  outline: 1px solid var(--laterite);
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--gold);
   outline-offset: -5px;
 }
 
 .card[data-kind="function"],
 .card[data-kind="tournament"] {
-  border-top: 5px solid #2f6f46;
+  border-top: 5px solid var(--lead);
 }
 
 .card[data-kind="vacancy"],
 .card[data-kind="seeking"],
 .card[data-kind="work"],
 .card[data-kind="scheme"] {
-  border-top: 5px solid #2d5f86;
+  border-top: 5px solid var(--lead);
 }
 
 .card[data-kind="lost"],
 .card[data-kind="sale"],
 .card[data-kind="wanted"] {
-  border-top: 5px solid #e0a83a;
+  border-top: 5px solid var(--gold);
 }
 
 .newMark {
@@ -575,8 +579,8 @@
   padding: 2px 8px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--paper);
-  background: var(--laterite);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 @media (prefers-reduced-motion: reduce) {

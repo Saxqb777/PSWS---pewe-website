@@ -77,8 +77,13 @@
   color: var(--ink-2);
 }
 
+/* past days: quieter grey and lighter, but still readable (5.9:1) */
 .past {
-  opacity: 0.45;
+  color: var(--ink-3);
+}
+
+.past .festival {
+  font-weight: 400;
 }
 
 .soon {
@@ -93,8 +98,9 @@
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: var(--laterite);
-  border: 1px solid var(--laterite);
+  /* a holiday: red, as the red days on the month above */
+  color: var(--alert);
+  border: 1px solid var(--alert);
   white-space: nowrap;
 }
 

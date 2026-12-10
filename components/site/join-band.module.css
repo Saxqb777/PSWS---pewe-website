@@ -54,18 +54,18 @@
   padding: 12px 12px 12px;
   color: var(--ink);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.18);
+  background: var(--card);
+  border: 1px solid var(--rule);
   border-top: 4px solid var(--edge);
 }
 
 .card:hover {
-  border-color: rgba(24, 32, 29, 0.4);
+  border-color: var(--rule-2);
   border-top-color: var(--edge);
 }
 
 .card:focus-visible {
-  outline: 3px solid var(--edge);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -76,7 +76,7 @@
   height: 38px;
   margin-bottom: 2px;
   color: var(--edge);
-  background: color-mix(in srgb, var(--edge) 12%, #fff);
+  background: color-mix(in srgb, var(--edge) 12%, var(--card));
 }
 
 .name {

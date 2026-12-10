@@ -1,12 +1,12 @@
 /*
  * The weather and air pages: flat panels with a coloured rule on top, as on
- * the front page's Pewe now cards (the monsoon's slate for the weather, the
+ * the front page's Pewe now cards (the navy lead for the weather, the
  * level's own colour for the air). Numbers in the signboard letter.
  */
 
 .wrap {
   --num: var(--font-teko), "Teko", "Arial Narrow", sans-serif;
-  --slate: #3d5a6c;
+  --slate: var(--lead);
   --drop: #1f5f9e;
 
   display: grid;
@@ -36,8 +36,8 @@
 .panel {
   position: relative;
   padding: 16px 18px 18px;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.18);
+  background: var(--card);
+  border: 1px solid var(--rule);
   border-top: 5px solid var(--edge, var(--slate));
 }
 
@@ -63,12 +63,12 @@
   font-weight: 700;
   color: var(--ink);
   text-decoration: none;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--ink);
 }
 
 .link:hover {
-  background: var(--paper-2, #eef0ea);
+  background: var(--lead-tint);
 }
 
 /* ------------------------------------------------------------ now */
@@ -125,7 +125,7 @@
   gap: 2px;
   min-width: 0;
   padding: 10px 0;
-  border-top: 1px dotted rgba(24, 32, 29, 0.3);
+  border-top: 1px dotted var(--rule-2);
 }
 
 .facts dt {
@@ -253,8 +253,8 @@
   gap: 4px;
   padding: 10px 4px;
   text-align: center;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.16);
+  background: var(--card);
+  border: 1px solid var(--rule);
   scroll-snap-align: start;
 }
 
@@ -304,7 +304,7 @@
   align-items: center;
   gap: 10px;
   padding: 11px 0;
-  border-bottom: 1px solid var(--rule, rgba(24, 32, 29, 0.14));
+  border-bottom: 1px solid var(--rule);
 }
 
 .dayName {
@@ -328,7 +328,7 @@
 .range {
   position: relative;
   height: 6px;
-  background: rgba(24, 32, 29, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .range i {
@@ -376,8 +376,8 @@
   align-items: center;
   gap: 4px 10px;
   padding: 12px 14px;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.16);
+  background: var(--card);
+  border: 1px solid var(--rule);
   border-top: 3px solid var(--slate);
 }
 
@@ -597,8 +597,8 @@
 
 .pm div {
   padding: 12px 14px;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.16);
+  background: var(--card);
+  border: 1px solid var(--rule);
 }
 
 .pm dt {

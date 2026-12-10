@@ -4,15 +4,15 @@
   width: min(420px, calc(100vw - 32px));
   margin: auto;
   padding: 22px 20px 18px;
-  color: #18201d;
-  background: #eef1ef;
-  border: 1.5px solid #18201d;
-  border-top: 6px solid #a4472b;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 6px solid var(--lead);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
 }
 
 .dialog::backdrop {
-  background: rgba(10, 14, 12, 0.55);
+  background: color-mix(in srgb, var(--lead-2) 60%, transparent);
 }
 
 .dialog h2 {
@@ -36,23 +36,23 @@
   font-size: 18px;
   font-weight: 600;
   text-align: start;
-  color: #18201d;
-  background: #fff;
-  border: 1.5px solid #18201d;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--ink);
   cursor: pointer;
 }
 
 .choices button:hover,
 .choices button:focus-visible {
-  color: #eef1ef;
-  background: #18201d;
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .dialog p {
   margin: 14px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: #3a4541;
+  color: var(--ink-2);
 }
 
 /* the greeting chosen last time: first, and marked */
@@ -62,7 +62,7 @@
   justify-content: space-between;
   gap: 10px;
   border-width: 2.5px;
-  border-color: #a4472b;
+  border-color: var(--lead);
 }
 
 .choices .last small {
@@ -70,12 +70,12 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #a4472b;
+  color: var(--gold-ink);
 }
 
 .choices .last:hover small,
 .choices .last:focus-visible small {
-  color: #eef1ef;
+  color: var(--on-lead);
 }
 
 .keep {
@@ -92,5 +92,5 @@
   flex: none;
   width: 22px;
   height: 22px;
-  accent-color: #a4472b;
+  accent-color: var(--lead);
 }

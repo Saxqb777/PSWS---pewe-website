@@ -1,19 +1,18 @@
 /*
- * The Quran on the front page: a page of the book itself (cream, the
- * double gold frame of a printed mushaf, the ayah of the day) and beside it
+ * The Quran on the front page: a page of the book itself (white, the
+ * double brass frame of a printed mushaf, the ayah of the day) and beside it
  * plain rows: where this phone left off, the surahs read most, the
  * village's Khatam as a strip of the 30 juz. Square corners, thin rules,
- * no shadows; gold only for what belongs to the book.
+ * no shadows; brass only for what belongs to the book.
  */
 
 .hub {
-  --paper: #fbf6ea;
-  --green: #163f2f;
-  --gold: #a8833a;
-  --gold-2: #cfae6a;
-  --text: #2a2217;
-  --text-2: #6a5b43;
-  --rule: rgba(24, 32, 29, 0.16);
+  /* Ink and brass (app/tokens.css). --gold and --rule come from :root as they are. */
+  --paper: var(--card);
+  --green: var(--lead);
+  --gold-2: var(--gold-line);
+  --text: var(--ink);
+  --text-2: var(--gold-ink);
 
   display: grid;
   margin: 0;
@@ -63,7 +62,7 @@
   font-size: 30px;
   font-weight: 400;
   line-height: 1.9;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .pageHead span {
@@ -106,7 +105,7 @@
   font-size: 0.6em;
   line-height: 1;
   vertical-align: middle;
-  color: var(--green);
+  color: var(--lead);
   border: 1px solid var(--gold);
   border-radius: 50%;
 }
@@ -146,24 +145,25 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .play {
-  color: #fff;
-  background: var(--green);
-  border: 1px solid var(--green);
+  color: var(--on-lead);
+  background: var(--lead);
+  border: 1px solid var(--lead);
 }
 
 .play:hover {
-  background: #0e2e22;
+  background: var(--lead-2);
+  border-color: var(--lead-2);
 }
 
 .share {
-  color: var(--green);
+  color: var(--lead);
   background: transparent;
-  border: 1px solid var(--green);
+  border: 1px solid var(--lead);
   border-inline-start: 0;
 }
 
 .share:hover {
-  background: rgba(22, 63, 47, 0.07);
+  background: var(--lead-tint);
 }
 
 .bismillah {
@@ -177,7 +177,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 .aside {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--rule);
   border-top: 0;
 }
@@ -188,9 +188,9 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   align-items: center;
   gap: 0 12px;
   padding: 12px 16px;
-  color: #fff;
+  color: var(--on-lead);
   text-decoration: none;
-  background: var(--green);
+  background: var(--lead);
 }
 
 .continue small {
@@ -202,7 +202,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold-2);
+  color: var(--gold-hi);
 }
 
 .continue b {
@@ -220,7 +220,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .continue:hover {
-  background: #0e2e22;
+  background: var(--lead-2);
 }
 
 .quick {
@@ -251,15 +251,15 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   min-height: 40px;
   font-size: 16px;
   font-weight: 600;
-  color: var(--green);
+  color: var(--lead);
   text-decoration: none;
-  border-bottom: 1px dotted rgba(24, 32, 29, 0.25);
+  border-bottom: 1px dotted var(--rule-2);
 }
 
 .quick a::after {
   content: "→";
   font-weight: 400;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 :dir(rtl) .quick a::after {
@@ -267,11 +267,11 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .quick a:hover {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .quickOn {
-  color: var(--gold) !important;
+  color: var(--gold-ink) !important;
 }
 
 /* ------------------------------------------------------------------ the Khatam */
@@ -297,7 +297,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   font-family: var(--serif);
   font-size: 20px;
   font-weight: 500;
-  color: var(--green);
+  color: var(--lead);
 }
 
 .khatamTitle span {
@@ -321,8 +321,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 .strip li {
   position: relative;
   height: 18px;
-  background: #fff;
-  border: 1px solid rgba(168, 131, 58, 0.45);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
 }
 
 .strip li span {
@@ -336,8 +336,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .segReading {
-  background: repeating-linear-gradient(135deg, #3f7a5e 0 2px, #fff 2px 4px) !important;
-  border-color: #3f7a5e !important;
+  background: repeating-linear-gradient(135deg, var(--lead) 0 2px, var(--card) 2px 4px) !important;
+  border-color: var(--lead) !important;
 }
 
 .segDone {
@@ -346,7 +346,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .segMine {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--lead);
   outline-offset: 1px;
 }
 
@@ -366,7 +366,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 
 .khatamMonth {
   font-weight: 700;
-  color: var(--gold) !important;
+  color: var(--gold-ink) !important;
 }
 
 .khatamActions {
@@ -382,14 +382,14 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   font: inherit;
   font-size: 15.5px;
   font-weight: 600;
-  color: #fff;
-  background: var(--gold);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   cursor: pointer;
 }
 
 .take:hover:not(:disabled) {
-  background: #8d6c2c;
+  background: var(--lead-2);
 }
 
 .take:disabled {
@@ -403,7 +403,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   min-height: 44px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--green);
+  color: var(--lead);
   text-underline-offset: 3px;
 }
 
@@ -413,8 +413,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: #f4f8f5;
-  border-inline-start: 3px solid #3f7a5e;
+  background: var(--lead-tint);
+  border-inline-start: 3px solid var(--lead);
 }
 
 .mineName {
@@ -425,13 +425,13 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   margin-inline-start: 6px;
   font-family: var(--font-quran), "Amiri Quran", serif;
   font-weight: 400;
-  color: var(--green);
+  color: var(--lead);
 }
 
 .mineOpen {
   font-size: 15px;
   font-weight: 600;
-  color: var(--green);
+  color: var(--lead);
 }
 
 .mineDone,
@@ -445,16 +445,16 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .mineDone {
-  color: #fff;
-  background: var(--green);
-  border: 1px solid var(--green);
+  color: var(--on-lead);
+  background: var(--lead);
+  border: 1px solid var(--lead);
 }
 
 .mineBack {
   justify-self: end;
   color: var(--ink-2);
   background: transparent;
-  border: 1px solid rgba(24, 32, 29, 0.3);
+  border: 1px solid var(--rule-2);
 }
 
 .khatamNote {
@@ -462,8 +462,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   padding: 8px 12px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--green);
-  background: #f4f8f5;
+  color: var(--lead);
+  background: var(--lead-tint);
   border-inline-start: 3px solid var(--gold);
 }
 
@@ -477,13 +477,12 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 /* ------------------------------------------------------------------ the Quran page: all 30 by name */
 
 .khatamFull {
-  --green: #163f2f;
-  --gold: #a8833a;
-  --gold-2: #cfae6a;
+  --green: var(--lead);
+  --gold-2: var(--gold-line);
 
   padding: 18px;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.16);
+  background: var(--card);
+  border: 1px solid var(--rule);
   border-top: 4px solid var(--gold);
 }
 
@@ -512,14 +511,14 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   padding: 6px 4px;
   font: inherit;
   color: var(--ink);
-  background: #fbf6ea;
-  border: 1px solid rgba(168, 131, 58, 0.4);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
   cursor: pointer;
 }
 
 .cell:hover:not(:disabled) {
-  border-color: var(--green);
-  outline: 1px solid var(--green);
+  border-color: var(--lead);
+  outline: 1px solid var(--lead);
 }
 
 .cell:disabled {
@@ -537,7 +536,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   font-family: var(--font-quran), "Amiri Quran", serif;
   font-size: 16px;
   line-height: 1.6;
-  color: var(--green);
+  color: var(--lead);
 }
 
 .cell small {
@@ -546,23 +545,24 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 .cellReading {
-  background: #eef5f0;
-  border-color: #3f7a5e;
+  background: var(--lead-tint);
+  border-color: var(--lead);
 }
 
+/* a finished juz: dark brass, so its small letters keep their contrast */
 .cellDone {
-  color: #fff;
-  background: var(--gold);
-  border-color: var(--gold);
+  color: var(--on-lead);
+  background: var(--gold-ink);
+  border-color: var(--gold-ink);
 }
 
 .cellDone span,
 .cellDone small {
-  color: #fff;
+  color: var(--on-lead);
 }
 
 .cellMine {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--lead);
   outline-offset: 1px;
 }
 
@@ -632,23 +632,23 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
 }
 
 /* ================================================================== Papa's panel (Dec 2026)
- * Papa's layout, made square: a green tab bar; under it the Khatam, a page
+ * Papa's layout, made square: a navy tab bar; under it the Khatam, a page
  * of the book with the ayah of the day, and the buttons, side by side on a
  * wide screen and one under another on a phone; the surahs read most as
- * square chips along the bottom. Cream, one gold rule round it, no shadows.
+ * square chips along the bottom. White, one brass rule round it, no shadows.
  */
 .hub {
   display: block;
   background: var(--paper);
-  border: 1px solid #c9b27a;
+  border: 1px solid var(--gold-line);
 }
 
 .tabs {
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
-  color: #fff;
-  background: #1f5b3a;
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .tab {
@@ -660,16 +660,16 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
   padding: 0 16px;
   font-size: 15px;
   font-weight: 500;
-  color: #fff;
+  color: var(--on-lead);
   text-decoration: none;
 }
 
 a.tab:hover {
-  background: #123a2b;
+  background: var(--lead-2);
 }
 
 .tabOn {
-  color: #1f5b3a;
+  color: var(--lead);
   font-weight: 600;
   background: var(--paper);
 }
@@ -685,7 +685,7 @@ a.tab:hover {
 
 .body .page {
   margin: 12px 14px;
-  background: #fffdf6;
+  background: var(--card);
 }
 
 .actions {
@@ -693,7 +693,7 @@ a.tab:hover {
   align-content: start;
   gap: 8px;
   padding: 14px 16px 16px;
-  border-top: 1px solid #e3d5b1;
+  border-top: 1px solid var(--gold-line);
 }
 
 .act {
@@ -705,23 +705,24 @@ a.tab:hover {
   padding: 0 14px;
   font-size: 15px;
   font-weight: 600;
-  color: #1f5b3a;
+  color: var(--lead);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid #1f5b3a;
+  background: var(--card);
+  border: 1px solid var(--lead);
 }
 
 .act:hover {
-  background: #e3efe7;
+  background: var(--lead-tint);
 }
 
 .actMain {
-  color: #fff;
-  background: #1f5b3a;
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .actMain:hover {
-  background: #123a2b;
+  background: var(--lead-2);
+  border-color: var(--lead-2);
 }
 
 .actNote {
@@ -737,7 +738,7 @@ a.tab:hover {
   align-items: center;
   gap: 8px;
   padding: 10px 16px 12px;
-  border-top: 1px solid #e3d5b1;
+  border-top: 1px solid var(--gold-line);
 }
 
 .hub .quick a {
@@ -746,10 +747,10 @@ a.tab:hover {
   min-height: 34px;
   padding: 0 12px;
   font-size: 13.5px;
-  color: #5c4a1c;
+  color: var(--gold-ink);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid #c9b27a;
+  background: var(--card);
+  border: 1px solid var(--gold-line);
 }
 
 .hub .quick a::after {
@@ -758,9 +759,9 @@ a.tab:hover {
 
 .hub .quick a:hover,
 .hub .quickOn {
-  color: #fff;
-  background: #1f5b3a;
-  border-color: #1f5b3a;
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
 }
 
 @media (min-width: 900px) {
@@ -770,7 +771,7 @@ a.tab:hover {
   }
 
   .colKhatam {
-    border-inline-end: 1px solid #e3d5b1;
+    border-inline-end: 1px solid var(--gold-line);
   }
 
   .body .page {
@@ -779,7 +780,7 @@ a.tab:hover {
 
   .actions {
     border-top: 0;
-    border-inline-start: 1px solid #e3d5b1;
+    border-inline-start: 1px solid var(--gold-line);
     padding-top: 0;
     padding-bottom: 0;
   }

@@ -21,8 +21,8 @@
 }
 
 .jump a:hover {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .cards {
@@ -43,7 +43,7 @@
   padding: 20px 18px;
   background: var(--paper);
   border: 1.5px solid var(--ink);
-  border-top: 5px solid var(--laterite);
+  border-top: 5px solid var(--lead);
   scroll-margin-top: 80px;
 }
 
@@ -63,8 +63,8 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   border-radius: 50%;
 }
 
@@ -81,7 +81,7 @@
   font-size: 15px;
   line-height: 1.5;
   background: var(--paper-2);
-  border-inline-start: 4px solid var(--laterite);
+  border-inline-start: 4px solid var(--gold);
 }
 
 .buttons {
@@ -112,17 +112,17 @@
 }
 
 .main {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .main:hover {
-  background: var(--laterite);
+  background: var(--lead-2);
 }
 
 .own {
   color: var(--ink);
-  background: #fbf3dc;
+  background: var(--gold-soft);
   border: 1.5px solid var(--ink);
 }
 
@@ -175,8 +175,8 @@
 
 .way button[aria-pressed="true"],
 .days button[aria-pressed="true"] {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .days input {
@@ -186,7 +186,7 @@
   padding: 0 8px;
   font: inherit;
   font-size: 15px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--ink);
   border-inline-start: 0;
 }
@@ -216,7 +216,7 @@
   padding: 0 8px;
   font: inherit;
   font-size: 15px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--ink);
   border-radius: 0;
 }
@@ -252,9 +252,9 @@
 }
 
 .stops button[aria-pressed="true"] {
-  color: var(--paper);
-  background: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
 }
 
 .route {
@@ -263,7 +263,7 @@
   padding: 14px;
   background: var(--paper);
   border: 1px solid var(--ink);
-  border-inline-start: 6px solid var(--laterite);
+  border-inline-start: 6px solid var(--lead);
 }
 
 .routeName {
@@ -279,7 +279,7 @@
 }
 
 .arrow {
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .routeFacts {
@@ -340,7 +340,7 @@
   padding: 0 8px;
   font: inherit;
   font-size: 15px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--ink);
   border-radius: 0;
 }
@@ -385,15 +385,17 @@
   display: grid;
   place-items: center;
   min-height: 48px;
-  color: #fff;
+  color: var(--on-lead);
 }
 
 .officeCall {
-  background: var(--ink);
+  background: var(--lead);
 }
 
 .officeWa {
-  background: #1f7a4d;
+  /* WhatsApp's own green (white on it: 4.9:1) */
+  color: #fff;
+  background: #008069;
 }
 
 /* the red ST bus, after the Konkan buses */
@@ -403,5 +405,5 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }

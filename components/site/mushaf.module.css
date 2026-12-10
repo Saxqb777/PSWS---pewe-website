@@ -1,7 +1,7 @@
 /*
  * The Quran as a book: cream pages in a double gold frame, the juz at the
  * head of each page, the surah's name in a gold box, each ayah's number in a
- * small gold frame. Night turns the paper deep green and the ink to
+ * small gold frame. Night turns the paper deep navy and the ink to
  * ivory. Only geometry and script; nothing living is drawn.
  */
 
@@ -12,6 +12,8 @@
   --m-ink: #1d1a14;
   --m-soft: #6b5d45;
   --m-gold: #9a7330;
+  /* brass as small text on the cream page: 5.8:1 (--m-gold, 4.0:1, is for frames and rules) */
+  --m-gold-ink: #7a5a22;
   --m-wash: rgba(201, 160, 99, 0.2);
   --m-glow: rgba(201, 160, 99, 0.36);
   --ar: 26px;
@@ -21,12 +23,13 @@
 }
 
 .look[data-look="night"] {
-  --m-paper: #11231c;
-  --m-paper-2: #173027;
-  --m-edge: #0b1813;
+  --m-paper: var(--lead-2);
+  --m-paper-2: var(--lead);
+  --m-edge: #070d18;
   --m-ink: #f1e8d0;
   --m-soft: #c7b993;
   --m-gold: #d2ad6d;
+  --m-gold-ink: var(--m-gold);
   --m-wash: rgba(210, 173, 109, 0.18);
   --m-glow: rgba(210, 173, 109, 0.32);
 }
@@ -57,7 +60,7 @@
   font: inherit;
   font-size: 16px;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1.5px solid var(--ink);
   border-radius: 0;
 }
@@ -116,8 +119,8 @@
 }
 
 .modes button[aria-pressed="true"] {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .tool {
@@ -148,7 +151,7 @@
   padding: 12px 14px;
   background: var(--paper);
   border: 1px solid var(--rule);
-  border-inline-start: 3px solid #9a7330;
+  border-inline-start: 3px solid var(--gold);
 }
 
 .card p {
@@ -170,8 +173,8 @@
   font: inherit;
   font-size: 15px;
   font-weight: 700;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   cursor: pointer;
 }
@@ -196,7 +199,7 @@
   color: var(--m-ink);
   background: var(--m-paper-2);
   border: 1.5px solid var(--m-gold);
-  box-shadow: 0 6px 20px rgba(24, 32, 29, 0.16);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
 .listen button {
@@ -205,14 +208,14 @@
   font: inherit;
   font-size: 15px;
   font-weight: 700;
-  color: #fff;
-  background: #7a5a22;
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   cursor: pointer;
 }
 
 .look[data-look="night"] .listen button {
-  color: #11231c;
+  color: var(--lead-2);
   background: var(--m-gold);
 }
 
@@ -244,7 +247,7 @@
 .pages {
   display: grid;
   min-width: 0;
-  filter: drop-shadow(0 8px 18px rgba(24, 32, 29, 0.16));
+  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--ink) 16%, transparent));
 }
 
 .book[data-spread] .pages {
@@ -301,7 +304,7 @@
   padding: 4px 8px 6px;
   font-family: var(--font-quran), "Amiri Quran", serif;
   font-size: 15px;
-  color: var(--m-gold);
+  color: var(--m-gold-ink);
   border-bottom: 1px solid color-mix(in srgb, var(--m-gold) 40%, transparent);
 }
 
@@ -375,7 +378,7 @@
 }
 
 .sajda {
-  color: var(--m-gold);
+  color: var(--m-gold-ink);
   margin-inline-start: 0.1em;
 }
 
@@ -393,7 +396,7 @@
   padding: 0 6px;
   font-family: var(--font-quran), "Amiri Quran", serif;
   font-size: 17px;
-  color: var(--m-gold);
+  color: var(--m-gold-ink);
   border: 1.5px solid var(--m-gold);
   border-radius: 50%;
 }
@@ -433,7 +436,7 @@
   margin: 4px 0 0;
   font-size: 0.55em;
   line-height: 1.8;
-  color: var(--m-gold);
+  color: var(--m-gold-ink);
 }
 
 .bismillah {

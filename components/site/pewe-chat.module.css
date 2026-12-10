@@ -1,6 +1,6 @@
 /*
  * The Pewe chat: a quiet room on village paper. Others' messages sit at the
- * start with a coloured initial, one's own at the end in a laterite tint; a
+ * start with a coloured initial, one's own at the end in a pale navy tint; a
  * day's name sits between the days. On a wide screen the rules stand beside
  * the room.
  */
@@ -119,8 +119,8 @@
 }
 
 .mine .bubble {
-  background: #f7e6de;
-  border-color: rgba(164, 71, 43, 0.28);
+  background: var(--lead-tint);
+  border-color: var(--rule-2);
   border-start-start-radius: 14px;
   border-start-end-radius: 4px;
 }
@@ -252,8 +252,8 @@
   font: inherit;
   font-size: 14px;
   font-weight: 700;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   border-radius: 999px;
   box-shadow: 0 4px 14px rgba(24, 32, 29, 0.25);
@@ -337,10 +337,16 @@
   font: inherit;
   font-size: 16px;
   font-weight: 700;
-  color: #fff;
-  background: var(--laterite);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   cursor: pointer;
+}
+
+.send:hover:not(:disabled),
+.newer:hover,
+.start:hover {
+  background: var(--lead-2);
 }
 
 .send:disabled {
@@ -445,8 +451,8 @@
   font: inherit;
   font-size: 16px;
   font-weight: 700;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   cursor: pointer;
 }

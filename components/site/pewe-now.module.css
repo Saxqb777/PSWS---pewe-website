@@ -24,9 +24,8 @@
 .live {
   width: 9px;
   height: 9px;
-  background: #2f8a4f;
+  background: var(--live);
   border-radius: 50%;
-  box-shadow: 0 0 0 3px color-mix(in srgb, #2f8a4f 25%, transparent);
   animation: pulse 2s ease-in-out infinite;
 }
 
@@ -150,9 +149,9 @@
   text-decoration: none;
 }
 
-/* in Ramadan the band wears a night-green top */
+/* in Ramadan the band wears a night-navy top */
 .ramadan {
-  border-top-color: #1f5a46;
+  border-top-color: var(--lead-2);
 }
 
 @media (min-width: 840px) {

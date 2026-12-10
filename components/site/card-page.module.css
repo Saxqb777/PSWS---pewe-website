@@ -106,8 +106,8 @@
 }
 
 .toggle button[aria-pressed="true"] {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .actions {
@@ -143,20 +143,21 @@
 }
 
 .actions .call {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .actions .wa {
+  /* WhatsApp's own green (white on it: 4.9:1) */
   color: #fff;
-  background: #1f7a4d;
-  border-color: #1f7a4d;
+  background: #008069;
+  border-color: #008069;
 }
 
 .actions a:focus-visible,
 .actions button:focus-visible,
 .toggle button:focus-visible {
-  outline: 3px solid var(--laterite);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -226,8 +227,8 @@
   padding: 12px 14px;
   font-size: 15.5px;
   line-height: 1.5;
-  background: #fff8e6;
-  border: 1px solid var(--brass);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
 }
 
 .mrSelf > summary {
@@ -235,7 +236,7 @@
   align-items: center;
   min-height: 44px;
   font-weight: 600;
-  color: var(--laterite);
+  color: var(--lead);
   cursor: pointer;
 }
 

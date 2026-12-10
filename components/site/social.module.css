@@ -77,7 +77,7 @@
   padding: 12px 14px;
   font-size: 16.5px;
   line-height: 1.5;
-  background: #e7f3ee;
+  background: var(--paper);
   border-inline-start: 4px solid #008069;
 }
 

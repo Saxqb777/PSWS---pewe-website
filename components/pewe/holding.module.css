@@ -1,8 +1,5 @@
 .page {
-  --paper: #eef1ef;
-  --ink: #18201d;
-  --ink-2: #3a4541;
-  --ink-3: #5d6964;
+  /* the colours come from app/tokens.css (:root) */
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -77,6 +74,6 @@
 }
 
 .link:focus-visible {
-  outline: 3px solid #a4472b;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

@@ -11,10 +11,10 @@
   margin-inline-start: auto;
   padding: 12px 14px 14px;
   color: var(--ink);
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.25);
+  background: var(--card);
+  border: 1px solid var(--rule-2);
   border-top: 5px solid var(--edge);
-  box-shadow: 0 10px 30px rgba(24, 32, 29, 0.25);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 25%, transparent);
   animation: rise 0.35s ease-out;
 }
 
@@ -57,7 +57,7 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .eyebrow {
   width: 44px;
   height: 44px;
   color: var(--edge);
-  background: color-mix(in srgb, var(--edge) 12%, #fff);
+  background: color-mix(in srgb, var(--edge) 12%, var(--card));
 }
 
 .words {
@@ -93,7 +93,7 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .eyebrow {
   min-height: 44px;
   padding: 0 16px;
   font-weight: 700;
-  color: #fff;
+  color: var(--on-lead);
   text-decoration: none;
   background: var(--edge);
 }
@@ -124,7 +124,7 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .eyebrow {
 .go:focus-visible,
 .all:focus-visible,
 .later:focus-visible {
-  outline: 3px solid var(--edge);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 

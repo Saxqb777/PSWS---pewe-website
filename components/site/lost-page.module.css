@@ -13,7 +13,7 @@
   padding: 28px 24px 26px;
   background: var(--paper);
   border: 1.5px solid var(--ink);
-  border-top: 5px solid var(--laterite);
+  border-top: 5px solid var(--lead);
 }
 
 .brand {
@@ -50,7 +50,7 @@
   width: 100%;
   height: 24px;
   margin: 18px 0 6px;
-  color: var(--laterite);
+  color: var(--lead);
   opacity: 0.7;
 }
 
@@ -106,7 +106,7 @@
   margin: 28px 0 8px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .sos {
@@ -121,8 +121,9 @@
   align-items: center;
   justify-content: center;
   min-height: 64px;
-  color: var(--paper);
-  background: var(--laterite);
+  /* emergency: the site's alert red, as in the footer and the menu */
+  color: var(--on-lead);
+  background: var(--alert);
   text-decoration: none;
 }
 

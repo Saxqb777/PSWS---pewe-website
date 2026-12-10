@@ -36,7 +36,11 @@ function cleanJpeg(b: Uint8Array): Buffer | null {
   for (;;) {
     // a file that stops before its end: keep what there is
     if (i >= n) break;
-    if (b[i] !== 0xff) return null;
+    // stray bytes between blocks: picture readers skip them with a warning, so this does too
+    if (b[i] !== 0xff) {
+      while (i < n && b[i] !== 0xff) i++;
+      continue;
+    }
     let j = i;
     while (j < n && b[j] === 0xff) j++;
     if (j >= n) break;
@@ -65,8 +69,15 @@ function cleanJpeg(b: Uint8Array): Buffer | null {
       if (ascii(data, 0, 6) === "Exif\0\0") orientation = orientationOf(data) ?? orientation;
       continue;
     }
-    if (m === 0xe0 && /^JF(IF|XX)\0$/.test(ascii(data, 0, 5))) {
-      out.push(seg);
+    // JFIF: only its 14-byte header is kept, without the small picture it may carry (that can hold its own Exif).
+    // JFXX (another small picture) is left behind.
+    if (m === 0xe0 && ascii(data, 0, 5) === "JFIF\0" && data.length >= 14) {
+      const head = Uint8Array.from(b.subarray(at, at + 18));
+      head[2] = 0;
+      head[3] = 16;
+      head[16] = 0;
+      head[17] = 0;
+      out.push(head);
       continue;
     }
     if (m === 0xe2 && ascii(data, 0, 12) === "ICC_PROFILE\0") {
@@ -132,8 +143,9 @@ function orientationOf(data: Uint8Array): number | null {
   if (count < 0 || count > 500) return null;
   for (let e = 0; e < count; e++) {
     const p = ifd + 2 + e * 12;
-    if (u16(p) === 0x0112 && u16(p + 2) === 3) {
-      const v = u16(p + 8);
+    // the standard says a SHORT; some phones write a LONG
+    if (u16(p) === 0x0112 && (u16(p + 2) === 3 || u16(p + 2) === 4)) {
+      const v = u16(p + 2) === 3 ? u16(p + 8) : u32(p + 8);
       return v >= 1 && v <= 8 ? v : null;
     }
   }
@@ -157,24 +169,32 @@ function orientationOnly(v: number): Uint8Array {
 /** The parts of a PNG that make the picture. Text, Exif, time and anything unknown are left behind. */
 const PNG_KEEP = new Set(["IHDR", "PLTE", "IDAT", "IEND", "tRNS", "gAMA", "cHRM", "sRGB", "iCCP", "sBIT", "pHYs", "bKGD", "hIST", "acTL", "fcTL", "fdAT", "cICP", "mDCv", "cLLi"]);
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const PNG_END = Uint8Array.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
 
 function cleanPng(b: Uint8Array): Buffer | null {
   const n = b.length;
   if (n < 8 || PNG_SIG.some((v, k) => b[k] !== v)) return null;
   const out: Uint8Array[] = [b.subarray(0, 8)];
   let i = 8;
+  let header = false;
+  let pixels = false;
   while (i + 12 <= n) {
     const len = b[i] * 2 ** 24 + ((b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]);
     const type = ascii(b, i + 4, 4);
-    if (len > n - i - 12) return null;
+    if (len > n - i - 12) break;
     const chunk = b.subarray(i, i + 12 + len);
     i += 12 + len;
     if (PNG_KEEP.has(type)) out.push(chunk);
     // a part the picture cannot do without, but unknown here: not safe to keep or to show
     else if (/^[A-Z]/.test(type)) return null;
+    if (type === "IHDR") header = true;
+    if (type === "IDAT") pixels = true;
     if (type === "IEND") return Buffer.concat(out);
   }
-  return null;
+  // a file that stops before its end, as picture readers allow: close it when there is a picture to close
+  if (!header || !pixels) return null;
+  out.push(PNG_END);
+  return Buffer.concat(out);
 }
 
 /* ---------- WebP ---------- */

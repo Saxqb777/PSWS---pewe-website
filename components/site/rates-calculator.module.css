@@ -28,8 +28,8 @@
 
 .tabs .tabOn,
 .carats .tabOn {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .body {
@@ -132,8 +132,8 @@
   margin: 10px 0 0;
   padding: 10px 12px;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .sub {

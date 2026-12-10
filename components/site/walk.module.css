@@ -28,7 +28,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-top: 5px solid #2f7d4f;
+  border-top: 5px solid var(--lead);
 }
 
 .ring {
@@ -51,14 +51,14 @@
 
 .done {
   fill: none;
-  stroke: #2f7d4f;
+  stroke: var(--lead);
   stroke-width: 16;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.4s ease;
 }
 
 .full {
-  stroke: var(--laterite);
+  stroke: var(--gold);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -93,7 +93,7 @@
 .hurray {
   margin: 10px 0 0;
   font-weight: 600;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .streak {
@@ -111,21 +111,25 @@
   font: inherit;
   font-size: 20px;
   font-weight: 700;
-  color: #fff;
+  color: var(--on-lead);
   border: 0;
   cursor: pointer;
 }
 
 .start {
-  background: #2f7d4f;
+  background: var(--lead);
 }
 
 .start:hover {
-  background: #26663f;
+  background: var(--lead-2);
 }
 
 .stop {
-  background: var(--laterite);
+  background: var(--lead);
+}
+
+.stop:hover {
+  background: var(--lead-2);
 }
 
 .walking {
@@ -139,7 +143,7 @@
 .dot {
   width: 10px;
   height: 10px;
-  background: #2f7d4f;
+  background: var(--live);
   border-radius: 50%;
   animation: pulse 1.2s ease-in-out infinite;
 }
@@ -219,8 +223,8 @@
 }
 
 .goals button[aria-pressed="true"] {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 /* the week: seven bars, the goal a dashed line across */
@@ -250,18 +254,18 @@
 }
 
 .barDone span {
-  background: #2f7d4f;
+  background: var(--lead);
 }
 
 .barToday span {
-  outline: 2px solid var(--laterite);
+  outline: 2px solid var(--gold-ink);
   outline-offset: 1px;
 }
 
 .goalLine {
   position: absolute;
   inset-inline: 0;
-  border-top: 2px dashed var(--laterite);
+  border-top: 2px dashed var(--gold);
   pointer-events: none;
 }
 
@@ -283,7 +287,7 @@
 
 .labelToday {
   font-weight: 700;
-  color: var(--laterite) !important;
+  color: var(--gold-ink) !important;
 }
 
 .note {

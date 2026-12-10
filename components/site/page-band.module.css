@@ -1,6 +1,6 @@
 /* the band at the top of every page: Home, the group in its colour, the page's picture and name, its sister pages as square tabs */
 .band {
-  background: #fff;
+  background: var(--card);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -25,7 +25,7 @@
   font-weight: 600;
   color: var(--ink);
   text-decoration: none;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-2);
 }
 
 .home:hover {
@@ -45,7 +45,7 @@
   width: 32px;
   height: 32px;
   flex: none;
-  color: #fff;
+  color: var(--on-lead);
   background: var(--g);
 }
 
@@ -85,8 +85,8 @@
   font-weight: 500;
   color: var(--ink);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid var(--rule);
+  background: var(--card);
+  border: 1px solid var(--rule-2);
 }
 
 .tab:hover {
@@ -94,7 +94,7 @@
 }
 
 .tab[aria-current="page"] {
-  color: #fff;
+  color: var(--on-lead);
   background: var(--g);
   border-color: var(--g);
 }

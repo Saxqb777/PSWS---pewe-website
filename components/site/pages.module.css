@@ -33,7 +33,7 @@
 
 .navOn {
   background: var(--paper-2);
-  box-shadow: inset 0 -3px 0 var(--laterite);
+  box-shadow: inset 0 -3px 0 var(--lead);
 }
 
 /* ----------------------------------------------------------- page head */
@@ -80,7 +80,7 @@
 .title em {
   font-style: normal;
   font-weight: 600;
-  color: var(--green);
+  color: var(--lead);
 }
 
 .headActions {
@@ -103,8 +103,8 @@
 }
 
 .more:hover {
-  color: var(--laterite);
-  border-color: var(--laterite);
+  color: var(--lead);
+  border-color: var(--gold);
 }
 
 .sectionTitleSm {
@@ -238,7 +238,7 @@
 }
 
 .tlRow:hover .tlBar {
-  background: var(--laterite);
+  background: var(--gold);
 }
 
 .tlName {
@@ -269,7 +269,7 @@
   bottom: 6px;
   left: calc(var(--from) / 12 * 100%);
   width: calc(var(--span) / 12 * 100%);
-  background: var(--ink);
+  background: var(--lead);
   transform-origin: left;
   animation: tlGrow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: calc(var(--i) * 80ms);
@@ -336,7 +336,7 @@
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.06em;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .liveName {
@@ -383,7 +383,7 @@
 
 .liveFill {
   height: 100%;
-  background: var(--laterite);
+  background: var(--lead);
 }
 
 /* -------------------------------------------------------------- receipt */
@@ -416,8 +416,8 @@
 
 .fundTabOn,
 .fundTabOn:hover {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .receipt {
@@ -475,7 +475,7 @@
 
 .receiptNo b {
   font-weight: 500;
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 .receiptLines {
@@ -527,7 +527,7 @@
 
 .receiptFundOn::before {
   content: "☑ ";
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 .receiptFundOn {
@@ -582,7 +582,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .bankRows {
@@ -632,8 +632,8 @@
 }
 
 .copy:hover {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .bankRule {
@@ -642,7 +642,7 @@
   font-size: 15.5px;
   line-height: 1.5;
   color: var(--ink-2);
-  border-left: 3px solid var(--laterite);
+  border-left: 3px solid var(--gold);
   background: var(--paper-2);
 }
 
@@ -688,7 +688,7 @@
   font-family: var(--serif);
   font-size: 32px;
   line-height: 1;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .steps b {
@@ -697,20 +697,20 @@
 }
 
 .stepsOnInk {
-  border-top-color: rgba(238, 241, 239, 0.5);
+  border-top-color: color-mix(in srgb, var(--on-lead) 50%, transparent);
 }
 
 .stepsOnInk li {
-  color: rgba(238, 241, 239, 0.8);
-  border-bottom-color: rgba(238, 241, 239, 0.18);
+  color: var(--on-lead-2);
+  border-bottom-color: color-mix(in srgb, var(--on-lead) 18%, transparent);
 }
 
 .stepsOnInk li::before {
-  color: #e4a487;
+  color: var(--gold-hi);
 }
 
 .stepsOnInk b {
-  color: var(--paper);
+  color: var(--on-lead);
 }
 
 .inkActions {
@@ -764,7 +764,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .plateText {
@@ -801,7 +801,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
   border-bottom: 1px solid var(--ink);
 }
 
@@ -984,10 +984,10 @@
   font-size: 10.5px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--laterite);
-  border: 1px solid var(--laterite);
+  color: var(--lead);
+  border: 1px solid var(--lead);
   transform: rotate(-7deg);
-  background: rgba(238, 241, 239, 0.85);
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
 }
 
 /* ------------------------------------------------------------ can-do */
@@ -1086,7 +1086,9 @@
 }
 
 .turn a:hover .turnTitle {
-  color: var(--laterite);
+  color: var(--lead);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .turnLabel {
@@ -1526,13 +1528,13 @@
   }
 
   .dockGive {
-    color: var(--paper);
-    background: var(--laterite);
+    color: var(--on-give);
+    background: var(--give);
   }
 
   .dockCall {
-    color: var(--paper);
-    background: var(--ink);
+    color: var(--on-lead);
+    background: var(--lead);
     border-left: 1px solid var(--paper);
   }
 

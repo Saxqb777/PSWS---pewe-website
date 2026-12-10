@@ -18,8 +18,8 @@
   min-height: 46px;
   padding: 0 16px;
   font-weight: 500;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   text-decoration: none;
 }
 
@@ -30,7 +30,7 @@
 }
 
 .jump a:hover {
-  background: var(--laterite);
+  background: var(--lead-2);
 }
 
 /* emergency: three big squares on the plate */
@@ -48,8 +48,8 @@
   justify-content: center;
   gap: 2px;
   min-height: 92px;
-  color: var(--paper);
-  background: var(--laterite);
+  color: var(--on-lead);
+  background: var(--alert);
   text-decoration: none;
 }
 
@@ -92,7 +92,7 @@
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .name {
@@ -139,22 +139,22 @@
 }
 
 .call {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .call:hover {
-  background: var(--laterite);
+  background: var(--lead-2);
 }
 
-/* WhatsApp's own green, so it is found at a glance */
+/* WhatsApp's own green, so it is found at a glance (white on it: 4.9:1) */
 .wa {
   color: #fff;
-  background: #1f7a4d;
+  background: #008069;
 }
 
 .wa:hover {
-  background: #17603c;
+  background: #006a57;
 }
 
 /* a landline: only Call, across the card */
@@ -216,7 +216,7 @@
   margin-top: 0;
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--laterite);
+  color: var(--lead);
 }
 
 .row .buttons {

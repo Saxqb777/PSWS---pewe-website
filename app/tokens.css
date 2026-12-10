@@ -1,0 +1,58 @@
+/* ============================================================
+   INK AND BRASS: the colours of the site, chosen from the
+   approved mock-up. Every page reads them from here.
+   Lead: the Isha sky, navy, for buttons, bands, links, active
+   states and bars. Brass: lines, icons and small marks (as text
+   only --gold-ink on light, --gold-hi on navy). Wine: Donate
+   only. Alert: urgent only. Live: the one green left, a small
+   "open now" square or dot, never text or a big surface.
+   Hard edges, thin rules, no gradients on text, no glows.
+   The office (/erp) sets its own colours on its own wrapper.
+   ============================================================ */
+
+:root {
+  /* ground and text */
+  --paper: #f7f4ec;      /* warm ivory, the page */
+  --card: #ffffff;
+  --ink: #141b29;        /* 15.7:1 on paper */
+  --ink-2: #3d4454;      /*  8.9:1 on paper */
+  --ink-3: #575e6b;      /*  5.9:1 on paper */
+
+  /* hairlines and borders */
+  --rule: #e7e2d6;
+  --rule-2: #cec7b5;
+
+  /* the lead: navy */
+  --lead: #14223b;       /* 14.5:1 on paper */
+  --lead-2: #0c1628;     /* hover, pressed */
+  --lead-tint: #e9ecf2;  /* pale navy wash */
+  --on-lead: #f7f4ec;    /* text on navy */
+  --on-lead-2: #c3cad8;  /* quieter text on navy */
+
+  /* brass */
+  --gold: #b08a4a;       /* lines, icons, marks; 2.9:1 on paper, never body text on light */
+  --gold-hi: #d6b679;    /* brass on navy, 8.2:1 */
+  --gold-ink: #7a5a22;   /* brass-coloured text on light, 5.8:1 on paper, 6.3:1 on white */
+  --gold-soft: #f4ecda;  /* pale brass wash */
+  --gold-line: #dccaa0;  /* fine brass rule */
+
+  /* Donate only */
+  --give: #7a1f2b;
+  --give-2: #64161f;
+  --on-give: #fff8f0;
+
+  /* urgent only */
+  --alert: #b3261e;
+
+  /* the only green: a small live / open-now square or dot */
+  --live: #2fae64;
+
+  /* The focus ring: a brass between --gold and --gold-ink. One colour
+     that keeps 3:1 against every ground the site has: 3.6:1 on paper,
+     3.9:1 on white, 3.3:1 on --lead-tint and --gold-soft, 4.0:1 on
+     --lead and 4.6:1 on --lead-2. --gold (2.9:1 on paper) is too light
+     on ivory and --gold-ink (2.5:1 on navy) too dark on navy. Drawn
+     outside the element (outline-offset), so on the wine Donate button
+     it sits on the ground around it, not on the wine. */
+  --focus: #a07a3a;
+}

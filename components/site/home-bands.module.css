@@ -18,12 +18,12 @@
   font-weight: 500;
   color: var(--ink);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid #d9ddd6;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
 }
 
 .item:hover {
-  border-color: #1f5b3a;
+  border-color: var(--lead);
 }
 
 .icon {
@@ -31,15 +31,15 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  color: #1f5b3a;
-  background: #e3efe7;
+  color: var(--lead);
+  background: var(--lead-tint);
 }
 
 /* everything on Pewe: four groups in their colours */
 .all {
   padding: 18px 20px;
-  background: #fff;
-  border: 1px solid #d9ddd6;
+  background: var(--card);
+  border: 1px solid var(--rule);
 }
 
 .allTitle {

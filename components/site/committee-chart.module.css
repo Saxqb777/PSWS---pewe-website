@@ -10,8 +10,8 @@
   padding: 5px 12px;
   font-size: 14px;
   color: var(--ink-2);
-  background: #fff;
-  border: 1px solid #d9ddd6;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
 }
 
 .tree {
@@ -50,7 +50,7 @@
   min-width: 0;
   padding: 14px 18px;
   text-align: center;
-  background: #fff;
+  background: var(--card);
   border: 1.5px solid var(--ink);
   /* how thick the top edge is, so the lines meet it exactly */
   --bt: 1.5px;
@@ -61,11 +61,11 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .roleGreen {
-  color: #1f5b3a;
+  color: var(--lead);
 }
 
 .name {
@@ -87,13 +87,13 @@
   --bt: 5px;
   width: min(420px, 100%);
   padding: 16px 20px;
-  background: #fff;
-  border: 2px solid #c9a14a;
+  background: var(--card);
+  border: 2px solid var(--gold);
   border-top-width: 5px;
 }
 
 .top .role {
-  color: #9a7426;
+  color: var(--gold-ink);
 }
 
 .top .name {
@@ -102,21 +102,21 @@
 
 /* a committee: its head on top, its members underneath */
 .team {
-  --tone: #1f5b3a;
-  --tint: #e4efe8;
+  --tone: var(--lead);
+  --tint: var(--lead-tint);
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
 .team[data-team="development"] {
-  --tone: #2d4f8e;
-  --tint: #e4eaf5;
+  --tone: var(--ink-2);
+  --tint: var(--paper);
 }
 
 .team[data-team="advisory"] {
-  --tone: #b8862b;
-  --tint: #f7ecd6;
+  --tone: var(--gold-ink);
+  --tint: var(--gold-soft);
 }
 
 .head {
@@ -133,7 +133,7 @@
   margin-top: 28px;
   padding: 12px 14px 14px;
   text-align: start;
-  background: #fff;
+  background: var(--card);
   border: 2px solid var(--tone);
 }
 
@@ -195,7 +195,7 @@
 .tagQuiet {
   font-weight: 500;
   color: var(--ink-3);
-  border-color: #c9ccc5;
+  border-color: var(--rule-2);
 }
 
 .caption {

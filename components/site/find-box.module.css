@@ -2,10 +2,10 @@
  * The search box: one wide field with the mic and Ask beside it, example
  * questions under it, then the answer card (the answer in large type, the
  * day's numbers in the signboard letter, a solid button to the page), then
- * the other places as buttons. Square corners, the site's green.
+ * the other places as buttons. Square corners, the site's navy.
  */
 .box {
-  --green: #1f5b3a;
+  --green: var(--lead);
   --num: var(--font-teko), "Teko", "Arial Narrow", sans-serif;
 
   margin: 14px 0 0;
@@ -26,13 +26,13 @@
   position: relative;
   display: flex;
   min-width: 0;
-  background: #fff;
+  background: var(--card);
   border: 1.5px solid var(--ink);
 }
 
 .row:focus-within {
-  border-color: var(--green);
-  outline: 2px solid var(--green);
+  border-color: var(--lead);
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 
@@ -75,22 +75,23 @@
   width: 52px;
   min-height: 52px;
   padding: 0;
-  color: var(--green);
-  background: #fff;
+  color: var(--lead);
+  background: var(--card);
   border: 0;
-  border-inline-start: 1px solid rgba(24, 32, 29, 0.18);
+  border-inline-start: 1px solid var(--rule-2);
   cursor: pointer;
 }
 
 .mic:hover {
-  color: #fff;
-  background: var(--green);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
+/* listening: the mic stays pressed in navy; the small live square beside the words says it is recording */
 .micOn,
 .micOn:hover {
-  color: #fff;
-  background: #b5352b;
+  color: var(--on-lead);
+  background: var(--lead);
   animation: listen 1.4s ease-out infinite;
 }
 
@@ -110,10 +111,14 @@
   font: inherit;
   font-size: 16px;
   font-weight: 700;
-  color: #fff;
-  background: var(--green);
+  color: var(--on-lead);
+  background: var(--lead);
   border: 0;
   cursor: pointer;
+}
+
+.go:hover:not(:disabled) {
+  background: var(--lead-2);
 }
 
 .go:disabled {
@@ -121,27 +126,27 @@
   cursor: default;
 }
 
-/* keyboard focus: a clear green ring on everything that can be tapped */
+/* keyboard focus: a clear brass ring on everything that can be tapped */
 .mic:focus-visible,
 .go:focus-visible,
 .chip:focus-visible,
 .stop:focus-visible,
 .open:focus-visible,
 .place:focus-visible {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-/* on the green Ask button, a yellow ring; the white mic turns green on focus, as on hover, so its yellow ring shows too */
+/* on the navy Ask button the ring sits inside; the white mic turns navy on focus, as on hover, so its ring shows too */
 .mic:focus-visible,
 .go:focus-visible {
   outline-offset: -3px;
-  outline-color: #f2c94c;
+  outline-color: var(--focus);
 }
 
 .mic:not(.micOn):focus-visible {
-  color: #fff;
-  background: var(--green);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .listening,
@@ -165,7 +170,7 @@
   flex: none;
   width: 12px;
   height: 12px;
-  background: #b5352b;
+  background: var(--live);
   animation: blink 1s steps(2, start) infinite;
 }
 
@@ -181,10 +186,14 @@
   font: inherit;
   font-size: 15px;
   font-weight: 700;
-  color: #b5352b;
-  background: #fff;
-  border: 1.5px solid #b5352b;
+  color: var(--lead);
+  background: var(--card);
+  border: 1.5px solid var(--lead);
   cursor: pointer;
+}
+
+.stop:hover {
+  background: var(--lead-tint);
 }
 
 .chips {
@@ -208,25 +217,25 @@
   font: inherit;
   font-size: 15.5px;
   font-weight: 600;
-  color: var(--green);
-  background: #fff;
-  border: 1px solid rgba(31, 91, 58, 0.45);
+  color: var(--lead);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--lead) 45%, transparent);
   cursor: pointer;
 }
 
 .chip:hover {
-  color: #fff;
-  background: var(--green);
-  border-color: var(--green);
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
 }
 
 /* the answer */
 .card {
   margin-top: 12px;
   padding: 16px;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.18);
-  border-top: 4px solid var(--green);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--lead);
 }
 
 .say {
@@ -243,8 +252,8 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
   gap: 1px;
   margin: 14px 0 0;
-  background: rgba(24, 32, 29, 0.14);
-  border: 1px solid rgba(24, 32, 29, 0.14);
+  background: var(--rule);
+  border: 1px solid var(--rule);
 }
 
 .fact {
@@ -252,7 +261,7 @@
   flex-direction: column;
   min-width: 0;
   padding: 10px 12px 8px;
-  background: #fff;
+  background: var(--card);
 }
 
 .fact dt {
@@ -268,7 +277,7 @@
   font-size: clamp(30px, 9vw, 40px);
   font-weight: 500;
   line-height: 1;
-  color: var(--green);
+  color: var(--lead);
   overflow-wrap: anywhere;
 }
 
@@ -288,13 +297,13 @@
   font-size: 17px;
   font-weight: 700;
   text-align: center;
-  color: #fff;
+  color: var(--on-lead);
   text-decoration: none;
-  background: var(--green);
+  background: var(--lead);
 }
 
 .open:hover {
-  background: #17482d;
+  background: var(--lead-2);
 }
 
 .note {
@@ -329,14 +338,14 @@
   font-weight: 600;
   color: var(--ink);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.3);
+  background: var(--card);
+  border: 1px solid var(--rule-2);
 }
 
 .place:hover {
-  color: #fff;
-  background: var(--green);
-  border-color: var(--green);
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
 }
 
 .none {

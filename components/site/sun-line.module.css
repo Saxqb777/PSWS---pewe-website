@@ -1,4 +1,4 @@
-/* the day in one line: night ink, the sunlit hours a warm mango wash, a dot for now */
+/* the day in one line: night ink, the sunlit hours a warm mango wash (a drawing of the sky), a small live dot for now */
 .wrap {
   padding: 26px 10px 24px;
 }
@@ -34,11 +34,11 @@
 }
 
 .sun {
-  border-color: #c98a1d;
+  border-color: var(--gold);
 }
 
 .sun.done {
-  background: #c98a1d;
+  background: var(--gold);
 }
 
 .markName {
@@ -60,32 +60,15 @@
   top: 14px;
 }
 
-/* now: a laterite dot that breathes */
+/* now: the small live dot, the one green on the site; still, no glow */
 .now {
   position: absolute;
   top: 50%;
   width: 16px;
   height: 16px;
   margin: -8px 0 0 -8px;
-  background: var(--laterite);
+  background: var(--live);
   border: 3px solid var(--paper);
   border-radius: 50%;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--laterite) 55%, transparent);
-  animation: breathe 2.4s ease-out infinite;
   z-index: 1;
-}
-
-@keyframes breathe {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--laterite) 55%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 12px transparent;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .now {
-    animation: none;
-  }
 }

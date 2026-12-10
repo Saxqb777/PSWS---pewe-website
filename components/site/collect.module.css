@@ -28,8 +28,8 @@
 }
 
 .langs a[aria-current="true"] {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .top {
@@ -38,7 +38,7 @@
   padding: 18px 16px;
   background: var(--card);
   border: 2px solid var(--ink);
-  border-top: 6px solid var(--green);
+  border-top: 6px solid var(--lead);
 }
 
 .eyebrow {
@@ -47,7 +47,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--laterite);
+  color: var(--gold-ink);
 }
 
 .title {
@@ -96,7 +96,7 @@
 .bar span {
   display: block;
   height: 100%;
-  background: var(--green);
+  background: var(--lead);
 }
 
 .counts {
@@ -108,16 +108,16 @@
   margin: 4px 0 0;
   padding: 10px 12px;
   font-weight: 600;
-  background: #fbf1e3;
-  border: 1px solid var(--laterite);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
 }
 
 .yours {
   margin: 0;
   padding: 12px 14px;
   font-size: 16px;
-  background: #e8f3ec;
-  border: 1px solid var(--green);
+  background: var(--lead-tint);
+  border: 1px solid var(--lead);
 }
 
 .yours a {
@@ -160,9 +160,9 @@
 }
 
 .btn {
-  color: #fff;
-  background: var(--green);
-  border-color: var(--green-dark);
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead-2);
 }
 
 .btnQuiet {
@@ -265,8 +265,8 @@
 }
 
 .switch button[aria-pressed="true"] {
-  color: #fff;
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .note {
@@ -280,8 +280,8 @@
   padding: 14px 16px;
   font-size: 18px;
   font-weight: 600;
-  background: #e8f3ec;
-  border: 2px solid var(--green);
+  background: var(--lead-tint);
+  border: 2px solid var(--lead);
 }
 
 .card {
@@ -290,12 +290,12 @@
   padding: 18px 16px;
   background: var(--card);
   border: 2px solid var(--ink);
-  border-inline-start: 8px solid var(--brass);
+  border-inline-start: 8px solid var(--gold);
 }
 
 .card[data-status="found"],
 .card[data-status="paid"] {
-  border-inline-start-color: var(--green);
+  border-inline-start-color: var(--lead);
 }
 
 .card p {
@@ -318,8 +318,8 @@
   display: grid;
   gap: 10px;
   padding: 16px;
-  background: #fff8e6;
-  border: 2px dashed var(--brass);
+  background: var(--gold-soft);
+  border: 2px dashed var(--gold);
 }
 
 .mine p {

@@ -111,7 +111,10 @@ export const MOST_SENT = 3 * 1024 * 1024;
  * writing stays sharp; the server takes anything hidden out of that (lib/picture-clean).
  */
 async function shrink(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  // "from-image" turns a sideways photo upright. Phones older than Chrome 112, iOS 16 and Firefox 111
+  // refuse that word with an error, so there ask again without it: the photo still shrinks and is
+  // still drawn again, as it was before (those draw it the way the file stores it).
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
   const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
   if (scale === 1 && file.size < 600_000 && file.type === "image/png") {
     bitmap.close();
@@ -121,7 +124,10 @@ async function shrink(file: File): Promise<File> {
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   const ctx = canvas.getContext("2d");
-  if (!ctx) return file;
+  if (!ctx) {
+    bitmap.close();
+    return file;
+  }
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);

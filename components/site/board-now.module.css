@@ -19,7 +19,7 @@
 .all {
   font-size: 15px;
   font-weight: 600;
-  color: #1f5b3a;
+  color: var(--lead);
   text-underline-offset: 3px;
 }
 
@@ -31,7 +31,7 @@
   padding: 0 16px;
   overflow-x: auto;
   scrollbar-width: none;
-  border-bottom: 1px solid rgba(24, 32, 29, 0.18);
+  border-bottom: 1px solid var(--rule);
 }
 
 .chips::-webkit-scrollbar {
@@ -54,7 +54,7 @@
 
 .chips a:hover {
   color: var(--ink);
-  border-bottom-color: #1f5b3a;
+  border-bottom-color: var(--lead);
 }
 
 .cards {
@@ -65,28 +65,30 @@
   list-style: none;
 }
 
+/* --tag is the edge and the small kind word, so every value is dark enough to be text */
 .card {
-  --tag: #1f5b3a;
+  --tag: var(--lead);
 
   display: flex;
   flex-direction: column;
-  background: #fff;
-  border: 1px solid rgba(24, 32, 29, 0.18);
+  background: var(--card);
+  border: 1px solid var(--rule);
   border-inline-start: 5px solid var(--tag);
 }
 
 .card[data-section="market"] {
-  --tag: #a8833a;
+  --tag: var(--gold-ink);
 }
 
 .card[data-section="jobs"],
-.card[data-section="graduates"] {
-  --tag: #1f3f8a;
+.card[data-section="graduates"],
+.card[data-section="work"] {
+  --tag: var(--lead);
 }
 
-.card[data-section="help"],
-.card[data-section="work"] {
-  --tag: #b3261e;
+/* asks for help are the urgent ones */
+.card[data-section="help"] {
+  --tag: var(--alert);
 }
 
 .body {
@@ -131,7 +133,7 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .kind {
 
 .buttons {
   display: flex;
-  border-top: 1px solid rgba(24, 32, 29, 0.14);
+  border-top: 1px solid var(--rule);
 }
 
 .call,
@@ -148,41 +150,55 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .kind {
 }
 
 .call {
-  color: #1f5b3a;
+  color: var(--lead);
 }
 
 .wa {
-  color: #157a43;
-  border-inline-start: 1px solid rgba(24, 32, 29, 0.14);
+  color: var(--lead);
+  border-inline-start: 1px solid var(--rule);
 }
 
 .call:hover,
 .wa:hover {
-  background: #f1f5f2;
+  background: var(--lead-tint);
 }
 
-/* a death notice: quiet and dark */
+/* a death notice: quiet and dark (it stays ink: solemn, not chrome) */
 .death {
-  --tag: #8b8174;
+  --tag: var(--ink-3);
 
-  background: #18201d;
-  border-color: #18201d;
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .death .body {
-  color: #eef1ef;
+  color: var(--on-lead);
 }
 
 .death .kind {
-  color: #cfc6b6;
+  color: var(--on-lead-2);
 }
 
 .death .line {
-  color: rgba(238, 241, 239, 0.78);
+  color: var(--on-lead-2);
 }
 
 .death .buttons {
-  border-top-color: rgba(238, 241, 239, 0.16);
+  border-top-color: color-mix(in srgb, var(--on-lead) 16%, transparent);
+}
+
+.death .call,
+.death .wa {
+  color: var(--on-lead);
+}
+
+.death .wa {
+  border-inline-start-color: color-mix(in srgb, var(--on-lead) 16%, transparent);
+}
+
+.death .call:hover,
+.death .wa:hover {
+  background: color-mix(in srgb, var(--on-lead) 10%, transparent);
 }
 
 .actions {
@@ -199,15 +215,24 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .kind {
   min-height: 48px;
   padding: 0 18px;
   font-weight: 700;
-  color: #1f5b3a;
+  color: var(--lead);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid #1f5b3a;
+  background: var(--card);
+  border: 1px solid var(--lead);
+}
+
+.actions a:hover {
+  background: var(--lead-tint);
 }
 
 .actions .put {
-  color: #fff;
-  background: #1f5b3a;
+  color: var(--on-lead);
+  background: var(--lead);
+}
+
+.actions .put:hover {
+  background: var(--lead-2);
+  border-color: var(--lead-2);
 }
 
 @media (min-width: 840px) {
@@ -247,12 +272,12 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .kind {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--ink);
-  background: #fff;
-  border: 1px solid #d9ddd6;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
 }
 
 .chips a:hover {
-  color: #fff;
-  background: #1f5b3a;
-  border-color: #1f5b3a;
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
 }

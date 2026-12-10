@@ -7,7 +7,9 @@ import { WhatsNew } from "@/components/site/whats-new";
 import { TEXT_SIZE_BOOT } from "@/lib/text-size";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
+import { THEME_COLOR } from "@/lib/palette";
 import "./globals.css";
+import "./tokens.css";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -94,7 +96,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F4EFE6",
+  themeColor: THEME_COLOR,
   width: "device-width",
   initialScale: 1,
 };

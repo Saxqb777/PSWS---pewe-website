@@ -45,11 +45,11 @@
 }
 
 .bar span:first-child {
-  background: var(--laterite);
+  background: var(--lead);
 }
 
 .bar span:last-child {
-  background: var(--ink);
+  background: var(--gold);
 }
 
 .split {
@@ -153,8 +153,8 @@
   min-height: 50px;
   padding: 0 18px;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   text-decoration: none;
 }
 
@@ -217,8 +217,8 @@
 }
 
 .pick.pick fieldset input:checked ~ span {
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .pick.pick fieldset input:checked ~ span::before {

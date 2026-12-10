@@ -1,12 +1,12 @@
-/* the reminder of the day: Papa's cream with a brass edge, square, no shadow */
+/* the reminder of the day: a pale brass wash with a brass edge, square, no shadow */
 .strip {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 14px;
   padding: 16px 18px;
-  background: #fbf6ea;
-  border: 1px solid #e6d6ac;
-  border-inline-start: 5px solid #a8833a;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  border-inline-start: 5px solid var(--gold);
 }
 
 .mark {
@@ -14,8 +14,8 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  color: #fbf6ea;
-  background: #1f5b3a;
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .body {
@@ -28,7 +28,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8a6a25;
+  color: var(--gold-ink);
 }
 
 .title {
@@ -37,7 +37,7 @@
   font-size: clamp(20px, 2.4vw, 24px);
   font-weight: 600;
   line-height: 1.2;
-  color: #123a2b;
+  color: var(--lead);
 }
 
 .text {
@@ -70,11 +70,11 @@
   font-weight: 600;
   color: #fff;
   text-decoration: none;
-  background: #1f5b3a;
+  background: #008069; /* WhatsApp's own green, as on /namaz and /bus */
 }
 
 .share:hover {
-  background: #123a2b;
+  background: #006a57;
 }
 
 @media print {

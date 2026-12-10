@@ -23,8 +23,8 @@
   font-weight: 500;
   color: var(--ink);
   text-decoration: none;
-  background: #fff;
-  border: 1px solid #d9ddd6;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
 }
 
 .jump a span {
@@ -33,7 +33,7 @@
 }
 
 .jump a:hover {
-  border-color: var(--green);
+  border-color: var(--lead);
 }
 
 .areaTitle {
@@ -64,8 +64,8 @@
   width: 36px;
   height: 36px;
   flex: none;
-  color: #fff;
-  background: #a8442a;
+  color: var(--on-lead);
+  background: var(--lead);
 }
 
 .none {
@@ -77,5 +77,5 @@
 .none a {
   margin-inline-start: 6px;
   font-weight: 600;
-  color: var(--green);
+  color: var(--lead);
 }

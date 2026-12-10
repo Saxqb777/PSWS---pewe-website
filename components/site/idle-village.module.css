@@ -53,7 +53,7 @@
   line-height: 1.35;
   text-align: center;
   color: var(--ink);
-  background: rgba(238, 241, 239, 0.92);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   border: 1px solid var(--ink);
   transform: translateX(-50%);
 }
@@ -81,9 +81,13 @@
   min-height: 44px;
   padding: 0 16px;
   font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--on-lead);
+  background: var(--lead);
   text-decoration: none;
+}
+
+.open:hover {
+  background: var(--lead-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
