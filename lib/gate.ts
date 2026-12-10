@@ -47,6 +47,8 @@ export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
   // the public website
   if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/business", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/walk", "/gulf", "/card", "/weather", "/air"].includes(pathname)) return true;
+  // the new look, to try on a phone before it becomes the front page: not linked, not indexed
+  if (pathname === "/preview/look") return true;
   // a PSWS business card, opened by its own link; the page checks the card was made
   if (/^\/card\/[a-z0-9]{8}(\/vcf)?$/.test(pathname)) return true;
   // a collection link shared on WhatsApp, and a giver's own link back to it; the page checks the collection
