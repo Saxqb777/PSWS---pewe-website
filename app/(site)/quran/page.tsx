@@ -12,7 +12,7 @@ import dl from "@/components/site/daily.module.css";
 import m from "@/components/site/media.module.css";
 
 /** A face made for the Quran's own marks, so every phone shows the text whole; only this page loads it. */
-const quranFont = Amiri_Quran({ weight: "400", subsets: ["arabic"], variable: "--font-quran", display: "swap" });
+const quranFont = Amiri_Quran({ weight: "400", subsets: ["arabic"], variable: "--font-quran", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   title: "The Holy Quran",

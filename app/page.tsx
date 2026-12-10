@@ -33,7 +33,7 @@ import { JoinBand } from "@/components/site/join-band";
 import { PlaceRedirect } from "@/components/site/place-redirect";
 import { IdleVillage } from "@/components/site/idle-village";
 import { OfflineReady } from "@/components/site/offline-ready";
-import { monthText } from "@/components/site/islamic-day";
+import { monthText } from "@/components/site/islamic-words";
 import { deathOnBoard, janazaNotes } from "@/components/site/flash-strip";
 import { Intro, INTRO_BOOT } from "@/components/live/intro";
 import { LiveHeader } from "@/components/live/header";

@@ -11,12 +11,28 @@ import { HOME2 } from "@/lib/i18n/home2";
 import { RATES } from "@/lib/i18n/rates";
 import { AIR } from "@/lib/i18n/air";
 import { LIVE } from "@/lib/i18n/live";
-import { ARABIC_MONTHS, ISLAMIC_W, Words, monthName, noteWords } from "@/components/site/islamic-day";
+import { ARABIC_MONTHS, ISLAMIC_W, monthName, noteWords } from "@/components/site/islamic-words";
 import { WaIcon } from "@/components/site/contact-buttons";
 import { DayLine } from "./day-line";
 import { LabelRow } from "./label-row";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
+
+
+/** The reminder's words, with the sign ﷺ in the page's Arabic letters (they carry it), so every phone draws it. */
+function Words({ text }: { text: string }) {
+  const parts = text.split("ﷺ");
+  return (
+    <>
+      {parts.map((p, i) => (
+        <span key={i}>
+          {p}
+          {i < parts.length - 1 && <span className={s.saw}>ﷺ</span>}
+        </span>
+      ))}
+    </>
+  );
+}
 
 /** "₹0.12" or "₹320", as a rate's move shows it. */
 const moveText = (v: number) => {

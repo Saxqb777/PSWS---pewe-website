@@ -2098,3 +2098,9 @@ html:lang(ur) .groupH {
   padding-top: 24px;
   border-top: 1px solid var(--rule);
 }
+
+/* the sign ﷺ in a reminder, in the Arabic letters */
+.saw {
+  font-family: var(--l-arabic, var(--live-arabic));
+  font-style: normal;
+}
