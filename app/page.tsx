@@ -50,6 +50,7 @@ import { SkyBoard } from "@/components/site/sky-board";
 import { CareBand } from "@/components/site/care-band";
 import { RatesStrip } from "@/components/site/rates-strip";
 import { DidYouKnow } from "@/components/site/did-you-know";
+import { HomeSociety, HomeTiles } from "@/components/site/home-more";
 import { minutesNowIST } from "@/lib/namaz";
 import { THEME_COLOR } from "@/lib/palette";
 
@@ -327,6 +328,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </div>
 
+        {/* the fuller half the front page had before the redesign: the Quran, numbers, news, chat, tools, holidays, the papers */}
+        <HomeTiles lang={lang} f={f} />
+
         {/* one fact from Pewe's history a day, leading to the History page */}
         <DidYouKnow lang={lang} />
 
@@ -336,6 +340,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <JoinBand lang={lang} items={joinHere} />
           </div>
         </section>
+
+        {/* the WhatsApp group and Facebook, local transport, the Society in figures, the map */}
+        <HomeSociety lang={lang} f={f} />
 
         {/* every page on Pewe, with its icon */}
         <div className={h.part}>

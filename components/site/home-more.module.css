@@ -1,0 +1,431 @@
+/*
+ * The front page's fuller half (as before the redesign), in the present look:
+ * white cards under a navy rule, an icon square, the answer in the serif.
+ */
+
+.part {
+  padding: 30px 16px 34px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.lead {
+  margin: 4px 0 16px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* rows of cards */
+.four,
+.three,
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 900px) {
+  .four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .three {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+/* one card */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 120px;
+  padding: 14px 14px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--lead);
+}
+
+a.tile:hover {
+  border-color: var(--rule-2);
+  border-top-color: var(--gold);
+}
+
+.tile:focus-visible,
+.tile a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-end: 22px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  text-decoration: none;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--lead);
+  background: var(--lead-tint);
+}
+
+.value {
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.sub {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.go {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  font-weight: 700;
+  color: var(--lead);
+}
+
+/* Pewe numbers: the one dark card, the thing most people come for */
+.strong {
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
+  border-top-color: var(--gold);
+}
+
+.strong .label {
+  color: var(--gold-hi);
+}
+
+.strong .icon {
+  color: var(--gold-hi);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.strong .sub {
+  color: var(--on-lead-2);
+}
+
+.strong .go {
+  color: var(--gold-hi);
+}
+
+a.strong:hover {
+  border-color: var(--lead);
+  border-top-color: var(--gold-hi);
+}
+
+/* the tools */
+.tools {
+  min-height: 0;
+  margin-bottom: 10px;
+}
+
+.toolRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 700px) {
+  .toolRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .toolRow {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.toolRow a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+.toolRow a:hover {
+  border-color: var(--lead);
+}
+
+.toolRow a svg {
+  flex: none;
+  color: var(--lead);
+}
+
+.walker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 4px;
+  padding-top: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-decoration: none;
+  border-top: 1px solid var(--rule);
+}
+
+.walker b {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* the holidays: three dates side by side */
+.holidays {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+  .holidays {
+    grid-column: auto;
+  }
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rows > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rows small {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.rows b {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.rows em {
+  font-size: 13.5px;
+  font-style: normal;
+  color: var(--ink-2);
+}
+
+/* the papers: Guhagar's stories, then the three newspapers */
+.guhagar {
+  min-height: 0;
+  margin-bottom: 10px;
+}
+
+.papers {
+  margin-bottom: 10px;
+}
+
+/* the papers box brings its own card: give it the same face as the others */
+.papers > * {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--lead);
+}
+
+.two {
+  margin-bottom: 0;
+}
+
+/* local transport */
+.transport {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .transport {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.transport li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+}
+
+.transport li > span {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.transport b {
+  font-size: 17px;
+}
+
+.transport small {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.call,
+.wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.call {
+  color: var(--on-lead);
+  background: var(--lead);
+}
+
+.wa {
+  color: #fff;
+  background: var(--wa);
+}
+
+/* the Society in figures */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.figures li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--gold);
+}
+
+.figures b {
+  font-family: var(--serif);
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.figures span {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+}
+
+.links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--lead);
+  text-decoration: none;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}
+
+/* the map */
+.map {
+  position: relative;
+  margin: 14px 0 12px;
+  aspect-ratio: 16 / 9;
+  max-height: 420px;
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--rule);
+}
+
+.map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.mapBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  font-weight: 600;
+  color: var(--on-lead);
+  text-decoration: none;
+  background: var(--lead);
+}
+
+@media (max-width: 520px) {
+  .rows {
+    grid-template-columns: 1fr;
+  }
+  .figures {
+    grid-template-columns: 1fr;
+  }
+  .value {
+    font-size: 19px;
+  }
+}
