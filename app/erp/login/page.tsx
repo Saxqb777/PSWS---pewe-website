@@ -10,7 +10,7 @@ import styles from "@/components/erp/erp.module.css";
 import p from "@/components/erp/portal.module.css";
 import pewe from "@/components/pewe/pewe.module.css";
 import d from "@/components/site/door.module.css";
-import { demoAs, firstTime, signIn } from "../actions";
+import { demoAs, signIn } from "../actions";
 import { DemoTour } from "@/components/erp/demo-tour";
 import { getAccountant } from "@/lib/erp/control";
 
@@ -115,32 +115,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 </Link>
               </nav>
               {first ? (
-                <ErpForm action={firstTime} className={d.form}>
-                  <p className={d.note}>
-                    Use the mobile number and the Gmail you gave in the members&apos; details form, then choose your
-                    password.
-                  </p>
-                  <Field label="Mobile number" hint="From abroad, start with + and the country code" name="phone">
-                    <input name="phone" type="tel" inputMode="tel" autoComplete="username" placeholder="98123 45678" />
-                  </Field>
-                  <Field label="Your Gmail" hint="The one in the members' form" name="email">
-                    <input
-                      name="email"
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                    />
-                  </Field>
-                  <Field label="Choose a password" hint="Kam se kam 8 akshar" name="password">
-                    <input name="password" type="password" autoComplete="new-password" />
-                  </Field>
-                  <Field label="The same password again" name="again">
-                    <input name="again" type="password" autoComplete="new-password" />
-                  </Field>
-                  <Submit>{portal ? "Open my PSWS" : "Open the office"}</Submit>
-                </ErpForm>
+                <p className={d.note}>
+                  For your first sign-in, ask the General Secretary or an admin for your own link. It comes on WhatsApp
+                  and lets you choose your password. (Pehli baar ke liye office se apna link maangiye.)
+                </p>
               ) : (
                 <ErpForm action={signIn} className={d.form}>
                   {next && <input type="hidden" name="next" value={next} />}

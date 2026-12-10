@@ -64,7 +64,7 @@ export default async function KycPage({
                 Members can see who has filled it in and who is still to come.
                 It asks for the Society&rsquo;s password.
               </p>
-              <Link href="/kyc/report" className="kyc-btn">
+              <Link href="/erp/kyc-report" className="kyc-btn">
                 See the record
               </Link>
               <Link href="/" className="kyc-btn kyc-btn-quiet">

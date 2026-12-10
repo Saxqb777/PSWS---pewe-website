@@ -7,18 +7,10 @@
  *
  * THE PASSWORD IS NEVER STORED IN THIS REPOSITORY. This repository is
  * public, so a password written here would be readable by anyone and the
- * gate would protect nothing. Only a SHA-256 digest is kept, and even that
- * is a fallback so the gate works the moment it is deployed.
- *
- * To make the gate genuinely strong, set SITE_PASSWORD in the Vercel
- * project settings. When it is set, nothing about the password can be
- * worked out from this repository at all, and it can be changed at any
- * time without a commit.
+ * gate would protect nothing. The password lives only in SITE_PASSWORD in
+ * the Vercel project settings; when it is not set, the gate stays shut.
+ * It can be changed at any time without a commit.
  */
-
-/** SHA-256 of the committee's current shared password. Fallback only. */
-const FALLBACK_DIGEST =
-  "0a828cee5fa99490a1173efbce4f32cf70cf781dc22dcd563ba44f57dae262a9";
 
 export const GATE_COOKIE = "psws_gate";
 
@@ -34,12 +26,13 @@ export async function sha256(text: string): Promise<string> {
 /** What a valid cookie must equal. From the environment when it is set. */
 export async function expectedDigest(): Promise<string> {
   const fromEnv = process.env.SITE_PASSWORD;
-  return fromEnv ? sha256(fromEnv) : FALLBACK_DIGEST;
+  // no password set: nothing opens the gate (a digest of a password can never be empty)
+  return fromEnv ? sha256(fromEnv) : "";
 }
 
 /** Length-independent, constant-time-ish comparison of two hex digests. */
 export function digestsMatch(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
+  if (!a || !b || a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;

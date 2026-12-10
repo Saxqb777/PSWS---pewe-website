@@ -8,7 +8,6 @@ import {
   createFirstAdmin,
   demoSignIn,
   endSession,
-  firstSignIn,
   homePath,
   ownerSignIn,
   passwordProblem,
@@ -117,26 +116,12 @@ export async function openWithKey(key: string): Promise<{ error: string }> {
 }
 
 export async function firstTime(_: FormState, data: FormData): Promise<FormState> {
-  const phone = normalPhone(data.get("phone"));
-  const email = String(data.get("email") ?? "");
-  const password = String(data.get("password") ?? "");
-  const again = String(data.get("again") ?? "");
-  const errors: Record<string, string> = {};
-  if (!phone) errors.phone = "Type your mobile number. From abroad, start with + and the country code.";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) errors.email = "Type the Gmail you gave in the members' form.";
-  const problem = passwordProblem(password);
-  if (problem) errors.password = problem;
-  else if (password !== again) errors.again = "The two passwords are not the same. (Dono ek jaise likhiye.)";
-  if (Object.keys(errors).length) return { errors };
-  const r = await firstSignIn(phone!, email, password);
-  if (r === "ok") redirect(`${homePath()}?welcome=1`);
-  if (r === "locked") return { error: "Too many wrong tries. Wait 15 minutes and try again." };
-  if (r === "done") return { error: "You have already chosen a password. Use “Sign in” with your mobile number and password." };
-  if (r === "no-email")
-    return { error: "There is no Gmail on record for this number. Ask the General Secretary to send you a link instead." };
+  // A phone number and a Gmail are not proof enough (both can be found), so a first sign-in now needs the
+  // person's own link from the office (People page). This action never signs anyone in.
+  void data;
   return {
     error:
-      "This mobile number and Gmail do not match the members' form. Check both. From abroad, start the number with + and the country code.",
+      "For your first sign-in, ask the General Secretary or an admin for your own link. It comes on WhatsApp and lets you choose your password.",
   };
 }
 
