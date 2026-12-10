@@ -33,7 +33,10 @@ import { Holding } from "@/components/pewe/holding";
 import { PLACE_BY_ID } from "@/components/pewe/places";
 import { SiteBar, BottomSpace } from "@/components/site/bar";
 import { SiteFooter } from "@/components/site/footer";
-import { ChatFab } from "@/components/site/chat-fab";
+import { JoinBand } from "@/components/site/join-band";
+import { JoinPop } from "@/components/site/join-pop";
+import { joinItems, joinOfDay } from "@/lib/join";
+import { joinCounts } from "@/lib/erp/join";
 import { ReminderStrip } from "@/components/site/reminder-strip";
 import { officeReminder } from "@/lib/erp/reminder";
 import { inTime } from "@/lib/in-time";
@@ -126,9 +129,9 @@ function Structured() {
 
 /**
  * The front page, in Papa's order and Papa's look (square, green and gold):
- * the village, the day and the clock, the notices of a death, the quick band,
- * the Quran, Find, Pewe now (the next namaz, the bus, the weather), the line
- * of the namaz through the day, the board, and every page in its group. The
+ * the village, the day and the clock, Ask Pewe, the notices of a death, the
+ * quick band, the Quran, Pewe now (the next namaz, the bus, the weather, the
+ * air), the line of the namaz through the day, Join in, and the board. The
  * rest (rates, the papers, Facebook, transport, about, the map) is one tap
  * away on its own page.
  */
@@ -141,7 +144,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const t = HOME[lang];
   const t2 = HOME2[lang];
   const kinds = BOARD_FORM[lang].kinds;
-  const [f, ayah, ownReminder] = await Promise.all([todayFacts(), ayahOfDay(lang), inTime(officeReminder(), 2500, null)]);
+  const [f, ayah, ownReminder, counts] = await Promise.all([todayFacts(), ayahOfDay(lang), inTime(officeReminder(), 2500, null), joinCounts()]);
+  // the things Pewe does together, for the "Join in" band and the day's note
+  const join = joinItems(lang, { guessOpen: f.guessOpen, ...counts });
   // the day's Guhagar stories are gathered again after the page has gone out, when a day old
   after(() => ensureGuhagarNews());
   // one line over every death notice when they all carry the same words
@@ -177,6 +182,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <DayRow lang={lang} iso={f.date} hijri={f.hijri} worldLabel={PLACES_NAV.world.name[lang]}>
               <PageTools lang={lang} guide={t.guide} />
             </DayRow>
+            {/* Ask Pewe: near the top, the first thing to try */}
+            <div data-tour="find" className={h.find}>
+              <FindBox lang={lang} />
+            </div>
             {/* the Islamic reminder of the day, by the Hijri date (or the office's own) */}
             <ReminderStrip lang={lang} office={ownReminder} fontClass={quranFont.variable} />
             {f.deaths.length > 0 && (
@@ -194,9 +203,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             )}
             <QuickBand lang={lang} />
             <QuranHub lang={lang} ayah={ayah} fontClass={quranFont.variable} />
-            <div data-tour="find" className={h.find}>
-              <FindBox lang={lang} />
-            </div>
             {/* Pewe now: the next namaz, the next bus, the weather */}
             <div>
               <p className={h.nowLabel} {...say}>
@@ -206,6 +212,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <NowCards lang={lang} weather={nowWeather} money={[]} lead={<NamazCard lang={lang} jamaat={f.jamaat} />} />
             </div>
             <SunLine lang={lang} />
+          </div>
+        </section>
+
+        {/* Join in: the things Pewe does together, all in sight */}
+        <section className={h.part}>
+          <div className={h.wrap}>
+            <JoinBand lang={lang} items={join} />
           </div>
         </section>
 
@@ -285,7 +298,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </section>
       </main>
       <SiteFooter lang={lang} />
-      <ChatFab lang={lang} />
+      <JoinPop lang={lang} item={joinOfDay(join)} />
       <BottomSpace />
       <IdleVillage lang={lang} />
       <OfflineReady />

@@ -10,26 +10,29 @@ import type { Lang } from "@/lib/lang";
 export interface City {
   id: string;
   tz: string;
+  /** where the city is, for its weather */
+  lat: number;
+  lng: number;
   names: Record<Lang, string>;
 }
 
 const n = (en: string, hn: string, hi: string, mr: string, ur: string) => ({ en, hn, hi, mr, ur });
 
 export const CITIES: City[] = [
-  { id: "dubai", tz: "Asia/Dubai", names: n("Dubai", "Dubai", "दुबई", "दुबई", "دبئی") },
-  { id: "abudhabi", tz: "Asia/Dubai", names: n("Abu Dhabi", "Abu Dhabi", "अबू धाबी", "अबू धाबी", "ابوظبی") },
-  { id: "riyadh", tz: "Asia/Riyadh", names: n("Riyadh", "Riyadh", "रियाद", "रियाध", "ریاض") },
-  { id: "jeddah", tz: "Asia/Riyadh", names: n("Jeddah", "Jeddah", "जद्दा", "जेद्दा", "جدہ") },
-  { id: "makkah", tz: "Asia/Riyadh", names: n("Makkah", "Makkah", "मक्का", "मक्का", "مکہ") },
-  { id: "doha", tz: "Asia/Qatar", names: n("Doha", "Doha", "दोहा", "दोहा", "دوحہ") },
-  { id: "muscat", tz: "Asia/Muscat", names: n("Muscat", "Muscat", "मस्कट", "मस्कत", "مسقط") },
-  { id: "kuwait", tz: "Asia/Kuwait", names: n("Kuwait", "Kuwait", "कुवैत", "कुवेत", "کویت") },
-  { id: "bahrain", tz: "Asia/Bahrain", names: n("Bahrain", "Bahrain", "बहरीन", "बहरीन", "بحرین") },
-  { id: "dar", tz: "Africa/Dar_es_Salaam", names: n("Dar es Salaam", "Dar es Salaam", "दार एस सलाम", "दार एस सलाम", "دار السلام") },
-  { id: "kigali", tz: "Africa/Kigali", names: n("Kigali", "Kigali", "किगाली", "किगाली", "کیگالی") },
-  { id: "london", tz: "Europe/London", names: n("London", "London", "लंदन", "लंडन", "لندن") },
-  { id: "newyork", tz: "America/New_York", names: n("New York", "New York", "न्यूयॉर्क", "न्यूयॉर्क", "نیویارک") },
-  { id: "toronto", tz: "America/Toronto", names: n("Toronto", "Toronto", "टोरंटो", "टोरंटो", "ٹورنٹو") },
+  { id: "dubai", tz: "Asia/Dubai", lat: 25.2048, lng: 55.2708, names: n("Dubai", "Dubai", "दुबई", "दुबई", "دبئی") },
+  { id: "abudhabi", tz: "Asia/Dubai", lat: 24.4539, lng: 54.3773, names: n("Abu Dhabi", "Abu Dhabi", "अबू धाबी", "अबू धाबी", "ابوظبی") },
+  { id: "riyadh", tz: "Asia/Riyadh", lat: 24.7136, lng: 46.6753, names: n("Riyadh", "Riyadh", "रियाद", "रियाध", "ریاض") },
+  { id: "jeddah", tz: "Asia/Riyadh", lat: 21.4858, lng: 39.1925, names: n("Jeddah", "Jeddah", "जद्दा", "जेद्दा", "جدہ") },
+  { id: "makkah", tz: "Asia/Riyadh", lat: 21.3891, lng: 39.8579, names: n("Makkah", "Makkah", "मक्का", "मक्का", "مکہ") },
+  { id: "doha", tz: "Asia/Qatar", lat: 25.2854, lng: 51.531, names: n("Doha", "Doha", "दोहा", "दोहा", "دوحہ") },
+  { id: "muscat", tz: "Asia/Muscat", lat: 23.588, lng: 58.3829, names: n("Muscat", "Muscat", "मस्कट", "मस्कत", "مسقط") },
+  { id: "kuwait", tz: "Asia/Kuwait", lat: 29.3759, lng: 47.9774, names: n("Kuwait", "Kuwait", "कुवैत", "कुवेत", "کویت") },
+  { id: "bahrain", tz: "Asia/Bahrain", lat: 26.2285, lng: 50.586, names: n("Bahrain", "Bahrain", "बहरीन", "बहरीन", "بحرین") },
+  { id: "dar", tz: "Africa/Dar_es_Salaam", lat: -6.7924, lng: 39.2083, names: n("Dar es Salaam", "Dar es Salaam", "दार एस सलाम", "दार एस सलाम", "دار السلام") },
+  { id: "kigali", tz: "Africa/Kigali", lat: -1.9441, lng: 30.0619, names: n("Kigali", "Kigali", "किगाली", "किगाली", "کیگالی") },
+  { id: "london", tz: "Europe/London", lat: 51.5074, lng: -0.1278, names: n("London", "London", "लंदन", "लंडन", "لندن") },
+  { id: "newyork", tz: "America/New_York", lat: 40.7128, lng: -74.006, names: n("New York", "New York", "न्यूयॉर्क", "न्यूयॉर्क", "نیویارک") },
+  { id: "toronto", tz: "America/Toronto", lat: 43.6532, lng: -79.3832, names: n("Toronto", "Toronto", "टोरंटो", "टोरंटो", "ٹورنٹو") },
 ];
 
 export const PEWE_TZ = "Asia/Kolkata";

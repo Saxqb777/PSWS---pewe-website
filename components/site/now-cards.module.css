@@ -1,5 +1,5 @@
 /*
- * Pewe now, beside the namaz board: the bus, the weather, the Gulf. Flat
+ * Pewe now, beside the namaz board: the bus, the weather, the air, the Gulf. Flat
  * panels with a coloured rule on top: the ST bus's red, the monsoon's
  * slate, and for the Gulf the red and blue edge of an airmail letter.
  * Numbers in the signboard letter.
@@ -165,51 +165,54 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .label {
   color: var(--ink);
 }
 
-/* the air: the number, and its level in the colour India's AQI uses for it */
-.air {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  margin-top: 6px;
+/* the air: its own card, the top rule and the level in the colour India's AQI uses for it */
+.airCard {
+  --edge: #2e7d32;
+  --lvl: #2e7d32;
+  --lvl-ink: #fff;
+}
+
+.airCard[data-air="satisfactory"] {
+  --edge: #7cb342;
+  --lvl: #9ccc65;
+  --lvl-ink: #1d2a12;
+}
+
+.airCard[data-air="moderate"] {
+  --edge: #e0b800;
+  --lvl: #f2d13a;
+  --lvl-ink: #2b2600;
+}
+
+.airCard[data-air="poor"] {
+  --edge: #e67e22;
+  --lvl: #e67e22;
+  --lvl-ink: #fff;
+}
+
+.airCard[data-air="very_poor"] {
+  --edge: #c0392b;
+  --lvl: #c0392b;
+  --lvl-ink: #fff;
+}
+
+.airCard[data-air="severe"] {
+  --edge: #7b1e1e;
+  --lvl: #7b1e1e;
+  --lvl-ink: #fff;
+}
+
+.airCard .big small {
+  align-self: center;
+  padding: 2px 9px;
+  font-weight: 700;
   font-size: 13.5px;
-  color: var(--ink-3);
+  color: var(--lvl-ink);
+  background: var(--lvl);
 }
 
-.air b {
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.air i {
-  padding: 1px 8px;
-  font-style: normal;
-  font-weight: 700;
-  font-size: 12.5px;
-  color: #fff;
-  background: #2e7d32;
-}
-
-.air[data-air="satisfactory"] i {
-  color: #1d2a12;
-  background: #9ccc65;
-}
-
-.air[data-air="moderate"] i {
-  color: #2b2600;
-  background: #f2d13a;
-}
-
-.air[data-air="poor"] i {
-  background: #e67e22;
-}
-
-.air[data-air="very_poor"] i {
-  background: #c0392b;
-}
-
-.air[data-air="severe"] i {
-  background: #7b1e1e;
+.aqi {
+  font-variant-numeric: tabular-nums;
 }
 
 .days {
@@ -296,7 +299,7 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .label {
   background: #1f5b3a;
 }
 
-@media (min-width: 640px) and (max-width: 999px) {
+@media (min-width: 640px) {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -307,9 +310,9 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .label {
   }
 }
 
-/* Papa's Pewe now: the next namaz, the bus and the weather, three across on a wide screen */
-@media (min-width: 900px) {
+/* Papa's Pewe now: the next namaz, the bus, the weather and the air, four across on a wide screen */
+@media (min-width: 1100px) {
   .cardsThree {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

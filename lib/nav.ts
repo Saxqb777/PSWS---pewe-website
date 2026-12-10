@@ -51,6 +51,8 @@ export const PLACES_NAV = {
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
   work: { id: "work", href: "/board/send?kind=work", name: w("Village work needed", "Gaon ka kaam", "गाँव का काम", "गावाचे काम", "گاؤں کا کام"), line: "Road light, paani, marammat" },
   card: { id: "card", href: "/card", name: w("PSWS business card", "PSWS business card", "PSWS बिज़नेस कार्ड", "PSWS व्हिजिटिंग कार्ड", "PSWS بزنس کارڈ"), line: "Pewe ke logon ke liye" },
+  weather: { id: "weather", href: "/weather", name: w("Weather", "Mausam", "मौसम", "हवामान", "موسم"), line: "Pewe aur bahar ka mausam" },
+  air: { id: "air", href: "/air", name: w("Air quality", "Hawa ki quality", "हवा की गुणवत्ता", "हवेची गुणवत्ता", "ہوا کا معیار"), line: "Aaj ki hawa, AQI" },
   village: { id: "village", href: "/village", name: w("3D village", "Pewe 3D mein", "पेवे 3D में", "पेवे 3D मध्ये", "پیوے 3D میں"), line: "Pewe 3D mein" },
 } satisfies Record<string, Place>;
 
@@ -58,7 +60,7 @@ export type PlaceKey = keyof typeof PLACES_NAV;
 
 /** The menu and the footer: the groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
-  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "rates", "gulf", "holidays"] },
+  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["namaz", "quran", "bus", "weather", "air", "rates", "gulf", "holidays"] },
   { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "business", "numbers", "news", "chat", "history"] },
   { id: "leisure", name: w("Leisure and tools", "Shauq aur tools", "शौक़ और साधन", "विरंगुळा आणि साधने", "شوق اور اوزار"), line: "Cricket, gaane, seekhiye", places: ["cricket", "music", "learn", "walk", "property"] },
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "zakat", "works", "about", "card", "members", "village"] },

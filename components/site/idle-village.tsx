@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import type { PeweEngine } from "@/components/pewe/engine/engine";
 import type { Lang } from "@/lib/lang";
 import pewe from "@/components/pewe/pewe.module.css";
+import { goesHome } from "./idle-home";
 import s from "./idle-village.module.css";
 
-/** How long with no touch, scroll or key before the village comes up. */
-const IDLE_MS = 20000;
+/** How long with no touch, scroll or key before the village comes up: a full minute, so it never rushes anyone. */
+const IDLE_MS = 60000;
 
 /** Pages it may come up on: the ones people look at. Never over a form, the office, or the 3D village itself. */
 const ON = ["/", "/board", "/board/marriages", "/numbers", "/news", "/calendar", "/rates", "/cricket", "/namaz", "/bus", "/about", "/works", "/accounts", "/members"];
@@ -34,7 +35,8 @@ function slowData() {
  */
 export function IdleVillage({ lang = "en" }: { lang?: Lang }) {
   const pathname = usePathname() ?? "/";
-  const allowed = ON.includes(pathname);
+  // a page that goes back to the front page after a still minute leaves the village to the front page, so the two never race
+  const allowed = ON.includes(pathname) && !goesHome(pathname);
   const [shown, setShown] = useState(false);
   const [line, setLine] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);

@@ -14,9 +14,14 @@ const NEVER = ["/", "/request", "/chat", "/board/send", "/give", "/village", "/m
  * comes back by itself. Not while typing, with a guide or menu open, or with
  * something playing; never off a form or the Music and Quran pages.
  */
+/** Whether a page goes back to the front page after a still minute (the 3D village then waits for the front page). */
+export function goesHome(pathname: string): boolean {
+  return !(NEVER.includes(pathname) || pathname.startsWith("/card/"));
+}
+
 export function IdleHome() {
   const pathname = usePathname() ?? "/";
-  const off = NEVER.includes(pathname) || pathname.startsWith("/card/");
+  const off = !goesHome(pathname);
   useEffect(() => {
     if (off) return;
     let timer = 0;

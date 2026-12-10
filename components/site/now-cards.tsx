@@ -9,6 +9,7 @@ import { PlaceIcon } from "./place-icon";
 import { SkyIcon } from "./sky-icon";
 import type { AirLevel, Sky } from "@/lib/erp/weather";
 import { Move } from "./move";
+import { AIR, AIR_SHORT } from "@/lib/i18n/air";
 import s from "./now-cards.module.css";
 
 type Weather = {
@@ -24,15 +25,6 @@ type Weather = {
 } | null;
 
 type Money = { label: string; value: string | null; move?: number | null }[];
-
-/** The air on India's AQI scale, in each language: the line's name and each level's word. */
-const AIR: Record<Lang, { name: string; level: Record<AirLevel, string> }> = {
-  en: { name: "Air quality", level: { good: "Good", satisfactory: "Satisfactory", moderate: "Moderate", poor: "Poor", very_poor: "Very poor", severe: "Severe" } },
-  hn: { name: "Hawa ki quality", level: { good: "Achhi", satisfactory: "Theek", moderate: "Madhyam", poor: "Kharaab", very_poor: "Bahut kharaab", severe: "Gambhir" } },
-  hi: { name: "हवा की गुणवत्ता", level: { good: "अच्छी", satisfactory: "संतोषजनक", moderate: "मध्यम", poor: "ख़राब", very_poor: "बहुत ख़राब", severe: "गंभीर" } },
-  mr: { name: "हवेची गुणवत्ता", level: { good: "चांगली", satisfactory: "समाधानकारक", moderate: "मध्यम", poor: "खराब", very_poor: "अतिशय खराब", severe: "गंभीर" } },
-  ur: { name: "ہوا کا معیار", level: { good: "اچھی", satisfactory: "تسلی بخش", moderate: "درمیانی", poor: "خراب", very_poor: "بہت خراب", severe: "شدید" } },
-};
 
 const W: Record<Lang, { bus: string; timetable: string; to: (p: string) => string; tomorrow: string; weather: string; humidity: string; wind: string; money: string; zakat: string; all: string }> = {
   en: { bus: "Next ST bus", timetable: "by the timetable", to: (p) => `to ${p}`, tomorrow: "tomorrow", weather: "Weather in Pewe", humidity: "Humidity", wind: "Wind", money: "Gulf money and gold", zakat: "Give Zakat", all: "All rates" },
@@ -52,7 +44,8 @@ const secondsIST = () => Math.floor(Date.now() / 1000 + 5.5 * 3600) % 86400;
 /**
  * Pewe now, under the sky: the next ST bus by the timetable (never "on
  * time": there is no live news of the bus), the weather with the humidity
- * and the wind, and the money the Gulf families watch. Each opens its page.
+ * and the wind, the air on India's AQI scale, and the money the Gulf
+ * families watch. Each opens its page.
  */
 export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: Weather; money: Money; lead?: React.ReactNode }) {
   const [now, setNow] = useState<number | null>(null);
@@ -100,7 +93,7 @@ export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: 
       </a>
 
       {weather && (
-        <a className={`${s.card} ${s.sky}`} href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">
+        <a className={`${s.card} ${s.sky}`} href="/weather">
           <span className={s.top}>
             <span className={`${s.icon} ${s.iconSky}`}>
               <PlaceIcon name="weather" size={22} />
@@ -126,11 +119,6 @@ export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: 
               )}
             </span>
           )}
-          {weather.air && (
-            <span className={s.air} data-air={weather.air.level}>
-              {AIR[lang].name} <b dir="ltr">AQI {weather.air.aqi}</b> <i>{AIR[lang].level[weather.air.level]}</i>
-            </span>
-          )}
           {weather.days.length > 0 && (
             <span className={s.days}>
               {weather.days.map((d) => (
@@ -140,6 +128,31 @@ export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: 
               ))}
             </span>
           )}
+          <span className={s.go} aria-hidden="true">
+            {arrow}
+          </span>
+        </a>
+      )}
+
+      {weather?.air && (
+        <a className={`${s.card} ${s.airCard}`} href="/air" data-air={weather.air.level}>
+          <span className={s.top}>
+            <span className={s.icon}>
+              <PlaceIcon name="air" size={22} />
+            </span>
+            <span className={s.label}>{AIR[lang].name}</span>
+            <span className={s.tag}>AQI</span>
+          </span>
+          <b className={s.big}>
+            <span className={s.aqi} dir="ltr">
+              {weather.air.aqi}
+            </span>
+            <small>{AIR[lang].level[weather.air.level]}</small>
+          </b>
+          <span className={s.sub}>{AIR_SHORT[lang][weather.air.level]}</span>
+          <span className={s.go} aria-hidden="true">
+            {arrow}
+          </span>
         </a>
       )}
 

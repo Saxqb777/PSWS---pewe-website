@@ -1,0 +1,149 @@
+/* The day's note: a square card above the bottom bar, its colour on the top rule */
+
+.pop {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(64px + 12px + env(safe-area-inset-bottom));
+  z-index: 60;
+  width: auto;
+  max-width: 440px;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 12px 14px 14px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid rgba(24, 32, 29, 0.25);
+  border-top: 5px solid var(--edge);
+  box-shadow: 0 10px 30px rgba(24, 32, 29, 0.25);
+  animation: rise 0.35s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--edge);
+}
+
+html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .eyebrow {
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--edge);
+  background: color-mix(in srgb, var(--edge) 12%, #fff);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.words b {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.words span {
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: var(--edge);
+}
+
+.all,
+.later {
+  min-height: 44px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+}
+
+.later {
+  margin-inline-start: auto;
+}
+
+.go:focus-visible,
+.all:focus-visible,
+.later:focus-visible {
+  outline: 3px solid var(--edge);
+  outline-offset: 2px;
+}
+
+@media (min-width: 840px) {
+  .pop {
+    inset-inline: auto 24px;
+    bottom: 24px;
+    width: 400px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}
+
+@media print {
+  .pop {
+    display: none;
+  }
+}

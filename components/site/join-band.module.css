@@ -1,0 +1,127 @@
+/*
+ * Join in: square cards, a coloured rule on top of each in its group's
+ * colour, the live count in plain words, and what to do in the card's colour.
+ */
+
+.band {
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.lead {
+  margin: 4px 0 14px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cards > li {
+  display: flex;
+  min-width: 0;
+}
+
+/* two across: an odd last card takes the whole row, so none hangs alone */
+.cards > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.cards > li:last-child:nth-child(odd) .card {
+  min-height: 0;
+}
+
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 150px;
+  padding: 12px 12px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid rgba(24, 32, 29, 0.18);
+  border-top: 4px solid var(--edge);
+}
+
+.card:hover {
+  border-color: rgba(24, 32, 29, 0.4);
+  border-top-color: var(--edge);
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--edge);
+  outline-offset: 2px;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 2px;
+  color: var(--edge);
+  background: color-mix(in srgb, var(--edge) 12%, #fff);
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.line {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.go {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--edge);
+}
+
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cards > li:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .card,
+  .cards > li:last-child:nth-child(odd) .card {
+    min-height: 140px;
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 359px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    min-height: 0;
+  }
+}

@@ -6,7 +6,7 @@
 export type IconName =
   | "home" | "board" | "numbers" | "request" | "give" | "namaz" | "bus" | "rates" | "holidays" | "cricket" | "news"
   | "marriages" | "send" | "about" | "works" | "accounts" | "members" | "quran" | "music" | "learn" | "work" | "village"
-  | "weather" | "papers" | "facebook" | "history" | "social"
+  | "weather" | "air" | "papers" | "facebook" | "history" | "social"
   | "business" | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card" | "chat" | "search";
 
 const PATHS: Record<IconName, React.ReactNode> = {
@@ -157,6 +157,8 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.5 2A2.5 2.5 0 0 0 8 20Z" />
     </>
   ),
+  // the wind's three lines, curling at the ends: the air
+  air: <path d="M3 8.5h10.5a2.5 2.5 0 1 0-2.5-2.5M3 12.5h15a2.5 2.5 0 1 1-2.5 2.5M3 16.5h7.5a2 2 0 1 1-2 2" />,
   facebook: <path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .4-1.8 1.8-1.8H18V2.6a24 24 0 0 0-2.7-.1C12.6 2.5 11 4 11 7v2.5H8V13h3v8Z" />,
   // a stack of coins
   zakat: (
