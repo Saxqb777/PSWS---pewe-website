@@ -3,6 +3,7 @@ import { db, logChange, num } from "./db";
 import type { User } from "./auth";
 import { tellCommittee, tellPewe } from "./push";
 import { keepPicture } from "./files";
+import { cleanPicture } from "@/lib/picture-clean";
 import { DEATH_WORDS, POST_KINDS, STAYS, boardDate, deathWords, type DeathWords, type PostKind } from "@/lib/board";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 
@@ -154,7 +155,10 @@ export async function publicPostFile(id: number): Promise<{ mime: string; bytes:
   if (!rows[0]) return null;
   const raw = rows[0].bytes as Buffer | Uint8Array | string;
   const bytes = typeof raw === "string" ? Buffer.from(raw.replace(/^\\x/, ""), "hex") : Buffer.from(raw);
-  return { mime: String(rows[0].mime), bytes };
+  const mime = String(rows[0].mime);
+  // cleaned again on the way out, so a photo kept before cleaning began never shows where it was taken
+  const clean = cleanPicture(bytes, mime);
+  return clean ? { mime, bytes: clean } : null;
 }
 
 /** A CV with "looking for work": kept with the post, seen only by the office. */

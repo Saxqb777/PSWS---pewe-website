@@ -104,11 +104,19 @@ export function FileInput({
 /** The most one file can be: the website carries about 4 MB with a form, all files together. */
 export const MOST_SENT = 3 * 1024 * 1024;
 
-/** At most 1600 pixels on the long side, as a JPEG: a photo of a letter stays readable and goes quickly. */
+/**
+ * At most 1600 pixels on the long side, as a JPEG: a photo of a letter stays readable and goes quickly.
+ * Every photo is drawn again, the right way up, which leaves behind what the phone hid in the file
+ * (where it was taken, the phone, the time). Only a small PNG, a screenshot, goes as it is so its
+ * writing stays sharp; the server takes anything hidden out of that (lib/picture-clean).
+ */
 async function shrink(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  if (scale === 1 && file.size < 600_000 && /^image\/(jpeg|png)$/.test(file.type)) return file;
+  if (scale === 1 && file.size < 600_000 && file.type === "image/png") {
+    bitmap.close();
+    return file;
+  }
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -117,6 +125,7 @@ async function shrink(file: File): Promise<File> {
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.82));
   return blob ? new File([blob], "picture.jpg", { type: "image/jpeg" }) : file;
 }

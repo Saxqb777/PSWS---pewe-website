@@ -1,6 +1,7 @@
 import "server-only";
 import { db, logChange, num } from "./db";
 import type { User } from "./auth";
+import { cleanPicture } from "@/lib/picture-clean";
 
 /**
  * Pictures and papers: a member's payment screenshot, photos on an ask, and
@@ -33,7 +34,10 @@ export async function pictureBytes(
   // what the file is, from its first bytes, not from its name
   const mime = Object.keys(TYPES).find((t) => TYPES[t](bytes));
   if (!mime || (mime === "application/pdf" && !papers)) return { error: papers ? "Choose a photo or a PDF." : "Choose a photo or a screenshot (JPG or PNG)." };
-  return { bytes, mime };
+  // what a phone hides in a photo (where it was taken, the phone, the time) never reaches the database
+  const clean = cleanPicture(bytes, mime);
+  if (!clean) return { error: "This photo could not be read. Try another photo, or a screenshot." };
+  return { bytes: clean, mime };
 }
 
 /** A picture from a form, checked and kept. Null when none was chosen. */
