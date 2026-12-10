@@ -34,10 +34,10 @@ export function monthName(lang: Lang, m: number): ReactNode {
 /** The month's name as plain words, for a line of text (the sky board's note). */
 export const monthText = (lang: Lang, m: number) => MONTHS[lang][m - 1];
 
-const ARABIC = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+export const ARABIC_MONTHS = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
 
 type T = ReactNode;
-const W: Record<
+export const ISLAMIC_W: Record<
   Lang,
   {
     heading: string;
@@ -187,7 +187,7 @@ const W: Record<
 };
 
 /** The words, with the sign ﷺ set in the Quran font so every phone draws it. */
-function Words({ text }: { text: string }) {
+export function Words({ text }: { text: string }) {
   const parts = text.split("ﷺ");
   return (
     <>
@@ -211,8 +211,8 @@ const BOOK = "M2.8 5.2h6.7L12 7.2l2.5-2h6.7V18h-6.7L12 20l-2.5-2H2.8ZM12 7.2V20"
 const ARROW = "M4 12h15M13 6l6 6-6 6";
 
 /** The note's words: what tonight or today is. */
-function noteWords(lang: Lang, n: DayNote): { b: T; s: T } {
-  const w = W[lang];
+export function noteWords(lang: Lang, n: DayNote): { b: T; s: T } {
+  const w = ISLAMIC_W[lang];
   const name = (m: number) => monthName(lang, m);
   const at = (x: string) => <bdi>{x}</bdi>;
   switch (n.kind) {
@@ -251,7 +251,7 @@ export function IslamicDay({
   /** the office's Hijri switch, -1, 0 or +1 day (todayFacts().hijriShift or hijriShift()) */
   hijriShift?: number;
 }) {
-  const w = W[lang];
+  const w = ISLAMIC_W[lang];
   const now = new Date();
   // the date turns at Maghrib; Surah Al-Kahf from Thursday's Maghrib until Friday's
   const { hijri: h, friday, note: dayNote } = islamicDayNow(now, hijriShift);
@@ -296,7 +296,7 @@ export function IslamicDay({
             </p>
             <p className={s.har}>
               <span lang="ar" dir="rtl">
-                {ARABIC[h.month - 1]}
+                {ARABIC_MONTHS[h.month - 1]}
               </span>
             </p>
             {note && (
