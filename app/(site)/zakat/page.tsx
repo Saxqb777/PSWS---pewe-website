@@ -4,6 +4,7 @@ import { pageLang } from "@/lib/lang-server";
 import { ZAKAT } from "@/lib/i18n/zakat";
 import { market } from "@/lib/erp/rates";
 import { ramadan } from "@/lib/namaz";
+import { hijriShift } from "@/lib/erp/hijri-shift";
 import { rupees } from "@/lib/rates";
 import { NISAB_GRAMS } from "@/lib/zakat";
 import { PageTools } from "@/components/site/page-tools";
@@ -23,11 +24,11 @@ export default async function ZakatPage({ searchParams }: { searchParams: Promis
   const lang = await pageLang((await searchParams).lang);
   const t = ZAKAT[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const m = await market();
+  const [m, shift] = await Promise.all([market(), hijriShift()]);
   const gold24 = m?.gold24 ? Math.round(m.gold24) : null;
   // to the paisa, as the calculator shows it, so the nisab here and there agree
   const silver = m?.silverKg ? Math.round(m.silverKg / 10) / 100 : null;
-  const rm = ramadan();
+  const rm = ramadan(new Date(), shift);
   const when = rm.day ? t.inRamadan(rm.day) : rm.startsOn ? t.dateLine(dateIn(lang, rm.startsOn.toISOString().slice(0, 10), { long: true })) : null;
   return (
     <>

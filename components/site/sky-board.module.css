@@ -1,0 +1,575 @@
+/*
+ * The sky board (design E v2): the date and Pewe's clock, the day line, and
+ * the day on a white card under a navy rule. Each time hangs on a plate on a
+ * ribbon painted with the sky at that hour (the sky is a drawing, set from
+ * the component); the next jamaat's plate is brass. Square corners, thin
+ * rules, no shadows. Colours are the Ink and brass tokens.
+ */
+
+.board {
+  --num: var(--font-teko, "Teko"), "Teko", "Arial Narrow", sans-serif;
+  --head: var(--serif, Georgia, serif);
+  --text: var(--sans, system-ui, sans-serif);
+  --sky-w: 120px;
+
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ the date and the clock */
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: end;
+}
+
+.date {
+  margin: 0;
+  min-width: 0;
+}
+
+.weekday {
+  display: block;
+  font: 500 28px/1.1 var(--head);
+  letter-spacing: -0.015em;
+}
+
+.dm {
+  display: block;
+  margin-top: 2px;
+  font: 400 19px/1.35 var(--head);
+}
+
+.clockBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.clock {
+  margin: 0;
+}
+
+.clockNum {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  font: 500 60px/0.8 var(--num);
+  letter-spacing: 0.01em;
+  color: var(--lead);
+}
+
+.clockNum small {
+  font: 500 17px/1 var(--text);
+  color: var(--ink);
+}
+
+.worlds {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.world {
+  white-space: nowrap;
+}
+
+.world b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.worlds:hover .world {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ------------------------------------------------------------ the card */
+
+.sky {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--lead);
+}
+
+.skyH {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sky-w);
+  align-items: end;
+  column-gap: 12px;
+  padding-block: 14px 8px;
+  padding-inline: 16px 0;
+}
+
+.skyH h2 {
+  margin: 0;
+  font: 500 22px/1.2 var(--head);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.lab {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.day {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sky-w);
+  column-gap: 12px;
+}
+
+.what {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 74px;
+  padding-block: 12px;
+  padding-inline: 16px 0;
+}
+
+.row + .row .what::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 16px 0;
+  height: 1px;
+  background: var(--rule);
+}
+
+.evN {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ar {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink-3);
+}
+
+.evS {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.note {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.in {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--lead);
+}
+
+.tag {
+  font-weight: 600;
+  color: var(--gold-ink);
+}
+
+/* the sky, from this row's hour to the next row's */
+.skyC {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 8px 6px;
+  background: linear-gradient(var(--c1), var(--c2, var(--c1)));
+}
+
+/* a time on a plate: white, a thin edge, a firmer one at the foot */
+.plate {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 98px;
+  padding: 6px 8px 4px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 32%, transparent);
+}
+
+.plK {
+  display: block;
+  font: 600 15px/1.2 var(--text);
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.plT {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.plT b {
+  padding-top: 3px;
+  font: 500 34px/0.92 var(--num);
+  letter-spacing: 0.01em;
+}
+
+.plT small {
+  font: 500 15px/1 var(--text);
+  color: var(--ink-2);
+}
+
+.plIn {
+  display: block;
+  font: 500 15px/1.25 var(--text);
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+/* sunrise and sunset: a quiet row, the time straight on the sky */
+.sun .what {
+  min-height: 46px;
+  padding-block: 8px;
+}
+
+.sun .evN {
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.icSun {
+  flex: none;
+  color: var(--gold-ink);
+}
+
+.sunT {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--ink);
+}
+
+.sunT b {
+  padding-top: 2px;
+  font: 500 24px/1 var(--num);
+}
+
+.sunT small {
+  font: 500 15px/1 var(--text);
+}
+
+.light {
+  color: var(--card);
+}
+
+.chip {
+  padding: 2px 6px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+}
+
+/* the ST bus: a navy band on its plate */
+.bus .evN {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.icBus {
+  flex: none;
+  color: var(--lead);
+}
+
+.bus .plate {
+  border-top: 4px solid var(--lead);
+}
+
+/* gone today: grey, smaller */
+.past .skyC {
+  filter: grayscale(0.9) brightness(1.06);
+}
+
+.past .plate {
+  background: var(--paper);
+}
+
+.past .plT b,
+.past .plT small,
+.past .evN {
+  color: var(--ink-3);
+}
+
+.past .plK {
+  display: none;
+}
+
+.past .evN {
+  font-weight: 500;
+}
+
+.past .what {
+  min-height: 56px;
+  padding-block: 8px;
+}
+
+.past .plT b {
+  font-size: 26px;
+}
+
+/* the next jamaat: brass */
+.nextN .plate {
+  min-width: 100%;
+  padding: 6px 6px 6px;
+  background: var(--gold-soft);
+  border-top: 4px solid var(--gold);
+}
+
+.nextN .plK {
+  color: var(--gold-ink);
+}
+
+.nextN .plT b {
+  font-size: 42px;
+}
+
+.nextN .evN {
+  font-size: 22px;
+}
+
+/* now: a navy line across, a bead on the sky */
+.nowRow .what {
+  min-height: 34px;
+  padding-block: 0;
+}
+
+.nowRow .what::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline: 16px 0;
+  height: 2px;
+  background: var(--lead);
+}
+
+.nowRow .skyC {
+  padding-block: 0;
+}
+
+.nowL {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  padding-inline-end: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lead);
+  background: var(--card);
+}
+
+.bead {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--lead);
+  border: 3px solid var(--card);
+  outline: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+/* tomorrow */
+.break .what {
+  min-height: 44px;
+  padding-block: 10px 4px;
+}
+
+.brkT {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.tmw .what {
+  min-height: 58px;
+  padding-block: 8px;
+}
+
+.tmw .plT b {
+  font-size: 28px;
+}
+
+/* earlier today, folded on a phone */
+.folded {
+  display: none;
+}
+
+.earlier .what {
+  min-height: 48px;
+  padding-block: 2px;
+}
+
+.earlierBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  font: 500 15px/1.3 var(--text);
+  text-align: start;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.earlierBtn::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.earlierBtn[aria-expanded="true"]::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+
+.earlierBtn:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* the two pages behind it */
+.skyF {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 8px;
+  font: 600 16px/1.2 var(--text);
+  text-align: center;
+  text-decoration: none;
+  color: var(--lead);
+  background: var(--card);
+  border: 1.5px solid var(--lead);
+}
+
+.btn:hover {
+  background: var(--lead-tint);
+}
+
+@media (min-width: 720px) {
+  .folded {
+    display: grid;
+  }
+
+  .earlier {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  .board {
+    --sky-w: 152px;
+  }
+
+  .weekday {
+    font-size: 38px;
+  }
+
+  .dm {
+    font-size: 24px;
+  }
+
+  .clockNum {
+    font-size: 76px;
+  }
+
+  .worlds {
+    flex-direction: row;
+    gap: 14px;
+  }
+
+  .skyH {
+    padding-block: 18px 10px;
+    padding-inline-start: 24px;
+  }
+
+  .what {
+    min-height: 86px;
+    padding-block: 14px;
+    padding-inline-start: 24px;
+  }
+
+  .row + .row .what::before,
+  .nowRow .what::after {
+    inset-inline-start: 24px;
+  }
+
+  .evN {
+    font-size: 20px;
+  }
+
+  .plT b {
+    font-size: 38px;
+  }
+
+  .skyF {
+    padding: 16px 24px 20px;
+  }
+}

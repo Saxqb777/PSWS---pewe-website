@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db, logChange, num } from "./db";
 import type { User } from "./auth";
 import { tellCommittee, tellPewe } from "./push";
@@ -183,8 +184,13 @@ export async function waitingCount(): Promise<number> {
   return num(rows[0].n);
 }
 
-/** Up on the board today, newest first (a marriage or a function by its date, soonest first). */
-export async function livePosts(): Promise<Post[]> {
+/**
+ * Up on the board today, newest first (a marriage or a function by its date,
+ * soonest first). Read once for a page: the front page asks three times (the
+ * day's facts, the flash, the bell). Callers copy before they sort.
+ */
+export const livePosts = cache(readLivePosts);
+async function readLivePosts(): Promise<Post[]> {
   const rows = await db().query(
     `SELECT ${COLS} ${FROM}
       WHERE p.status = 'live' AND (p.ends_on IS NULL OR p.ends_on >= ${TODAY})
@@ -281,7 +287,8 @@ export async function boardForFront(): Promise<{ up: number; latest: { id: numbe
         id: x.id,
         kind: POST_KINDS[x.kind].en,
         when: x.event_on ? boardDate(x.event_on) : boardDate((x.decided_at ?? x.created_at).slice(0, 10)),
-        title: x.title,
+        // a death is told without the name: the notice itself is on the board
+        title: x.kind === "death" ? "A death notice is on the board." : x.title,
       }));
     return { up: posts.length, latest };
   } catch {

@@ -12,15 +12,15 @@ import { NAMAZ_WORDS, namazName } from "@/lib/i18n/namaz-words";
  * Iftar. Worked out on the phone from the sun, so it is right every day,
  * and it refreshes itself every minute.
  */
-export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat = NO_JAMAAT, lang = "en" }: { facts?: string; title?: string; jamaat?: Jamaat; lang?: Lang }) {
+export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat = NO_JAMAAT, lang = "en", hijriShift = 0 }: { facts?: string; title?: string; jamaat?: Jamaat; lang?: Lang; /** the office's Hijri switch, -1, 0 or +1 day */ hijriShift?: number }) {
   const w = NAMAZ_WORDS[lang];
   const [now, setNow] = useState<{ t: NamazTimes; r: Ramadan; minute: number } | null>(null);
   useEffect(() => {
-    const tick = () => setNow({ t: namazTimes(), r: ramadan(), minute: minutesNowIST() });
+    const tick = () => setNow({ t: namazTimes(), r: ramadan(new Date(), hijriShift), minute: minutesNowIST() });
     tick();
     const id = setInterval(tick, 30000);
     return () => clearInterval(id);
-  }, []);
+  }, [hijriShift]);
   if (!now) return null;
   const { t, r, minute } = now;
   const five = todaysFive(t, jamaat);

@@ -5,6 +5,7 @@ import { PageTools } from "@/components/site/page-tools";
 import type { Metadata } from "next";
 import { HOLIDAYS, RBI_HOLIDAYS_URL, holidayDate, nextHolidays, todayInPewe } from "@/lib/holidays";
 import { ramadan } from "@/lib/namaz";
+import { hijriShift } from "@/lib/erp/hijri-shift";
 import { UsefulLinks } from "@/components/site/useful-links";
 import { MonthGrid } from "@/components/site/month-grid";
 import { PANCHANG_PDFS, panchangMonth } from "@/lib/panchang";
@@ -34,7 +35,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const tx = CALENDAR[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const today = todayInPewe();
-  const r = ramadan();
+  const r = ramadan(new Date(), await hijriShift());
   const { bank, holiday } = nextHolidays(today);
   const ramadanLine = r.day
     ? `Day ${r.day} today`

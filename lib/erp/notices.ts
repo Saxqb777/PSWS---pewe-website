@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "./db";
 import { livePosts } from "./board";
 import type { User } from "./auth";
@@ -38,7 +39,9 @@ export interface SiteMessage {
 
 const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 
-export async function siteMessage(): Promise<SiteMessage | null> {
+/** The office's message while it is up. Read once for a page (the flash and the bell both ask). */
+export const siteMessage = cache(readSiteMessage);
+async function readSiteMessage(): Promise<SiteMessage | null> {
   try {
     const rows = await db()`SELECT value FROM erp_setting WHERE key = 'site_message'`;
     const m = rows[0]?.value ? (JSON.parse(String(rows[0].value)) as SiteMessage) : null;
@@ -68,7 +71,8 @@ export async function siteHighlights(): Promise<Highlight[]> {
     const fresh = posts
       .filter((p) => p.kind !== "directory" && (p.decided_at ?? "") >= recent)
       .sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""));
-    for (const p of fresh.filter((x) => x.kind === "death")) out.push({ id: `post-${p.id}`, kind: "death", text: p.title, href: "/board?f=death" });
+    // a death is told without the name (the text is left empty and the bell says it in the reader's language); the notice is on the board
+    for (const p of fresh.filter((x) => x.kind === "death")) out.push({ id: `post-${p.id}`, kind: "death", text: "", href: `/board#post-${p.id}` });
     for (const p of fresh.filter((x) => x.kind !== "death").slice(0, 5)) out.push({ id: `post-${p.id}`, kind: "post", text: p.title, href: "/board" });
     return out;
   } catch {

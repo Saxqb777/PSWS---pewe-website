@@ -179,7 +179,7 @@ function ltrNumbers(text: string): string {
  * bus, the jamaat, the rain) in big numbers, with the page to open; and a
  * short reply for anything else.
  */
-export function FindBox({ lang, onGo, autoFocus = false }: { lang: Lang; onGo?: () => void; autoFocus?: boolean }) {
+export function FindBox({ lang, onGo, autoFocus = false, band = false }: { lang: Lang; onGo?: () => void; autoFocus?: boolean; /** on the front page's navy band at the top */ band?: boolean }) {
   const w = W[lang];
   const [q, setQ] = useState("");
   const [res, setRes] = useState<Result | null>(null);
@@ -298,7 +298,7 @@ export function FindBox({ lang, onGo, autoFocus = false }: { lang: Lang; onGo?: 
   const arrow = RTL[lang] ? "←" : "→";
 
   return (
-    <div className={s.box} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined} onPointerEnter={() => setStill(true)} onFocus={() => setStill(true)}>
+    <div className={`${s.box} ${band ? s.band : ""}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined} onPointerEnter={() => setStill(true)} onFocus={() => setStill(true)}>
       <form
         className={s.form}
         role="search"

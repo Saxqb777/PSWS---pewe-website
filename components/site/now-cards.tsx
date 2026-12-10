@@ -46,8 +46,29 @@ const secondsIST = () => Math.floor(Date.now() / 1000 + 5.5 * 3600) % 86400;
  * time": there is no live news of the bus), the weather with the humidity
  * and the wind, the air on India's AQI scale, and the money the Gulf
  * families watch. Each opens its page.
+ *
+ * `bus={false}` leaves the bus card out (the sky board shows the next buses);
+ * `zakat={false}` leaves out the Ramadan "Give Zakat" bar (the care band has it).
+ * Both are on unless a page says so.
  */
-export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: Weather; money: Money; lead?: React.ReactNode }) {
+export function NowCards({
+  lang,
+  weather,
+  money,
+  lead,
+  bus: showBus = true,
+  zakat: showZakat = true,
+  hijriShift = 0,
+}: {
+  /** the office's Hijri switch, -1, 0 or +1 day: Ramadan by the same date as every page */
+  hijriShift?: number;
+  lang: Lang;
+  weather: Weather;
+  money: Money;
+  lead?: React.ReactNode;
+  bus?: boolean;
+  zakat?: boolean;
+}) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setNow(secondsIST());
@@ -59,12 +80,13 @@ export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: 
   const buses = nextBuses(minute).sort((a, b) => (a.tomorrow === b.tomorrow ? minutesOf(a.time) - minutesOf(b.time) : a.tomorrow ? 1 : -1));
   const [bus, other] = buses;
   const left = now !== null && !bus.tomorrow ? minutesOf(bus.time) * 60 - now : null;
-  const fasting = ramadan().day !== null;
+  const fasting = showZakat && ramadan(new Date(), hijriShift).day !== null;
   const arrow = lang === "ur" ? "←" : "→";
 
   return (
     <section className={`${s.cards} ${lead ? s.cardsThree : ""}`} aria-label="Pewe now">
       {lead}
+      {showBus && (
       <a className={`${s.card} ${s.bus}`} href="/bus">
         <span className={s.top}>
           <span className={`${s.icon} ${s.iconBus}`}>
@@ -91,6 +113,7 @@ export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: 
           {arrow}
         </span>
       </a>
+      )}
 
       {weather && (
         <a className={`${s.card} ${s.sky}`} href="/weather">
@@ -181,7 +204,7 @@ export function NowCards({ lang, weather, money, lead }: { lang: Lang; weather: 
       </a>
       )}
 
-      {fasting && (
+      {fasting && showZakat && (
         <a className={s.zakat} href="/give#zakat">
           {w.zakat} {arrow}
         </a>

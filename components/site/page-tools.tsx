@@ -24,7 +24,7 @@ export interface Guide {
  * short guide to what can be done on the page. Choosing a language keeps it
  * for every page (a cookie) and opens this page again in it.
  */
-export function PageTools({ lang, guide, langs = true }: { lang: Lang; guide: Guide; langs?: boolean }) {
+export function PageTools({ lang, guide, langs = true, band = false }: { lang: Lang; guide: Guide; langs?: boolean; /** on the front page's navy band */ band?: boolean }) {
   const box = useRef<HTMLDialogElement>(null);
   const w = WORDS[lang];
   const choose = (l: Lang) => {
@@ -34,7 +34,7 @@ export function PageTools({ lang, guide, langs = true }: { lang: Lang; guide: Gu
     window.location.assign(u.toString());
   };
   return (
-    <div className={t.tools}>
+    <div className={`${t.tools} ${band ? t.band : ""}`}>
       {langs && (
         <label className={t.lang}>
           <span className={t.globe} aria-hidden="true">

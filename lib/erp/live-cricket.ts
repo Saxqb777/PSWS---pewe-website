@@ -38,6 +38,8 @@ export interface LiveMatch {
 export interface LiveCricket {
   matches: LiveMatch[];
   refreshMinutes: number;
+  /** when the feed was read (ISO, from the answer's Date header; the answer is kept for the refresh time), null when not known */
+  at: string | null;
 }
 
 const OVER = /\b(won|drawn|draw|tied|abandoned|no result|match ended)\b/i;
@@ -85,7 +87,7 @@ const MOST_PAGES = 3;
 
 /** The feed's matches as it sends them, kept for the refresh time: one call however many ask. */
 /** One page of the feed (25 matches), and how many there are in all. */
-async function feedPage(offset: number, revalidate: number): Promise<{ data: unknown[]; total: number } | null> {
+async function feedPage(offset: number, revalidate: number): Promise<{ data: unknown[]; total: number; at: string | null } | null> {
   const key = process.env.CRICKETDATA_API_KEY;
   if (!key) return null;
   const base = process.env.CRICKETDATA_URL || "https://api.cricapi.com/v1/currentMatches";
@@ -94,14 +96,16 @@ async function feedPage(offset: number, revalidate: number): Promise<{ data: unk
     if (!res.ok) return null;
     const j = (await res.json()) as { status?: string; data?: unknown[]; info?: { totalRows?: number } };
     if (j.status !== "success" || !Array.isArray(j.data)) return null;
-    return { data: j.data, total: Number(j.info?.totalRows) || j.data.length };
+    // the Date header is kept with the answer, so it says when the feed was read, not when it was last asked
+    const said = Date.parse(res.headers.get("date") ?? "");
+    return { data: j.data, total: Number(j.info?.totalRows) || j.data.length, at: Number.isFinite(said) ? new Date(said).toISOString() : null };
   } catch {
     return null;
   }
 }
 
 /** The feed's matches: the first page, and the next ones while there are more (three at most). */
-async function feed(): Promise<unknown[] | null> {
+async function feed(): Promise<{ data: unknown[]; at: string | null } | null> {
   const first = await feedPage(0, refreshSeconds());
   if (!first) return null;
   const size = first.data.length || 25;
@@ -116,7 +120,7 @@ async function feed(): Promise<unknown[] | null> {
     ids.add(id);
     out.push(m);
   }
-  return out;
+  return { data: out, at: first.at };
 }
 
 export interface FeedMatch {
@@ -131,7 +135,7 @@ export interface FeedMatch {
 
 /** Every match in the feed (leagues too), started or finished: for the guesses on the Cricket page. */
 export async function feedMatches(): Promise<FeedMatch[]> {
-  const data = await feed();
+  const data = (await feed())?.data;
   if (!data) return [];
   const out: FeedMatch[] = [];
   for (const raw of data) {
@@ -151,8 +155,9 @@ export async function feedMatches(): Promise<FeedMatch[]> {
 export async function liveCricket(): Promise<LiveCricket | null> {
   const seconds = refreshSeconds();
   try {
-    const data = await feed();
-    if (!data) return null;
+    const read = await feed();
+    if (!read) return null;
+    const data = read.data;
     const matches: LiveMatch[] = [];
     for (const raw of data) {
       const m = raw as Record<string, unknown>;
@@ -179,7 +184,7 @@ export async function liveCricket(): Promise<LiveCricket | null> {
     }
     // India first, then India A, then India Women, then the other international matches as the feed gives them
     matches.sort((a, b) => a.rank - b.rank);
-    return { matches, refreshMinutes: Math.round(seconds / 60) };
+    return { matches, refreshMinutes: Math.round(seconds / 60), at: read.at };
   } catch {
     return null;
   }

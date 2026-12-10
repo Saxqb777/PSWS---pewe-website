@@ -1,4 +1,4 @@
-import { GROUP_COLOUR, NAV_GROUPS, PLACES_NAV, type PlaceKey } from "@/lib/nav";
+import { NAV_GROUPS, PLACES_NAV, type PlaceKey } from "@/lib/nav";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { PlaceIcon, type IconName } from "./place-icon";
 import { ThingIcon } from "./thing-icon";
@@ -6,7 +6,11 @@ import q from "./home-bands.module.css";
 
 const BUSINESS: Record<Lang, string> = { en: "Pewe business", hn: "Pewe ke kaarobaar", hi: "पेवे के कारोबार", mr: "पेवेचे व्यवसाय", ur: "پیوے کے کاروبار" };
 const SHOPPING: Record<Lang, string> = { en: "Market rates", hn: "Bazaar bhav", hi: "बाज़ार भाव", mr: "बाजारभाव", ur: "بازار بھاؤ" };
-const EVERYTHING: Record<Lang, string> = { en: "Everything on Pewe", hn: "Pewe par sab kuch", hi: "पेवे पर सब कुछ", mr: "पेवेवर सर्व काही", ur: "پیوے پر سب کچھ" };
+const EVERYTHING: Record<Lang, string> = { en: "Every page on Pewe", hn: "Pewe ke saare panne", hi: "पेवे के सभी पन्ने", mr: "पेवेची सर्व पाने", ur: "پیوے کے سب صفحے" };
+const WHOLE: Record<Lang, string> = { en: "The whole site, one tap away.", hn: "Poori site, bas ek tap door.", hi: "पूरी साइट, बस एक टैप दूर।", mr: "संपूर्ण साइट, फक्त एका टॅपवर.", ur: "پوری سائٹ، بس ایک ٹیپ دور۔" };
+/** Pages the menu keeps out of its groups, shown here after their nearest neighbour so this list is every page. */
+const AFTER: Partial<Record<PlaceKey, PlaceKey>> = { bus: "travel", gulf: "world", board: "marriages", news: "social", give: "work" };
+const withNeighbours = (places: PlaceKey[]): PlaceKey[] => places.flatMap((k) => [k, ...(AFTER[k] ? [AFTER[k]] : [])]);
 const QUICK: Record<Lang, string> = { en: "Quick links", hn: "Jaldi khole", hi: "जल्दी खोलें", mr: "पटकन उघडा", ur: "فوری لنک" };
 
 type Item = { href: string; label: string; icon: IconName | "shop" };
@@ -46,24 +50,31 @@ export function QuickBand({ lang }: { lang: Lang }) {
   );
 }
 
-/** The end of the front page: every page, in the four groups and their colours, so nothing on Pewe is more than one tap away. */
+/**
+ * The end of the front page (design E v2): every page on Pewe in the menu's
+ * groups, each a white card with its name in navy over a fine brass double
+ * rule, and every page with its icon. Ask for help is navy and Donate wine,
+ * as everywhere. The pages the menu keeps out of its groups (travel, the
+ * world clock, marriage dates, social media, village work) sit beside their
+ * neighbours, so nothing on Pewe is more than one tap away.
+ */
 export function EverythingOnPewe({ lang }: { lang: Lang }) {
   return (
-    <section className={q.all} aria-label={EVERYTHING[lang]} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
-      <h2 className={q.allTitle}>{EVERYTHING[lang]}</h2>
+    <section id="all" className={q.all} aria-labelledby="all-pages-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+      <h2 className={q.allTitle} id="all-pages-h">
+        {EVERYTHING[lang]}
+      </h2>
+      <p className={q.lede}>{WHOLE[lang]}</p>
       <div className={q.groups}>
         {NAV_GROUPS.map((g) => (
-          <div key={g.id} className={q.group} style={{ "--g": GROUP_COLOUR[g.id] } as React.CSSProperties}>
-            <h3 className={q.groupName}>
-              <span aria-hidden="true" />
-              {g.name[lang]}
-            </h3>
+          <div key={g.id} className={q.group}>
+            <h3 className={q.groupName}>{g.name[lang]}</h3>
             <ul>
-              {g.places.map((k) => (
+              {withNeighbours(g.places).map((k) => (
                 <li key={k}>
-                  <a href={PLACES_NAV[k].href}>
-                    <PlaceIcon name={k as IconName} size={18} />
-                    {PLACES_NAV[k].name[lang]}
+                  <a href={PLACES_NAV[k].href} className={k === "request" ? q.help : k === "give" ? q.give : undefined}>
+                    <PlaceIcon name={k as IconName} size={22} />
+                    <span className={q.nm}>{PLACES_NAV[k].name[lang]}</span>
                   </a>
                 </li>
               ))}

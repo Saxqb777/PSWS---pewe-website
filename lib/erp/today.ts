@@ -16,6 +16,7 @@ import { rateMoves, type Moves } from "./rate-moves";
 import { bandText } from "@/lib/market";
 import { pickMatches } from "./cricket-pick";
 import { nextFestival, type PanchangDay } from "@/lib/panchang";
+import { hijriShift, type HijriShift } from "./hijri-shift";
 
 /**
  * Today in Pewe, for the front page's tiles: each one the answer itself
@@ -26,6 +27,8 @@ import { nextFestival, type PanchangDay } from "@/lib/panchang";
 export interface TodayFacts {
   date: string;
   hijri: string;
+  /** the office's Hijri switch (-1, 0 or +1 day), for the parts of the page that work the Hijri date out themselves */
+  hijriShift: HijriShift;
   namaz: { name: string; at: string };
   buses: { to: string; time: string; tomorrow: boolean }[];
   boardUp: number;
@@ -74,7 +77,7 @@ const soft = <T,>(p: Promise<T>, none: T) => inTime(p, 2500, none);
 
 export async function todayFacts(): Promise<TodayFacts> {
   const date = todayInPewe();
-  const [posts, jamaat, m, day, fuel, live, weather, guessable, toi, inquilab, kokan, veg] = await Promise.all([
+  const [posts, jamaat, m, day, fuel, live, weather, guessable, toi, inquilab, kokan, veg, shift] = await Promise.all([
     soft(livePosts(), [] as Post[]),
     soft(jamaatTimes(), undefined),
     soft(market(), null),
@@ -87,6 +90,7 @@ export async function todayFacts(): Promise<TodayFacts> {
     soft(inquilabHeadlines(), [] as Headline[]),
     soft(kokanHeadlines(), [] as Headline[]),
     soft(vegPrices(), null),
+    hijriShift(),
   ]);
   const minute = minutesNowIST();
   const next = nextOfFive(namazTimes(), jamaat, minute);
@@ -118,7 +122,8 @@ export async function todayFacts(): Promise<TodayFacts> {
 
   return {
     date,
-    hijri: ramadan().hijri,
+    hijri: ramadan(new Date(), shift).hijri,
+    hijriShift: shift,
     namaz: next,
     buses: nextBuses(minute),
     boardUp: onBoard.length,

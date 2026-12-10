@@ -392,3 +392,85 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------
+   On the front page the box sits in the navy band at the very top
+   (the approved mock): the title is the band's heading, the words
+   round the field turn ivory, the field gets a brass edge and Ask
+   turns brass with ink letters. The answer card and the place
+   buttons keep their white ground, so they read as before.
+   --------------------------------------------------------------- */
+.band {
+  margin: 0;
+}
+
+.band .label {
+  margin-bottom: 4px;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--on-lead);
+}
+
+.band .row {
+  border-color: var(--gold);
+}
+
+.band .row:focus-within {
+  border-color: var(--gold-hi);
+}
+
+/* ink on light brass: 8.9:1; on the deeper brass when pressed, 5.4:1 */
+.band .go {
+  color: var(--ink);
+  background: var(--gold-hi);
+}
+
+.band .go:hover:not(:disabled) {
+  background: var(--gold);
+}
+
+/* the first button anyone sees: full brass even before a word is typed, never looking switched off */
+.band .go:disabled {
+  opacity: 1;
+}
+
+.band .go:focus-visible {
+  outline-color: var(--ink);
+}
+
+.band .listening {
+  color: var(--on-lead);
+}
+
+.band .micNote,
+.band .try,
+.band .none,
+.band .more {
+  color: var(--on-lead-2);
+}
+
+.band .chip {
+  color: var(--on-lead);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--on-lead) 40%, transparent);
+}
+
+.band .chip:hover {
+  color: var(--on-lead);
+  background: var(--lead-2);
+  border-color: var(--on-lead);
+}
+
+.band .place:hover {
+  background: var(--lead-2);
+  border-color: var(--on-lead-2);
+}
+
+@media (min-width: 840px) {
+  .band .label {
+    font-size: 34px;
+  }
+}

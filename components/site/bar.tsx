@@ -148,7 +148,21 @@ function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; 
  * Pewe and Donate, and a bar fixed at the bottom holds Home, the board, Ask
  * for help, the numbers and the Menu, one tap from anywhere.
  */
-export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: Lang; bottom?: boolean; notices?: Highlight[] }) {
+export function SiteBar({
+  lang = "en",
+  bottom = true,
+  notices = [],
+  flash = false,
+  skip,
+}: {
+  lang?: Lang;
+  bottom?: boolean;
+  notices?: Highlight[];
+  /** the page shows its own flash strip and urgent line (the front page): no red bar under the top bar */
+  flash?: boolean;
+  /** notices already on the page's flash strip (their Highlight ids): the five-second note does not repeat them */
+  skip?: string[];
+}) {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   const t = BAR_WORDS[lang];
@@ -209,7 +223,7 @@ export function SiteBar({ lang = "en", bottom = true, notices = [] }: { lang?: L
           <span>{PLACES_NAV.give.name[lang]}</span>
         </a>
       </header>
-      <NoticeFlash items={notices} lang={lang} />
+      <NoticeFlash items={notices} lang={lang} flash={flash} skip={skip} />
 
       {open && (
         <>

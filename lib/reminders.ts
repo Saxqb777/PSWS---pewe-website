@@ -21,6 +21,8 @@ export interface Reminder {
   text: L;
   /** where it comes from, when it is a verse or a hadith */
   ref?: string;
+  /** set by reminderNow() when it is for tonight's night (from the afternoon before) */
+  tonight?: boolean;
 }
 
 const l = (en: string, hn: string, hi: string, mr: string, ur: string): L => ({ en, hn, hi, mr, ur });
@@ -286,20 +288,20 @@ const IST_MS = 330 * 60000;
 /** an Islamic night is the evening before: from 3 pm a night's reminder takes over */
 const EVENING = 15 * 60;
 
-/** The reminder for this moment in Pewe. */
-export function reminderNow(now = new Date()): Reminder {
+/** The reminder for this moment in Pewe, by the Hijri date as the office has set it (shift: -1, 0 or +1 day). */
+export function reminderNow(now = new Date(), shift = 0): Reminder {
   const istMs = now.getTime() + IST_MS;
   const today = Math.floor(istMs / DAY_MS);
   const minute = Math.floor((istMs % DAY_MS) / 60000);
   const evening = minute >= EVENING;
   const weekday = new Date(today * DAY_MS).getUTCDay(); // 0 Sunday … 5 Friday
-  const h = hijriOf(today);
-  const t = hijriOf(today + 1);
+  const h = hijriOf(today, shift);
+  const t = hijriOf(today + 1, shift);
 
   const on = (x: { month: number; day: number }) => OCCASIONS.find((o) => o.month === x.month && o.day === x.day);
   // tonight's night, from the afternoon before
   const tonight = evening ? on(t) : undefined;
-  if (tonight?.night) return tonight;
+  if (tonight?.night) return { ...tonight, tonight: true };
   // today's day (a night's reminder stays through its day too)
   const day = on(h);
   if (day) return day;

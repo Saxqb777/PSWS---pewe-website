@@ -14,6 +14,7 @@ import { PLACE_BY_ID, type PlaceId } from "@/components/pewe/places";
 import { SiteBar, BottomSpace } from "@/components/site/bar";
 import { siteHighlights } from "@/lib/erp/notices";
 import { pageLang } from "@/lib/lang-server";
+import { hijriShift } from "@/lib/erp/hijri-shift";
 import pewe from "@/components/pewe/pewe.module.css";
 import { THEME_COLOR } from "@/lib/palette";
 
@@ -46,6 +47,7 @@ export default async function VillagePage({ searchParams }: { searchParams: Prom
       board={await boardForFront()}
       dirham={await market().then((m) => (m?.inr.AED ? rupees(m.inr.AED) : null)).catch(() => null)}
       cricketToday={await indiaToday()}
+      hijriShift={await hijriShift()}
     />
       <BottomSpace />
     </div>

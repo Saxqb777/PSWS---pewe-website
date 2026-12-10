@@ -119,6 +119,8 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
   const [src, setSrc] = useState<string>("");
   const blobUrl = useRef<string | null>(null);
   const restore = useRef<{ n: number; page: number } | null>(null);
+  /** "Listen" on the front page (#listen): go there once the surah is drawn, not before */
+  const toListen = useRef(false);
   const player = useRef<HTMLAudioElement | null>(null);
   const ahead = useRef<HTMLAudioElement | null>(null);
   const live = useRef<{ surah: Surah | null; current: number | null }>({ surah: null, current: null });
@@ -143,6 +145,7 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
     // a juz from the Khatam (#j12) opens at its first page
     const j = /^j(\d{1,2})$/.exec(raw);
     const juz = j ? Number(j[1]) : 0;
+    if (raw === "listen") toListen.current = true;
     const last = read<{ n: number; page: number }>(LAST_KEY);
     if (juz >= 1 && juz <= 30) {
       restore.current = { n: JUZ_SURAH[juz - 1], page: JUZ_PAGE[juz - 1] };
@@ -159,6 +162,16 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
     setFriday(new Date().getDay() === 5);
     refreshSaved();
   }, [refreshSaved]);
+
+  // the browser jumps to #listen before the surah is drawn and lands short: go there again once it is
+  useEffect(() => {
+    if (state !== "ok" || !toListen.current) return;
+    const id = requestAnimationFrame(() => {
+      toListen.current = false;
+      document.getElementById("listen")?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [state]);
 
   /* ---------------------------------------------------------- listening, ayah by ayah */
 
@@ -521,7 +534,8 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
           )}
         </div>
 
-        <h2 className={m.now} style={{ fontSize: 22, marginTop: 28 }}>
+        {/* "Listen" on the front page lands here: the surah, then its full recitation */}
+        <h2 id="listen" className={m.now} style={{ fontSize: 22, marginTop: 28 }}>
           {n}. {name} <span lang="ar" className={m.arabicName}>· {arabic}</span>
         </h2>
         <p className={m.status} style={{ marginTop: 2 }}>

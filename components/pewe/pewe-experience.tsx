@@ -119,7 +119,10 @@ export function PeweExperience({
   dirham = null,
   cricketToday = null,
   siteBar = false,
+  hijriShift = 0,
 }: {
+  /** the office's Hijri switch, -1, 0 or +1 day (hijriShift() on the server) */
+  hijriShift?: number;
   /** the page already has the site's own bars (the 3D village page): this one's header and menu are left out */
   siteBar?: boolean;
   /** India's match today, as "India v Australia", from the server */
@@ -161,7 +164,7 @@ export function PeweExperience({
       const minute = minutesNowIST();
       const next = nextOfFive(t, jamaat, minute);
       const buses = nextBuses(minute);
-      const r = ramadan();
+      const r = ramadan(new Date(), hijriShift);
       setToday({
         date: dateInPewe(),
         short: dateInPewe(new Date(), true),
@@ -175,7 +178,7 @@ export function PeweExperience({
     tick();
     const id = setInterval(tick, 60000);
     return () => clearInterval(id);
-  }, [jamaat]);
+  }, [jamaat, hijriShift]);
   const [minutes, setMinutes] = useState<number | null>(null);
   const [coarse, setCoarse] = useState(false);
 
@@ -795,7 +798,7 @@ export function PeweExperience({
             </nav>
             <div className={styles.todayGrid}>
               <div className={styles.todayCard}>
-                <NamazToday facts={styles.facts} title={styles.subTitle} jamaat={jamaat} />
+                <NamazToday facts={styles.facts} title={styles.subTitle} jamaat={jamaat} hijriShift={hijriShift} />
               </div>
               <div className={styles.todayCard}>
                 <h3 className={styles.subTitle} style={{ marginTop: 36 }}>

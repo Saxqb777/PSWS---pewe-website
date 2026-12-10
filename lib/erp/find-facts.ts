@@ -4,6 +4,7 @@ import { fuelPrices, market } from "./rates";
 import { jamaatTimes } from "./jamaat";
 import { cricket } from "./cricket";
 import { peweWeather } from "./weather";
+import { hijriShift } from "./hijri-shift";
 import { minutesNowIST, minutesOf, namazTimes, nextOfFive, ramadan, todaysFive, type Jamaat } from "@/lib/namaz";
 import { HOLIDAYS, nextHolidays, todayInPewe } from "@/lib/holidays";
 import { nextFestival } from "@/lib/panchang";
@@ -39,12 +40,13 @@ function runsBack(from: "Guhagar" | "Chiplun"): string[] {
 
 export async function findFacts(need: readonly FactSource[] = ALL): Promise<FindFacts> {
   const want = (s: FactSource) => need.includes(s);
-  const [m, fuel, read, weather, day] = await Promise.all([
+  const [m, fuel, read, weather, day, shift] = await Promise.all([
     want("market") ? soft(market(), null) : skip,
     want("fuel") ? soft(fuelPrices(), null) : skip,
     want("jamaat") ? soft<Jamaat | null>(jamaatTimes(), null) : skip,
     want("weather") ? soft(peweWeather(), null) : skip,
     want("cricket") ? soft(cricket(), null) : skip,
+    hijriShift(),
   ]);
   // no jamaat time at all reads the same as the masjid's list not answering: then say only where to look, never "none"
   const jamaat = read && Object.values(read).some(Boolean) ? read : null;
@@ -56,7 +58,7 @@ export async function findFacts(need: readonly FactSource[] = ALL): Promise<Find
   const five = todaysFive(t, jamaat ?? undefined);
   const key = (SALAH.find((k) => k === next.name.toLowerCase()) ?? "fajr") as Salah;
   const nextRow = five.find((x) => x.name === next.name);
-  const r = ramadan();
+  const r = ramadan(new Date(), shift);
   const { bank, holiday } = nextHolidays(date);
   const fest = nextFestival(date);
 

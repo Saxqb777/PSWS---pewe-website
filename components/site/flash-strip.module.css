@@ -1,0 +1,364 @@
+/* ---------------------------------------------------------------
+   The flash: one thing that must be seen now, one at a time, with
+   a rule across the top in the kind's colour (red for urgent, ink
+   for a janaza, brass for news, navy otherwise). Never moves by
+   itself; prev / next and "put away for today" are the reader's.
+   --------------------------------------------------------------- */
+
+.flash {
+  --fk: var(--lead);
+  position: relative;
+  background: var(--card);
+  border-bottom: 1px solid var(--rule-2);
+}
+
+/* every flash was put away today on this phone: hidden before the page is drawn */
+:global(html[data-flash-away]) .flash {
+  display: none;
+}
+
+.flash::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: var(--fk);
+}
+
+.flash[data-k="urgent"] {
+  --fk: var(--alert);
+}
+.flash[data-k="news"] {
+  --fk: var(--gold);
+}
+.flash[data-k="death"] {
+  --fk: var(--ink);
+}
+
+.in {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 10px 16px 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "chip msg" "nav nav";
+  align-items: start;
+  column-gap: 12px;
+}
+
+.chip {
+  grid-area: chip;
+  justify-self: start;
+  margin-top: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 10px;
+  font: 600 15px/1 var(--sans);
+  white-space: nowrap;
+  background: var(--lead);
+  color: var(--on-lead);
+}
+
+/* spaced capitals only in the Latin letters: Devanagari and Urdu keep their joins */
+.chip:lang(en),
+.chip:lang(hi-Latn) {
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.flash[data-k="urgent"] .chip {
+  background: var(--alert);
+  color: var(--card);
+}
+.flash[data-k="news"] .chip {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+}
+.flash[data-k="death"] .chip {
+  background: var(--ink);
+  color: var(--card);
+}
+
+/* live: the one small green square */
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--live);
+}
+
+.msgBox {
+  grid-area: msg;
+  min-width: 0;
+}
+
+.msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.t {
+  min-width: 0;
+  font: 600 18px/1.35 var(--sans);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+a.msg .t {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ink-3);
+}
+
+a.msg:hover .t {
+  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+}
+
+/* a score: the numbers in the scoreboard face */
+.sc {
+  font: 500 28px/0.9 var(--font-teko), "Teko", var(--sans);
+  letter-spacing: 0.01em;
+}
+
+.sep {
+  color: var(--ink-3);
+  padding-inline: 3px;
+  font-weight: 400;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.when {
+  margin-inline-end: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.nav button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.nav button:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.nav button[aria-disabled="true"] {
+  color: var(--rule-2);
+  cursor: default;
+  background: none;
+}
+
+.flash .nav button:focus-visible,
+.flash .msg:focus-visible,
+.flash .back:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.ic {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+}
+
+.flash[dir="rtl"] .flip {
+  transform: scaleX(-1);
+}
+
+.n {
+  flex: none;
+  min-width: 3.7em;
+  text-align: center;
+  font: 500 15px/1 var(--sans);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nav .x {
+  margin-inline-start: 4px;
+  box-shadow: inset 1px 0 0 var(--rule);
+}
+
+.flash[dir="rtl"] .nav .x {
+  box-shadow: inset -1px 0 0 var(--rule);
+}
+
+/* all put away just now: one quiet line to bring them back */
+.gone {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 6px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.gone p {
+  margin: 0;
+}
+
+.back {
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  font: 600 15px/1.2 var(--sans);
+  color: var(--lead);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swap .chip,
+  .swap .t {
+    animation: flSwap 0.3s ease-out both;
+  }
+}
+
+@keyframes flSwap {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+@media (min-width: 600px) {
+  .in,
+  .gone {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 720px) {
+  .in {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "chip msg nav";
+    align-items: center;
+    column-gap: 16px;
+    min-height: 64px;
+    padding-block: 8px 6px;
+  }
+  .chip {
+    margin-top: 0;
+  }
+  .t {
+    font-size: 19px;
+  }
+  .when {
+    max-width: 16em;
+  }
+}
+
+@media (min-width: 1000px) {
+  .in,
+  .gone {
+    padding-inline: 40px;
+  }
+}
+
+@media print {
+  .nav {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   The urgent line at the very top of the page: slim, red, the
+   office's words; it stays while the message is up.
+   --------------------------------------------------------------- */
+
+.urgent {
+  background: var(--alert);
+  color: var(--card);
+}
+
+.uIn {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 7px 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-block: 0;
+  font: 500 15px/1.4 var(--sans);
+}
+
+.uTag {
+  flex: none;
+  padding: 2px 7px;
+  font: 700 13px/1.2 var(--sans);
+  box-shadow: inset 0 0 0 1px var(--card);
+}
+
+.uTag:lang(en),
+.uTag:lang(hi-Latn) {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.uText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.uLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.urgent .uLink:focus-visible {
+  outline: 3px solid var(--card);
+  outline-offset: 2px;
+}
+
+@media (min-width: 600px) {
+  .uIn {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .uIn {
+    padding-inline: 40px;
+  }
+}

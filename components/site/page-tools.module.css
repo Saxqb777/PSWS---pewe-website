@@ -202,3 +202,13 @@
   background: var(--lead-2);
   border-color: var(--lead-2);
 }
+
+/* on the front page's navy band: the navy guide button gets a pale edge so it still reads as a button */
+.band .help {
+  border-color: color-mix(in srgb, var(--on-lead) 45%, transparent);
+}
+
+.band .help:hover {
+  background: var(--lead-2);
+  border-color: var(--on-lead);
+}

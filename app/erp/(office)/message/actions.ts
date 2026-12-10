@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/erp/auth";
 import { saveSiteMessage } from "@/lib/erp/notices";
 import { saveOfficeReminder } from "@/lib/erp/reminder";
+import { isHijriShift, saveHijriShift } from "@/lib/erp/hijri-shift";
 import { clean } from "@/lib/erp/labels";
 import type { FormState } from "@/lib/erp/form-state";
 
@@ -48,4 +49,15 @@ export async function saveReminder(_: FormState, data: FormData): Promise<FormSt
   await saveOfficeReminder(u, { title: title!, text: text!, from, until, at: new Date().toISOString() });
   revalidatePath("/");
   return { done: "Saved. The front page shows it on those days." };
+}
+
+/** The Hijri date on the website, a day earlier or later than calculated, to match the moon as seen here. */
+export async function saveHijri(_: FormState, data: FormData): Promise<FormState> {
+  const u = await requireUser("editor");
+  const n = Number(data.get("shift"));
+  if (!isHijriShift(n)) return { errors: { shift: "Pick one of the three." } };
+  await saveHijriShift(u, n);
+  // every page that shows the Hijri date, Ramadan or the Islamic reminder
+  revalidatePath("/", "layout");
+  return { done: "Saved. The website shows this Hijri date now." };
 }

@@ -1,0 +1,215 @@
+/*
+ * Donate and Ask for help (design E v2): two solid doors, Donate in wine
+ * (the only place for it), Ask for help in navy, each with a fine brass frame
+ * inside the edge like a mushaf border. In Ramadan a brass line for Zakat.
+ */
+
+.band {
+  --head: var(--serif, Georgia, serif);
+
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  --bg: var(--lead);
+  --fg: var(--on-lead);
+  --fg2: var(--on-lead-2);
+  --line: color-mix(in srgb, var(--gold-hi) 60%, transparent);
+  --ic: var(--gold-hi);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 16px 4px;
+  color: var(--fg);
+  text-decoration: none;
+  background: var(--bg);
+}
+
+/* the fine frame, 5px inside the edge */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.give {
+  --bg: var(--give);
+  --fg: var(--on-give);
+  --fg2: color-mix(in srgb, var(--on-give) 90%, var(--give));
+}
+
+.give:hover {
+  --bg: var(--give-2);
+}
+
+.help:hover {
+  --bg: var(--lead-2);
+}
+
+.ic {
+  width: 34px;
+  height: 34px;
+  color: var(--ic);
+}
+
+.name {
+  margin-top: 6px;
+  font: 500 28px/1.1 var(--head);
+  letter-spacing: -0.01em;
+}
+
+.cp {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--fg2);
+}
+
+.kept {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.lock {
+  flex: none;
+}
+
+.sp {
+  flex: 1;
+  min-height: 6px;
+}
+
+.go {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 50px;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  border-top: 1px solid var(--line);
+}
+
+.arrow {
+  flex: none;
+}
+
+.band[dir="rtl"] .arrow {
+  transform: scaleX(-1);
+}
+
+/* Ramadan: Zakat, in a line of brass */
+.zakat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin: 0;
+  padding: 2px 16px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+}
+
+.zakat b {
+  font-weight: 600;
+  color: var(--gold-ink);
+}
+
+.zakat a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--lead);
+  text-decoration: none;
+}
+
+.zakat a.zGive {
+  color: var(--give);
+}
+
+.zakat a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.zakat .arrow {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 479px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tile {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 16px 16px 4px;
+  }
+
+  .ic {
+    grid-row: 1 / span 2;
+    margin-top: 4px;
+  }
+
+  .name {
+    margin-top: 0;
+    font-size: 26px;
+  }
+
+  .cp {
+    grid-column: 2;
+  }
+
+  .sp {
+    display: none;
+  }
+
+  .go {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .tile {
+    padding: 22px 20px 4px;
+  }
+
+  .name {
+    font-size: 32px;
+  }
+}

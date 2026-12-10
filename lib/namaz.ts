@@ -94,13 +94,18 @@ export function namazTimes(dayOfYear = dayOfYearIST()): NamazTimes {
 
 /* ------------------------------------------------------------------ the Hijri date and Ramadan */
 
-const HIJRI_MONTHS = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Akhir", "Jumada al-Ula", "Jumada al-Akhirah", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhul Qa'dah", "Dhul Hijjah"];
+export const HIJRI_MONTHS = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Akhir", "Jumada al-Ula", "Jumada al-Akhirah", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhul Qa'dah", "Dhul Hijjah"];
 
 /** Days since 1 January 1970, for the date in IST. */
-const dayNumberIST = (now: Date) => Math.floor((now.getTime() + IST * 3600 * 1000) / 86400000);
+export const dayNumberIST = (now: Date) => Math.floor((now.getTime() + IST * 3600 * 1000) / 86400000);
 
-/** Tabular Hijri date for a day number, shifted to the day the village keeps. */
-const HIJRI_SHIFT = 0; // set below from the known date
+/**
+ * Tabular Hijri date for a day number, shifted to the day the village keeps.
+ * The office can move it a day either way when the moon is seen a day early
+ * or late (erp_setting 'hijri_shift', read by lib/erp/hijri-shift.ts): every
+ * page passes that shift in, as -1, 0 or +1.
+ */
+const HIJRI_SHIFT = 0; // 3 December 2026 = 22 Jumada al-Akhirah 1448 with no shift
 export function hijriOf(dayNumber: number, shift = HIJRI_SHIFT): { year: number; month: number; day: number; monthName: string } {
   const jd = dayNumber + 2440588 + shift; // Julian day number at noon
   let l = jd - 1948440 + 10632;
@@ -115,7 +120,7 @@ export function hijriOf(dayNumber: number, shift = HIJRI_SHIFT): { year: number;
 }
 
 export interface Ramadan {
-  /** today in the Hijri calendar, as "22 Jumada al-Akhirah 1448" */
+  /** the Hijri date now, as "22 Jumada al-Akhirah 1448": from Maghrib the next one, as on the front page (hijriLine) */
   hijri: string;
   /** in Ramadan: which day */
   day: number | null;
@@ -124,14 +129,29 @@ export interface Ramadan {
   startsOn: Date | null;
 }
 
-/** Where today stands against Ramadan, by the tabular calendar. */
-export function ramadan(now = new Date()): Ramadan {
+/**
+ * The Hijri date as every page shows it, "29 Jumada al-Akhirah 1448": an
+ * Islamic day begins at Maghrib, so from Maghrib until midnight it is the
+ * next day's date (lib/islamic-day.ts turns it the same way).
+ */
+export function hijriLine(now = new Date(), shift = HIJRI_SHIFT): string {
+  const evening = minutesNowIST(now) >= minutesOf(namazTimes(dayOfYearIST(now)).maghrib);
+  const h = hijriOf(dayNumberIST(now) + (evening ? 1 : 0), shift);
+  return `${h.day} ${h.monthName} ${h.year}`;
+}
+
+/**
+ * Where today stands against Ramadan, by the tabular calendar, moved by the
+ * office's Hijri shift (-1, 0 or +1 day). The day of Ramadan and the count
+ * are by the day's fast (the civil day); the date line turns at Maghrib.
+ */
+export function ramadan(now = new Date(), shift = HIJRI_SHIFT): Ramadan {
   const today = dayNumberIST(now);
-  const h = hijriOf(today);
-  const hijri = `${h.day} ${h.monthName} ${h.year}`;
+  const h = hijriOf(today, shift);
+  const hijri = hijriLine(now, shift);
   if (h.month === 9) return { hijri, day: h.day, daysToGo: null, startsOn: null };
   for (let d = 1; d < 400; d++) {
-    const x = hijriOf(today + d);
+    const x = hijriOf(today + d, shift);
     if (x.month === 9 && x.day === 1) return { hijri, day: null, daysToGo: d, startsOn: new Date((today + d) * 86400000) };
   }
   return { hijri, day: null, daysToGo: null, startsOn: null };

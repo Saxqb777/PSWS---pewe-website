@@ -1,10 +1,13 @@
 import { requireUser } from "@/lib/erp/auth";
 import { siteMessage } from "@/lib/erp/notices";
-import { ErpForm, Field, Submit } from "@/components/erp/form";
+import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { saveMessage, saveReminder } from "./actions";
+import { saveHijri, saveMessage, saveReminder } from "./actions";
 import { officeReminderSaved } from "@/lib/erp/reminder";
+import { HIJRI_SHIFTS, hijriShiftSaved, monthWords, shiftHolds, shiftWords, type HijriShift } from "@/lib/erp/hijri-shift";
+import { dayNumberIST, hijriLine, hijriOf } from "@/lib/namaz";
+import { islamicDayNow } from "@/lib/islamic-day";
 
 export const metadata = { title: "Website message" };
 export const dynamic = "force-dynamic";
@@ -12,7 +15,16 @@ export const dynamic = "force-dynamic";
 /** A message on every page of the website: in the bell, for five seconds when a page opens, and in red if it is urgent. */
 export default async function MessagePage() {
   await requireUser("editor");
-  const [m, r] = await Promise.all([siteMessage(), officeReminderSaved()]);
+  const [m, r, saved] = await Promise.all([siteMessage(), officeReminderSaved(), hijriShiftSaved()]);
+  const now = new Date();
+  const holds = shiftHolds(saved, now);
+  const shift: HijriShift = holds ? saved.shift : 0;
+  // the website turns the Hijri date at Maghrib, as an Islamic day does: what it shows now, and what it showed before Maghrib today
+  const evening = islamicDayNow(now, shift).evening;
+  const daytime = (x: number) => {
+    const h = hijriOf(dayNumberIST(now), x);
+    return `${h.day} ${h.monthName} ${h.year}`;
+  };
   const todayIso = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   const in3 = new Date(Date.now() + 330 * 60000 + 3 * 86400000).toISOString().slice(0, 10);
   return (
@@ -84,6 +96,46 @@ export default async function MessagePage() {
               Take it down
             </Submit>
           )}
+        </div>
+      </ErpForm>
+
+      <h2 style={{ margin: "40px 0 6px" }}>Hijri date on the website</h2>
+      <p className={styles.muted}>
+        The website works the Hijri date out by the calendar. When the moon is seen a day early or late here, move it one day so it matches.
+        It changes the date on the front page, Namaz, Calendar and Zakat pages, the Ramadan count and the Islamic reminder.
+      </p>
+      <p className={styles.muted}>
+        The website turns the date at Maghrib, as an Islamic day does: from Maghrib it shows the next day&apos;s date. Each choice below shows
+        the date the website shows right now with it{evening ? ", so after Maghrib it is already tonight's date" : ""}.
+      </p>
+      <p className={styles.muted}>
+        Showing now: <b>{hijriLine(now, shift)}</b> ({shiftWords(shift)})
+        {evening && <>. Until Maghrib today it showed {daytime(shift)}</>}.
+      </p>
+      {saved.shift !== 0 && saved.for && (
+        <p className={styles.muted}>
+          {holds ? (
+            <>
+              Set on {saved.on ?? "an earlier day"} for {monthWords(saved.for)}: it holds through {monthWords(saved.for, 1)}, then the website goes
+              back to the calculated date. Save it again if the moon still differs then.
+            </>
+          ) : (
+            <>
+              The change set on {saved.on ?? "an earlier day"} for {monthWords(saved.for)} has ended: the website shows the calculated date again.
+            </>
+          )}
+        </p>
+      )}
+      <ErpForm action={saveHijri}>
+        <Chips
+          name="shift"
+          legend={evening ? "Tonight's Hijri date" : "Today's Hijri date"}
+          hint="Pick the one the masjid gives for now"
+          defaultValue={String(shift)}
+          options={HIJRI_SHIFTS.map((x) => ({ value: String(x), en: hijriLine(now, x), hi: shiftWords(x) }))}
+        />
+        <div className={styles.actions}>
+          <Submit>Save the Hijri date</Submit>
         </div>
       </ErpForm>
     </>

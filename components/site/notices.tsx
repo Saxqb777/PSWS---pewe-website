@@ -7,12 +7,13 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import type { Highlight } from "@/lib/erp/notices";
 import n from "./notices.module.css";
 
-const WORDS: Record<Lang, { bell: string; none: string; welcome: string; urgent: string; death: string; post: string; message: string; close: string }> = {
-  en: { bell: "What's new", none: "Nothing new in the last three days.", welcome: "Welcome to Pewe.", urgent: "Urgent", death: "Death", post: "New on the board", message: "From the Society", close: "Close" },
-  hn: { bell: "Naya kya hai", none: "Pichhle teen din mein kuch naya nahin.", welcome: "Pewe mein aapka swagat hai.", urgent: "Zaroori", death: "Inteqal", post: "Board par naya", message: "Society se", close: "Band" },
-  hi: { bell: "नया क्या है", none: "पिछले तीन दिन में कुछ नया नहीं।", welcome: "पेवे में आपका स्वागत है।", urgent: "ज़रूरी", death: "इंतक़ाल", post: "बोर्ड पर नया", message: "सोसाइटी से", close: "बंद" },
-  mr: { bell: "नवीन काय", none: "मागील तीन दिवसांत काही नवे नाही.", welcome: "पेवेत आपले स्वागत आहे.", urgent: "तातडीचे", death: "निधन", post: "फलकावर नवे", message: "संस्थेकडून", close: "बंद" },
-  ur: { bell: "نیا کیا ہے", none: "پچھلے تین دن میں کچھ نیا نہیں۔", welcome: "پیوے میں آپ کا خیر مقدم ہے۔", urgent: "ضروری", death: "انتقال", post: "بورڈ پر نیا", message: "سوسائٹی سے", close: "بند" },
+/** `deathLine`: a death is told without the name; the notice is on the board. */
+const WORDS: Record<Lang, { bell: string; none: string; welcome: string; urgent: string; death: string; post: string; message: string; close: string; deathLine: string }> = {
+  en: { bell: "What's new", none: "Nothing new in the last three days.", welcome: "Welcome to Pewe.", urgent: "Urgent", death: "Death", post: "New on the board", message: "From the Society", close: "Close", deathLine: "A death notice is on the board." },
+  hn: { bell: "Naya kya hai", none: "Pichhle teen din mein kuch naya nahin.", welcome: "Pewe mein aapka swagat hai.", urgent: "Zaroori", death: "Inteqal", post: "Board par naya", message: "Society se", close: "Band", deathLine: "Board par inteqal ki khabar hai." },
+  hi: { bell: "नया क्या है", none: "पिछले तीन दिन में कुछ नया नहीं।", welcome: "पेवे में आपका स्वागत है।", urgent: "ज़रूरी", death: "इंतक़ाल", post: "बोर्ड पर नया", message: "सोसाइटी से", close: "बंद", deathLine: "बोर्ड पर इंतक़ाल की सूचना है।" },
+  mr: { bell: "नवीन काय", none: "मागील तीन दिवसांत काही नवे नाही.", welcome: "पेवेत आपले स्वागत आहे.", urgent: "तातडीचे", death: "निधन", post: "फलकावर नवे", message: "संस्थेकडून", close: "बंद", deathLine: "बोर्डवर निधनाची सूचना आहे." },
+  ur: { bell: "نیا کیا ہے", none: "پچھلے تین دن میں کچھ نیا نہیں۔", welcome: "پیوے میں آپ کا خیر مقدم ہے۔", urgent: "ضروری", death: "انتقال", post: "بورڈ پر نیا", message: "سوسائٹی سے", close: "بند", deathLine: "بورڈ پر انتقال کی اطلاع ہے۔" },
 };
 
 /** The welcome opens with the greeting this phone chose for its messages (components/site/greeting); Hello until then. */
@@ -38,6 +39,8 @@ const write = (k: string, v: string) => {
 };
 
 const tagsOf = (w: (typeof WORDS)[Lang]): Record<Highlight["kind"], string> => ({ urgent: w.urgent, message: w.message, death: w.death, post: w.post });
+/** What a notice says: a death never with the name, only that its notice is on the board. */
+const textOf = (x: Highlight, w: (typeof WORDS)[Lang]) => (x.kind === "death" ? w.deathLine : x.text);
 
 /** The bell in the top bar: how many are new to this phone, and the list. */
 export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) {
@@ -82,7 +85,7 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
                 <li key={x.id} className={x.kind === "urgent" ? n.itemUrgent : x.kind === "death" ? n.itemDeath : ""}>
                   <a href={x.href} onClick={() => setOpen(false)}>
                     <small>{tags[x.kind]}</small>
-                    {x.text}
+                    {textOf(x, w)}
                   </a>
                 </li>
               ))}
@@ -112,12 +115,17 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
  * last day (or until closed on this phone); and for five seconds when a page
  * opens, a welcome on the first visit of the day, else the newest thing this
  * phone has not seen yet.
+ *
+ * `flash`: the page has its own flash strip (the front page). The urgent
+ * message and the deaths are on it already, so the red bar is left out and
+ * the five-second note never repeats them; `skip` names the other notices
+ * the strip shows (the office's message, a news post).
  */
-export function NoticeFlash({ items, lang }: { items: Highlight[]; lang: Lang }) {
+export function NoticeFlash({ items, lang, flash = false, skip }: { items: Highlight[]; lang: Lang; flash?: boolean; skip?: string[] }) {
   const w = WORDS[lang];
   const [toast, setToast] = useState<{ text: string; tag: string; href?: string } | null>(null);
   const [urgentClosed, setUrgentClosed] = useState(true);
-  const urgent = items.find((x) => x.kind === "urgent");
+  const urgent = flash ? undefined : items.find((x) => x.kind === "urgent");
   useEffect(() => {
     setUrgentClosed(!!urgent && read("pewe:urgent-closed") === urgent.id);
     // one a visit is enough: not again on every page opened after it
@@ -127,7 +135,8 @@ export function NoticeFlash({ items, lang }: { items: Highlight[]; lang: Lang })
       // private window: shown as before
     }
     const seen = new Set((read("pewe:toast-seen") ?? "").split(",").filter(Boolean));
-    const first = items.find((x) => !seen.has(x.id));
+    // what the flash strip shows already (the office's message, a news post) is not said twice
+    const first = items.find((x) => !seen.has(x.id) && !skip?.includes(x.id) && !(flash && (x.kind === "urgent" || x.kind === "death")));
     const day = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
     let show: { text: string; tag: string; href?: string } | null = null;
     if (read("pewe:welcomed") !== day) {
@@ -136,7 +145,7 @@ export function NoticeFlash({ items, lang }: { items: Highlight[]; lang: Lang })
       const greet = GREET[g === "salam" || g === "namaskar" ? g : "hello"][lang];
       show = { text: `${greet}! ${w.welcome}`, tag: "Pewe" };
     } else if (first) {
-      show = { text: first.text, tag: tagsOf(w)[first.kind], href: first.href };
+      show = { text: textOf(first, w), tag: tagsOf(w)[first.kind], href: first.href };
       seen.add(first.id);
       write("pewe:toast-seen", [...seen].slice(-40).join(","));
     }

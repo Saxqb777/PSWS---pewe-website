@@ -1,0 +1,447 @@
+/* ---------------------------------------------------------------
+   The Islamic day: a page of the book, white in a brass frame drawn
+   as a fine double rule, with a small brass ornament on its top
+   edge. Three parts: the day, the reminder, the Quran. One column
+   on a phone, two from 720px, three from 1000px.
+   --------------------------------------------------------------- */
+
+.iday {
+  padding: 26px 16px;
+}
+
+.folio {
+  position: relative;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 30px 20px 22px;
+  background: var(--card);
+  border: 1px solid var(--gold);
+  box-shadow:
+    inset 0 0 0 5px var(--card),
+    inset 0 0 0 6px var(--gold-line);
+}
+
+.orn {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 44px;
+  height: 30px;
+  margin-left: -22px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--paper) 50%, var(--card) 50%);
+}
+
+.orn svg {
+  width: 26px;
+  height: 26px;
+  color: var(--gold);
+}
+
+.ic {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.iday[dir="rtl"] .flip {
+  transform: scaleX(-1);
+}
+
+/* ------------------------------------------------------- the day */
+
+.k {
+  margin: 0;
+  font: 600 15px/1.3 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--gold-ink);
+}
+
+.hijri {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin: 18px 0 0;
+}
+
+.hd {
+  font: 400 80px/0.74 var(--serif);
+  letter-spacing: -0.03em;
+  color: var(--lead);
+  font-variant-numeric: lining-nums;
+}
+
+.hm {
+  display: block;
+  font: 500 26px/1.1 var(--serif);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.hy {
+  display: block;
+  margin-top: 2px;
+  font: 400 20px/1.25 var(--serif);
+  color: var(--ink-2);
+}
+
+.har {
+  margin: 10px 0 0;
+  font: 400 24px/1.5 var(--font-quran), "Amiri Quran", "Amiri", "Noto Naskh Arabic", serif;
+  color: var(--gold-ink);
+}
+
+.tonight {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  background: var(--gold-soft);
+  border-inline-start: 3px solid var(--gold);
+}
+
+.tonight .ic {
+  width: 26px;
+  height: 26px;
+  margin-top: 2px;
+  color: var(--gold-ink);
+}
+
+.tonight b {
+  display: block;
+  font: 600 19px/1.3 var(--sans);
+  color: var(--ink);
+}
+
+.tonight b + span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------- the reminder */
+
+.rem,
+.q {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 3px double var(--gold-line);
+}
+
+.remK {
+  margin: 0;
+  font: 600 15px/1.3 var(--sans);
+  color: var(--gold-ink);
+}
+
+.remT {
+  margin: 4px 0 0;
+  font: 500 26px/1.2 var(--serif);
+  letter-spacing: -0.01em;
+  color: var(--lead);
+}
+
+.remX {
+  margin: 8px 0 0;
+  font: 400 19px/1.55 var(--serif);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* Devanagari and Urdu read better in their own faces than in the Latin serif */
+.rem:lang(hi) .remX,
+.rem:lang(mr) .remX,
+.rem:lang(ur) .remX,
+.rem:lang(hi) .remT,
+.rem:lang(mr) .remT,
+.rem:lang(ur) .remT {
+  font-family: var(--sans);
+}
+
+.remF {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+
+.ref {
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+/* WhatsApp's own green, as on /namaz and /bus */
+.wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  font: 600 16px/1.2 var(--sans);
+  color: #fff;
+  text-decoration: none;
+  background: #008069;
+}
+
+.wa:hover {
+  background: #006a57;
+}
+
+/* the sign after the Prophet's name, in the Quran font */
+.saw {
+  font-family: var(--font-quran), "Amiri Quran", "Noto Naskh Arabic", serif;
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------- the Quran */
+
+.qLab {
+  display: none;
+  margin: 0 0 10px;
+  font: 600 15px/1.3 var(--sans);
+  color: var(--gold-ink);
+}
+
+/* side by side; one under the other when the text is made bigger */
+.qAct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qAct .btn {
+  flex: 1 1 auto;
+}
+
+.qAct .solid {
+  flex-grow: 1.45;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 8px;
+  border: 1.5px solid var(--lead);
+  font: 600 16px/1.2 var(--sans);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.play {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: currentColor;
+}
+
+.iday[dir="rtl"] .play {
+  transform: scaleX(-1);
+}
+
+.solid {
+  background: var(--lead);
+  color: var(--on-lead);
+}
+
+.solid:hover {
+  background: var(--lead-2);
+  border-color: var(--lead-2);
+}
+
+.line {
+  background: var(--card);
+  color: var(--lead);
+}
+
+.line:hover {
+  background: var(--lead-tint);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font: 600 16px/1.3 var(--sans);
+  color: var(--lead);
+  text-decoration: none;
+}
+
+.more .ic {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.khatam {
+  margin-top: 18px;
+}
+
+.khTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.khTop h3 {
+  margin: 0;
+  font: 600 17px/1.3 var(--sans);
+  color: var(--ink);
+}
+
+.khTop p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.khTop b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.juz {
+  display: flex;
+  gap: 3px;
+  height: 26px;
+  margin: 10px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.juz li {
+  flex: 1 1 0;
+  border: 1px solid var(--gold-line);
+  background: var(--paper);
+}
+
+/* a small gap after every ten */
+.juz li:nth-child(10n + 1):not(:first-child) {
+  margin-inline-start: 6px;
+}
+
+.juz li.read {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.iday a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------- wider */
+
+@media (min-width: 600px) {
+  .iday {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 720px) {
+  .folio {
+    padding: 36px 32px 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: 32px;
+  }
+  .rem {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    padding-inline-start: 32px;
+    border-inline-start: 1px solid var(--gold-line);
+  }
+  .q {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+  .q .khatam {
+    margin-top: 0;
+    padding-inline-start: 32px;
+    border-inline-start: 1px solid var(--gold-line);
+  }
+}
+
+@media (min-width: 1000px) {
+  .iday {
+    padding: 44px 40px 36px;
+  }
+  .folio {
+    padding: 44px 44px 36px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr) minmax(0, 0.95fr);
+    column-gap: 40px;
+  }
+  .rem {
+    padding-inline-start: 40px;
+  }
+  .q {
+    grid-column: auto;
+    display: block;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    padding-inline-start: 40px;
+    border-inline-start: 1px solid var(--gold-line);
+  }
+  .q .khatam {
+    margin-top: 22px;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    padding-top: 18px;
+    border-top: 3px double var(--gold-line);
+  }
+  .hd {
+    font-size: 96px;
+  }
+  .hm {
+    font-size: 30px;
+  }
+  .remT {
+    font-size: 30px;
+  }
+  .qAct {
+    flex-direction: column;
+  }
+  .qLab {
+    display: block;
+  }
+}
+
+@media print {
+  .wa {
+    display: none;
+  }
+}

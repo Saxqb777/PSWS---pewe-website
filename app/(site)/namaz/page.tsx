@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SunLine } from "@/components/site/sun-line";
 import { jamaatTimes } from "@/lib/erp/jamaat";
+import { hijriShift } from "@/lib/erp/hijri-shift";
 import { minutesNowIST, minutesOf, namazTimes, nextOfFive, ramadan, todaysFive } from "@/lib/namaz";
 import { todayInPewe } from "@/lib/holidays";
 import { HTML_LANG, RTL, dateIn, durationIn } from "@/lib/lang";
@@ -24,7 +25,7 @@ export const dynamic = "force-dynamic";
 export default async function NamazPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = DAILY[lang].namaz;
-  const jamaat = await jamaatTimes().catch(() => undefined);
+  const [jamaat, shift] = await Promise.all([jamaatTimes().catch(() => undefined), hijriShift()]);
   const times = namazTimes();
   const minute = minutesNowIST();
   const next = nextOfFive(times, jamaat, minute);
@@ -45,7 +46,8 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
           <NextNamaz
             lang={lang}
             jamaat={jamaat}
-            first={{ date: dateIn(lang, todayInPewe(), { long: true }), hijri: ramadan().hijri, name: next.name, at: next.at, left }}
+            hijriShift={shift}
+            first={{ date: dateIn(lang, todayInPewe(), { long: true }), hijri: ramadan(new Date(), shift).hijri, name: next.name, at: next.at, left }}
           />
           <a className={dl.share} href={`https://wa.me/?text=${encodeURIComponent(share)}`} target="_blank" rel="noopener noreferrer">
             {SHARE[lang]}
@@ -55,7 +57,7 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
       <section className={`${pewe.section} ${pewe.sectionAlt} ${dl.part}`}>
         <div>
           <SunLine lang={lang} />
-          <NamazToday lang={lang} jamaat={jamaat} facts={`${pewe.facts} ${dl.namazGrid}`} />
+          <NamazToday lang={lang} jamaat={jamaat} hijriShift={shift} facts={`${pewe.facts} ${dl.namazGrid}`} />
           <p className={dl.note} {...say}>
             {t.note}
           </p>
