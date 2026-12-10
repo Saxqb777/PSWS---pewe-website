@@ -342,38 +342,7 @@ export async function tryLogin(who: { phone: string } | { member_no: string }, p
   return wrongTry(num(u.id));
 }
 
-/* ------------------------------------------------------------ the first sign-in, with the Gmail on record */
-
-export type FirstResult = "ok" | "bad" | "locked" | "done" | "no-email";
-
-/**
- * A committee member's first time: their mobile number and the Gmail they
- * gave in the members' details form, then a password of their own. Wrong
- * tries count towards the same lock as wrong passwords.
- */
-export async function firstSignIn(phone: string, email: string, password: string): Promise<FirstResult> {
-  const rows = await db()`
-    SELECT id, first_email, password_hash IS NOT NULL AS has_password, failed_logins, locked_until > now() AS locked
-    FROM erp_user WHERE phone = ${phone} AND active`;
-  const u = rows[0];
-  if (!u) return "bad";
-  if (u.locked) return "locked";
-  if (u.has_password) return "done";
-  if (!u.first_email) return "no-email";
-  if (String(u.first_email) !== email.trim().toLowerCase()) {
-    return wrongTry(num(u.id));
-  }
-  const hash = await hashPassword(password);
-  // only if still unset, so two tries at once cannot both win
-  const set = await db()`UPDATE erp_user SET password_hash = ${hash} WHERE id = ${u.id} AND password_hash IS NULL RETURNING id`;
-  if (!set[0]) return "done";
-  if (portalOn()) await assignMemberNo(num(u.id));
-  await logChange(num(u.id), "access", "user", num(u.id), "Chose a password for the first time");
-  await startSession(num(u.id));
-  await db()`INSERT INTO erp_audit (user_id, action, entity, entity_id, summary)
-             VALUES (${u.id}, 'access', 'person', ${u.id}, 'Signed in for the first time and chose a password')`;
-  return "ok";
-}
+/* A first sign-in is only by the person's own link (makeInvite below): a phone number and a Gmail are not proof. */
 
 /** This site's address, for links sent on WhatsApp. */
 export async function siteOrigin(): Promise<string> {
