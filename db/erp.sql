@@ -979,3 +979,21 @@ ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof',
 -- the name and the work), and one or more social media handles: [{kind, handle}].
 ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS business_mr text;
 ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS socials     jsonb;
+
+-- ---------------------------------------------------------------- the office's flashes on the front page
+-- A line or two at the top of the front page until its hour to end. Several
+-- can be up at once; taken down early by setting removed_at. Kept as a history.
+CREATE TABLE IF NOT EXISTS pewe_flash (
+  id          bigserial   PRIMARY KEY,
+  kind        text        NOT NULL CHECK (kind IN ('urgent', 'news', 'notice')),
+  text        text        NOT NULL CHECK (length(text) BETWEEN 3 AND 200),
+  href        text,
+  starts_at   timestamptz NOT NULL DEFAULT now(),
+  ends_at     timestamptz NOT NULL,
+  pushed      boolean     NOT NULL DEFAULT false,
+  created_by  bigint      NOT NULL REFERENCES erp_user(id),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  removed_at  timestamptz,
+  removed_by  bigint      REFERENCES erp_user(id)
+);
+CREATE INDEX IF NOT EXISTS pewe_flash_live ON pewe_flash (ends_at) WHERE removed_at IS NULL;

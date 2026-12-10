@@ -6,6 +6,7 @@ import { liveCricket, type LiveCricket } from "@/lib/erp/live-cricket";
 import { deathWords, type DeathWords } from "@/lib/board";
 import { minutesNowIST, minutesOf, namazTimes } from "@/lib/namaz";
 import { janazaTime } from "@/lib/janaza-time";
+import { liveFlashes, type OfficeFlash, type OfficeFlashKind } from "@/lib/erp/flash-office";
 export { janazaTime };
 
 /**
@@ -17,9 +18,9 @@ export { janazaTime };
  * ordinary message, and a Pewe news post from the last 24 hours.
  *
  * Each source is its own function with its own 1.5 seconds; a slow or broken
- * one is simply left out. A pewe_flash table (the office's own flashes, with
- * an hour to end) becomes one more entry in SOURCES: read its live rows and
- * map each to a FlashItem, at the rank it belongs.
+ * one is simply left out. The office's own flashes (pewe_flash, each with an
+ * hour to end) sit at their rank: urgent ones after the urgent message,
+ * notices after the ordinary message, news before the board's news post.
  */
 
 export type FlashKind = "urgent" | "death" | "live" | "notice" | "news";
@@ -121,19 +122,31 @@ function news(posts: Post[]): FlashItem[] {
   return [{ id: `news-${p.id}`, kind: "news", href: `/board#post-${p.id}`, at: p.decided_at, today: istDay(Date.parse(p.decided_at!)) === istDay(Date.now()), text: p.title }];
 }
 
+/** The office's own flashes of one kind (pewe_flash), newest first. */
+function office(rows: OfficeFlash[], kind: OfficeFlashKind): FlashItem[] {
+  const today = istDay(Date.now());
+  return rows
+    .filter((f) => f.kind === kind)
+    .map((f) => ({ id: `flash-${f.id}`, kind, href: f.href, at: f.starts_at, today: istDay(Date.parse(f.starts_at)) === today, text: f.text }));
+}
+
 /** What is read once and shared by the sources. */
 interface Read {
   message: Promise<SiteMessage | null>;
+  flashes: Promise<OfficeFlash[]>;
   posts: Promise<Post[]>;
   cricket: Promise<LiveCricket | null>;
 }
 
-/** The sources, most urgent first. A pewe_flash table goes in here as one more line. */
+/** The sources, most urgent first. */
 const SOURCES: ((r: Read) => Promise<FlashItem[]>)[] = [
   async (r) => fromMessage(await r.message, true),
+  async (r) => office(await r.flashes, "urgent"),
   async (r) => deaths(await r.posts),
   async (r) => live(await r.cricket),
   async (r) => fromMessage(await r.message, false),
+  async (r) => office(await r.flashes, "notice"),
+  async (r) => office(await r.flashes, "news"),
   async (r) => news(await r.posts),
 ];
 
@@ -141,6 +154,7 @@ const SOURCES: ((r: Read) => Promise<FlashItem[]>)[] = [
 export async function flashNow(): Promise<FlashItem[]> {
   const read: Read = {
     message: inTime(siteMessage(), WAIT_MS, null),
+    flashes: inTime(liveFlashes(), WAIT_MS, [] as OfficeFlash[]),
     posts: inTime(livePosts(), WAIT_MS, [] as Post[]),
     cricket: inTime(liveCricket(), WAIT_MS, null),
   };

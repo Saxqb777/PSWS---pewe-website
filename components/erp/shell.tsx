@@ -31,6 +31,7 @@ const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boole
     { href: "/erp/social", label: "Social media" },
     { href: "/erp/cards", label: "Business cards" },
     { href: "/erp/message", label: "Website message" },
+    { href: "/erp/flash", label: "Front page flash" },
     { href: "/erp/chat", label: "Pewe chat" },
     { href: "/erp/music", label: "Music list" },
     { href: "/erp/cricket", label: "Cricket guesses" },
