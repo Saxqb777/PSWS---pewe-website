@@ -1,4 +1,5 @@
 import "server-only";
+import { sendingOff } from "@/lib/sending";
 import { after } from "next/server";
 import webpush from "web-push";
 import { db, num } from "./db";
@@ -43,7 +44,8 @@ function subject(): string {
 
 let ready: boolean | null = null;
 function setUp(): boolean {
-  if (!pushOn()) return false;
+  // a preview build never sends: nothing reaches a real phone while a design is tested
+  if (!pushOn() || sendingOff()) return false;
   if (ready === null) {
     try {
       webpush.setVapidDetails(subject(), process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);

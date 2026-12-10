@@ -1,5 +1,6 @@
 import "server-only";
 import type { Lang } from "@/lib/lang";
+import { sendingOff } from "@/lib/sending";
 
 /**
  * Email from the Society's own Gmail: the note that a request or a post has
@@ -8,7 +9,7 @@ import type { Lang } from "@/lib/lang";
  * until then nothing is sent and nothing fails. A form never waits for it.
  */
 
-export const mailReady = () => !!process.env.PSWS_SMTP_USER && !!process.env.PSWS_SMTP_PASS;
+export const mailReady = () => !sendingOff() && !!process.env.PSWS_SMTP_USER && !!process.env.PSWS_SMTP_PASS;
 
 /** One plain email. Never throws: a mail that cannot go is only logged. */
 export async function sendMail(to: string, subject: string, text: string): Promise<boolean> {

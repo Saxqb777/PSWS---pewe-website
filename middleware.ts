@@ -18,7 +18,8 @@ export async function middleware(req: NextRequest) {
   // The site lives only at pewe-psws.com. Any vercel.app address (the old one, or a build's own)
   // sends the reader to the same page there. /api stays, so the daily jobs keep running.
   const host = (req.headers.get("host") ?? "").toLowerCase();
-  if (host.endsWith(".vercel.app") && !pathname.startsWith("/api/")) {
+  // A preview build (a new design being tried) keeps its own address, so it can be tested there.
+  if (host.endsWith(".vercel.app") && !pathname.startsWith("/api/") && process.env.VERCEL_ENV !== "preview") {
     return NextResponse.redirect(new URL(pathname + search, "https://pewe-psws.com"), 308);
   }
 
@@ -81,6 +82,6 @@ export async function middleware(req: NextRequest) {
 export const config = {
   // Everything except Next's own assets, the image and map-data folders, the site icons and the share picture.
   matcher: [
-    "/((?!_next/static|_next/image|images/|map/|favicon|icon|apple-icon|og.jpg|robots.txt|sitemap.xml).*)",
+    "/((?!_next/static|_next/image|images/|map/|fonts/|favicon|icon|apple-icon|og.jpg|robots.txt|sitemap.xml).*)",
   ],
 };
