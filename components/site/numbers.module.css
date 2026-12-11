@@ -150,11 +150,11 @@
 /* WhatsApp's own green, so it is found at a glance (white on it: 4.9:1) */
 .wa {
   color: #fff;
-  background: #008069;
+  background: #5b3a24;
 }
 
 .wa:hover {
-  background: #006a57;
+  background: #4a2f1d;
 }
 
 /* a landline: only Call, across the card */

@@ -150,8 +150,8 @@
 .actions .wa {
   /* WhatsApp's own green (white on it: 4.9:1) */
   color: #fff;
-  background: #008069;
-  border-color: #008069;
+  background: #5b3a24;
+  border-color: #5b3a24;
 }
 
 .actions a:focus-visible,

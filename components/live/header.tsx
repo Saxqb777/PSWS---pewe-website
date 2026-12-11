@@ -27,7 +27,7 @@ function pageName(pathname: string, lang: Lang): string | null {
 const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
 
 /**
- * The header: the seal; the section counter ("03 / 10" in big digits and
+ * The header: the seal; the section counter ("03 / 14" in big digits and
  * the section's name, written in by the page's motion); the live pill with
  * Pewe's time and sky (a tap shows Dubai and Riyadh); What's new; one
  * control for the language, the text size and the guide; Donate; and the
@@ -113,7 +113,7 @@ export function LiveHeader({
               01
             </span>
             <span className={l.cOf} dir="ltr">
-              / 10
+              / 14
             </span>
             <span className={l.cName} data-c-name>
               {w.sections[0]}

@@ -26,7 +26,7 @@ export const PLACES_NAV = {
   request: { id: "request", href: "/request", name: w("Ask for help", "Madad maangiye", "मदद माँगिए", "मदत मागा", "مدد مانگیں"), line: "Madad maangiye" },
   give: { id: "give", href: "/give", name: w("Donate", "Daan kijiye", "दान कीजिए", "दान करा", "عطیہ دیں"), line: "Zakat, atiya" },
   namaz: { id: "namaz", href: "/namaz", name: w("Namaz times", "Namaz ka waqt", "नमाज़ का वक़्त", "नमाजच्या वेळा", "نماز کے اوقات"), line: "Namaz ka waqt" },
-  bus: { id: "bus", href: "/bus", name: w("Bus and travel", "Bus aur safar", "बस और सफ़र", "बस आणि प्रवास", "بس اور سفر"), line: "ST bus, train, flight" },
+  bus: { id: "bus", href: "/bus", name: w("ST bus", "ST bus", "एसटी बस", "एसटी बस", "ایس ٹی بس"), line: "ST bus ka waqt" },
   rates: { id: "rates", href: "/rates", name: w("Rates", "Aaj ka bhaav", "आज के भाव", "आजचे भाव", "آج کے بھاؤ"), line: "Dirham, sona, petrol" },
   holidays: { id: "holidays", href: "/calendar", name: w("Holidays", "Chhuttiyan", "छुट्टियाँ", "सुट्ट्या", "چھٹیاں"), line: "Chhuttiyan, Ramzan" },
   business: { id: "business", href: "/business", name: w("Pewe business", "Pewe ke kaarobaar", "पेवे के कारोबार", "पेवेचे व्यवसाय", "پیوے کے کاروبار"), line: "Hamare logon ka kaarobaar" },
@@ -47,6 +47,8 @@ export const PLACES_NAV = {
   property: { id: "property", href: "/property", name: w("Property and land", "Property aur zameen", "प्रॉपर्टी और ज़मीन", "मालमत्ता आणि जमीन", "جائیداد اور زمین"), line: "Guntha, acre, bhaav" },
   world: { id: "world", href: "/world", name: w("World clock", "Duniya ki ghadi", "दुनिया की घड़ी", "जगाचे घड्याळ", "دنیا کی گھڑی"), line: "Dubai, Riyadh ka waqt" },
   travel: { id: "travel", href: "/travel", name: w("Travel and booking", "Safar aur booking", "सफ़र और बुकिंग", "प्रवास आणि बुकिंग", "سفر اور بکنگ"), line: "Train, bus, flight, Ola" },
+  // Pewe's own vehicles, apart from travel and booking
+  transport: { id: "transport", href: "/transport", name: w("Pewe transport", "Pewe ki gaadiyan", "पेवे की गाड़ियाँ", "पेवेची वाहने", "پیوے کی گاڑیاں"), line: "Gaadi, taxi, tempo" },
   walk: { id: "walk", href: "/walk", name: w("Walk", "Walk", "सैर", "चालणे", "سیر"), line: "Kadam giniye" },
   gulf: { id: "gulf", href: "/gulf", name: w("Gulf and world time", "Gulf aur duniya ka waqt", "खाड़ी और दुनिया का समय", "आखात आणि जगाची वेळ", "خلیج اور دنیا کا وقت"), line: "Dubai ka waqt, Hormuz" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
@@ -61,8 +63,8 @@ export type PlaceKey = keyof typeof PLACES_NAV;
 
 /** The menu and the footer: the groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
-  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["quran", "namaz", "bus", "weather", "air", "rates", "gulf", "holidays"] },
-  { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "business", "numbers", "news", "chat", "history"] },
+  { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["quran", "namaz", "bus", "travel", "weather", "air", "rates", "gulf", "holidays"] },
+  { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "business", "transport", "numbers", "news", "chat", "history"] },
   { id: "leisure", name: w("Leisure and tools", "Shauq aur tools", "शौक़ और साधन", "विरंगुळा आणि साधने", "شوق اور اوزار"), line: "Cricket, gaane, seekhiye", places: ["cricket", "music", "learn", "walk", "property"] },
   { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "zakat", "works", "about", "card", "members", "village"] },
 ];

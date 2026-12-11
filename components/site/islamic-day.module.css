@@ -179,7 +179,7 @@
   color: var(--ink-3);
 }
 
-/* WhatsApp's own green, as on /namaz and /bus */
+/* Pewe brown, as every WhatsApp button */
 .wa {
   display: inline-flex;
   align-items: center;
@@ -189,11 +189,11 @@
   font: 600 16px/1.2 var(--sans);
   color: #fff;
   text-decoration: none;
-  background: #008069;
+  background: #5b3a24;
 }
 
 .wa:hover {
-  background: #006a57;
+  background: #4a2f1d;
 }
 
 /* the sign after the Prophet's name, in the Quran font */

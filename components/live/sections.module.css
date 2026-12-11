@@ -1457,9 +1457,19 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cardKind {
   font-size: 17px;
 }
 
+/* WhatsApp: a light button, only its mark in WhatsApp's green so it is known at a glance */
 .wa {
-  color: #fff;
-  background: #0b7a5f;
+  color: var(--l-ink);
+  background: var(--l-paper-2);
+  border-color: rgba(42, 31, 23, 0.22);
+}
+
+.wa svg {
+  color: #1f8a5b;
+}
+
+.wa:hover {
+  background: #fffdf8;
 }
 
 .boardFoot {
@@ -2964,5 +2974,567 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .vLive {
     margin: 0;
     width: min(480px, 40%);
     text-align: start;
+  }
+}
+
+
+/* ================================================================ 03 THE QURAN, after the 3D village */
+
+.qPart {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .qPart {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+.qAyah,
+.qSide {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 26px 20px 22px;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+/* the ayah: a light card with a gold line across its top */
+.qAyah {
+  background: var(--l-paper-2);
+  box-shadow: inset 0 0 0 1.5px rgba(42, 31, 23, 0.1), 0 18px 40px -28px rgba(42, 31, 23, 0.45);
+}
+
+.qAyah::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 5px;
+  background: var(--l-acc);
+}
+
+.qAr {
+  margin: 0;
+  font-family: var(--font-quran), "Amiri Quran", "Noto Naskh Arabic", serif;
+  font-size: clamp(26px, calc(6.6 * var(--vw)), 40px);
+  line-height: 2;
+  text-align: right;
+  color: var(--l-ink);
+}
+
+.qMeaning {
+  margin: 0;
+  font-family: var(--l-quote);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.45;
+  color: var(--l-ink-2);
+}
+
+html:lang(ur) .qMeaning {
+  font-style: normal;
+  line-height: 2;
+}
+
+.qRef {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  color: var(--l-brown);
+  border: 1.5px solid rgba(42, 31, 23, 0.25);
+  border-radius: 999px;
+  transition: background-color var(--l-t1) ease, border-color var(--l-t1) ease;
+}
+
+.qRef:hover {
+  background: var(--l-goldbg);
+  border-color: transparent;
+}
+
+/* read, listen and the Khatam: a sand card */
+.qSide {
+  background: var(--l-sand);
+}
+
+.qLine {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.qGhost {
+  border-color: rgba(42, 31, 23, 0.3);
+}
+
+.qGhost:hover {
+  background: var(--l-paper-2);
+}
+
+.qSide .khatam {
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(42, 31, 23, 0.16);
+  color: inherit;
+}
+
+/* ================================================================ 04 PEWE BUSINESS */
+
+.bLine {
+  max-width: 40em;
+  margin: 0 0 22px;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+
+/* Khalid's transport, first: a big light card with a gold edge */
+.bLead {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 26px 22px 22px;
+  padding-inline-start: 28px;
+  border-radius: 24px;
+  background: var(--l-paper-2);
+  box-shadow: inset 0 0 0 1.5px rgba(42, 31, 23, 0.1), 0 20px 44px -28px rgba(42, 31, 23, 0.5);
+  overflow: hidden;
+}
+
+.bLead::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 7px;
+  background: var(--l-acc);
+}
+
+.bLead h3 {
+  margin: 0;
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: clamp(42px, calc(11 * var(--vw)), 80px);
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: var(--l-ink);
+  overflow-wrap: anywhere;
+}
+
+.bLead p {
+  margin: 0;
+  max-width: 44em;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--l-muted);
+}
+
+.bLead .more {
+  justify-self: start;
+}
+
+.bTag {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  font-family: var(--l-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--l-ink);
+  background: var(--l-goldbg);
+  border-radius: 999px;
+}
+
+.bWhere {
+  font-family: var(--l-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--l-brown-3);
+}
+
+html:is(:lang(hi), :lang(mr), :lang(ur)) :is(.bTag, .bWhere) {
+  font-family: var(--l-body);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.bReach {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bBtn {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+
+.bGrid {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .bGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .bGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.bCard {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  height: 100%;
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  background: var(--l-paper-2);
+  box-shadow: inset 0 0 0 1.5px rgba(42, 31, 23, 0.1);
+  transition: translate var(--l-t2) var(--l-spring), box-shadow var(--l-t2) ease;
+}
+
+.bCard:hover {
+  translate: 0 -3px;
+  box-shadow: inset 0 0 0 1.5px rgba(42, 31, 23, 0.16), 0 16px 32px -20px rgba(42, 31, 23, 0.55);
+}
+
+.bCard h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.bCard p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--l-muted);
+}
+
+.bActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bCard,
+  .bCard:hover {
+    transition: none;
+    translate: none;
+  }
+}
+
+/* ---------- 03, My cards ---------- */
+.mcHead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mcGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mcItem[data-off] {
+  display: none;
+}
+
+.mcCard {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  height: 100%;
+  min-height: 138px;
+  padding: 16px;
+  text-decoration: none;
+  color: var(--l-ink);
+  background: var(--l-paper-2);
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1.5px rgba(42, 31, 23, 0.14);
+  border-top: 3px solid var(--l-acc);
+  transition: transform var(--l-t2) var(--l-spring), box-shadow var(--l-t1) ease;
+}
+
+.mcCard:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 1.5px rgba(42, 31, 23, 0.22), 0 10px 24px -16px rgba(42, 31, 23, 0.45);
+}
+
+.mcCard:focus-visible {
+  outline: 3px solid var(--l-acc);
+  outline-offset: 3px;
+}
+
+.mcDoor {
+  border-top-color: var(--l-brown-3);
+}
+
+.mcTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--l-brown);
+  min-width: 0;
+}
+
+.mcTop > span {
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mcValue {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-family: var(--l-body);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--l-ink);
+  overflow-wrap: anywhere;
+}
+
+.mcSub {
+  color: var(--l-muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.mcActs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.mcNone {
+  margin: 18px 0 0;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--l-sand);
+  color: var(--l-ink);
+  font-size: 17px;
+}
+
+/* the chooser: a sheet from the foot on a phone, a card in the middle on a wide screen */
+.mcSheet {
+  width: min(560px, 100vw);
+  max-width: 100vw;
+  max-height: min(86vh, 760px);
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--l-paper);
+  color: var(--l-ink);
+  box-shadow: 0 -12px 40px -12px rgba(42, 31, 23, 0.4);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.mcSheet::backdrop {
+  background: rgba(42, 31, 23, 0.42);
+}
+
+.mcSheet[open] {
+  animation: mcUp var(--l-t2) var(--l-spring);
+}
+
+@keyframes mcUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.mcSheetIn {
+  padding: 20px 18px 24px;
+  border-top: 4px solid var(--l-acc);
+  border-radius: inherit;
+}
+
+.mcSheetIn h3 {
+  margin: 22px 0 10px;
+  color: var(--l-brown);
+}
+
+.mcSheetHead {
+  position: sticky;
+  top: -20px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -20px -18px 0;
+  padding: 16px 18px 12px;
+  background: var(--l-paper);
+  border-bottom: 1px solid rgba(42, 31, 23, 0.12);
+}
+
+.mcSheetHead h2 {
+  margin: 0;
+  font-family: var(--l-display);
+  font-size: 24px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.mcSheetHead button {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.mcRows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mcRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 16px;
+  background: var(--l-paper-2);
+  box-shadow: inset 0 0 0 1px rgba(42, 31, 23, 0.12);
+  color: var(--l-brown);
+}
+
+.mcRowName {
+  flex: 1;
+  min-width: 0;
+  color: var(--l-ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mcTools {
+  display: flex;
+  gap: 6px;
+}
+
+.mcTools button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--l-sand);
+  color: var(--l-ink);
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.mcTools button:hover:not(:disabled) {
+  background: var(--l-goldbg);
+}
+
+.mcTools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.mcTools button:focus-visible {
+  outline: 3px solid var(--l-acc);
+  outline-offset: 2px;
+}
+
+.mcTools .mcAdd {
+  padding: 0 16px;
+  background: var(--l-brown);
+  color: var(--l-paper);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mcTools .mcAdd:hover {
+  background: var(--l-brown-2);
+}
+
+.mcEmpty {
+  margin: 0;
+  color: var(--l-muted);
+}
+
+.mcSheetFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+@media (min-width: 720px) {
+  .mcGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mcSheet {
+    margin: auto;
+    border-radius: 24px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .mcGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mcCard,
+  .mcCard:hover {
+    transition: none;
+    transform: none;
+  }
+
+  .mcSheet[open] {
+    animation: none;
   }
 }

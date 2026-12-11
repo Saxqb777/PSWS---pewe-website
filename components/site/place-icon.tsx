@@ -7,7 +7,7 @@ export type IconName =
   | "home" | "board" | "numbers" | "request" | "give" | "namaz" | "bus" | "rates" | "holidays" | "cricket" | "news"
   | "marriages" | "send" | "about" | "works" | "accounts" | "members" | "quran" | "music" | "learn" | "work" | "village"
   | "weather" | "air" | "papers" | "facebook" | "history" | "social"
-  | "business" | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card" | "chat" | "search";
+  | "business" | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card" | "chat" | "search" | "transport";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
@@ -208,6 +208,14 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <path d="M4 15.5 5.8 19h12.4l1.8-3.5Z" />
       <path d="M7 15.5V11h10v4.5M10 11V7.5h4V11M12 4.5v3M2.5 21.5c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1" />
+    </>
+  ),
+  // a van: Pewe transport
+  transport: (
+    <>
+      <path d="M2.5 16.5V7a1 1 0 0 1 1-1h11v10.5M14.5 9.5h3.6l3.4 3.8v3.2h-2M2.5 16.5h2M10 16.5h4.5M14.5 13h7M5.5 9.5h6" />
+      <circle cx="7.2" cy="17" r="2.2" />
+      <circle cx="17" cy="17" r="2.2" />
     </>
   ),
   // a car

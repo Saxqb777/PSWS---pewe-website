@@ -17,9 +17,9 @@ const ZAKAT: Record<Lang, string> = { en: "Zakat", hn: "Zakat", hi: "ज़क�
 export function Ask({ lang }: { lang: Lang }) {
   const w = LIVE[lang];
   return (
-    <section className={s.section} id="ask" data-section="5" data-name={w.sections[4]} data-tone="ink" aria-labelledby="ask-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+    <section className={s.section} id="ask" data-section="9" data-name={w.sections[4]} data-tone="ink" aria-labelledby="ask-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <div className={l.wrap}>
-        <LabelRow n={5} name={w.sections[4]} status="● ● ●" />
+        <LabelRow n={9} name={w.sections[4]} status="● ● ●" />
         <h2 className={`${s.h2} ${l.rise}`} id="ask-h" data-reveal-rise>
           <span>
             <span>{w.askTitle}</span>
@@ -46,7 +46,7 @@ const Torn = () => (
 );
 
 /**
- * 07, the Society: a torn edge leads in; the numbers (the works done, the
+ * 11, the Society: a torn edge leads in; the numbers (the works done, the
  * families and patients helped, the year it began) in big tall digits that
  * count up; how Zakat reaches a family, in one line, with the Zakat page;
  * Donate, and Ask for help in private; the two registrations; and the pages
@@ -62,10 +62,10 @@ export function Society({ lang }: { lang: Lang }) {
     { n: String(SOCIETY.foundedYear), k: w.since },
   ];
   return (
-    <section className={s.section} id="society" data-section="7" data-name={w.sections[6]} data-tone="paper" data-keep aria-labelledby="society-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="society" data-section="11" data-name={w.sections[6]} data-tone="paper" data-keep aria-labelledby="society-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <Torn />
       <div className={l.wrap}>
-        <LabelRow n={7} name={w.sections[6]} status={`${w.since} ${SOCIETY.foundedYear}`} />
+        <LabelRow n={11} name={w.sections[6]} status={`${w.since} ${SOCIETY.foundedYear}`} />
         <h2 className={`${s.h2} ${l.rise}`} id="society-h" data-reveal-rise>
           <span>
             <span>{w.societyTitle}</span>

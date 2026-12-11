@@ -9,7 +9,7 @@ const SHOPPING: Record<Lang, string> = { en: "Market rates", hn: "Bazaar bhav", 
 const EVERYTHING: Record<Lang, string> = { en: "Every page on Pewe", hn: "Pewe ke saare panne", hi: "पेवे के सभी पन्ने", mr: "पेवेची सर्व पाने", ur: "پیوے کے سب صفحے" };
 const WHOLE: Record<Lang, string> = { en: "The whole site, one tap away.", hn: "Poori site, bas ek tap door.", hi: "पूरी साइट, बस एक टैप दूर।", mr: "संपूर्ण साइट, फक्त एका टॅपवर.", ur: "پوری سائٹ، بس ایک ٹیپ دور۔" };
 /** Pages the menu keeps out of its groups, shown here after their nearest neighbour so this list is every page. */
-const AFTER: Partial<Record<PlaceKey, PlaceKey>> = { bus: "travel", gulf: "world", board: "marriages", news: "social", give: "work" };
+const AFTER: Partial<Record<PlaceKey, PlaceKey>> = { gulf: "world", board: "marriages", news: "social", give: "work" };
 const withNeighbours = (places: PlaceKey[]): PlaceKey[] => places.flatMap((k) => [k, ...(AFTER[k] ? [AFTER[k]] : [])]);
 const QUICK: Record<Lang, string> = { en: "Quick links", hn: "Jaldi khole", hi: "जल्दी खोलें", mr: "पटकन उघडा", ur: "فوری لنک" };
 
@@ -54,7 +54,7 @@ export function QuickBand({ lang }: { lang: Lang }) {
  * The end of the front page (design E v2): every page on Pewe in the menu's
  * groups, each a white card with its name in navy over a fine brass double
  * rule, and every page with its icon. Ask for help is navy and Donate wine,
- * as everywhere. The pages the menu keeps out of its groups (travel, the
+ * as everywhere. The pages the menu keeps out of its groups (the
  * world clock, marriage dates, social media, village work) sit beside their
  * neighbours, so nothing on Pewe is more than one tap away.
  */

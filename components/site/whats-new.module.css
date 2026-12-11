@@ -4,13 +4,31 @@
  * the rest of the page dimmed, and a note card out of its way.
  */
 
+/* the new look's cream, brown and gold, whatever page it opens over */
+.shade,
+.card,
+.ring,
+.dim {
+  --ink: #2a1f17;
+  --ink-2: #3a2b20;
+  --ink-3: #66574a;
+  --paper: #ede6d6;
+  --card: #f6f1e6;
+  --rule: rgba(42, 31, 23, 0.14);
+  --lead: #5b3a24;
+  --lead-2: #4a2f1d;
+  --on-lead: #ede6d6;
+  --gold-ink: #a77823;
+  --focus: #cfa24b;
+}
+
 .shade {
   position: fixed;
   inset: 0;
   z-index: 95;
   display: grid;
   align-items: end;
-  background: rgba(15, 20, 18, 0.55);
+  background: rgba(42, 31, 23, 0.45);
   animation: fade 0.25s ease-out;
 }
 
@@ -21,8 +39,9 @@
   padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
   color: var(--ink);
   background: var(--paper);
-  border-top: 4px solid var(--lead);
-  box-shadow: 0 -10px 40px rgba(15, 20, 18, 0.3);
+  border-top: 4px solid var(--focus);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -10px 40px rgba(42, 31, 23, 0.3);
   animation: rise 0.32s ease-out;
 }
 
@@ -43,7 +62,7 @@
 
 .eyebrow {
   margin: 0;
-  font-family: var(--mono, monospace);
+  font-family: var(--live-mono, var(--mono, monospace));
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -53,10 +72,11 @@
 
 .title {
   margin: 4px 0 6px;
-  font-family: var(--serif, Georgia, serif);
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1.1;
+  font-family: var(--live-display, var(--serif, Georgia, serif));
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .lead {
@@ -95,6 +115,7 @@
   color: var(--lead);
   background: var(--card);
   border: 1px solid var(--rule);
+  border-radius: 12px;
 }
 
 .list b {
@@ -122,6 +143,7 @@
   font: inherit;
   font-size: 16px;
   font-weight: 700;
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -155,8 +177,8 @@
   position: fixed;
   z-index: 90;
   border: 3px solid var(--focus);
-  border-radius: 0;
-  box-shadow: 0 0 0 9999px rgba(15, 20, 18, 0.5);
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(42, 31, 23, 0.5);
   pointer-events: none;
   transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease;
   animation: fade 0.3s ease-out;
@@ -166,7 +188,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(15, 20, 18, 0.35);
+  background: rgba(42, 31, 23, 0.35);
   pointer-events: none;
 }
 
@@ -180,8 +202,9 @@
   padding: 14px 16px 14px;
   color: var(--ink);
   background: var(--paper);
-  border-top: 4px solid var(--lead);
-  box-shadow: 0 10px 34px rgba(15, 20, 18, 0.35);
+  border-top: 4px solid var(--focus);
+  border-radius: 20px;
+  box-shadow: 0 10px 34px rgba(42, 31, 23, 0.35);
   animation: rise 0.3s ease-out;
 }
 
@@ -207,10 +230,11 @@
 
 .cardTitle {
   margin: 4px 0 4px;
-  font-family: var(--serif, Georgia, serif);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.15;
+  font-family: var(--live-display, var(--serif, Georgia, serif));
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
 .note {
@@ -242,6 +266,7 @@
   .sheet {
     width: min(480px, 100%);
     padding-bottom: 20px;
+    border-radius: 24px;
   }
 }
 

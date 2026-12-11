@@ -25,7 +25,7 @@ const Arrow = ({ rtl }: { rtl: boolean }) => <span aria-hidden="true">{rtl ? "�
 const MAP = "https://www.google.com/maps/search/?api=1&query=17.559,73.2427";
 
 /**
- * 08, everything else: every page on Pewe in its four groups as big icon
+ * 13, everything else: every page on Pewe in its four groups as big icon
  * tiles (this replaces the old "every page" block and the footer's lists),
  * then the news in four tabs, the drivers to call, the WhatsApp group and
  * Facebook, and the map.
@@ -41,9 +41,9 @@ export function Everything({ lang, f, children }: { lang: Lang; f: TodayFacts; c
     { id: "inquilab", name: "Inquilab", items: f.papers.inquilab, more: "/news#papers", urdu: true },
   ].filter((t) => t.items.length);
   return (
-    <section className={s.section} id="everything" data-section="9" data-name={w.sections[8]} data-tone="paper" aria-labelledby="everything-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="everything" data-section="13" data-name={w.sections[8]} data-tone="paper" aria-labelledby="everything-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <div className={l.wrap}>
-        <LabelRow n={9} name={w.sections[8]} status={<span dir="ltr">{pages}</span>} />
+        <LabelRow n={13} name={w.sections[8]} status={<span dir="ltr">{pages}</span>} />
         <h2 className={`${s.h2} ${l.rise}`} id="everything-h" data-reveal-rise>
           <span>
             <span>{w.everything}</span>
@@ -133,7 +133,7 @@ const Star = () => (
 );
 
 /**
- * 09, together: "Pewe, together" in the five; an endless outlined line of
+ * 14, together: "Pewe, together" in the five; an endless outlined line of
  * the greeting in five scripts with a gold star between; and the three
  * ways to stay close: alerts on the phone, the WhatsApp group, Donate.
  */
@@ -159,9 +159,9 @@ export function Closing({ lang }: { lang: Lang }) {
     </>
   );
   return (
-    <section className={`${s.section} ${s.closing}`} id="together" data-section="10" data-name={w.sections[9]} data-tone="ink" aria-labelledby="together-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+    <section className={`${s.section} ${s.closing}`} id="together" data-section="14" data-name={w.sections[9]} data-tone="ink" aria-labelledby="together-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <div className={l.wrap}>
-        <LabelRow n={10} name={w.sections[9]} status="5 ●" />
+        <LabelRow n={14} name={w.sections[9]} status="5 ●" />
         <h2 className={s.together} id="together-h">
           {TOGETHER_ALL.map((x) =>
             x.lang === "ur" ? (

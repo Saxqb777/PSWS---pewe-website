@@ -1353,6 +1353,8 @@ export function answerIntent(i: Intent, f: FindFacts | null, lang: Lang): Intent
       if (i.office) return { answer: s.office, facts: [], open: { id: "about", href: "/about#contact" }, kind: "local" };
       const group = i.dir ? NUMBER_GROUPS.find((g) => g.kinds.includes(i.dir!)) : null;
       const label = i.dir ? DIRECTORY_IN[lang][i.dir] : null;
+      // a vehicle or the driving school: Pewe transport, Khalid's first
+      if (i.dir === "transport" || i.dir === "rto") return { answer: s.numbers(label), facts: [], open: { id: "transport", href: i.dir === "rto" ? "/transport#school" : "/transport" }, kind: "local" };
       return { answer: s.numbers(label), facts: [], open: { id: "numbers", href: group ? `/numbers#${group.id}` : "/numbers" }, kind: "local" };
     }
     case "metal": {

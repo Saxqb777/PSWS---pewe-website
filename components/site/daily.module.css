@@ -84,12 +84,12 @@
   font-weight: 600;
   /* WhatsApp's own green, as on every WhatsApp button (white on it: 4.9:1) */
   color: #fff;
-  background: #008069;
+  background: #5b3a24;
   text-decoration: none;
 }
 
 .share:hover {
-  background: #006a57;
+  background: #4a2f1d;
 }
 
 .rows {

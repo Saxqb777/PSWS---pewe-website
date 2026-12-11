@@ -70,11 +70,11 @@
   font-weight: 600;
   color: #fff;
   text-decoration: none;
-  background: #008069; /* WhatsApp's own green, as on /namaz and /bus */
+  background: #5b3a24; /* Pewe brown, as every WhatsApp button */
 }
 
 .share:hover {
-  background: #006a57;
+  background: #4a2f1d;
 }
 
 @media print {

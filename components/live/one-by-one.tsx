@@ -32,7 +32,7 @@ function Move({ v }: { v: number | null }) {
 }
 
 /**
- * 06, one by one: every place on Pewe takes its turn. With the page awake
+ * 10, one by one: every place on Pewe takes its turn. With the page awake
  * the part pins while it is scrolled through: the list of places down one
  * side (a row of chips on a phone), one big live card at a time beside it,
  * and a bar for how far along it is; a tap on a place goes straight to its
@@ -245,9 +245,9 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
   const line = (k: OneKey) => (k === "music" ? w.musicLine : o.lines[k]);
 
   return (
-    <section className={s.section} id="one" data-section="6" data-name={w.sections[5]} data-tone="brown" aria-labelledby="one-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="one" data-section="10" data-name={w.sections[5]} data-tone="brown" aria-labelledby="one-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <div className={l.wrap}>
-        <LabelRow n={6} name={w.sections[5]} status={<span dir="ltr">{pad(n)}</span>} />
+        <LabelRow n={10} name={w.sections[5]} status={<span dir="ltr">{pad(n)}</span>} />
         <h2 className={`${s.h2} ${l.rise}`} id="one-h" data-reveal-rise>
           <span>
             <span>{o.title}</span>

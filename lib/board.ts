@@ -113,7 +113,9 @@ export type DirectoryKind = keyof typeof DIRECTORY;
 /** The Pewe numbers page, in groups; each kind of number sits in one. */
 export const NUMBER_GROUPS: { id: string; en: string; kinds: DirectoryKind[] }[] = [
   { id: "village", en: "Village office and health", kinds: ["panchayat", "police", "government", "ration", "post", "doctor", "hospital", "electricity"] },
-  { id: "travel", en: "Travel", kinds: ["bus", "konkanbus", "transport", "rto"] },
+  { id: "travel", en: "Travel", kinds: ["bus", "konkanbus"] },
+  // Pewe's own vehicles, apart from travel (the committee's ask); Khalid's first, on its own page too (/transport)
+  { id: "transport", en: "Transport", kinds: ["transport", "rto"] },
   { id: "services", en: "Services and shops", kinds: ["electrician", "plumber", "carpenter", "mason", "mechanic", "internet", "business", "service", "other"] },
 ];
 

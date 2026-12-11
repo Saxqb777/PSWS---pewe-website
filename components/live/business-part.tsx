@@ -1,0 +1,102 @@
+import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
+import type { TodayFacts } from "@/lib/erp/today";
+import type { Post } from "@/lib/erp/board";
+import { AREA_NAME, areaOf } from "@/lib/business-area";
+import { isLeadBusiness } from "@/lib/business-first";
+import { GREETING, waLink } from "@/components/site/contact-links";
+import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
+import { LIVE } from "@/lib/i18n/live";
+import { BUSINESS_PART } from "@/lib/i18n/live-more";
+import { LabelRow } from "./label-row";
+import l from "./shell.module.css";
+import s from "./sections.module.css";
+
+const Arrow = ({ rtl }: { rtl: boolean }) => <span aria-hidden="true">{rtl ? "←" : "→"}</span>;
+
+/** Call, and WhatsApp for a mobile: the number only ever comes from the post */
+function Reach({ p, lang, text }: { p: Post; lang: Lang; text: string }) {
+  const w = LIVE[lang];
+  if (!p.contact) return null;
+  return (
+    <span className={s.bReach}>
+      <a className={`${l.btn} ${l.ink} ${s.bBtn}`} href={`tel:+${p.contact}`} aria-label={`${w.call}: ${p.title}`}>
+        <CallIcon size={18} />
+        {w.call}
+      </a>
+      {/^91[6-9]/.test(p.contact) && (
+        <a className={`${l.btn} ${s.wa} ${s.bBtn}`} href={waLink(p.contact, `${GREETING}\n\n${text}`)} target="_blank" rel="noopener noreferrer" aria-label={`${w.wa}: ${p.title}`}>
+          <WaIcon size={18} />
+          {w.wa}
+        </a>
+      )}
+    </span>
+  );
+}
+
+/**
+ * 06, Pewe business: Khalid's transport first, as the committee asked, then
+ * the newest businesses on the board (six at most), each with Call and
+ * WhatsApp; then every business, and putting up your own.
+ */
+export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
+  const w = LIVE[lang];
+  const b = BUSINESS_PART[lang];
+  const rtl = RTL[lang];
+  const q = lang === "en" ? "" : `?lang=${lang}`;
+  const lead = f.transport.find(isLeadBusiness) ?? null;
+  const list = f.business.slice(0, 6);
+  const count = f.business.length + (lead ? 1 : 0);
+  return (
+    <section className={s.section} id="business" data-section="6" data-name={w.sections[11]} data-tone="brown" aria-labelledby="business-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+      <div className={l.wrap}>
+        <LabelRow n={6} name={w.sections[11]} status={count ? <span dir="ltr">{count} ●</span> : undefined} />
+        <h2 className={`${s.h2} ${l.rise}`} id="business-h" data-reveal-rise>
+          <span>
+            <span>{b.title}</span>
+          </span>
+        </h2>
+        <p className={s.bLine}>{b.line}</p>
+
+        {lead && (
+          <article className={s.bLead} data-reveal>
+            <span className={s.bTag}>
+              {b.lead} · {b.transport}
+            </span>
+            <h3>{lead.title}</h3>
+            {lead.body && <p>{lead.body}</p>}
+            <Reach p={lead} lang={lang} text={b.hello} />
+            <a className={s.more} href={`/transport${q}`}>
+              {b.allTransport} <Arrow rtl={rtl} />
+            </a>
+          </article>
+        )}
+
+        {list.length > 0 ? (
+          <ul className={s.bGrid}>
+            {list.map((x, i) => (
+              <li key={x.id} data-reveal style={{ ["--i" as string]: i % 3 }}>
+                <article className={s.bCard}>
+                  <span className={s.bWhere}>{AREA_NAME[areaOf(x.place, x.field)][lang]}</span>
+                  <h3>{x.title}</h3>
+                  {x.field && <p>{x.field}</p>}
+                  <Reach p={x} lang={lang} text={b.hello} />
+                </article>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={s.bLine}>{b.none}</p>
+        )}
+
+        <div className={s.bActs}>
+          <a className={`${l.btn} ${l.ink}`} href={`/business${q}`}>
+            {b.all} <Arrow rtl={rtl} />
+          </a>
+          <a className={`${l.btn} ${l.ghost} ${s.qGhost}`} href="/board/send?kind=business">
+            {b.put}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}

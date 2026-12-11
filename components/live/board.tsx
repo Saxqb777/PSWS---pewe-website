@@ -15,7 +15,7 @@ import s from "./sections.module.css";
 const MONTH: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN" };
 
 /**
- * 04, the board: the five ways in as chips, the office's urgent message
+ * 08, the board: the five ways in as chips, the office's urgent message
  * pinned first with a gold edge, then what is up now, each with Call
  * and WhatsApp; a marriage or a function shows its date big. A death is
  * told without the name. One big button to put a post up.
@@ -35,9 +35,9 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
   const count = posts.length + (urgent ? 1 : 0);
 
   return (
-    <section className={s.section} id="board" data-section="4" data-name={w.sections[3]} data-tone="brown" aria-labelledby="board-h" {...say}>
+    <section className={s.section} id="board" data-section="8" data-name={w.sections[3]} data-tone="brown" aria-labelledby="board-h" {...say}>
       <div className={l.wrap}>
-        <LabelRow n={4} name={w.sections[3]} status={<span dir="ltr">{count} ●</span>} />
+        <LabelRow n={8} name={w.sections[3]} status={<span dir="ltr">{count} ●</span>} />
         <div className={s.boardHead}>
           <div>
             <h2 className={`${s.h2} ${l.rise}`} id="board-h" data-reveal-rise>

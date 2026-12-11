@@ -127,7 +127,7 @@ export function VillageBand({ lang }: { lang: Lang }) {
   }, [lines]);
 
   return (
-    <section ref={box} className={s.vBand} data-state={state} data-section="2" data-name={w.sections[1]} data-tone="ink" aria-labelledby="v3d-h">
+    <section ref={box} className={s.vBand} data-state={state} data-section="4" data-name={w.sections[1]} data-tone="ink" aria-labelledby="v3d-h">
       <canvas ref={canvas} className={s.vCanvas} aria-hidden="true" />
       <div ref={labels} className={s.vLabels} aria-hidden="true" />
       {/* the whole band opens the village; the button below is the one for keyboards and screen readers */}

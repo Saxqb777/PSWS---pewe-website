@@ -4,6 +4,8 @@ import { officeContacts } from "@/lib/erp/contacts";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { AREAS, AREA_NAME, areaOf } from "@/lib/business-area";
+import { isLeadBusiness } from "@/lib/business-first";
+import { BUSINESS_PART } from "@/lib/i18n/live-more";
 import { PostCard } from "@/components/site/board-post";
 import { PageHead } from "@/components/site/page-head";
 import { ThingIcon } from "@/components/site/thing-icon";
@@ -32,7 +34,12 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
   const lang = await pageLang((await searchParams).lang);
   const w = W[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const posts = (await livePosts()).filter((x) => x.kind === "business");
+  const live = await livePosts();
+  const posts = live.filter((x) => x.kind === "business");
+  // Khalid's transport, first on the page (from the Pewe numbers list), as the committee asked
+  const lead = live.find(isLeadBusiness) ?? null;
+  const bp = BUSINESS_PART[lang];
+  const q = lang === "en" ? "" : `?lang=${lang}`;
   const office = officeContacts();
   return (
     <>
@@ -52,6 +59,26 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
           </a>
         </div>
       </section>
+      {lead && (
+        <section id="first" className={`${pewe.section} ${pewe.sectionAlt} ${b.part}`}>
+          <div {...say}>
+            <h2 className={s.areaTitle}>
+              <span className={s.areaMark} aria-hidden="true">
+                <ThingIcon name="shop" size={20} />
+              </span>
+              <span>
+                {bp.lead} · {bp.transport}
+              </span>
+            </h2>
+            <ul className={b.cards}>
+              <PostCard p={lead} office={office} lang={lang} />
+            </ul>
+            <p className={s.line}>
+              <a href={`/transport${q}`}>{bp.allTransport} →</a>
+            </p>
+          </div>
+        </section>
+      )}
       {AREAS.map((a, i) => {
         const here = posts.filter((x) => areaOf(x.place, x.field) === a);
         return (

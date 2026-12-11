@@ -2,6 +2,7 @@ import "server-only";
 import { inTime } from "@/lib/in-time";
 import { inquilabHeadlines, kokanHeadlines, toiHeadlines, type Headline } from "./papers";
 import { livePosts, type Post } from "./board";
+import { leadFirst } from "@/lib/business-first";
 import { jamaatTimes } from "./jamaat";
 import { fuelPrices, market } from "./rates";
 import { liveCricket } from "./live-cricket";
@@ -65,8 +66,10 @@ export interface TodayFacts {
   cricket: { teams: string; date: string; today: boolean; score?: string } | null;
   /** deaths put up in the last three days, newest first */
   deaths: Post[];
-  /** the local transport numbers, then the driving school, for the front page */
+  /** the local transport numbers (Khalid's first), then the driving school, for the front page */
   transport: Post[];
+  /** Pewe business: the businesses up on the board, newest first */
+  business: Post[];
   news: string | null;
   /** the masjid board's jamaat times, for the countdown on the phone */
   jamaat?: Jamaat;
@@ -150,9 +153,10 @@ export async function todayFacts(): Promise<TodayFacts> {
     guessOpen: guessable.some((x) => x.open),
     deaths: newest.filter((p) => p.kind === "death" && (p.decided_at ?? "").slice(0, 10) >= recent),
     transport: [
-      ...posts.filter((p) => p.kind === "directory" && p.field === "transport" && p.contact),
+      ...leadFirst(posts.filter((p) => p.kind === "directory" && p.field === "transport" && p.contact)),
       ...posts.filter((p) => p.kind === "directory" && p.field === "rto" && p.contact),
     ],
+    business: posts.filter((p) => p.kind === "business").sort((a, b) => (b.decided_at ?? b.created_at).localeCompare(a.decided_at ?? a.created_at)),
     cricket: match,
     news: newest.find((p) => p.kind === "news")?.title ?? null,
     jamaat,

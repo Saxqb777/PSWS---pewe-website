@@ -98,10 +98,10 @@ export function WeatherIcon({ sky, className }: { sky: Sky; className?: string }
 const Arrow = ({ rtl }: { rtl: boolean }) => <span aria-hidden="true">{rtl ? "←" : "→"}</span>;
 
 /**
- * 03, Today in Pewe: the day's bento. The big tile is the day (the next
+ * 07, Today in Pewe: the day's bento. The big tile is the day (the next
  * jamaat counting down, the sky bar, the namaz and the buses); then the
- * Islamic calendar with the reminder to send on WhatsApp, the Quran and
- * the village Khatam, this morning's rates, the weather and the air, and
+ * Islamic calendar with the reminder to send on WhatsApp (the Quran and
+ * the village Khatam have their own part, after the 3D village), this morning's rates, the weather and the air, and
  * three small ones: holidays, cricket, music and radio. The same sources
  * as before (todayFacts and the Islamic day).
  */
@@ -111,14 +111,12 @@ export function Today({
   nowMs,
   notes,
   office,
-  khatamDone,
 }: {
   lang: Lang;
   f: TodayFacts;
   nowMs: number;
   notes: Partial<Record<Five, string>>;
   office: OfficeReminder | null;
-  khatamDone: number | null;
 }) {
   const w = LIVE[lang];
   const iw = ISLAMIC_W[lang];
@@ -129,7 +127,7 @@ export function Today({
   const q = lang === "en" ? "" : `?lang=${lang}`;
 
   // the Islamic day: the date turns at Maghrib
-  const { hijri: hj, friday, note: dayNote } = islamicDayNow(now, f.hijriShift);
+  const { hijri: hj, note: dayNote } = islamicDayNow(now, f.hijriShift);
   const note = dayNote ? noteWords(lang, dayNote) : null;
   const rm = ramadan(now, f.hijriShift);
   const r = office
@@ -139,7 +137,6 @@ export function Today({
         return { label: x.tonight ? iw.tonightReminder : iw.reminder, title: x.title[lang], text: x.text[lang], ref: x.ref };
       })();
   const share = `https://wa.me/?text=${encodeURIComponent(reminderShare(r))}`;
-  const done = khatamDone === null ? null : Math.max(0, Math.min(30, khatamDone));
 
   const rates: { k: string; v: string | null; m: number | null }[] = [
     { k: h2.dirham, v: f.dirham, m: f.moves.aed },
@@ -160,9 +157,9 @@ export function Today({
   );
 
   return (
-    <section className={s.section} id="today" data-section="3" data-name={w.sections[2]} data-tone="paper" aria-labelledby="today-h" {...say}>
+    <section className={s.section} id="today" data-section="7" data-name={w.sections[2]} data-tone="paper" aria-labelledby="today-h" {...say}>
       <div className={l.wrap}>
-        <LabelRow n={3} name={w.sections[2]} status={dateLine} />
+        <LabelRow n={7} name={w.sections[2]} status={dateLine} />
         <h2 className={`${s.h2} ${l.rise}`} id="today-h" data-reveal-rise>
           <span>
             <span>{w.sections[2]}</span>
@@ -212,35 +209,6 @@ export function Today({
                 {iw.share}
               </a>
             </div>
-          </div>
-
-          {/* the Quran and the Khatam */}
-          <div className={`${s.tile} ${s.tQuran}`} data-reveal style={{ ["--i" as string]: 2 }}>
-            {tileHead(w.quran)}
-            <div className={s.qBtns}>
-              <a className={`${l.btn} ${l.ink}`} href="/quran">
-                {w.read}
-              </a>
-              <a className={`${l.btn} ${l.ghost}`} href="/quran#listen">
-                {w.listen}
-              </a>
-              {friday && (
-                <a className={`${l.btn} ${l.ghost}`} href="/quran#18">
-                  {w.kahf}
-                </a>
-              )}
-            </div>
-            <a className={s.khatam} href="/quran#khatam">
-              <span className={s.juzLine}>
-                <b>{w.khatam}</b>
-                {done !== null && <span>{w.juzRead(done)}</span>}
-              </span>
-              <span className={s.juz} aria-hidden="true">
-                {Array.from({ length: 30 }, (_, i) => (
-                  <i key={i} className={done !== null && i < done ? s.read : undefined} />
-                ))}
-              </span>
-            </a>
           </div>
 
           {/* this morning's rates */}

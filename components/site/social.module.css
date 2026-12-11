@@ -34,7 +34,7 @@
 }
 
 .wa {
-  border-top: 6px solid #008069;
+  border-top: 6px solid #cfa24b;
 }
 
 .fb {
@@ -64,7 +64,7 @@
 }
 
 .waMark {
-  background: #008069;
+  background: #5b3a24;
 }
 
 .fbMark {
@@ -78,7 +78,7 @@
   font-size: 16.5px;
   line-height: 1.5;
   background: var(--paper);
-  border-inline-start: 4px solid #008069;
+  border-inline-start: 4px solid #cfa24b;
 }
 
 .cardLine {
@@ -111,11 +111,11 @@
 }
 
 .waJoin {
-  background: #008069;
+  background: #5b3a24;
 }
 
 .waJoin:hover {
-  background: #006a57;
+  background: #4a2f1d;
 }
 
 .fbFollow {
@@ -297,7 +297,7 @@
 }
 
 .whatsapp {
-  background: #008069;
+  background: #5b3a24;
 }
 
 .x {

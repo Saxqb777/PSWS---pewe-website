@@ -41,6 +41,9 @@ import { LiveHeader } from "@/components/live/header";
 import { Gate } from "@/components/live/gate";
 import { Ticker, type TickItem } from "@/components/live/ticker";
 import { Today } from "@/components/live/today";
+import { QuranPart } from "@/components/live/quran-part";
+import { BusinessPart } from "@/components/live/business-part";
+import { MyCards } from "@/components/live/my-cards";
 import { Board } from "@/components/live/board";
 import { Ask, Society } from "@/components/live/society";
 import { OneByOne } from "@/components/live/one-by-one";
@@ -132,12 +135,13 @@ function Structured() {
 const dir = (v: number | null): TickItem["move"] => (v ? (v > 0 ? "up" : "down") : null);
 
 /**
- * The front page, "Pewe, live" (the redesign's Phase 1): 00 the intro once
- * a day; 01 the gate (a tunnel of greetings, Pewe by the creek at the far
- * end with the next jamaat counting down); 02 the live line; 03 Today in
- * Pewe; 04 the board; 05 Ask Pewe; 06 one by one (every place, a card at
- * a time); 07 the Society; 08 Pewe's story; 09 everything else; 10
- * together; then the footer. The office's urgent
+ * The front page, "Pewe, live": 00 the intro once a day; 01 the gate (a
+ * tunnel of greetings, Pewe by the creek at the far end with the next jamaat
+ * counting down); 02 the live line; 03 My cards (each person's own cards, in
+ * their order, kept on their phone); 04 the 3D village; 05 the Quran; 06 Pewe
+ * business (Khalid's transport first); 07 Today in Pewe; 08 the board; 09 Ask
+ * Pewe; 10 one by one (every place, a card at a time); 11 the Society; 12
+ * Pewe's story; 13 everything else; 14 together; then the footer. The office's urgent
  * message shows only on the live line and the board.
  *
  * Every outside read has its own time limit, so one slow source never holds
@@ -221,8 +225,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <main>
         <Gate lang={lang} nowMs={nowMs} jamaat={f.jamaat} />
         <Ticker lang={lang} items={items} urgent={urgent} />
+        <MyCards lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />
         <VillageBand lang={lang} />
-        <Today lang={lang} f={f} nowMs={nowMs} notes={notes} office={ownReminder} khatamDone={counts.khatamDone} />
+        <QuranPart lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />
+        <BusinessPart lang={lang} f={f} />
+        <Today lang={lang} f={f} nowMs={nowMs} notes={notes} office={ownReminder} />
         <Board lang={lang} posts={f.boardNow} urgent={urgent} />
         <Ask lang={lang} />
         <OneByOne lang={lang} f={f} flash={flash} notices={notices} />

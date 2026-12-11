@@ -481,10 +481,11 @@
    outlined pills. The answer card keeps its light ground.
    --------------------------------------------------------------- */
 .live {
-  --lead: #0e5a43;
-  --lead-2: #0a4636;
-  --ink: #111412;
-  --card: #f2ede2;
+  /* the front page's Ask Pewe: Pewe brown on the gold band, cream fields */
+  --lead: #5b3a24;
+  --lead-2: #4a2f1d;
+  --ink: #2a1f17;
+  --card: #f6f1e6;
   margin: 0;
 }
 
@@ -500,11 +501,11 @@
   border: 0;
   border-radius: 999px;
   padding: 6px;
-  background: #f2ede2;
+  background: #f6f1e6;
 }
 
 .live .row:focus-within {
-  outline: 3px solid #e0522a;
+  outline: 3px solid #5b3a24;
   outline-offset: 3px;
 }
 
@@ -529,13 +530,13 @@
   min-width: 96px;
   min-height: 64px;
   font-size: 18px;
-  color: #111412;
-  background: #e0522a;
+  color: #ede6d6;
+  background: #5b3a24;
   border-radius: 999px;
 }
 
 .live .go:hover:not(:disabled) {
-  background: #ea6a45;
+  background: #4a2f1d;
 }
 
 .live .go:disabled {
@@ -547,7 +548,7 @@
 .live .try,
 .live .none,
 .live .more {
-  color: rgba(242, 237, 226, 0.82);
+  color: rgba(42, 31, 23, 0.8);
 }
 
 .live .chips {
@@ -558,16 +559,16 @@
   min-height: 48px;
   padding: 0 18px;
   font-size: 17px;
-  color: #f2ede2;
+  color: #2a1f17;
   background: transparent;
-  border: 1.5px solid rgba(242, 237, 226, 0.45);
+  border: 1.5px solid rgba(42, 31, 23, 0.35);
   border-radius: 999px;
 }
 
 .live .chip:hover {
-  color: #111412;
-  background: #f2ede2;
-  border-color: #f2ede2;
+  color: #2a1f17;
+  background: #f6f1e6;
+  border-color: #f6f1e6;
 }
 
 .live .card {
@@ -575,7 +576,7 @@
   padding: 22px;
   border: 0;
   border-radius: 22px;
-  border-top: 6px solid #e0522a;
+  border-top: 6px solid #cfa24b;
 }
 
 .live .place {

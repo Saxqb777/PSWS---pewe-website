@@ -7,7 +7,7 @@ import l from "./shell.module.css";
 import s from "./sections.module.css";
 
 /**
- * 07, Pewe's story: until the 1970s Pewe was reached by boat across the
+ * 12, Pewe's story: until the 1970s Pewe was reached by boat across the
  * Vashishti creek. The words come into focus as they are reached, a boat
  * crosses the creek as the page scrolls (--boat), and one fact from the
  * history a day leads to the History page and the 3D village.
@@ -18,9 +18,9 @@ export function Story({ lang }: { lang: Lang }) {
   const d = HISTORY[lang].didYouKnow;
   const fact = d.facts[dayNumberIST(new Date()) % d.facts.length];
   return (
-    <section className={`${s.section} ${s.story}`} id="story" data-section="8" data-name={w.sections[7]} data-tone="brown" aria-labelledby="story-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined} data-story>
+    <section className={`${s.section} ${s.story}`} id="story" data-section="12" data-name={w.sections[7]} data-tone="brown" aria-labelledby="story-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined} data-story>
       <div className={l.wrap}>
-        <LabelRow n={8} name={w.sections[7]} status="1970 → 2026" />
+        <LabelRow n={12} name={w.sections[7]} status="1970 → 2026" />
         <h2 className={l.sr} id="story-h">
           {w.storyTitle}
         </h2>

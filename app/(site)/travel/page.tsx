@@ -44,7 +44,7 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
         { label: "Rapido", href: "https://www.rapido.bike/", main: true },
         { label: "Ola", href: "https://book.olacabs.com/", main: true },
         { label: "Uber", href: "https://m.uber.com/ul/", main: true },
-        { label: t.ride.local, href: `/numbers${q}#travel`, own: true },
+        { label: t.ride.local, href: `/transport${q}`, own: true },
       ],
     },
     {
