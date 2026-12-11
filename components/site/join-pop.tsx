@@ -27,7 +27,9 @@ const FIRST_VISIT = "pewe:first-visit";
 let returning = false;
 if (typeof window !== "undefined") {
   try {
-    returning = Object.keys(localStorage).some((k) => /^(pewe|psws)/.test(k)) || /(?:^|; )psws_lang=/.test(document.cookie);
+    // the front page's intro writes its own note before this runs, and a ?lang= link sets the language
+    // cookie on the way in: neither alone is an earlier visit
+    returning = Object.keys(localStorage).some((k) => /^(pewe|psws)/.test(k) && k !== "pewe:intro") || (/(?:^|; )psws_lang=/.test(document.cookie) && !/[?&]lang=/.test(location.search));
     if (sessionStorage.getItem(FIRST_VISIT)) returning = false;
     else if (!returning) sessionStorage.setItem(FIRST_VISIT, "1");
   } catch {}

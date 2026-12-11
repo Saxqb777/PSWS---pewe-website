@@ -39,6 +39,7 @@ const rows = (n: number, text: string) => Array.from({ length: n }, (_, i) => <s
  * one paper, one ink; at the far end a window onto Pewe by the creek under
  * this minute's sky, with the next jamaat counting down in glowing
  * digits. Scrolling flies through it (the page's motion sets --fly).
+ * Donate and Ask for help wait at the foot of the first screen.
  */
 export function Gate({ lang, nowMs, jamaat }: { lang: Lang; nowMs: number; jamaat?: Jamaat }) {
   const w = LIVE[lang];
@@ -127,6 +128,19 @@ export function Gate({ lang, nowMs, jamaat }: { lang: Lang; nowMs: number; jamaa
               </span>
             </div>
           )}
+        </div>
+
+        {/* the two things anyone may have come for, on the first screen; they go as the gate opens */}
+        <div className={s.gateActs}>
+          <a className={`${l.btn} ${l.lat} ${s.gateBtn}`} href="/give">
+            {w.donate}
+          </a>
+          <a className={`${l.btn} ${l.paper} ${s.gateBtn} ${s.gateHelp}`} href="/request">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z" />
+            </svg>
+            {w.askHelp}
+          </a>
         </div>
 
         <span className={s.hint} aria-hidden="true">

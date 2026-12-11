@@ -543,8 +543,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
 }
 
 .live[data-compact] .bar {
-  /* room for the part's whole name beside the live pill */
-  max-width: 1000px;
+  /* room for the part's whole name beside the live pill, Donate and Ask for help */
+  max-width: 1160px;
   height: 56px;
   border-radius: 999px;
   border-bottom-color: transparent;
@@ -713,6 +713,19 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
   display: none;
 }
 
+.helpTop {
+  display: none;
+  min-height: 42px;
+  padding: 0 16px;
+  gap: 7px;
+  font-size: 16px;
+  box-shadow: 0 0 0 2px var(--l-lat);
+}
+
+.helpTop svg {
+  color: var(--l-lat);
+}
+
 /* the ruler under the bar: ticks every few pixels, a longer one every tenth, the part read in laterite */
 .ruler {
   pointer-events: none;
@@ -743,7 +756,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
 }
 
 .live[data-compact] .ruler {
-  max-width: 940px;
+  max-width: 1100px;
   margin-top: 6px;
   color: var(--l-paper);
   mix-blend-mode: difference;
@@ -803,11 +816,22 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
   .menuTop {
     display: inline-grid;
   }
+  .helpTop {
+    display: inline-flex;
+  }
   .bar {
     height: 64px;
   }
   .cName {
     max-width: calc(22 * var(--vw));
+  }
+}
+
+/* a small computer: Ask for help takes the room of the weather words and the part's name */
+@media (min-width: 900px) and (max-width: 1179px) {
+  .pillLong,
+  .cName {
+    display: none;
   }
 }
 
@@ -961,8 +985,26 @@ html:lang(ur) .dockItem {
 
 .dockHelp {
   flex: 1.35;
+  margin-block: -12px 0;
+  min-height: 68px;
+  font-size: 13.5px;
   color: var(--l-ink);
   background: var(--l-lat);
+  box-shadow:
+    0 0 0 3px var(--l-paper),
+    0 10px 24px -8px rgba(0, 0, 0, 0.6);
+}
+
+.dockHelp svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* "Ask for help" never cut short: with big letters it takes two lines */
+.dockHelp span {
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.05;
 }
 
 .dockSpace {

@@ -93,6 +93,8 @@ export interface LiveWords {
   storyTitle: string;
   story: [string, string, string];
   village3d: string;
+  /** the live 3D band under part 02 */
+  village3dTitle: string;
   historyLink: string;
   didYouKnow: string;
   everything: string;
@@ -210,6 +212,7 @@ export const LIVE: Record<Lang, LiveWords> = {
       "Then came the road. The creek is still here, and so are we.",
     ],
     village3d: "Walk the 3D village",
+    village3dTitle: "Pewe, in 3D",
     historyLink: "Read the history",
     didYouKnow: "Did you know",
     everything: "Everything on Pewe",
@@ -325,6 +328,7 @@ export const LIVE: Record<Lang, LiveWords> = {
       "Phir sadak aayi. Khaadi aaj bhi yahin hai, aur hum bhi.",
     ],
     village3d: "3D gaon mein ghoomiye",
+    village3dTitle: "Pewe, 3D mein",
     historyLink: "Tareekh padhiye",
     didYouKnow: "Kya aap jaante hain",
     everything: "Pewe par sab kuch",
@@ -440,6 +444,7 @@ export const LIVE: Record<Lang, LiveWords> = {
       "फिर सड़क आई। खाड़ी आज भी यहीं है, और हम भी।",
     ],
     village3d: "3D गाँव में घूमिए",
+    village3dTitle: "पेवे, 3D में",
     historyLink: "इतिहास पढ़िए",
     didYouKnow: "क्या आप जानते हैं",
     everything: "पेवे पर सब कुछ",
@@ -555,6 +560,7 @@ export const LIVE: Record<Lang, LiveWords> = {
       "मग रस्ता आला. खाडी आजही इथेच आहे, आणि आम्हीही.",
     ],
     village3d: "3D गावात फिरा",
+    village3dTitle: "पेवे, 3D मध्ये",
     historyLink: "इतिहास वाचा",
     didYouKnow: "तुम्हाला माहीत आहे का",
     everything: "पेवेवर सर्व काही",
@@ -670,6 +676,7 @@ export const LIVE: Record<Lang, LiveWords> = {
       "پھر سڑک آئی۔ کھاڑی آج بھی یہیں ہے، اور ہم بھی۔",
     ],
     village3d: "3D گاؤں میں گھومیں",
+    village3dTitle: "پیوے، 3D میں",
     historyLink: "تاریخ پڑھیں",
     didYouKnow: "کیا آپ جانتے ہیں",
     everything: "پیوے پر سب کچھ",

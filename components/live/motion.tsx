@@ -117,7 +117,12 @@ export function Motion() {
         if (y > 40) root.setAttribute("data-compact", "");
         else root.removeAttribute("data-compact");
         if (still) return;
-        if (gate) gate.style.setProperty("--fly", progress(gate).toFixed(4));
+        if (gate) {
+          const fly = progress(gate);
+          gate.style.setProperty("--fly", fly.toFixed(4));
+          // the first screen's buttons have faded by now: out of reach too, so no hidden tap lands on them
+          gate.toggleAttribute("data-flown", fly > 0.24);
+        }
         if (one && oCards.length) {
           const p = progress(one);
           setOne(Math.min(oCards.length - 1, Math.floor(p * oCards.length)));
