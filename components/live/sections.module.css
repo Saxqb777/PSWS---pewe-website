@@ -74,6 +74,9 @@ html:lang(ur) .h2 {
 .gate {
   --p: 560;
   --d: 520;
+  /* the walls are laid out this many times larger and shrunk back into place, so a phone
+     draws their words sharp: a slanted wall is otherwise drawn small and stretched */
+  --k: 2;
   --s: calc(var(--p) / (var(--p) + var(--d)));
   --fz: calc(var(--fly, 0) * var(--d) * 0.86);
   position: relative;
@@ -89,6 +92,19 @@ html:lang(ur) .h2 {
   perspective: calc(var(--p) * 1px);
   perspective-origin: 50% 50%;
   background: var(--l-ink);
+}
+
+/* a calm dark foot for the two buttons and the hint; it goes with them as the gate opens */
+.gateStick::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 30%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(17, 20, 18, 0), rgba(17, 20, 18, 0.78) 45%, rgba(17, 20, 18, 0.9));
+  opacity: calc(1 - var(--fly, 0) * 4);
 }
 
 .tunnel {
@@ -115,58 +131,62 @@ html:lang(ur) .h2 {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(var(--edge-dir, 180deg), transparent 0 63px, currentColor 63px 64px);
+  background: repeating-linear-gradient(
+    var(--edge-dir, 180deg),
+    transparent 0 calc(63px * var(--k)),
+    currentColor calc(63px * var(--k)) calc(64px * var(--k))
+  );
   opacity: 0.18;
 }
 
 .wTop {
   left: 0;
   top: 0;
-  width: 100%;
-  height: calc(var(--d) * 1px);
-  transform-origin: top;
-  transform: rotateX(-90deg);
+  width: calc(100% * var(--k));
+  height: calc(var(--d) * var(--k) * 1px);
+  transform-origin: 0 0;
+  transform: rotateX(-90deg) scale(calc(1 / var(--k)));
   color: var(--l-paper);
   background: var(--l-lat);
-  font-size: 58px;
+  font-size: calc(58px * var(--k));
 }
 
 .wBottom {
   left: 0;
   bottom: 0;
-  width: 100%;
-  height: calc(var(--d) * 1px);
-  transform-origin: bottom;
-  transform: rotateX(90deg);
+  width: calc(100% * var(--k));
+  height: calc(var(--d) * var(--k) * 1px);
+  transform-origin: 0 100%;
+  transform: rotateX(90deg) scale(calc(1 / var(--k)));
   color: var(--l-paper);
   background: var(--l-ink);
-  font-size: 58px;
+  font-size: calc(58px * var(--k));
 }
 
 .wLeft {
   left: 0;
   top: 0;
-  height: 100%;
-  width: calc(var(--d) * 1px);
-  transform-origin: left;
-  transform: rotateY(90deg);
+  height: calc(100% * var(--k));
+  width: calc(var(--d) * var(--k) * 1px);
+  transform-origin: 0 0;
+  transform: rotateY(90deg) scale(calc(1 / var(--k)));
   --edge-dir: 90deg;
 }
 
 .wRight {
   right: 0;
   top: 0;
-  height: 100%;
-  width: calc(var(--d) * 1px);
-  transform-origin: right;
-  transform: rotateY(-90deg);
+  height: calc(100% * var(--k));
+  width: calc(var(--d) * var(--k) * 1px);
+  transform-origin: 100% 0;
+  transform: rotateY(-90deg) scale(calc(1 / var(--k)));
   --edge-dir: 90deg;
 }
 
 .wGreen {
   color: var(--l-paper);
   background: var(--l-green);
-  font-size: 52px;
+  font-size: calc(52px * var(--k));
 }
 
 .wPaper {
@@ -176,18 +196,18 @@ html:lang(ur) .h2 {
 
 .rows {
   display: grid;
-  gap: 4px;
-  padding: 6px 0;
+  gap: calc(4px * var(--k));
+  padding: calc(6px * var(--k)) 0;
 }
 
 .rows > span {
   display: block;
-  padding-inline: 10px;
+  padding-inline: calc(10px * var(--k));
 }
 
 .rows > span:nth-child(even) {
   color: transparent;
-  -webkit-text-stroke: 1.5px currentColor;
+  -webkit-text-stroke: calc(1.5px * var(--k)) currentColor;
 }
 
 .wTop .rows > span:nth-child(even) {
@@ -209,7 +229,7 @@ html:lang(ur) .h2 {
 .urduRows {
   position: absolute;
   inset: 0;
-  background: url(/images/live/urdu-wall.svg) repeat 0 14px / auto 150px;
+  background: url(/images/live/urdu-wall.svg) repeat 0 calc(14px * var(--k)) / auto calc(150px * var(--k));
 }
 
 /* the window at the far end: sized exactly to the tunnel's far opening, and growing as one flies in */
@@ -305,6 +325,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .countK {
 
 .hint {
   position: absolute;
+  z-index: 2;
   left: 50%;
   bottom: 18px;
   translate: -50% 0;
@@ -433,13 +454,13 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .hint {
   }
   .wTop,
   .wBottom {
-    font-size: 84px;
+    font-size: calc(84px * var(--k));
   }
   .wGreen {
-    font-size: 76px;
+    font-size: calc(76px * var(--k));
   }
   .urduRows {
-    background-size: auto 210px;
+    background-size: auto calc(210px * var(--k));
   }
   .count {
     inset-inline: auto 4cqw;
@@ -458,10 +479,10 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .hint {
   }
   .wTop,
   .wBottom {
-    font-size: 104px;
+    font-size: calc(104px * var(--k));
   }
   .wGreen {
-    font-size: 92px;
+    font-size: calc(92px * var(--k));
   }
 }
 
