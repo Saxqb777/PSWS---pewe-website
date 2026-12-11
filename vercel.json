@@ -12,5 +12,12 @@
       "path": "/api/cron/morning",
       "schedule": "30 0 * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "**": false,
+      "claude/psws-erp-community-portal-xhgd9b": true
+    }
+  }
 }
