@@ -49,7 +49,8 @@ export function Related({ lang }: { lang: Lang }) {
               </a>
             </li>
           ))}
-          <li className={r.every}>
+          {/* the last tile takes what is left of its row, two across on a phone and four on a wide screen, so no row ends in a gap */}
+          <li className={r.every} style={{ ["--fill2" as string]: ((2 - ((items.length + 1) % 2)) % 2) + 1, ["--fill4" as string]: ((4 - ((items.length + 1) % 4)) % 4) + 1 }}>
             <a href="/#all">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" aria-hidden="true">
                 <path d="M4 6h16M4 12h16M4 18h10" />

@@ -7,6 +7,8 @@ import { GREETING, waLink } from "@/components/site/contact-links";
 import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
 import { LIVE } from "@/lib/i18n/live";
 import { BUSINESS_PART } from "@/lib/i18n/live-more";
+import { BUSINESS_PAGE } from "@/lib/i18n/business-page";
+import { initials, splitTitle } from "@/components/site/shop-card";
 import { LabelRow } from "./label-row";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
@@ -35,8 +37,9 @@ function Reach({ p, lang, text }: { p: Post; lang: Lang; text: string }) {
 
 /**
  * 06, Pewe business: Khalid's transport first, as the committee asked, then
- * the newest businesses on the board (six at most), each with Call and
- * WhatsApp; then every business, and putting up your own.
+ * the newest businesses on the board (six at most), each with its visiting
+ * card, whose it is, and Call and WhatsApp; a tile to put up your own fills
+ * the row when there are fewer than six; then every business.
  */
 export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
   const w = LIVE[lang];
@@ -62,8 +65,8 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
             <span className={s.bTag}>
               {b.lead} · {b.transport}
             </span>
-            <h3>{lead.title}</h3>
-            {lead.body && <p>{lead.body}</p>}
+            <h3 dir="auto">{lead.title}</h3>
+            {lead.body && <p dir="auto">{lead.body}</p>}
             <Reach p={lead} lang={lang} text={b.hello} />
             <a className={s.more} href={`/transport${q}`}>
               {b.allTransport} <Arrow rtl={rtl} />
@@ -73,16 +76,44 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
 
         {list.length > 0 ? (
           <ul className={s.bGrid}>
-            {list.map((x, i) => (
-              <li key={x.id} data-reveal style={{ ["--i" as string]: i % 3 }}>
-                <article className={s.bCard}>
-                  <span className={s.bWhere}>{AREA_NAME[areaOf(x.place, x.field)][lang]}</span>
-                  <h3>{x.title}</h3>
-                  {x.field && <p>{x.field}</p>}
-                  <Reach p={x} lang={lang} text={b.hello} />
-                </article>
+            {list.map((x, i) => {
+              const { name, owner } = splitTitle(x.title);
+              const photo = x.file && !x.file.pdf ? x.file.id : null;
+              return (
+                <li key={x.id} data-reveal style={{ ["--i" as string]: i % 3 }}>
+                  <article className={s.bCard}>
+                    {photo ? (
+                      <span className={s.bSign}>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- the visiting card, as sent */}
+                        <img src={`/board/file/${photo}`} alt={`${BUSINESS_PAGE[lang].card} ${name}`} loading="lazy" />
+                      </span>
+                    ) : (
+                      <span className={`${s.bSign} ${s.bPainted}`} aria-hidden="true">
+                        <b>{initials(name)}</b>
+                      </span>
+                    )}
+                    <span className={s.bWhere}>{AREA_NAME[areaOf(x.place, x.field)][lang]}</span>
+                    <h3 dir="auto">{name}</h3>
+                    {owner && (
+                      <p className={s.bOwner} dir="auto">
+                        {owner}
+                      </p>
+                    )}
+                    {x.field && <p dir="auto">{x.field}</p>}
+                    <Reach p={x} lang={lang} text={b.hello} />
+                  </article>
+                </li>
+              );
+            })}
+            {list.length < 6 && (
+              <li className={s.bPutItem} data-reveal>
+                <a className={s.bPut} href="/board/send?kind=business">
+                  <span aria-hidden="true">+</span>
+                  <b>{b.put}</b>
+                  <small>{BUSINESS_PAGE[lang].steps[1]}</small>
+                </a>
               </li>
-            ))}
+            )}
           </ul>
         ) : (
           <p className={s.bLine}>{b.none}</p>

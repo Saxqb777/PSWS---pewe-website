@@ -2490,6 +2490,15 @@ html:lang(ur) .storyText {
   --ph: #d9b36c;
 }
 
+/* a real photograph of Pewe over the gold block, filling it */
+.storyImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 @media (min-width: 900px) {
   .storyGrid {
     grid-template-columns: 1fr 1fr;
@@ -2896,6 +2905,10 @@ html:lang(ur) .groupH {
   padding: calc(var(--l-hdr) + 18px) 20px 56px;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(36, 24, 17, 0.62), rgba(36, 24, 17, 0));
+  /* light words over the 3D village, whatever the band's tone says */
+  --fg: #f6f1e6;
+  --sub: rgba(246, 241, 230, 0.88);
+  color: #f6f1e6;
 }
 
 .vLive {
@@ -3082,11 +3095,66 @@ html:lang(ur) .qMeaning {
   background: var(--l-paper-2);
 }
 
+/* the surahs read most: one tap each */
+.qQuick {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(42, 31, 23, 0.16);
+}
+
+.qQuick > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qQuick a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--l-ink);
+  text-decoration: none;
+  background: var(--l-paper-2);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px rgba(42, 31, 23, 0.12);
+  transition: background-color var(--l-t1) ease;
+}
+
+.qQuick a:hover,
+.qQuick a[aria-current] {
+  background: var(--l-goldbg);
+}
+
+.qQuick a:focus-visible {
+  outline: 3px solid var(--l-brown);
+  outline-offset: 2px;
+}
+
+html:lang(ur) .qQuick a {
+  font-size: 19px;
+}
+
 .qSide .khatam {
   margin-top: 4px;
   padding-top: 16px;
   border-top: 1px solid rgba(42, 31, 23, 0.16);
   color: inherit;
+}
+
+/* on a wide screen the card is as tall as the ayah: the Khatam sits at its foot */
+@media (min-width: 900px) {
+  .qSide {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .qSide .khatam {
+    margin-top: auto;
+  }
 }
 
 /* ================================================================ 04 PEWE BUSINESS */
@@ -3208,8 +3276,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) :is(.bTag, .bWhere) {
 }
 
 .bCard {
-  display: grid;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   height: 100%;
   padding: 18px 18px 16px;
@@ -3237,6 +3305,105 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) :is(.bTag, .bWhere) {
   font-size: 16px;
   line-height: 1.45;
   color: var(--l-muted);
+}
+
+.bCard .bReach {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* the business's sign: its visiting card on a sand mat, or its letters in gold on brown */
+.bSign {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin: -6px -6px 6px;
+  overflow: hidden;
+  background: var(--l-sand);
+  border-radius: 14px;
+}
+
+.bSign img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bPainted {
+  background: var(--l-brown);
+  box-shadow: inset 0 0 0 8px var(--l-brown), inset 0 0 0 9.5px rgba(207, 162, 75, 0.55);
+}
+
+.bPainted b {
+  font-family: var(--l-display);
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--l-acc);
+}
+
+.bCard .bOwner {
+  font-weight: 600;
+  color: var(--l-ink);
+}
+
+/* fewer than six: a tile to put up your own fills the row (two or three across; a phone has the button under the list) */
+.bPutItem {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .bPutItem {
+    display: block;
+  }
+}
+
+.bPut {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  height: 100%;
+  min-height: 180px;
+  padding: 22px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--l-ink);
+  border: 2px dashed rgba(42, 31, 23, 0.3);
+  border-radius: 20px;
+  transition: background-color var(--l-t1) ease, border-color var(--l-t1) ease;
+}
+
+.bPut span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--l-ink);
+  background: var(--l-goldbg);
+  border-radius: 50%;
+}
+
+.bPut b {
+  font-size: 18px;
+}
+
+.bPut small {
+  font-size: 15px;
+  color: var(--l-muted);
+}
+
+.bPut:hover {
+  background: var(--l-paper-2);
+  border-color: var(--l-brown);
+}
+
+.bPut:focus-visible {
+  outline: 3px solid var(--l-brown);
+  outline-offset: 2px;
 }
 
 .bActs {

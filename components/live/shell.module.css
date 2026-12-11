@@ -1333,6 +1333,62 @@ html:lang(ur) .dockItem {
   border-radius: 999px !important;
 }
 
+/* Pewe on your phone: a card of its own on its own line, not a pill */
+.install {
+  flex-basis: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 16px 18px;
+  color: var(--l-ink);
+  background: var(--l-paper-2);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1.5px rgba(42, 31, 23, 0.14);
+}
+
+.install img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+
+.install b {
+  display: block;
+  font-size: 17px;
+}
+
+.install p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--l-muted);
+}
+
+.install button {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--l-paper);
+  background: var(--l-brown);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.install button:hover {
+  background: var(--l-brown-2);
+}
+
+.install button:focus-visible {
+  outline: 3px solid var(--l-acc);
+  outline-offset: 2px;
+}
+
 @media (min-width: 720px) {
   .sosBtn b {
     font-size: 76px;

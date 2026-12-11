@@ -11,6 +11,10 @@ export interface QuranWords {
   line: string;
   ayah: string;
   friday: string;
+  /** the meaning of Bismillah, shown when the day's ayah cannot be fetched */
+  bismillah: string;
+  /** over the surahs read most, one tap each */
+  quick: string;
 }
 
 export const QURAN_PART: Record<Lang, QuranWords> = {
@@ -19,30 +23,40 @@ export const QURAN_PART: Record<Lang, QuranWords> = {
     line: "Read, listen, and take a juz in the village Khatam.",
     ayah: "Ayah of the day",
     friday: "Jumu'ah",
+    bismillah: "In the name of Allah, the Most Gracious, the Most Merciful.",
+    quick: "Read now",
   },
   hn: {
     title: "Quran Shareef",
     line: "Padhiye, suniye, aur gaon ke Khatam mein ek juz lijiye.",
     ayah: "Aaj ki ayat",
     friday: "Jumma",
+    bismillah: "Allah ke naam se jo bada meherbaan, nihayat reham waala hai.",
+    quick: "Abhi padhiye",
   },
   hi: {
     title: "क़ुरआन शरीफ़",
     line: "पढ़िए, सुनिए, और गाँव के ख़त्म में एक पारा लीजिए।",
     ayah: "आज की आयत",
     friday: "जुमा",
+    bismillah: "अल्लाह के नाम से जो बड़ा मेहरबान, निहायत रहम वाला है।",
+    quick: "अभी पढ़िए",
   },
   mr: {
     title: "कुरआन शरीफ",
     line: "वाचा, ऐका, आणि गावाच्या खत्ममध्ये एक पारा घ्या.",
     ayah: "आजची आयत",
     friday: "जुमा",
+    bismillah: "अल्लाहच्या नावाने, जो अत्यंत कृपाळू, परम दयाळू आहे.",
+    quick: "आत्ता वाचा",
   },
   ur: {
     title: "قرآن شریف",
     line: "پڑھیے، سنیے، اور گاؤں کے ختم میں ایک پارہ لیجیے۔",
     ayah: "آج کی آیت",
     friday: "جمعہ",
+    bismillah: "اللہ کے نام سے جو بڑا مہربان، نہایت رحم والا ہے۔",
+    quick: "ابھی پڑھیے",
   },
 };
 

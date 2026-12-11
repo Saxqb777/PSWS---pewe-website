@@ -94,7 +94,7 @@ export function InstallPewe({ lang, className }: { lang: Lang; className?: strin
   return (
     <aside className={className} aria-label={w.title}>
       {/* eslint-disable-next-line @next/next/no-img-element -- the app's own small icon */}
-      <img src="/erp/icons/icon-192.png" alt="" width={52} height={52} />
+      <img src="/images/psws-seal.jpg" alt="" width={52} height={52} />
       <div>
         <b>{w.title}</b>
         <p>{way === "done" ? w.done : w.line}</p>

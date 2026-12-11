@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import { livePosts } from "@/lib/erp/board";
-import { officeContacts } from "@/lib/erp/contacts";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { AREAS, AREA_NAME, areaOf } from "@/lib/business-area";
 import { isLeadBusiness } from "@/lib/business-first";
 import { BUSINESS_PART } from "@/lib/i18n/live-more";
-import { PostCard } from "@/components/site/board-post";
+import { showIndian } from "@/lib/board";
+import { BUSINESS_PAGE } from "@/lib/i18n/business-page";
+import { NUMBERS } from "@/lib/i18n/numbers";
+import { GREETING } from "@/components/site/contact-links";
+import { ContactButtons } from "@/components/site/contact-buttons";
 import { PageHead } from "@/components/site/page-head";
+import { PlaceIcon } from "@/components/site/place-icon";
+import { ShopCard } from "@/components/site/shop-card";
 import { ThingIcon } from "@/components/site/thing-icon";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
-import b from "@/components/site/board.module.css";
 import dl from "@/components/site/daily.module.css";
 import s from "@/components/site/business.module.css";
 
@@ -29,84 +33,125 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "Pewe business", description: "Businesses run by people from Pewe: in Pewe and Guhagar, Chiplun, Mumbai, all India and abroad." };
 }
 
-/** Papa's business page: every business of Pewe people, in blocks by where it is. */
+/**
+ * Papa's business page, as a street of shops: the places that have a business
+ * (with how many), Khalid's transport first as the committee asked, then one
+ * block for each place with a business in it (a place with none gets no empty
+ * block; it is named at the foot instead), then how to put up your own.
+ */
 export default async function BusinessPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const w = W[lang];
+  const bw = BUSINESS_PAGE[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const live = await livePosts();
   const posts = live.filter((x) => x.kind === "business");
   // Khalid's transport, first on the page (from the Pewe numbers list), as the committee asked
   const lead = live.find(isLeadBusiness) ?? null;
-  const bp = BUSINESS_PART[lang];
+  const transport = live.filter((x) => x.kind === "directory" && x.field === "transport").length;
+  const hello = BUSINESS_PART[lang].hello;
   const q = lang === "en" ? "" : `?lang=${lang}`;
-  const office = officeContacts();
+  const blocks = AREAS.map((a) => ({ a, here: posts.filter((x) => areaOf(x.place, x.field) === a) }));
+  const full = blocks.filter((x) => x.here.length > 0);
+  const empty = blocks.filter((x) => x.here.length === 0).map((x) => AREA_NAME[x.a][lang]);
   return (
     <>
       <PageHead lang={lang} title={w.title} em={w.em} guide={{ title: w.how, steps: w.guide.split(/(?<=[.।۔])\s+/).filter(Boolean) }} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
         <div {...say}>
           <p className={s.line}>{w.line}</p>
-          <nav className={s.jump} aria-label={w.eyebrow}>
-            {AREAS.map((a) => (
-              <a key={a} href={`#${a}`}>
-                {AREA_NAME[a][lang]} <span>{posts.filter((x) => areaOf(x.place, x.field) === a).length}</span>
-              </a>
-            ))}
-          </nav>
+          {full.length > 0 && (
+            <>
+              <span className={s.whereLabel}>{bw.where}</span>
+              <nav className={s.jump} aria-label={bw.where}>
+                {full.map(({ a, here }) => (
+                  <a key={a} href={`#${a}`}>
+                    {AREA_NAME[a][lang]} <span>{here.length}</span>
+                  </a>
+                ))}
+              </nav>
+            </>
+          )}
           <a className={pewe.primary} href="/board/send?kind=business">
-            {w.put}
+            {bw.put}
           </a>
         </div>
       </section>
       {lead && (
-        <section id="first" className={`${pewe.section} ${pewe.sectionAlt} ${b.part}`}>
+        <section id="first" className={pewe.section}>
+          <div {...say}>
+            <article className={s.lead}>
+              <div className={s.leadHead}>
+                <span className={s.leadMark} aria-hidden="true">
+                  <PlaceIcon name="transport" size={28} />
+                </span>
+                <div>
+                  <p className={s.leadTag}>{bw.firstTag}</p>
+                  <h2 className={s.leadName} dir="auto">
+                    {lead.title}
+                  </h2>
+                  {lead.body && (
+                    <p className={s.leadLine} dir="auto">
+                      {lead.body}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className={s.leadActs}>
+                {lead.contact && (
+                  <ContactButtons
+                    digits={lead.contact}
+                    shown={showIndian(lead.contact)}
+                    text={`${GREETING}\n\n${hello}`}
+                    call={NUMBERS[lang].call}
+                    wa={NUMBERS[lang].wa}
+                    who={lead.title}
+                  />
+                )}
+                <a className={s.leadMore} href={`/transport${q}`}>
+                  {bw.allTransport(transport)} {RTL[lang] ? "←" : "→"}
+                </a>
+              </div>
+            </article>
+          </div>
+        </section>
+      )}
+      {full.map(({ a, here }, i) => (
+        <section key={a} id={a} className={`${pewe.section} ${i % 2 === 0 ? pewe.sectionAlt : ""}`}>
           <div {...say}>
             <h2 className={s.areaTitle}>
               <span className={s.areaMark} aria-hidden="true">
                 <ThingIcon name="shop" size={20} />
               </span>
-              <span>
-                {bp.lead} · {bp.transport}
-              </span>
+              <span>{AREA_NAME[a][lang]}</span>
+              <span className={s.areaCount}>{here.length}</span>
             </h2>
-            <ul className={b.cards}>
-              <PostCard p={lead} office={office} lang={lang} />
+            <ul className={`${s.grid} ${here.length === 1 ? s.solo : ""}`}>
+              {here.map((x) => (
+                <ShopCard key={x.id} p={x} lang={lang} hello={hello} solo={here.length === 1} />
+              ))}
             </ul>
-            <p className={s.line}>
-              <a href={`/transport${q}`}>{bp.allTransport} →</a>
-            </p>
           </div>
         </section>
-      )}
-      {AREAS.map((a, i) => {
-        const here = posts.filter((x) => areaOf(x.place, x.field) === a);
-        return (
-          <section key={a} id={a} className={`${pewe.section} ${i % 2 ? pewe.sectionAlt : ""} ${b.part}`}>
-            <div {...say}>
-              <h2 className={s.areaTitle}>
-                <span className={s.areaMark} aria-hidden="true">
-                  <ThingIcon name="shop" size={20} />
-                </span>
-                <span>
-                  {AREA_NAME[a][lang]} <small>{here.length}</small>
-                </span>
-              </h2>
-              {here.length ? (
-                <ul className={b.cards}>
-                  {here.map((x) => (
-                    <PostCard key={x.id} p={x} office={office} lang={lang} />
-                  ))}
-                </ul>
-              ) : (
-                <p className={s.none}>
-                  {w.none} <a href="/board/send?kind=business">{w.put}</a>
-                </p>
-              )}
-            </div>
-          </section>
-        );
-      })}
+      ))}
+      <section id="put" className={pewe.section}>
+        <div {...say} className={s.put}>
+          <h2>{bw.putTitle}</h2>
+          {empty.length > 0 && (
+            <p className={s.empty}>
+              {bw.emptyFrom}: {empty.join(" · ")}
+            </p>
+          )}
+          <ol className={s.steps}>
+            {bw.steps.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ol>
+          <a className={pewe.primary} href="/board/send?kind=business">
+            {bw.put}
+          </a>
+        </div>
+      </section>
     </>
   );
 }

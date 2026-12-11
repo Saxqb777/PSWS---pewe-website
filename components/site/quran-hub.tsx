@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SURAHS, ayahAudio } from "@/lib/quran";
+import { QUICK_SURAHS, ayahAudio, quickSurahName } from "@/lib/quran";
 import { LIVE_URL } from "@/lib/site";
 import type { Lang } from "@/lib/lang";
 import type { AyahOfDay } from "@/lib/ayah-of-day";
@@ -18,17 +18,8 @@ const W: Record<Lang, { name: string; today: string; listen: string; pause: stri
   ur: { name: "قرآنِ مجید", today: "آج کی آیت", listen: "سنیے", pause: "روکیے", share: "بھیجیے", go: "پڑھنا جاری رکھیے", open: "کھولیے", start: "پڑھنا شروع کیجیے", page: "صفحہ", friday: "جمعہ: سورۃ الکہف پڑھیے", quick: "ابھی پڑھیے", read: "پڑھیے", khatam: "ختم", recite: "تلاوت سنیے", was: "آپ پڑھ رہے تھے" },
 };
 
-/** The surahs read most in Pewe, one tap each. */
-const QUICK = [36, 67, 18, 56, 55];
-const QUICK_NAMES: Record<number, { deva: string; mr?: string }> = {
-  36: { deva: "यासीन" },
-  67: { deva: "अल-मुल्क" },
-  18: { deva: "अल-कहफ़", mr: "अल-कहफ" },
-  56: { deva: "अल-वाक़िआ", mr: "अल-वाकिआ" },
-  55: { deva: "अर-रहमान" },
-};
-const surahName = (lang: Lang, n: number) =>
-  lang === "ur" ? SURAHS[n - 1][1] : lang === "hi" ? (QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : lang === "mr" ? (QUICK_NAMES[n]?.mr ?? QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : SURAHS[n - 1][0];
+const QUICK = QUICK_SURAHS;
+const surahName = quickSurahName;
 
 /**
  * The Quran on the front page: the ayah of the day (the same for everyone,

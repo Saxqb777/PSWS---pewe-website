@@ -49,7 +49,9 @@ export function ContactButtons({
     <span className={`${c.buttons} ${className ?? ""}`}>
       <a className={c.call} href={`tel:+${digits}`} aria-label={who ? `${call} ${who}, ${shown}` : `${call} ${shown}`}>
         <CallIcon />
-        <span className={c.number}>{shown}</span>
+        <span className={c.number} dir="ltr">
+          {shown}
+        </span>
       </a>
       {mobile && (
         <a className={c.wa} href={waLink(digits, text)} target="_blank" rel="noopener noreferrer" aria-label={who ? `${wa} ${who}` : wa}>

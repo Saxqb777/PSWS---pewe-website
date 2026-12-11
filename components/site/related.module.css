@@ -96,6 +96,10 @@
   background: var(--l-paper-2, var(--card));
 }
 
+.every {
+  grid-column: span var(--fill2, 1);
+}
+
 .every a {
   color: var(--l-paper, #fff);
   background: var(--l-brown, var(--lead));
@@ -190,5 +194,9 @@
 
   .grp {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .every {
+    grid-column: span var(--fill4, 1);
   }
 }

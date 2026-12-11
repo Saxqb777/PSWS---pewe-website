@@ -64,7 +64,8 @@ export function Story({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className={`${l.photo} ${s.storyPhoto}`} data-reveal style={{ ["--i" as string]: 1 }} aria-hidden="true">
-            <span className={l.photoTag}>{w.placeholder} · story-ferry-1970s.jpg</span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a real photograph of Pewe, the same one the About page shows */}
+            <img src="/images/hero/hero.jpg" alt="" loading="lazy" className={s.storyImg} />
           </div>
         </div>
       </div>

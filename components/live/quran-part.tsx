@@ -3,6 +3,7 @@ import { Amiri_Quran } from "next/font/google";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
 import { ayahOfDay } from "@/lib/ayah-of-day";
+import { QUICK_SURAHS, quickSurahName } from "@/lib/quran";
 import { inTime } from "@/lib/in-time";
 import { islamicDayNow } from "@/lib/islamic-day";
 import { LIVE } from "@/lib/i18n/live";
@@ -15,10 +16,13 @@ import s from "./sections.module.css";
 // fetched only when the ayah is drawn, the same font as the Quran page
 const quranFont = Amiri_Quran({ weight: "400", subsets: ["arabic"], variable: "--font-quran", display: "swap", preload: false });
 
-/** The day's ayah from the fixed list (lib/ayah-of-day.ts); nothing at all if it does not come quickly. */
+// when the day's ayah cannot be fetched in time: Bismillah, the opening of Al-Faatiha, so the place is never empty
+const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+
+/** The day's ayah from the fixed list (lib/ayah-of-day.ts); Bismillah if it does not come in time. It streams in, so the page never waits for it. */
 async function Ayah({ lang, label }: { lang: Lang; label: string }) {
-  const a = await inTime(ayahOfDay(lang), 1800, null);
-  if (!a) return null;
+  const got = await inTime(ayahOfDay(lang), 4000, null);
+  const a = got ?? { arabic: BISMILLAH, meaning: QURAN_PART[lang].bismillah, surah: 1, ayah: 1, surahName: "Al-Faatiha" };
   return (
     <div className={`${s.qAyah} ${quranFont.variable}`} data-reveal>
       <span className={l.mono}>{label}</span>
@@ -36,7 +40,7 @@ async function Ayah({ lang, label }: { lang: Lang; label: string }) {
 /**
  * 05, the Quran: the first part after the 3D village. The day's ayah (in
  * Arabic and the reader's language), then Read, Listen, Surah Al-Kahf on a
- * Friday, and the village Khatam's thirty juz.
+ * Friday, the surahs read most (one tap each), and the village Khatam's thirty juz.
  */
 export function QuranPart({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFacts; nowMs: number; khatamDone: number | null }) {
   const w = LIVE[lang];
@@ -72,6 +76,16 @@ export function QuranPart({ lang, f, nowMs, khatamDone }: { lang: Lang; f: Today
                 </a>
               )}
             </div>
+            <nav className={s.qQuick} aria-label={q.quick}>
+              <span className={l.mono}>{q.quick}</span>
+              <span>
+                {QUICK_SURAHS.map((n) => (
+                  <a key={n} href={`/quran#${n}`} aria-current={n === 18 && friday ? "true" : undefined}>
+                    {quickSurahName(lang, n)}
+                  </a>
+                ))}
+              </span>
+            </nav>
             <a className={s.khatam} href="/quran#khatam">
               <span className={s.juzLine}>
                 <b>{w.khatam}</b>

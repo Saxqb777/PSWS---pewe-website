@@ -1,3 +1,5 @@
+import type { Lang } from "@/lib/lang";
+
 /**
  * The Quran on the website: the 114 surahs by name, the recitation of
  * Mishary Rashid Alafasy (quranicaudio.com) and the text with a translation
@@ -150,3 +152,15 @@ export const JUZ_NAME = [
   "يعتذرون", "وما من دابة", "وما أبرئ", "ربما", "سبحان الذي", "قال ألم", "اقترب", "قد أفلح", "وقال الذين", "أمن خلق",
   "اتل ما أوحي", "ومن يقنت", "وما لي", "فمن أظلم", "إليه يرد", "حم", "قال فما خطبكم", "قد سمع الله", "تبارك الذي", "عم",
 ];
+
+/** The surahs read most in Pewe, one tap each. */
+export const QUICK_SURAHS = [36, 67, 18, 56, 55];
+const QUICK_NAMES: Record<number, { deva: string; mr?: string }> = {
+  36: { deva: "यासीन" },
+  67: { deva: "अल-मुल्क" },
+  18: { deva: "अल-कहफ़", mr: "अल-कहफ" },
+  56: { deva: "अल-वाक़िआ", mr: "अल-वाकिआ" },
+  55: { deva: "अर-रहमान" },
+};
+export const quickSurahName = (lang: Lang, n: number) =>
+  lang === "ur" ? SURAHS[n - 1][1] : lang === "hi" ? (QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : lang === "mr" ? (QUICK_NAMES[n]?.mr ?? QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : SURAHS[n - 1][0];

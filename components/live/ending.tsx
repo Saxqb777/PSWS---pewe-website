@@ -216,9 +216,6 @@ export function Foot({ lang }: { lang: Lang }) {
         <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
           <path fill="currentColor" d="M0 60 C 60 30, 120 40, 180 52 S 300 20, 380 44 S 520 50, 600 30 S 760 40, 840 50 S 1000 24, 1080 40 S 1160 50, 1200 44 V 120 H 0 Z" />
         </svg>
-        <span className={l.photoTag} style={{ top: 12, bottom: "auto" }}>
-          {w.placeholder} · footer-dusk-creek.jpg
-        </span>
       </div>
       <div className={`${l.wrap} ${l.footIn}`}>
         <div>
@@ -290,7 +287,7 @@ export function Foot({ lang }: { lang: Lang }) {
               </a>
               <PeweAlertsSettings lang={lang} publicKey={pushPublicKey()} className={l.setting} />
               <GreetingChange className={l.setting} />
-              <InstallPewe lang={lang} className={l.setting} />
+              <InstallPewe lang={lang} className={l.install} />
             </div>
           </div>
         </div>
