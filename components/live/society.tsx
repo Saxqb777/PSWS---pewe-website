@@ -101,7 +101,7 @@ export function Society({ lang }: { lang: Lang }) {
 
         <div className={s.care}>
           <div className={s.careBtns}>
-            <a className={`${l.btn} ${l.lat} ${l.big}`} href="/give">
+            <a className={`${l.btn} ${l.acc} ${l.big}`} href="/give">
               <Roll>{w.donate}</Roll>
             </a>
             <a className={`${l.btn} ${l.ink} ${l.big}`} href="/request">

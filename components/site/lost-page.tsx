@@ -2,7 +2,9 @@ import { EMERGENCY, SOCIETY } from "@/lib/site";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { NUMBERS } from "@/lib/i18n/numbers";
 import pewe from "@/components/pewe/pewe.module.css";
+import i from "@/components/live/inner.module.css";
 import s from "./lost-page.module.css";
+import "../../app/live-fonts.css";
 
 const WORDS: Record<Lang, { lostTitle: string; lostLine: string; brokeTitle: string; brokeLine: string; again: string; home: string; emergency: string }> = {
   en: {
@@ -61,7 +63,7 @@ export function LostPage({ lang, broken = false, onAgain }: { lang: Lang; broken
   const w = WORDS[lang];
   const sos = NUMBERS[lang].sos;
   return (
-    <div className={`${pewe.site} ${s.page}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
+    <div className={`${pewe.site} ${i.inner} ${s.page}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <main className={s.card}>
         <a className={s.brand} href="/">
           {/* eslint-disable-next-line @next/next/no-img-element */}

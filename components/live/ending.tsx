@@ -134,7 +134,7 @@ const Star = () => (
 
 /**
  * 09, together: "Pewe, together" in the five; an endless outlined line of
- * the greeting in five scripts with a laterite star between; and the three
+ * the greeting in five scripts with a gold star between; and the three
  * ways to stay close: alerts on the phone, the WhatsApp group, Donate.
  */
 export function Closing({ lang }: { lang: Lang }) {
@@ -177,7 +177,7 @@ export function Closing({ lang }: { lang: Lang }) {
           )}
         </h2>
         <div className={s.acts}>
-          <PeweAlertsSettings lang={lang} publicKey={pushPublicKey()} className={`${l.btn} ${l.lat} ${l.big}`} />
+          <PeweAlertsSettings lang={lang} publicKey={pushPublicKey()} className={`${l.btn} ${l.acc} ${l.big}`} />
           <a className={`${l.btn} ${l.paper} ${l.big}`} href={WA_GROUP_URL} target="_blank" rel="noopener noreferrer">
             <WaIcon size={22} />
             {w.waGroup}

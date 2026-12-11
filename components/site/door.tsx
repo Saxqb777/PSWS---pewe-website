@@ -5,10 +5,8 @@ import type { Lang } from "@/lib/lang";
 import { SiteFooter } from "@/components/site/footer";
 import pewe from "@/components/pewe/pewe.module.css";
 import pg from "@/components/site/pages.module.css";
-import daily from "@/components/site/daily.module.css";
 import { HeadFrame, PageHead, type Guide } from "@/components/site/page-head";
-import { Related } from "@/components/site/related";
-import { CloseLine } from "@/components/site/close-line";
+import { InnerShell } from "@/components/live/inner-shell";
 import d from "./door.module.css";
 
 /**
@@ -46,8 +44,7 @@ export async function Door({
   const bars = navLang ?? (await pageLang());
   if (site)
     return (
-      <div className={`${pewe.site} ${pewe.pages} ${daily.pages} ${pg.pages} ${d.door} pewe-frame`}>
-        <SiteBar lang={bars} notices={await siteHighlights()} />
+      <InnerShell lang={site.lang} className={d.door}>
         <HeadFrame>
           <main>
             <PageHead lang={site.lang} title={site.title} em={site.em} guide={site.guide} look={site.look} />
@@ -59,11 +56,7 @@ export async function Door({
             </section>
           </main>
         </HeadFrame>
-        <Related lang={site.lang} />
-        <CloseLine lang={site.lang} />
-        <SiteFooter lang={bars} />
-        <BottomSpace />
-      </div>
+      </InnerShell>
     );
   return (
     <div className={`${pewe.site} ${d.door}`}>

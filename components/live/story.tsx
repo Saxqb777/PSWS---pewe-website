@@ -18,7 +18,7 @@ export function Story({ lang }: { lang: Lang }) {
   const d = HISTORY[lang].didYouKnow;
   const fact = d.facts[dayNumberIST(new Date()) % d.facts.length];
   return (
-    <section className={`${s.section} ${s.story}`} id="story" data-section="8" data-name={w.sections[7]} data-tone="green" aria-labelledby="story-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined} data-story>
+    <section className={`${s.section} ${s.story}`} id="story" data-section="8" data-name={w.sections[7]} data-tone="brown" aria-labelledby="story-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined} data-story>
       <div className={l.wrap}>
         <LabelRow n={8} name={w.sections[7]} status="1970 → 2026" />
         <h2 className={l.sr} id="story-h">
@@ -34,15 +34,15 @@ export function Story({ lang }: { lang: Lang }) {
 
       <div className={s.creek} aria-hidden="true">
         <svg className={s.water} viewBox="0 0 1200 90" preserveAspectRatio="none">
-          <path d="M0 22 C 150 8, 300 34, 450 20 S 750 8, 900 22 S 1100 34, 1200 18 V 90 H 0 Z" fill="#0a4636" />
-          <path d="M0 40 C 200 30, 400 52, 600 40 S 1000 30, 1200 42" stroke="#f2ede2" strokeOpacity="0.35" strokeWidth="2" fill="none" />
-          <path d="M80 62h90M380 70h120M760 60h80M980 72h110" stroke="#f2ede2" strokeOpacity="0.3" strokeWidth="2" strokeLinecap="round" />
+          <path d="M0 22 C 150 8, 300 34, 450 20 S 750 8, 900 22 S 1100 34, 1200 18 V 90 H 0 Z" fill="#d3c29e" />
+          <path d="M0 40 C 200 30, 400 52, 600 40 S 1000 30, 1200 42" stroke="#7a4e2d" strokeOpacity="0.35" strokeWidth="2" fill="none" />
+          <path d="M80 62h90M380 70h120M760 60h80M980 72h110" stroke="#7a4e2d" strokeOpacity="0.3" strokeWidth="2" strokeLinecap="round" />
         </svg>
         <svg className={s.boat} viewBox="0 0 120 70">
-          <path d="M6 48h108l-16 18H22Z" fill="#111412" />
-          <path d="M58 48V6l40 38Z" fill="#f2ede2" />
-          <path d="M56 48V10L26 44Z" fill="#e0522a" />
-          <rect x="56" y="4" width="3" height="44" fill="#111412" />
+          <path d="M6 48h108l-16 18H22Z" fill="#2a1f17" />
+          <path d="M58 48V6l40 38Z" fill="#f7f3ea" />
+          <path d="M56 48V10L26 44Z" fill="#cfa24b" />
+          <rect x="56" y="4" width="3" height="44" fill="#2a1f17" />
         </svg>
       </div>
 

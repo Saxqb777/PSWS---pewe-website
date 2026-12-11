@@ -44,7 +44,7 @@ const moveText = (v: number) => {
 export function WeatherIcon({ sky, className }: { sky: Sky; className?: string }) {
   const sun = (
     <g>
-      <g className={s.sunRays} stroke="#e0522a" strokeWidth="4" strokeLinecap="round">
+      <g className={s.sunRays} stroke="#cfa24b" strokeWidth="4" strokeLinecap="round">
         {Array.from({ length: 8 }, (_, i) => {
           const a = (i * Math.PI) / 4;
           return <line key={i} x1={42 + Math.cos(a) * 27} y1={42 + Math.sin(a) * 27} x2={42 + Math.cos(a) * 36} y2={42 + Math.sin(a) * 36} />;
@@ -54,10 +54,10 @@ export function WeatherIcon({ sky, className }: { sky: Sky; className?: string }
     </g>
   );
   const cloud = (x = 0, y = 0, fill = "#f7f5ef") => (
-    <path className={s.cloudDrift} transform={`translate(${x} ${y})`} d="M22 62h42a13 13 0 0 0 0-26 18 18 0 0 0-34-4 14 14 0 0 0-8 30Z" fill={fill} stroke="#111412" strokeWidth="3" />
+    <path className={s.cloudDrift} transform={`translate(${x} ${y})`} d="M22 62h42a13 13 0 0 0 0-26 18 18 0 0 0-34-4 14 14 0 0 0-8 30Z" fill={fill} stroke="#2a1f17" strokeWidth="3" />
   );
   const drops = (
-    <g stroke="#0e5a43" strokeWidth="4" strokeLinecap="round">
+    <g stroke="#5b3a24" strokeWidth="4" strokeLinecap="round">
       <line className={s.drop} x1="30" y1="68" x2="27" y2="76" />
       <line className={s.drop} x1="44" y1="68" x2="41" y2="76" />
       <line className={s.drop} x1="58" y1="68" x2="55" y2="76" />
@@ -78,7 +78,7 @@ export function WeatherIcon({ sky, className }: { sky: Sky; className?: string }
           {cloud(4, 2)}
         </>
       )}
-      {sky === "mist" && <path d="M14 74h56M22 80h40" stroke="#111412" strokeWidth="3" strokeLinecap="round" />}
+      {sky === "mist" && <path d="M14 74h56M22 80h40" stroke="#2a1f17" strokeWidth="3" strokeLinecap="round" />}
       {(sky === "drizzle" || sky === "rain") && (
         <>
           {cloud(0, -8)}
@@ -88,7 +88,7 @@ export function WeatherIcon({ sky, className }: { sky: Sky; className?: string }
       {sky === "storm" && (
         <>
           {cloud(0, -10, "#b9bcc0")}
-          <path className={s.flash} d="M44 58 36 72h8l-6 12 14-18h-8l6-8Z" fill="#e0522a" />
+          <path className={s.flash} d="M44 58 36 72h8l-6 12 14-18h-8l6-8Z" fill="#d4a548" />
         </>
       )}
     </svg>

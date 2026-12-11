@@ -31,5 +31,17 @@ export const PALETTE = {
 
 export type PaletteName = keyof typeof PALETTE;
 
+/**
+ * The public pages' own look ("Pewe, live", components/live/shell.module.css): Pewe's soft cream,
+ * dark brown letters, Pewe brown for what is pressed, gold for the highlights. The office keeps
+ * PALETTE above.
+ */
+export const LIVE = {
+  cream: "#ede6d6",
+  ink: "#2a1f17",
+  brown: "#5b3a24",
+  gold: "#cfa24b",
+} as const;
+
 /** The browser bar over the pages: the ivory ground the pages open on. */
 export const THEME_COLOR = PALETTE.paper;

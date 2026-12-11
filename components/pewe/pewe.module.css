@@ -3286,10 +3286,8 @@
   border-color: var(--lead);
 }
 
-.pages button,
-.pages input,
-.pages select,
-.pages summary {
+/* square by default, at no weight: any part's own shape wins (the shared header's round pills, the soft corners) */
+:where(.pages) :where(button, input, select, summary) {
   border-radius: 0;
 }
 

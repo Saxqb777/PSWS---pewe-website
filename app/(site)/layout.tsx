@@ -1,34 +1,21 @@
-import { siteHighlights } from "@/lib/erp/notices";
-import pewe from "@/components/pewe/pewe.module.css";
-import daily from "@/components/site/daily.module.css";
-import pagesCss from "@/components/site/pages.module.css";
-import { SiteBar, BottomSpace } from "@/components/site/bar";
-import { SiteFooter } from "@/components/site/footer";
+import type { Viewport } from "next";
 import { pageLang } from "@/lib/lang-server";
-import { IdleVillage } from "@/components/site/idle-village";
-import { IdleHome } from "@/components/site/idle-home";
-import { OfflineReady } from "@/components/site/offline-ready";
+import { LIVE } from "@/lib/palette";
 import { HeadFrame, PageHead } from "@/components/site/page-head";
-import { Related } from "@/components/site/related";
-import { CloseLine } from "@/components/site/close-line";
+import { InnerShell } from "@/components/live/inner-shell";
 
-/** The pages share the front page's paper, bars and footer, in the reader's language. */
+/** the phone's bar over the pages in Pewe's cream */
+export const viewport: Viewport = { themeColor: LIVE.cream };
+
+/** The pages share the front page's header, bottom bar, menu and footer, in the reader's language. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const lang = await pageLang();
   return (
-    <div className={`${pewe.site} ${pewe.pages} ${daily.pages} ${pagesCss.pages} pewe-frame`}>
-      <SiteBar lang={lang} notices={await siteHighlights()} />
+    <InnerShell lang={lang}>
       <HeadFrame>
         <PageHead lang={lang} />
         <main>{children}</main>
       </HeadFrame>
-      <Related lang={lang} />
-      <CloseLine lang={lang} />
-      <SiteFooter lang={lang} />
-      <BottomSpace />
-      <IdleVillage lang={lang} />
-      <IdleHome />
-      <OfflineReady />
-    </div>
+    </InnerShell>
   );
 }

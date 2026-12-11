@@ -71,10 +71,10 @@ export function Intro({ lang }: { lang: Lang }) {
         <svg className={l.introHorizon} viewBox="0 0 600 70" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M0 44 C 40 30, 70 34, 100 40 S 160 24, 200 32 S 260 40, 290 30 S 330 18, 360 28 S 430 40, 470 30 S 540 22, 600 36" opacity="0.55" />
           <path d="M0 52 H 600" />
-          <path d={`M0 52 H ${n * 6}`} stroke="#e0522a" strokeWidth="4" />
+          <path d={`M0 52 H ${n * 6}`} stroke="#cfa24b" strokeWidth="4" />
           <path d="M40 62h40M150 66h60M330 62h50M470 66h70" opacity="0.4" />
         </svg>
-        <span className={l.mono} style={{ color: "rgba(242,237,226,.8)" }}>
+        <span className={l.mono} style={{ color: "rgba(245, 236, 218, .8)" }}>
           {w.waking}
         </span>
       </div>

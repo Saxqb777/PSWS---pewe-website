@@ -35,7 +35,7 @@ const rows = (n: number, text: string) => Array.from({ length: n }, (_, i) => <s
 
 /**
  * 01, the gate of Pewe: a tunnel of words drawn with CSS in 3D (no video,
- * no WebGL). Four walls greet in five scripts, one laterite, one green,
+ * no WebGL). Four walls greet in five scripts, one gold, one green,
  * one paper, one ink; at the far end a window onto Pewe by the creek under
  * this minute's sky, with the next jamaat counting down in glowing
  * digits. Scrolling flies through it (the page's motion sets --fly).
@@ -74,7 +74,7 @@ export function Gate({ lang, nowMs, jamaat }: { lang: Lang; nowMs: number; jamaa
 
   const rtl = RTL[lang];
   const green = (
-    <div className={`${s.wall} ${rtl ? s.wRight : s.wLeft} ${s.wGreen}`} aria-hidden="true">
+    <div className={`${s.wall} ${rtl ? s.wRight : s.wLeft} ${s.wBrown}`} aria-hidden="true">
       <div className={s.rows}>
         {Array.from({ length: 16 }, (_, i) => (
           <span key={i} lang={i % 2 ? "mr" : "hi"}>
@@ -132,7 +132,7 @@ export function Gate({ lang, nowMs, jamaat }: { lang: Lang; nowMs: number; jamaa
 
         {/* the two things anyone may have come for, on the first screen; they go as the gate opens */}
         <div className={s.gateActs}>
-          <a className={`${l.btn} ${l.lat} ${s.gateBtn}`} href="/give">
+          <a className={`${l.btn} ${l.acc} ${s.gateBtn}`} href="/give">
             {w.donate}
           </a>
           <a className={`${l.btn} ${l.paper} ${s.gateBtn} ${s.gateHelp}`} href="/request">

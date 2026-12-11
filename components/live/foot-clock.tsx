@@ -19,7 +19,7 @@ export function FootClock() {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <p className="live-clock" style={{ margin: 0, fontFamily: "var(--l-num)", fontWeight: 600, fontSize: 40, lineHeight: 1, color: "var(--l-lat)", direction: "ltr", minHeight: 40 }}>
+    <p className="live-clock" style={{ margin: 0, fontFamily: "var(--l-num)", fontWeight: 600, fontSize: 40, lineHeight: 1, color: "var(--l-acc)", direction: "ltr", minHeight: 40 }}>
       <span aria-hidden="true">
         <Digits text={t ?? "--:--"} />
       </span>

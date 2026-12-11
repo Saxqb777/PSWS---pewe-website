@@ -23,7 +23,7 @@ const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10
  * 02, live: one moving line of what changes through the day (the rates,
  * the weather and the air, the next ST buses, Ramadan, the janaza notice,
  * the score). The office's urgent message stands still at its start, in
- * laterite, until it is put away for today. The line stops under a finger
+ * gold, until it is put away for today. The line stops under a finger
  * or the mouse, and has its own pause button.
  */
 export function Ticker({ lang, items, urgent }: { lang: Lang; items: TickItem[]; urgent: { id: string; text: string; href: string | null } | null }) {

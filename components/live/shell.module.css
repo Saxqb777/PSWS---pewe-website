@@ -1,7 +1,7 @@
 /*
- * "Pewe, live": the new front page's own look. Ink, paper, Pewe green,
- * laterite (the red stone of the Konkan), and gold kept for the Islamic
- * calendar. Every token is prefixed --l- so the older parts the page
+ * "Pewe, live": the new front page's own look, in Pewe's own colours: a soft
+ * cream ground (#ede6d6), dark brown letters, Pewe brown for buttons, and gold
+ * for the highlights (Donate, Ask for help, what is chosen). Every token is prefixed --l- so the older parts the page
  * reuses (the search box, the bell, the alerts) keep their own colours.
  *
  * Fonts come from app/live-fonts.css: Live Display (Teko) for the walls and
@@ -15,19 +15,27 @@
   --vw: calc(1vw / var(--pewe-zoom, 1));
   /* and one per cent of the screen's height, the same way: what is pinned fits the screen at any text size */
   --svh: calc(1svh / var(--pewe-zoom, 1));
-  --l-ink: #111412;
-  --l-ink-2: #1b201d;
-  --l-ink-3: #2a302c;
-  --l-paper: #f2ede2;
-  --l-paper-2: #e8e1d1;
-  --l-paper-3: #dcd2bd;
-  --l-green: #0e5a43;
-  --l-green-2: #0a4636;
-  --l-green-3: #137050;
-  --l-lat: #e0522a;
-  --l-lat-ink: #b7401d;
-  --l-gold: #c9a24a;
-  --l-muted: #4d524e;
+  --l-ink: #2a1f17;
+  --l-ink-2: #3a2b20;
+  --l-ink-3: #4a3628;
+  --l-paper: #ede6d6;
+  --l-paper-2: #f6f1e6;
+  --l-paper-3: #dfd4bd;
+  /* the two other grounds: a deeper sand, and a soft gold for the few parts that stand out */
+  --l-sand: #e3d8c1;
+  --l-goldbg: #e2c47e;
+  --l-brown: #5b3a24;
+  --l-brown-2: #4a2f1d;
+  --l-brown-3: #7a4e2d;
+  /* the accent: gold to fill (Donate, Ask for help, what is chosen; dark brown letters on it) and
+     Pewe brown to mark on cream (gold letters on cream are too faint to read) */
+  --l-acc: #cfa24b;
+  --l-acc-hi: #e0b95e;
+  --l-acc-ink: #5b3a24;
+  /* a fall in a rate: a dark brick red, the one warm mark left */
+  --l-down: #9a3520;
+  --l-gold: #cfa24b;
+  --l-muted: #66574a;
   --l-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
   --l-out: cubic-bezier(0.22, 1, 0.36, 1);
   --l-t1: 180ms;
@@ -101,31 +109,31 @@ html:lang(ur) .live {
   --bg: var(--l-paper);
   --fg: var(--l-ink);
   --sub: var(--l-muted);
-  --acc: var(--l-lat-ink);
-  --rule: rgba(17, 20, 18, 0.2);
+  --acc: var(--l-acc-ink);
+  --rule: rgba(42, 31, 23, 0.18);
   --card: var(--l-paper-2);
 }
 
-.live:not([data-shift]) [data-tone="green"],
-.live [data-keep][data-tone="green"],
-.live[data-shift][data-tone="green"] [data-section]:not([data-keep]) {
-  --bg: var(--l-green);
-  --fg: var(--l-paper);
-  --sub: rgba(242, 237, 226, 0.84);
-  --acc: #ffc2ad;
-  --rule: rgba(242, 237, 226, 0.26);
-  --card: var(--l-green-2);
+.live:not([data-shift]) [data-tone="brown"],
+.live [data-keep][data-tone="brown"],
+.live[data-shift][data-tone="brown"] [data-section]:not([data-keep]) {
+  --bg: var(--l-sand);
+  --fg: var(--l-ink);
+  --sub: var(--l-muted);
+  --acc: var(--l-acc-ink);
+  --rule: rgba(42, 31, 23, 0.2);
+  --card: var(--l-paper-2);
 }
 
 .live:not([data-shift]) [data-tone="ink"],
 .live [data-keep][data-tone="ink"],
 .live[data-shift][data-tone="ink"] [data-section]:not([data-keep]) {
-  --bg: var(--l-ink);
-  --fg: var(--l-paper);
-  --sub: rgba(242, 237, 226, 0.78);
-  --acc: #f0714d;
-  --rule: rgba(242, 237, 226, 0.2);
-  --card: var(--l-ink-2);
+  --bg: var(--l-goldbg);
+  --fg: var(--l-ink);
+  --sub: rgba(42, 31, 23, 0.8);
+  --acc: var(--l-brown-2);
+  --rule: rgba(42, 31, 23, 0.22);
+  --card: #ecd59f;
 }
 
 .live [data-tone] {
@@ -143,12 +151,12 @@ html:lang(ur) .live {
   background-color: var(--l-paper);
 }
 
-.live[data-shift][data-tone="green"] {
-  background-color: var(--l-green);
+.live[data-shift][data-tone="brown"] {
+  background-color: var(--l-sand);
 }
 
 .live[data-shift][data-tone="ink"] {
-  background-color: var(--l-ink);
+  background-color: var(--l-goldbg);
 }
 
 /* ---------------------------------------------------------- shared */
@@ -172,13 +180,14 @@ html:lang(ur) .live {
   padding-inline: var(--l-gut);
 }
 
-/* links take their section's colour; :where() keeps this weaker than any button's own colour */
-.live :where(a) {
+/* links take their section's colour; :where() on both keeps this weaker than any button's own colour
+   (the older pages' buttons too, whose single class would otherwise lose to it) */
+:where(.live) :where(a) {
   color: inherit;
 }
 
 .live :focus-visible {
-  outline: 3px solid var(--l-lat);
+  outline: 3px solid var(--l-brown-3);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--l-paper);
   border-radius: 6px;
@@ -300,17 +309,17 @@ html:lang(ur) .display {
   flex: none;
 }
 
-.lat {
-  background: var(--l-lat);
+.acc {
+  background: var(--l-acc);
   color: var(--l-ink);
 }
 
-.lat:hover {
-  background: #ea6a45;
+.acc:hover {
+  background: var(--l-acc-hi);
 }
 
 .ink {
-  background: var(--l-ink);
+  background: var(--l-brown);
   color: var(--l-paper);
 }
 
@@ -397,8 +406,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
 
 .pillGo {
   color: var(--l-ink);
-  background: #6fe0a7;
-  border-color: #6fe0a7;
+  background: #ecc66f;
+  border-color: #ecc66f;
 }
 
 .pillGo::before {
@@ -407,8 +416,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
 
 .pillDone {
   color: var(--l-paper);
-  background: var(--l-green);
-  border-color: var(--l-green);
+  background: var(--l-brown);
+  border-color: var(--l-brown);
 }
 
 @keyframes blink {
@@ -471,7 +480,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
   position: relative;
   overflow: hidden;
   border-radius: 18px;
-  background-color: var(--ph, var(--l-lat));
+  background-color: var(--ph, var(--l-acc));
   color: var(--l-ink);
   isolation: isolate;
 }
@@ -481,7 +490,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at center, rgba(17, 20, 18, 0.55) 0 32%, transparent 34%);
+  background-image: radial-gradient(circle at center, rgba(36, 24, 17, 0.55) 0 32%, transparent 34%);
   background-size: 9px 9px;
   mask-image: linear-gradient(160deg, #000 10%, transparent 75%);
   z-index: -1;
@@ -528,7 +537,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
   padding: 0 10px;
   color: var(--l-ink);
   background: var(--l-paper);
-  border-bottom: 1px solid rgba(17, 20, 18, 0.16);
+  border-bottom: 1px solid rgba(36, 24, 17, 0.16);
   transition:
     max-width var(--l-t3) var(--l-spring),
     border-radius var(--l-t3) var(--l-spring),
@@ -548,9 +557,10 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
   height: 56px;
   border-radius: 999px;
   border-bottom-color: transparent;
-  color: var(--l-paper);
-  background: var(--l-ink);
-  box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.5);
+  color: var(--l-ink);
+  background: rgba(246, 241, 230, 0.94);
+  box-shadow: 0 0 0 1px rgba(42, 31, 23, 0.1), 0 14px 34px -14px rgba(42, 31, 23, 0.45);
+  backdrop-filter: blur(10px);
 }
 
 .seal {
@@ -592,11 +602,11 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
   font-weight: 600;
   font-size: 22px;
   line-height: 1;
-  color: var(--l-lat-ink);
+  color: var(--l-acc-ink);
 }
 
 .live[data-compact] .cNum {
-  color: var(--l-lat);
+  color: var(--l-brown);
 }
 
 .cOf {
@@ -632,6 +642,32 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
   letter-spacing: 0;
 }
 
+/* on the other pages: the page's own name where the counter was */
+.here {
+  min-width: 0;
+  font-family: var(--l-mono);
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html:is(:lang(hi), :lang(mr), :lang(ur)) .here {
+  font-family: var(--l-body);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+@media (min-width: 720px) {
+  .here {
+    font-size: 13px;
+  }
+}
+
 /* the live pill: Pewe's time and sky, a tap for Dubai and Riyadh */
 .livePill {
   display: inline-flex;
@@ -663,17 +699,17 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2fae64;
-  box-shadow: 0 0 0 0 rgba(47, 174, 100, 0.6);
+  background: var(--l-acc);
+  box-shadow: 0 0 0 0 rgba(212, 165, 72, 0.6);
   animation: pulse 2.4s ease-out infinite;
 }
 
 @keyframes pulse {
   70% {
-    box-shadow: 0 0 0 8px rgba(47, 174, 100, 0);
+    box-shadow: 0 0 0 8px rgba(236, 198, 111, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(47, 174, 100, 0);
+    box-shadow: 0 0 0 0 rgba(236, 198, 111, 0);
   }
 }
 
@@ -719,14 +755,14 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
   padding: 0 16px;
   gap: 7px;
   font-size: 16px;
-  box-shadow: 0 0 0 2px var(--l-lat);
+  box-shadow: 0 0 0 2px var(--l-acc);
 }
 
 .helpTop svg {
-  color: var(--l-lat);
+  color: var(--l-brown);
 }
 
-/* the ruler under the bar: ticks every few pixels, a longer one every tenth, the part read in laterite */
+/* the ruler under the bar: ticks every few pixels, a longer one every tenth, the part read in gold */
 .ruler {
   pointer-events: none;
   position: relative;
@@ -746,7 +782,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
   inset-block: 0;
   inset-inline-start: 0;
   width: 100%;
-  background: var(--l-lat);
+  background: var(--l-acc);
   transform-origin: left;
   transform: scaleX(var(--scroll, 0));
 }
@@ -758,8 +794,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
 .live[data-compact] .ruler {
   max-width: 1100px;
   margin-top: 6px;
-  color: var(--l-paper);
-  mix-blend-mode: difference;
+  color: var(--l-ink);
 }
 
 @media (min-width: 420px) {
@@ -850,7 +885,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
 }
 
 .sheet::backdrop {
-  background: rgba(17, 20, 18, 0.6);
+  background: rgba(36, 24, 17, 0.6);
   backdrop-filter: blur(3px);
 }
 
@@ -911,15 +946,15 @@ html:lang(ur) .sheetHead h2 {
   font-weight: 600;
   color: var(--l-ink);
   background: transparent;
-  border: 1.5px solid rgba(17, 20, 18, 0.3);
+  border: 1.5px solid rgba(36, 24, 17, 0.3);
   border-radius: 999px;
   cursor: pointer;
 }
 
 .choice[aria-pressed="true"] {
   color: var(--l-paper);
-  background: var(--l-ink);
-  border-color: var(--l-ink);
+  background: var(--l-brown);
+  border-color: var(--l-brown);
 }
 
 .steps {
@@ -942,10 +977,11 @@ html:lang(ur) .sheetHead h2 {
   max-width: 520px;
   margin-inline: auto;
   padding: 6px;
-  color: var(--l-paper);
-  background: var(--l-ink);
+  color: var(--l-ink);
+  background: rgba(246, 241, 230, 0.96);
   border-radius: 999px;
-  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px rgba(42, 31, 23, 0.1), 0 16px 36px -12px rgba(42, 31, 23, 0.5);
+  backdrop-filter: blur(10px);
   transition: transform var(--l-t3) var(--l-spring);
 }
 
@@ -989,10 +1025,10 @@ html:lang(ur) .dockItem {
   min-height: 68px;
   font-size: 13.5px;
   color: var(--l-ink);
-  background: var(--l-lat);
+  background: var(--l-acc);
   box-shadow:
-    0 0 0 3px var(--l-paper),
-    0 10px 24px -8px rgba(0, 0, 0, 0.6);
+    0 0 0 3px var(--l-paper-2),
+    0 10px 22px -8px rgba(42, 31, 23, 0.5);
 }
 
 .dockHelp svg {
@@ -1005,6 +1041,30 @@ html:lang(ur) .dockItem {
   white-space: normal;
   text-overflow: clip;
   line-height: 1.05;
+}
+
+/* the page in view: a gold bar over its icon */
+.dockItem[aria-current="page"]:not(.dockHelp) {
+  position: relative;
+  color: var(--l-brown);
+}
+
+.dockItem[aria-current="page"]:not(.dockHelp)::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  margin-left: -11px;
+  border-radius: 3px;
+  background: var(--l-acc);
+}
+
+.dockHelp[aria-current="page"] {
+  box-shadow:
+    0 0 0 3px var(--l-paper-2),
+    0 0 0 6px var(--l-brown);
 }
 
 .dockSpace {
@@ -1044,6 +1104,10 @@ html:lang(ur) .dockItem {
   margin-inline: auto;
 }
 
+.menuFind {
+  max-width: 720px;
+}
+
 .menuActs {
   display: flex;
   flex-wrap: wrap;
@@ -1062,8 +1126,8 @@ html:lang(ur) .dockItem {
   inset: 0;
   z-index: 100;
   place-items: center;
-  color: var(--l-paper);
-  background: var(--l-ink);
+  color: var(--l-ink);
+  background: var(--l-paper);
   transition: opacity 320ms ease, visibility 320ms;
 }
 
@@ -1097,15 +1161,16 @@ html:lang(ur) .dockItem {
   font-weight: 600;
   font-size: clamp(96px, calc(30 * var(--vw)), 240px);
   line-height: 0.9;
-  color: var(--l-lat);
-  text-shadow: 0 0 24px rgba(224, 82, 42, 0.55);
+  /* a deep gold: big enough to read at 3:1 on the cream */
+  color: #a77823;
+  text-shadow: 0 0 28px rgba(207, 162, 75, 0.45);
   font-variant-numeric: tabular-nums;
 }
 
 .introHorizon {
   width: 100%;
   height: auto;
-  color: var(--l-paper);
+  color: var(--l-brown-3);
 }
 
 .skip {
@@ -1119,9 +1184,9 @@ html:lang(ur) .dockItem {
   font-size: 13px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--l-paper);
+  color: var(--l-ink);
   background: transparent;
-  border: 1.5px solid rgba(242, 237, 226, 0.5);
+  border: 1.5px solid rgba(42, 31, 23, 0.4);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -1130,8 +1195,8 @@ html:lang(ur) .dockItem {
 
 .foot {
   position: relative;
-  color: var(--l-paper);
-  background: #1d1620;
+  color: var(--l-ink);
+  background: var(--l-paper);
   overflow: hidden;
   isolation: isolate;
 }
@@ -1141,7 +1206,7 @@ html:lang(ur) .dockItem {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, #2b2340 0%, #6b3a4f 34%, #c2593a 58%, #e3965a 66%, #2c2a33 67%, #14161a 100%);
+  background: linear-gradient(180deg, #f3ede0 0%, #efe2c4 34%, #e6c98a 58%, #dcb465 66%, #cfbf9f 67%, #e3d8c1 100%);
 }
 
 .footSky svg {
@@ -1150,14 +1215,14 @@ html:lang(ur) .dockItem {
   top: 52%;
   width: 100%;
   height: auto;
-  color: #14161a;
+  color: #b89a6a;
 }
 
 .footSky::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(17, 20, 18, 0.15), rgba(17, 20, 18, 0.55) 48%, rgba(17, 20, 18, 0.92) 70%);
+  background: linear-gradient(180deg, rgba(237, 230, 214, 0), rgba(237, 230, 214, 0.55) 48%, rgba(237, 230, 214, 0.96) 70%);
 }
 
 .footIn {
@@ -1181,13 +1246,14 @@ html:lang(ur) .dockItem {
   padding: 12px 16px;
   text-decoration: none;
   color: var(--l-ink);
-  background: var(--l-paper);
+  background: var(--l-paper-2);
   border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(42, 31, 23, 0.1);
   transition: transform var(--l-t2) var(--l-spring);
 }
 
 .sosBtn:first-child {
-  background: var(--l-lat);
+  background: var(--l-acc);
 }
 
 .sosBtn:hover {
@@ -1230,7 +1296,7 @@ html:lang(ur) .dockItem {
 .addr {
   margin: 0;
   font-style: normal;
-  color: rgba(242, 237, 226, 0.86);
+  color: var(--l-muted);
 }
 
 .clock {
@@ -1238,7 +1304,7 @@ html:lang(ur) .dockItem {
   font-weight: 600;
   font-size: 40px;
   line-height: 1;
-  color: var(--l-lat);
+  color: var(--l-brown);
 }
 
 .footBase {
@@ -1247,9 +1313,9 @@ html:lang(ur) .dockItem {
   justify-content: space-between;
   gap: 12px;
   padding-top: 20px;
-  border-top: 1px solid rgba(242, 237, 226, 0.22);
+  border-top: 1px solid rgba(42, 31, 23, 0.18);
   font-size: 15px;
-  color: rgba(242, 237, 226, 0.8);
+  color: var(--l-muted);
 }
 
 .footBase a {
@@ -1261,9 +1327,9 @@ html:lang(ur) .dockItem {
   min-height: 48px !important;
   padding: 0 18px !important;
   font-size: 16px !important;
-  color: var(--l-paper) !important;
+  color: var(--l-ink) !important;
   background: transparent !important;
-  border: 1.5px solid rgba(242, 237, 226, 0.6) !important;
+  border: 1.5px solid rgba(42, 31, 23, 0.35) !important;
   border-radius: 999px !important;
 }
 
@@ -1323,6 +1389,6 @@ html:lang(ur) .dockItem {
   line-height: 20px;
   text-align: center;
   color: var(--l-ink);
-  background: var(--l-lat);
+  background: var(--l-acc);
   border-radius: 999px;
 }

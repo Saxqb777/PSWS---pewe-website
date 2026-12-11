@@ -245,7 +245,7 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
   const line = (k: OneKey) => (k === "music" ? w.musicLine : o.lines[k]);
 
   return (
-    <section className={s.section} id="one" data-section="6" data-name={w.sections[5]} data-tone="green" aria-labelledby="one-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="one" data-section="6" data-name={w.sections[5]} data-tone="brown" aria-labelledby="one-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <div className={l.wrap}>
         <LabelRow n={6} name={w.sections[5]} status={<span dir="ltr">{pad(n)}</span>} />
         <h2 className={`${s.h2} ${l.rise}`} id="one-h" data-reveal-rise>

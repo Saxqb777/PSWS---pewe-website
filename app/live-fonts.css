@@ -130,6 +130,45 @@
   --live-arabic: "Live Arabic", serif;
 }
 
+/* INNER SANS: the same Mukta files for the other pages, whose older styles ask for
+   weight 500 here and there: 100-499 draw from the 400 file, 500-900 from the 600
+   file, so a "medium" heading is never thin. Same URLs, so nothing is fetched twice. */
+@font-face {
+  font-family: "Inner Sans";
+  src: url(/fonts/live/body-latin-400.woff2) format("woff2");
+  font-weight: 100 499;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201A, U+201C-201D, U+2022, U+2026, U+20B9;
+}
+
+@font-face {
+  font-family: "Inner Sans";
+  src: url(/fonts/live/body-deva-400.woff2) format("woff2");
+  font-weight: 100 499;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-0977, U+0979-097F, U+1CD0-1CF6, U+200C-200D, U+25CC, U+A8FB;
+}
+
+@font-face {
+  font-family: "Inner Sans";
+  src: url(/fonts/live/body-latin-600.woff2) format("woff2");
+  font-weight: 500 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201A, U+201C-201D, U+2022, U+2026, U+20B9;
+}
+
+@font-face {
+  font-family: "Inner Sans";
+  src: url(/fonts/live/body-deva-600.woff2) format("woff2");
+  font-weight: 500 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-0977, U+0979-097F, U+1CD0-1CF6, U+200C-200D, U+25CC, U+A8FB;
+}
+
 /* On the new front page, the site's older parts that show there (What's new,
    the greeting, phone alerts, Join in) take the new letters too: one look,
    and none of the old font files to fetch. Other pages are untouched. */

@@ -3,7 +3,7 @@ import { PICK } from "@/lib/i18n/cricket-pick";
 import { LEARN } from "@/lib/i18n/learn";
 import { WORDS } from "@/lib/learn";
 import { PLACES_NAV } from "@/lib/nav";
-import { PALETTE } from "@/lib/palette";
+import { LIVE } from "@/lib/palette";
 
 /**
  * The front page's "Join in": the things Pewe does together, so nobody has
@@ -171,13 +171,13 @@ export function joinItems(lang: Lang, f: JoinFacts, now = Date.now()): JoinItem[
   const word = wordOfDay(now);
   const meaning = lang === "en" ? word.m.hn : word.m[lang];
   const items: JoinItem[] = [];
-  if (f.guessOpen) items.push({ id: "cricket", href: "/cricket#guess", title: PICK[lang].title, line: w.guessLine, go: w.guessGo, colour: PALETTE.lead });
+  if (f.guessOpen) items.push({ id: "cricket", href: "/cricket#guess", title: PICK[lang].title, line: w.guessLine, go: w.guessGo, colour: LIVE.brown });
   items.push(
-    { id: "khatam", href: "/quran#khatam", title: w.khatamTitle, line: w.khatamLine(f.khatamDone), go: w.khatamGo, colour: PALETTE.lead },
-    { id: "chat", href: "/chat", title: PLACES_NAV.chat.name[lang], line: w.chatLine(f.chatToday), go: w.chatGo, colour: PALETTE.lead },
-    { id: "learn", href: "/learn", title: LEARN[lang].today, line: `${word.en} · ${word.ar} · ${meaning}`, go: w.learnGo, colour: PALETTE.lead },
-    { id: "walk", href: "/walk#together", title: w.walkTitle, line: w.walkLine, go: w.walkGo, colour: PALETTE.lead },
-    { id: "card", href: "/card", title: w.cardTitle, line: w.cardLine, go: w.cardGo, colour: PALETTE.lead },
+    { id: "khatam", href: "/quran#khatam", title: w.khatamTitle, line: w.khatamLine(f.khatamDone), go: w.khatamGo, colour: LIVE.brown },
+    { id: "chat", href: "/chat", title: PLACES_NAV.chat.name[lang], line: w.chatLine(f.chatToday), go: w.chatGo, colour: LIVE.brown },
+    { id: "learn", href: "/learn", title: LEARN[lang].today, line: `${word.en} · ${word.ar} · ${meaning}`, go: w.learnGo, colour: LIVE.brown },
+    { id: "walk", href: "/walk#together", title: w.walkTitle, line: w.walkLine, go: w.walkGo, colour: LIVE.brown },
+    { id: "card", href: "/card", title: w.cardTitle, line: w.cardLine, go: w.cardGo, colour: LIVE.brown },
   );
   return items;
 }

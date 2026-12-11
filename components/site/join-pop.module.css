@@ -1,20 +1,21 @@
-/* The day's note: a square card above the bottom bar, its colour on the top rule */
+/* The day's note: a soft cream card above the bottom bar, a gold line on its top (the front page's look) */
 
 .pop {
   position: fixed;
   inset-inline: 12px;
-  bottom: calc(64px + 12px + env(safe-area-inset-bottom));
+  bottom: calc(96px + env(safe-area-inset-bottom));
   z-index: 60;
   width: auto;
   max-width: 440px;
   margin: 0;
   margin-inline-start: auto;
   padding: 12px 14px 14px;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--rule-2);
-  border-top: 5px solid var(--edge);
-  box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 25%, transparent);
+  color: var(--l-ink, var(--ink));
+  background: var(--l-paper-2, var(--card));
+  border: 1px solid rgba(42, 31, 23, 0.14);
+  border-top: 4px solid var(--l-acc, var(--edge));
+  border-radius: 18px;
+  box-shadow: 0 14px 34px -12px rgba(42, 31, 23, 0.45);
   animation: rise 0.35s ease-out;
 }
 
@@ -93,9 +94,10 @@ html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .eyebrow {
   min-height: 44px;
   padding: 0 16px;
   font-weight: 700;
-  color: var(--on-lead);
+  color: var(--l-paper-2, var(--on-lead));
   text-decoration: none;
   background: var(--edge);
+  border-radius: 999px;
 }
 
 .all,

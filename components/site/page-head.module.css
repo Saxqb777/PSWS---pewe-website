@@ -1,13 +1,18 @@
-/* The head of every public page: navy, with Pewe's contour lines faint in its corner and a brass line under it.
-   Lives inside the pages' frame (pewe .site), so --serif, --sans and --edge come from there. */
+/* The head of every public page, in the front page's look: Pewe's cream, Pewe's contour lines faint in gold
+   in its corner, the page's name in the tall display letters. Lives inside the pages' frame (the live
+   shell), so --sans, --edge and the --l- colours come from there. */
 
 .phead {
   position: relative;
   overflow: hidden;
-  color: var(--on-lead);
-  background: var(--lead);
-  border-bottom: 1px solid var(--brass-on-lead);
-  --focus: var(--gold-hi);
+  color: var(--l-ink, #2a1f17);
+  background: var(--l-paper, #ede6d6);
+  border-bottom: 1px solid rgba(42, 31, 23, 0.12);
+  /* Pewe brown marks what can be pressed; the deep gold is for the big words and the lines only */
+  --focus: #7a4e2d;
+  --acc: #5b3a24;
+  --gold-deep: #a77823;
+  --hl: rgba(42, 31, 23, 0.22);
 }
 
 .hasTabs {
@@ -26,9 +31,9 @@
   width: min(560px, 92%);
   height: min(100%, 300px);
   fill: none;
-  stroke: var(--gold-hi);
-  stroke-width: 0.45;
-  opacity: 0.2;
+  stroke: var(--gold-deep);
+  stroke-width: 0.6;
+  opacity: 0.5;
   pointer-events: none;
 }
 
@@ -50,18 +55,15 @@
 
 .wrap {
   position: relative;
-  max-width: 1200px;
+  max-width: calc(var(--l-max, 1240px) + 2 * var(--l-gut, 16px));
   margin: 0 auto;
-  padding: 8px var(--edge) 22px;
+  padding: 10px var(--l-gut, 16px) 26px;
 }
 
 .slim .wrap {
   padding-bottom: 16px;
 }
 
-.hasTabs .wrap {
-  padding-bottom: 0;
-}
 
 /* row 1: back to Home, and the page's tools */
 .bar {
@@ -75,23 +77,25 @@
 .crumb {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 44px;
+  padding: 0 16px 0 12px;
   font-family: var(--sans);
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--on-lead);
+  color: inherit;
   text-decoration: none;
   white-space: nowrap;
+  border: 1.5px solid var(--hl);
+  border-radius: 999px;
 }
 
 .crumb:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  border-color: currentColor;
 }
 
 .back {
-  color: var(--gold-hi);
+  color: var(--acc);
   flex: none;
 }
 
@@ -115,25 +119,25 @@
   height: 44px;
   padding: 0 10px;
   font: 600 0.9375rem/1 var(--sans);
-  color: var(--on-lead);
+  color: inherit;
   background: transparent;
-  border: 1px solid var(--line-on-lead);
-  border-radius: 0;
+  border: 1.5px solid var(--hl);
+  border-radius: 999px;
   cursor: pointer;
 }
 
 .tl:hover {
-  border-color: var(--on-lead);
+  border-color: currentColor;
 }
 
 .size {
-  font-family: var(--serif);
-  font-size: 1.125rem;
-  color: var(--gold-hi);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  color: var(--acc);
 }
 
 .ic {
-  color: var(--gold-hi);
+  color: var(--acc);
   flex: none;
 }
 
@@ -153,7 +157,7 @@
 }
 
 .lang select option {
-  color: var(--ink);
+  color: #2a1f17;
 }
 
 .lang:focus-within {
@@ -180,8 +184,8 @@
 }
 
 .q {
-  font: 600 1.125rem/1 var(--serif);
-  color: var(--gold-hi);
+  font: 600 1.125rem/1 var(--sans);
+  color: var(--acc);
 }
 
 .tlW {
@@ -217,12 +221,12 @@
 .slimIcon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   flex: none;
-  color: var(--gold-hi);
-  background: var(--lead-2);
-  box-shadow: inset 0 0 0 1px var(--brass-on-lead);
+  color: var(--acc);
+  border: 1.5px solid var(--hl);
+  border-radius: 12px;
 }
 
 .slimGroup,
@@ -230,22 +234,34 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font: 600 0.875rem/1.3 var(--sans);
-  letter-spacing: 0.12em;
+  font: 500 12px/1.3 var(--l-mono, monospace);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-hi);
+  color: var(--acc);
 }
 
 .slimName b {
-  font: 500 1.125rem/1.3 var(--serif);
-  color: var(--on-lead);
+  font: 600 clamp(30px, 7vw, 44px) / 0.95 var(--l-display, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: inherit;
   overflow-wrap: anywhere;
   min-width: 0;
+  padding-top: 4px;
+}
+
+.phead:is(:lang(hi), :lang(mr)) .slimName b {
+  font-size: clamp(26px, 6vw, 36px);
+  line-height: 1.15;
+}
+
+.phead:lang(ur) .slimName b {
+  font: 400 26px/1.8 var(--live-urdu, serif);
 }
 
 .slimGroup::after {
   content: "·";
-  color: var(--on-lead-2);
+  color: rgba(42, 31, 23, 0.5);
   letter-spacing: 0;
 }
 
@@ -256,8 +272,8 @@
 .kicker::before {
   content: "";
   width: 28px;
-  height: 1px;
-  background: var(--gold-hi);
+  height: 2px;
+  background: var(--l-acc, #cfa24b);
   flex: none;
 }
 
@@ -267,6 +283,8 @@
 .phead:lang(hi) .slimGroup,
 .phead:lang(mr) .slimGroup,
 .phead:lang(ur) .slimGroup {
+  font-family: var(--sans);
+  font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
   font-size: 0.9375rem;
@@ -296,121 +314,134 @@
   width: 48px;
   height: 48px;
   flex: none;
-  color: var(--gold-hi);
-  background: var(--lead-2);
-  box-shadow: inset 0 0 0 1px var(--brass-on-lead);
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--acc);
+  border: 1.5px solid var(--hl);
+  border-radius: 14px;
 }
 
 .ask {
-  box-shadow:
-    inset 0 0 0 4px var(--lead-2),
-    inset 0 0 0 5px var(--gold-hi);
+  color: #2a1f17;
+  background: var(--l-acc, #cfa24b);
+  border-color: var(--l-acc, #cfa24b);
 }
 
 .give {
-  color: var(--give-ic);
-  background: var(--give);
-  box-shadow:
-    inset 0 0 0 4px var(--give),
-    inset 0 0 0 5px var(--give-line);
+  color: #2a1f17;
+  background: var(--l-acc, #cfa24b);
+  border-color: var(--l-acc, #cfa24b);
 }
 
 .t h1 {
   margin: 0;
   min-width: 0;
-  font: 500 2.125rem/1.08 var(--serif);
-  letter-spacing: -0.015em;
+  font: 600 clamp(44px, 11vw, 64px) / 0.9 var(--l-display, sans-serif);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  color: var(--on-lead);
+  color: inherit;
 }
 
 .t h1 em {
+  font-family: var(--l-serif, serif);
   font-style: italic;
   font-weight: 400;
-  color: var(--gold-hi);
+  font-size: 0.78em;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--gold-deep);
 }
 
-.phead:lang(hi) h1 em,
-.phead:lang(mr) h1 em,
+.phead:is(:lang(hi), :lang(mr)) .t h1 {
+  font-size: clamp(34px, 8vw, 52px);
+  line-height: 1.12;
+}
+
+.phead:is(:lang(hi), :lang(mr)) .t h1 em {
+  font-family: var(--live-serif-deva, serif);
+}
+
+.phead:lang(ur) .t h1 {
+  font: 400 clamp(30px, 7vw, 44px) / 1.7 var(--live-urdu, serif);
+}
+
 .phead:lang(ur) h1 em {
+  font-family: inherit;
   font-style: normal;
+  font-size: 1em;
 }
 
 .lede {
-  margin: 10px 0 0;
+  margin: 14px 0 0;
   max-width: 38em;
-  font: 400 1.0625rem/1.5 var(--sans);
-  color: var(--on-lead-2);
+  font: 400 1.0625rem/1.55 var(--sans);
+  color: var(--l-muted, #66574a);
 }
 
 .lede b {
-  color: var(--on-lead);
+  color: var(--l-ink, #2a1f17);
   font-weight: 600;
 }
 
 .lede a {
-  color: var(--on-lead);
+  color: var(--l-brown, #5b3a24);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .side {
   min-width: 0;
 }
 
-/* sister pages: tabs that open into the paper below */
+/* sister pages: a row of pills, the page in view in gold; on a phone the row scrolls sideways */
 .ftabs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 6px;
-  margin-top: 18px;
-  container-type: inline-size;
+  display: flex;
+  gap: 8px;
+  margin: 22px calc(-1 * var(--l-gut, 16px)) 0;
+  padding: 2px var(--l-gut, 16px) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.ftabs::-webkit-scrollbar {
+  display: none;
 }
 
 .ftab {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  gap: 8px;
+  flex: none;
   min-height: 48px;
-  min-width: 0;
-  padding: 4px 8px;
-  font: 600 0.9375rem/1.2 var(--sans);
-  text-align: start;
-  color: var(--on-lead);
+  padding: 0 18px 0 14px;
+  font: 600 0.9375rem/1.1 var(--sans);
+  white-space: nowrap;
+  color: inherit;
   text-decoration: none;
-  border: 1px solid var(--line-on-lead);
-  border-bottom: 0;
-}
-
-.ftab span {
-  min-width: 0;
-  overflow-wrap: anywhere;
+  border: 1.5px solid var(--hl);
+  border-radius: 999px;
 }
 
 .ftab svg {
   flex: none;
-  color: var(--gold-hi);
+  color: var(--acc);
 }
 
 .ftab:hover {
-  border-color: var(--on-lead);
+  border-color: currentColor;
 }
 
 .ftab[aria-current="page"] {
-  color: var(--lead);
-  background: var(--paper);
-  border-color: var(--paper);
+  color: #2a1f17;
+  background: var(--l-acc, #cfa24b);
+  border-color: var(--l-acc, #cfa24b);
 }
 
 .ftab[aria-current="page"] svg {
-  color: var(--gold-ink);
-}
-
-@container (max-width: 300px) {
-  .ftab svg {
-    display: none;
-  }
+  color: #2a1f17;
 }
 
 /* the guide: a sheet over the page */
@@ -418,14 +449,15 @@
   width: min(560px, calc(100vw - 32px));
   max-height: 85dvh;
   padding: 0;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--rule-2);
-  border-top: 2px solid var(--lead);
+  color: #2a1f17;
+  background: #ede6d6;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 30px 70px -24px rgba(42, 31, 23, 0.5);
 }
 
 .dialog::backdrop {
-  background: rgba(12, 22, 40, 0.55);
+  background: rgba(36, 24, 17, 0.6);
 }
 
 .sheet {
@@ -434,7 +466,7 @@
 
 .sheetTitle {
   margin: 0;
-  font: 500 1.625rem/1.2 var(--serif);
+  font: 600 1.5rem/1.2 var(--sans);
 }
 
 .sheetSteps {
@@ -453,10 +485,10 @@
   min-height: 48px;
   padding: 0 22px;
   font: 600 1.0625rem/1 var(--sans);
-  color: var(--on-lead);
-  background: var(--lead);
-  border: 1.5px solid var(--lead);
-  border-radius: 0;
+  color: #ede6d6;
+  background: #2a1f17;
+  border: 0;
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -466,33 +498,28 @@
   }
 
   .t h1 {
-    font-size: 2.625rem;
+    font-size: clamp(56px, 8vw, 88px);
+  }
+
+  .phead:is(:lang(hi), :lang(mr)) .t h1 {
+    font-size: clamp(40px, 6vw, 64px);
   }
 
   .icon {
-    width: 52px;
-    height: 52px;
-  }
-
-  .ftabs {
-    grid-auto-columns: max-content;
+    width: 56px;
+    height: 56px;
   }
 
   .ftab {
     gap: 10px;
-    min-height: 52px;
-    padding: 0 20px;
+    min-height: 50px;
+    padding: 0 22px 0 16px;
   }
 }
 
 @media (min-width: 1000px) {
   .full .wrap {
     padding: 14px var(--edge) 40px;
-  }
-
-  .hasTabs .wrap,
-  .full.hasTabs .wrap {
-    padding-bottom: 0;
   }
 
   .grid {
@@ -508,8 +535,9 @@
   }
 
   .icon {
-    width: 60px;
-    height: 60px;
+    width: 64px;
+    height: 64px;
+    margin-top: 4px;
   }
 
   .icon svg {
@@ -518,7 +546,11 @@
   }
 
   .t h1 {
-    font-size: 3.25rem;
+    font-size: clamp(72px, 7vw, 112px);
+  }
+
+  .phead:is(:lang(hi), :lang(mr)) .t h1 {
+    font-size: clamp(52px, 5vw, 76px);
   }
 
   .lede {
@@ -528,7 +560,7 @@
 
   .side {
     padding-inline-start: 32px;
-    border-inline-start: 1px solid var(--brass-on-lead);
+    border-inline-start: 1.5px solid var(--hl);
   }
 
   .bare {
@@ -537,6 +569,93 @@
   }
 
   .ftabs {
-    margin-top: 28px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
+/* the head comes in once, as the page opens: the name rises out of its line, the rest follows */
+@media (prefers-reduced-motion: no-preference) {
+  .t h1,
+  .slimName b {
+    animation: phRise 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .kicker,
+  .slimGroup,
+  .lede,
+  .side {
+    animation: phIn 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+
+  .icon,
+  .slimIcon {
+    animation: phPop 700ms cubic-bezier(0.34, 1.3, 0.5, 1) 60ms both;
+  }
+
+  .ftab {
+    animation: phIn 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ftab:nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .ftab:nth-child(3) {
+    animation-delay: 160ms;
+  }
+
+  .ftab:nth-child(n + 4) {
+    animation-delay: 240ms;
+  }
+
+  .hills {
+    animation: phHills 2.4s ease-out both;
+  }
+}
+
+@keyframes phRise {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.5em;
+  }
+  to {
+    clip-path: inset(-0.2em -0.2em -0.3em -0.2em);
+    translate: 0 0;
+  }
+}
+
+@keyframes phIn {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes phPop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    rotate: -12deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes phHills {
+  from {
+    opacity: 0;
+    stroke-dasharray: 1 0;
+  }
+  to {
+    opacity: 0.3;
   }
 }

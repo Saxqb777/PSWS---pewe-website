@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { PLACES_NAV, familyOf, type PlaceKey } from "@/lib/nav";
 import { HTML_LANG, LANGS, LANG_COOKIE, LANG_NAMES, RTL, type Lang } from "@/lib/lang";
 import { CITIES, PEWE_TZ, offsetMinutes } from "@/lib/world";
 import { TEXT_SIZES, TEXT_SIZE_KEY } from "@/lib/text-size";
@@ -14,6 +16,14 @@ const hm = (m: number) => {
   const h = Math.floor(x / 60);
   return `${h % 12 || 12}:${String(x % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 };
+/** a page's own name, as the menu names it (a tab's name inside a family of pages) */
+function pageName(pathname: string, lang: Lang): string | null {
+  const tab = familyOf(pathname)?.tabs.find((t) => t.href === pathname);
+  if (tab) return tab.name[lang];
+  const key = (Object.keys(PLACES_NAV) as PlaceKey[]).find((k) => k !== "home" && PLACES_NAV[k].href === pathname);
+  return key ? PLACES_NAV[key].name[lang] : null;
+}
+
 const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
 
 /**
@@ -22,7 +32,8 @@ const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
  * Pewe's time and sky (a tap shows Dubai and Riyadh); What's new; one
  * control for the language, the text size and the guide; Donate; and the
  * menu on a wide screen. A ruler under it fills as the page is read. Once
- * the page scrolls, it becomes a floating ink pill.
+ * the page scrolls, it becomes a floating ink pill. On the other pages
+ * (inner) the counter gives way to the page's own name.
  */
 export function LiveHeader({
   lang,
@@ -30,8 +41,11 @@ export function LiveHeader({
   weather,
   notices,
   guide,
+  inner = false,
 }: {
   lang: Lang;
+  /** a page other than the front page: its name in place of the part counter */
+  inner?: boolean;
   /** the minute of the day (IST) the page was drawn at */
   at: number;
   weather: { temp: number; sky: string } | null;
@@ -39,6 +53,8 @@ export function LiveHeader({
   guide: { title: string; steps: string[] };
 }) {
   const w = LIVE[lang];
+  const pathname = usePathname() ?? "/";
+  const here = inner ? pageName(pathname, lang) : null;
   const [min, setMin] = useState(at);
   const [gulf, setGulf] = useState(false);
   const [size, setSize] = useState(0);
@@ -87,17 +103,23 @@ export function LiveHeader({
           <span className={l.sealWord}>Pewe</span>
         </a>
 
-        <p className={l.counter} aria-hidden="true" style={{ margin: 0 }}>
-          <span className={l.cNum} data-c-num dir="ltr">
-            01
-          </span>
-          <span className={l.cOf} dir="ltr">
-            / 10
-          </span>
-          <span className={l.cName} data-c-name>
-            {w.sections[0]}
-          </span>
-        </p>
+        {inner ? (
+          <p className={l.counter} style={{ margin: 0 }}>
+            {here && <span className={l.here}>{here}</span>}
+          </p>
+        ) : (
+          <p className={l.counter} aria-hidden="true" style={{ margin: 0 }}>
+            <span className={l.cNum} data-c-num dir="ltr">
+              01
+            </span>
+            <span className={l.cOf} dir="ltr">
+              / 10
+            </span>
+            <span className={l.cName} data-c-name>
+              {w.sections[0]}
+            </span>
+          </p>
+        )}
 
         <button type="button" className={l.livePill} onClick={() => setGulf((g) => !g)} aria-pressed={gulf}>
           <span className={l.sr}>{gulf ? `${w.gulfTime}: ${dubai.name} ${dubai.t}, ${riyadh.name} ${riyadh.t}` : `${w.peweTime}: ${hm(min)}${weather ? `, ${weather.sky} ${weather.temp}°` : ""}`}</span>
@@ -137,7 +159,7 @@ export function LiveHeader({
           </svg>
         </button>
 
-        <a className={`${l.btn} ${l.lat} ${l.donate}`} href="/give">
+        <a className={`${l.btn} ${l.acc} ${l.donate}`} href="/give">
           {w.donate}
         </a>
         {/* on a computer there is no bottom bar, so Ask for help sits up here beside Donate */}

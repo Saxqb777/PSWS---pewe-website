@@ -1,5 +1,5 @@
 import type { Lang } from "@/lib/lang";
-import { PALETTE } from "@/lib/palette";
+import { LIVE } from "@/lib/palette";
 
 /**
  * Every place on the site, with one name each, in five languages. The top
@@ -69,7 +69,7 @@ export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceK
 
 /** Each group's colour. Ink and brass gives every group the same navy band (the group is named by its
  *  heading), so the menu, the footer and the page bands read as one site. */
-export const GROUP_COLOUR: Record<string, string> = { daily: PALETTE.lead, pewe: PALETTE.lead, leisure: PALETTE.lead, society: PALETTE.lead };
+export const GROUP_COLOUR: Record<string, string> = { daily: LIVE.brown, pewe: LIVE.brown, leisure: LIVE.brown, society: LIVE.brown };
 
 /**
  * Pages that belong together, shown as tabs at the top of each: the menu

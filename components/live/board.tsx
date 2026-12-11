@@ -16,7 +16,7 @@ const MONTH: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr:
 
 /**
  * 04, the board: the five ways in as chips, the office's urgent message
- * pinned first with a laterite edge, then what is up now, each with Call
+ * pinned first with a gold edge, then what is up now, each with Call
  * and WhatsApp; a marriage or a function shows its date big. A death is
  * told without the name. One big button to put a post up.
  */
@@ -35,7 +35,7 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
   const count = posts.length + (urgent ? 1 : 0);
 
   return (
-    <section className={s.section} id="board" data-section="4" data-name={w.sections[3]} data-tone="green" aria-labelledby="board-h" {...say}>
+    <section className={s.section} id="board" data-section="4" data-name={w.sections[3]} data-tone="brown" aria-labelledby="board-h" {...say}>
       <div className={l.wrap}>
         <LabelRow n={4} name={w.sections[3]} status={<span dir="ltr">{count} ●</span>} />
         <div className={s.boardHead}>
@@ -49,7 +49,7 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
               {w.boardLine}
             </p>
           </div>
-          <a className={`${l.btn} ${l.lat} ${l.big}`} href="/board/send">
+          <a className={`${l.btn} ${l.acc} ${l.big}`} href="/board/send">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>

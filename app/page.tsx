@@ -64,7 +64,7 @@ const MONTH_BEGINS: Record<Lang, (d: number, m: string) => string> = {
 export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
-  themeColor: "#111412",
+  themeColor: "#ede6d6",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

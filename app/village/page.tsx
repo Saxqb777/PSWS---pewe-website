@@ -11,16 +11,14 @@ import { indiaToday } from "@/lib/erp/today";
 import { rupees } from "@/lib/rates";
 import { Holding } from "@/components/pewe/holding";
 import { PLACE_BY_ID, type PlaceId } from "@/components/pewe/places";
-import { SiteBar, BottomSpace } from "@/components/site/bar";
-import { siteHighlights } from "@/lib/erp/notices";
+import { InnerShell } from "@/components/live/inner-shell";
 import { pageLang } from "@/lib/lang-server";
 import { hijriShift } from "@/lib/erp/hijri-shift";
-import pewe from "@/components/pewe/pewe.module.css";
-import { THEME_COLOR } from "@/lib/palette";
+import { LIVE } from "@/lib/palette";
 
 export const dynamic = "force-dynamic";
 
-export const viewport: Viewport = { themeColor: THEME_COLOR, width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: LIVE.cream, width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: `Pewe in 3D · ${SOCIETY.name}`,
@@ -34,10 +32,9 @@ export default async function VillagePage({ searchParams }: { searchParams: Prom
   const { p } = await searchParams;
   const initial = p && p in PLACE_BY_ID ? (p as PlaceId) : null;
   const lang = await pageLang();
-  // the same bars as every other page: the name, the bell, the Menu, and the bottom bar on a phone
+  // the same frame as every other page: the header, the bottom bar and menu on a phone, the footer
   return (
-    <div className={pewe.site}>
-      <SiteBar lang={lang} notices={await siteHighlights()} />
+    <InnerShell lang={lang}>
     <PeweExperience
       siteBar
       initialPlace={initial}
@@ -49,7 +46,6 @@ export default async function VillagePage({ searchParams }: { searchParams: Prom
       cricketToday={await indiaToday()}
       hijriShift={await hijriShift()}
     />
-      <BottomSpace />
-    </div>
+    </InnerShell>
   );
 }

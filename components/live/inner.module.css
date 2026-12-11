@@ -1,0 +1,201 @@
+/*
+ * Every page but the front one, in the front page's look ("Pewe, live"):
+ * warm cream, Pewe brown for what you press, Pewe gold for the highlights
+ * (Donate, Ask for help, what is chosen), Mukta to read, the tall display face for titles, the mono for
+ * small labels; soft corners. The pages' older styles read the names below
+ * (--paper, --lead, --serif ...), so they all change here at once. The office
+ * (/erp) is not inside this and keeps its own look.
+ *
+ * The class is doubled (.inner.inner) so these names win over the older
+ * frame's own (.site) whatever order the styles load in.
+ */
+
+.inner.inner {
+  /* ground and text: Pewe's soft cream (#ede6d6) and a deep brown; cards a lighter cream on it */
+  --paper: #ede6d6;
+  --paper-2: #e3d8c1;
+  --card: #f7f3ea;
+  --ink: #2a1f17;
+  --ink-2: #3a2b20;
+  --ink-3: #66574a;
+  --rule: #ddd1b9;
+  --rule-2: #c6b493;
+  --card-rule: var(--rule-2);
+  --ctl: #8a7556;
+
+  /* Pewe brown: buttons, links, what is chosen (cream on it, 7.4:1) */
+  --lead: #5b3a24;
+  --lead-2: #4a2f1d;
+  --lead-tint: #e8dcc4;
+  --on-lead: #f7f3ea;
+  --on-lead-2: #e6d9c0;
+  --line-on-lead: rgba(247, 243, 234, 0.4);
+  --brass-on-lead: rgba(240, 217, 168, 0.5);
+
+  /* gold: the highlights, and the Islamic calendar's marks */
+  --gold: #cfa24b;
+  --gold-hi: #f0d9a8;
+  --gold-ink: #7a561a;
+  --gold-soft: #f1e3c2;
+  --gold-line: #d9bf85;
+
+  /* Donate in Pewe gold with brown letters, as on the front page (7.7:1) */
+  --give: #cfa24b;
+  --give-2: #bb8e38;
+  --on-give: #2a1f17;
+  --give-line: rgba(42, 31, 23, 0.45);
+  --give-ic: #2a1f17;
+
+  /* "open now": a small gold mark, no green */
+  --live: #cfa24b;
+
+  /* the focus ring: brown, with a cream ring inside it (see .live :focus-visible) */
+  --focus: #7a4e2d;
+
+  /* letters */
+  --sans: "Inner Sans", var(--live-body), system-ui, sans-serif;
+  --serif: var(--sans);
+  /* the small labels stay in the reading letters, bold (the older pages set whole lines in it);
+     the eyebrows and kickers take the front page's mono below */
+  --mono: var(--sans);
+  --num: var(--live-display);
+  --font-newsreader: "Inner Sans";
+  --font-plex-sans: "Inner Sans";
+  --font-plex-mono: "Live Mono";
+  --font-teko: "Live Display";
+  --font-tiro-marathi: "Inner Sans";
+
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+/* Urdu reads in its Nastaliq; Latin and numbers inside it fall through to Mukta */
+html:lang(ur) .inner.inner {
+  --sans: var(--live-urdu), "Inner Sans", var(--live-body), serif;
+  line-height: 1.9;
+}
+
+/* room under the fixed header */
+.top {
+  padding-top: var(--l-hdr);
+}
+
+/* ---- soft corners, as on the front page. :where() keeps these at no weight,
+   so any older rule that sets its own corners (a circle, a square edge) wins. */
+
+.inner :where(main) :where(button, a[class], input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, summary) {
+  border-radius: 12px;
+}
+
+.inner :where(main) :where(article, aside, li, form, details, figure, fieldset, dl, blockquote, div)[class] {
+  border-radius: 16px;
+}
+
+/* plain links in what is read: green and underlined, so they are seen as links */
+.inner :where(main) :where(p, li, dd, td, small, span) > a:not([class]) {
+  color: var(--lead);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.inner :where(main) :where(p, li, dd, td, small, span) > a:not([class]):hover {
+  color: var(--lead-2);
+  text-decoration-thickness: 2.5px;
+}
+
+/* fields: a clear edge, a white face, the brown ring when typing */
+.inner :where(main) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"]), select, textarea) {
+  background-color: #fffdf8;
+}
+
+.inner :where(main) :where(input, select, textarea):focus-visible {
+  outline: 3px solid var(--l-brown-3);
+  outline-offset: 2px;
+}
+
+/* tables keep square cells */
+.inner :where(main) :where(table, thead, tbody, tr, th, td) {
+  border-radius: 0;
+}
+
+/* the small tracked labels above a title: the front page's mono */
+.inner :where(main) :where([class*="eyebrow"], [class*="kicker"], [class*="Kicker"]):not(:lang(hi), :lang(mr), :lang(ur)) {
+  font-family: var(--live-mono);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+/* ---- section titles in the front page's tall letters */
+
+.inner.inner main :is([class*="sectionTitle"], [class*="areaTitle"], [class*="firmanTitle"], h2[class$="_h2"], h2[class*="_h2 "]) {
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: clamp(40px, 10vw, 72px);
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+html:is(:lang(hi), :lang(mr)) .inner.inner main :is([class*="sectionTitle"], [class*="areaTitle"], [class*="firmanTitle"], h2[class$="_h2"], h2[class*="_h2 "]) {
+  font-size: clamp(30px, 7vw, 48px);
+  line-height: 1.15;
+}
+
+html:lang(ur) .inner.inner main :is([class*="sectionTitle"], [class*="areaTitle"], [class*="firmanTitle"], h2[class$="_h2"], h2[class*="_h2 "]) {
+  font-family: var(--live-urdu);
+  font-weight: 400;
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.7;
+  text-transform: none;
+}
+
+/* ---- motion: what is pressed answers, what is pointed at lifts, what is reached rises.
+   The independent translate and scale properties leave every older transform alone. */
+
+.inner :where(main) :where(a[class], button:not(:disabled), summary) {
+  transition:
+    translate var(--l-t2) var(--l-spring),
+    scale var(--l-t1) ease,
+    background-color var(--l-t1) ease,
+    color var(--l-t1) ease,
+    border-color var(--l-t1) ease,
+    box-shadow var(--l-t2) ease;
+}
+
+.inner :where(main) :where(a[class], button:not(:disabled), summary):active {
+  scale: 0.97;
+}
+
+@media (hover: hover) {
+  .inner :where(main) :where(a[class], button:not(:disabled)):hover {
+    translate: 0 -2px;
+    box-shadow: 0 10px 24px -14px rgba(36, 24, 17, 0.45);
+  }
+}
+
+.inner[data-motion] [data-rv] {
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity var(--l-t3) var(--l-out),
+    translate var(--l-t3) var(--l-spring);
+  transition-delay: calc(var(--rv, 0) * 70ms);
+}
+
+.inner[data-motion] [data-rv][data-in] {
+  opacity: 1;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner :where(main) :where(a[class], button, summary) {
+    transition: none;
+  }
+  .inner :where(main) :where(a[class], button, summary):active {
+    scale: none;
+  }
+}

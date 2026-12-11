@@ -145,7 +145,7 @@ export function VillageBand({ lang }: { lang: Lang }) {
           {line}
         </p>
       )}
-      <a className={`${l.btn} ${l.lat} ${s.vBtn}`} href="/village">
+      <a className={`${l.btn} ${l.acc} ${s.vBtn}`} href="/village">
         {w.village3d} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
       </a>
     </section>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { FindBox } from "@/components/site/find-box";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { LIVE } from "@/lib/i18n/live";
 import l from "./shell.module.css";
@@ -13,12 +15,15 @@ const Icon = ({ d }: { d: string }) => (
 
 /**
  * On a phone: the floating ink pill at the bottom (Home, Namaz, Board, Ask
- * for help in laterite, Menu), and the menu itself, a full sheet with every
- * place in the four groups (the same tiles as on the page, passed in).
+ * for help in gold, Menu), the page in view marked; and the menu itself,
+ * a full sheet with search, then every place in the four groups (the same
+ * tiles as on the page, passed in).
  */
 export function Dock({ lang, children }: { lang: Lang; children: ReactNode }) {
   const w = LIVE[lang];
   const menu = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname() ?? "/";
+  const on = (x: string) => (x === "/" ? pathname === "/" : pathname === x || pathname.startsWith(`${x}/`)) ? ("page" as const) : undefined;
   useEffect(() => {
     const open = () => menu.current?.showModal();
     window.addEventListener("live:menu", open);
@@ -29,19 +34,19 @@ export function Dock({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
     <>
       <nav className={l.dock} aria-label={w.menu} {...say}>
-        <a className={l.dockItem} href="/" aria-current="page">
+        <a className={l.dockItem} href="/" aria-current={on("/")}>
           <Icon d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />
           <span>{w.home}</span>
         </a>
-        <a className={l.dockItem} href={`/namaz${q}`}>
+        <a className={l.dockItem} href={`/namaz${q}`} aria-current={on("/namaz")}>
           <Icon d="M12 3a5 5 0 0 0 0 10 5 5 0 0 1 0-10ZM4 21h16M6 21v-6h12v6M12 13v2" />
           <span>{w.namaz}</span>
         </a>
-        <a className={l.dockItem} href="/board">
+        <a className={l.dockItem} href="/board" aria-current={on("/board")}>
           <Icon d="M4 4h16v12H4zM8 20h8M12 16v4M8 8h8M8 12h5" />
           <span>{w.board}</span>
         </a>
-        <a className={`${l.dockItem} ${l.dockHelp}`} href="/request">
+        <a className={`${l.dockItem} ${l.dockHelp}`} href="/request" aria-current={on("/request")}>
           <Icon d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z" />
           <span>{w.help}</span>
         </a>
@@ -61,8 +66,12 @@ export function Dock({ lang, children }: { lang: Lang; children: ReactNode }) {
               </svg>
             </button>
           </div>
+          {/* search every page, as from the front page's Ask Pewe */}
+          <div className={l.menuFind}>
+            <FindBox lang={lang} onGo={() => menu.current?.close()} />
+          </div>
           <div className={l.menuActs}>
-            <a className={`${l.btn} ${l.lat}`} href="/give">
+            <a className={`${l.btn} ${l.acc}`} href="/give">
               {w.donate}
             </a>
             <a className={`${l.btn} ${l.ink}`} href="/request">
