@@ -6,6 +6,7 @@ import { dayEvents } from "@/lib/sky-day";
 import { RTL, durationIn, type Lang } from "@/lib/lang";
 import { namazName } from "@/lib/i18n/namaz-words";
 import { LIVE } from "@/lib/i18n/live";
+import { COUNTDOWN } from "@/lib/i18n/live-more";
 import { Creek } from "./creek";
 import { skyNow } from "./sky";
 import l from "./shell.module.css";
@@ -37,12 +38,14 @@ const rows = (n: number, text: string) => Array.from({ length: n }, (_, i) => <s
  * 01, the gate of Pewe: a tunnel of words drawn with CSS in 3D (no video,
  * no WebGL). Four walls greet in five scripts, one gold, one green,
  * one paper, one ink; at the far end a window onto Pewe by the creek under
- * this minute's sky, with the next jamaat counting down in glowing
- * digits. Scrolling flies through it (the page's motion sets --fly).
+ * this minute's sky, with the next namaz counting down in glowing
+ * digits: what it is ("Next namaz", which one and when), the hours, minutes
+ * and seconds each named, and what they are left until. Scrolling flies through it (the page's motion sets --fly).
  * Donate and Ask for help wait at the foot of the first screen.
  */
 export function Gate({ lang, nowMs, jamaat }: { lang: Lang; nowMs: number; jamaat?: Jamaat }) {
   const w = LIVE[lang];
+  const c = COUNTDOWN[lang];
   const [now, setNow] = useState(nowMs);
   const ref = useRef<HTMLElement>(null);
 
@@ -118,14 +121,34 @@ export function Gate({ lang, nowMs, jamaat }: { lang: Lang; nowMs: number; jamaa
             <div className={s.count}>
               <p className={l.sr}>{said}</p>
               <span className={s.countK} aria-hidden="true">
-                <span>
-                  {name} {j.jamaat ? w.jamaat : ""}
-                </span>
-                <span className={`${l.pill} ${s.pillMini} ${j.go ? l.pillGo : ""}`}>{j.go ? w.go : w.wait}</span>
+                <i className={s.liveDot} />
+                <span>{c.next}</span>
+              </span>
+              <span className={s.countWhat} aria-hidden="true">
+                {j.go ? (
+                  c.now
+                ) : (
+                  <>
+                    {`${name}${j.jamaat ? ` ${w.jamaat.toLowerCase()}` : ""} · `}
+                    <bdi dir="ltr">{j.at}</bdi>
+                  </>
+                )}
               </span>
               <span className={s.countN} aria-hidden="true">
-                <Digits text={j.go ? "00:00:00" : clock} />
+                {(j.go ? ["00", "00", "00"] : clock.split(":")).map((x, i) => (
+                  <span key={i} className={s.unit}>
+                    <b>
+                      <Digits text={x} />
+                    </b>
+                    <small>{[c.hr, c.min, c.sec][i]}</small>
+                  </span>
+                ))}
               </span>
+              {!j.go && (
+                <span className={s.countLeft} aria-hidden="true">
+                  {j.jamaat ? c.untilJamaat : c.untilNamaz}
+                </span>
+              )}
             </div>
           )}
         </div>

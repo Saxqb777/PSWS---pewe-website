@@ -76,7 +76,7 @@ export const BUSINESS_PART: Record<Lang, BusinessWords> = {
   en: {
     title: "Pewe business",
     line: "Shops, services and trades run by Pewe people. Call or WhatsApp them straight from here.",
-    lead: "First on the list",
+    lead: "On top now · 2 hours each",
     transport: "Transport",
     allTransport: "All Pewe transport",
     all: "All businesses",
@@ -87,7 +87,7 @@ export const BUSINESS_PART: Record<Lang, BusinessWords> = {
   hn: {
     title: "Pewe ke kaarobaar",
     line: "Pewe ke logon ki dukaanein, sevaayein aur kaam. Yahin se call ya WhatsApp kijiye.",
-    lead: "Sabse pehle",
+    lead: "Abhi sabse upar · 2 ghante ki baari",
     transport: "Gaadi, transport",
     allTransport: "Pewe ki saari gaadiyan",
     all: "Saare kaarobaar",
@@ -98,7 +98,7 @@ export const BUSINESS_PART: Record<Lang, BusinessWords> = {
   hi: {
     title: "पेवे के कारोबार",
     line: "पेवे के लोगों की दुकानें, सेवाएँ और काम। यहीं से कॉल या व्हाट्सऐप कीजिए।",
-    lead: "सबसे पहले",
+    lead: "अभी सबसे ऊपर · 2 घंटे की बारी",
     transport: "गाड़ी, ट्रांसपोर्ट",
     allTransport: "पेवे की सारी गाड़ियाँ",
     all: "सारे कारोबार",
@@ -109,7 +109,7 @@ export const BUSINESS_PART: Record<Lang, BusinessWords> = {
   mr: {
     title: "पेवेचे व्यवसाय",
     line: "पेवेच्या लोकांची दुकाने, सेवा व धंदे. इथूनच कॉल किंवा व्हॉट्सॲप करा.",
-    lead: "सर्वात आधी",
+    lead: "आत्ता सर्वात वर · 2 तासांची पाळी",
     transport: "वाहन, ट्रान्सपोर्ट",
     allTransport: "पेवेची सर्व वाहने",
     all: "सर्व व्यवसाय",
@@ -120,7 +120,7 @@ export const BUSINESS_PART: Record<Lang, BusinessWords> = {
   ur: {
     title: "پیوے کے کاروبار",
     line: "پیوے کے لوگوں کی دکانیں، خدمات اور کام۔ یہیں سے کال یا واٹس ایپ کیجیے۔",
-    lead: "سب سے پہلے",
+    lead: "ابھی سب سے اوپر · 2 گھنٹے کی باری",
     transport: "گاڑی، ٹرانسپورٹ",
     allTransport: "پیوے کی ساری گاڑیاں",
     all: "سارے کاروبار",
@@ -128,4 +128,24 @@ export const BUSINESS_PART: Record<Lang, BusinessWords> = {
     none: "اور کاروبار جلد آ رہے ہیں۔",
     hello: "میں نے آپ کا کاروبار پیوے ویب سائٹ پر دیکھا۔",
   },
+};
+
+/** The next-namaz countdown on the first screen and on the day's line: what it is, what is left, and the units. */
+export interface CountdownWords {
+  next: string;
+  live: string;
+  untilJamaat: string;
+  untilNamaz: string;
+  now: string;
+  hr: string;
+  min: string;
+  sec: string;
+}
+
+export const COUNTDOWN: Record<Lang, CountdownWords> = {
+  en: { next: "Next namaz", live: "Live", untilJamaat: "left until the jamaat", untilNamaz: "left until the namaz", now: "It is jamaat time now", hr: "hr", min: "min", sec: "sec" },
+  hn: { next: "Agli namaz", live: "Live", untilJamaat: "jamaat mein baaki", untilNamaz: "namaz mein baaki", now: "Jamaat ka waqt ho gaya", hr: "ghante", min: "minute", sec: "second" },
+  hi: { next: "अगली नमाज़", live: "लाइव", untilJamaat: "जमात में बाक़ी", untilNamaz: "नमाज़ में बाक़ी", now: "जमात का वक़्त हो गया", hr: "घंटे", min: "मिनट", sec: "सेकंड" },
+  mr: { next: "पुढची नमाज", live: "लाइव्ह", untilJamaat: "जमातीला बाकी", untilNamaz: "नमाजला बाकी", now: "जमातीची वेळ झाली", hr: "तास", min: "मिनिटे", sec: "सेकंद" },
+  ur: { next: "اگلی نماز", live: "لائیو", untilJamaat: "جماعت میں باقی", untilNamaz: "نماز میں باقی", now: "جماعت کا وقت ہو گیا", hr: "گھنٹے", min: "منٹ", sec: "سیکنڈ" },
 };

@@ -6,6 +6,7 @@ import { ARABIC, PLACE, W, cssOf, dayEvents, skyAt, split, type Ev, type Five } 
 import { RTL, type Lang } from "@/lib/lang";
 import { namazName } from "@/lib/i18n/namaz-words";
 import { LIVE } from "@/lib/i18n/live";
+import { COUNTDOWN } from "@/lib/i18n/live-more";
 import { nextJamaat } from "./gate";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
@@ -39,6 +40,7 @@ function BusIcon() {
  */
 export function DayLine({ lang, nowMs, jamaat, notes }: { lang: Lang; nowMs: number; jamaat?: Jamaat; notes?: Partial<Record<Five, string>> }) {
   const w = LIVE[lang];
+  const c = COUNTDOWN[lang];
   const sw = W[lang];
   const [now, setNow] = useState(nowMs);
   const ref = useRef<HTMLDivElement>(null);
@@ -82,13 +84,22 @@ export function DayLine({ lang, nowMs, jamaat, notes }: { lang: Lang; nowMs: num
       <div className={s.next}>
         <p className={s.nextK} style={{ margin: 0 }}>
           <span className={l.mono}>
-            {w.nextJamaat} · {j ? namazName(lang, j.name) : ""}
+            {j?.jamaat === false ? c.next : w.nextJamaat} · {j ? namazName(lang, j.name) : ""}
           </span>
-          {j && <span className={`${l.pill} ${j.go ? l.pillGo : ""}`}>{j.go ? w.go : w.wait}</span>}
+          {j && (
+            <span className={`${l.pill} ${j.go ? l.pillGo : ""}`} dir="ltr">
+              {j.go ? c.now : j.at}
+            </span>
+          )}
         </p>
         <span className={s.nextN} aria-hidden="true">
           <Digits text={j?.go ? "00:00:00" : clock} />
         </span>
+        {j && !j.go && (
+          <span className={s.nextLeft} aria-hidden="true">
+            {c.hr} : {c.min} : {c.sec} · {j.jamaat ? c.untilJamaat : c.untilNamaz}
+          </span>
+        )}
       </div>
 
       <div className={s.skyBar} style={{ background: BAR, direction: "ltr", scale: rtl ? "-1 1" : undefined }} aria-hidden="true">

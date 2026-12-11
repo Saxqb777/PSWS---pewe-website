@@ -267,3 +267,8 @@ body {
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* while a pop-up sheet is open (language, menu, My cards ...), the page behind it stays still */
+html:has(dialog:modal) {
+  overflow: hidden;
+}

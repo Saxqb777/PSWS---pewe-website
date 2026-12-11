@@ -2,7 +2,7 @@ import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
 import type { Post } from "@/lib/erp/board";
 import { AREA_NAME, areaOf } from "@/lib/business-area";
-import { isLeadBusiness } from "@/lib/business-first";
+import { isLeadBusiness, takeTurns } from "@/lib/business-first";
 import { GREETING, waLink } from "@/components/site/contact-links";
 import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
 import { LIVE } from "@/lib/i18n/live";
@@ -36,8 +36,8 @@ function Reach({ p, lang, text }: { p: Post; lang: Lang; text: string }) {
 }
 
 /**
- * 06, Pewe business: Khalid's transport first, as the committee asked, then
- * the newest businesses on the board (six at most), each with its visiting
+ * 06, Pewe business: the one on top now (every business and Khalid's
+ * transport take turns there, 2 hours each), then the next ones (six at most), each with its visiting
  * card, whose it is, and Call and WhatsApp; a tile to put up your own fills
  * the row when there are fewer than six; then every business.
  */
@@ -47,7 +47,10 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
   const rtl = RTL[lang];
   const q = lang === "en" ? "" : `?lang=${lang}`;
   const lead = f.transport.find(isLeadBusiness) ?? null;
-  const list = f.business.slice(0, 6);
+  const turns = takeTurns(lead ? [lead, ...f.business] : f.business);
+  const top = turns[0] ?? null;
+  const list = turns.slice(1, 7);
+  const topName = top && top !== lead ? splitTitle(top.title) : null;
   const count = f.business.length + (lead ? 1 : 0);
   return (
     <section className={s.section} id="business" data-section="6" data-name={w.sections[11]} data-tone="brown" aria-labelledby="business-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
@@ -60,17 +63,20 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
         </h2>
         <p className={s.bLine}>{b.line}</p>
 
-        {lead && (
+        {top && (
           <article className={s.bLead} data-reveal>
             <span className={s.bTag}>
-              {b.lead} · {b.transport}
+              {b.lead} · {top === lead ? b.transport : AREA_NAME[areaOf(top.place, top.field)][lang]}
             </span>
-            <h3 dir="auto">{lead.title}</h3>
-            {lead.body && <p dir="auto">{lead.body}</p>}
-            <Reach p={lead} lang={lang} text={b.hello} />
-            <a className={s.more} href={`/transport${q}`}>
-              {b.allTransport} <Arrow rtl={rtl} />
-            </a>
+            <h3 dir="auto">{topName ? topName.name : top.title}</h3>
+            {topName?.owner && <p dir="auto">{topName.owner}</p>}
+            {top === lead ? top.body && <p dir="auto">{top.body}</p> : top.field && <p dir="auto">{top.field}</p>}
+            <Reach p={top} lang={lang} text={b.hello} />
+            {top === lead && (
+              <a className={s.more} href={`/transport${q}`}>
+                {b.allTransport} <Arrow rtl={rtl} />
+              </a>
+            )}
           </article>
         )}
 
@@ -92,14 +98,14 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
                         <b>{initials(name)}</b>
                       </span>
                     )}
-                    <span className={s.bWhere}>{AREA_NAME[areaOf(x.place, x.field)][lang]}</span>
+                    <span className={s.bWhere}>{x === lead ? b.transport : AREA_NAME[areaOf(x.place, x.field)][lang]}</span>
                     <h3 dir="auto">{name}</h3>
                     {owner && (
                       <p className={s.bOwner} dir="auto">
                         {owner}
                       </p>
                     )}
-                    {x.field && <p dir="auto">{x.field}</p>}
+                    {x === lead ? x.body && <p dir="auto">{x.body}</p> : x.field && <p dir="auto">{x.field}</p>}
                     <Reach p={x} lang={lang} text={b.hello} />
                   </article>
                 </li>

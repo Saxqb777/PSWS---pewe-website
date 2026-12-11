@@ -10,7 +10,7 @@ import { PageHead } from "@/components/site/page-head";
 import { EMERGENCY } from "@/lib/site";
 import { ContactLines, GREETING } from "@/components/site/contact-links";
 import { NumberRow } from "@/components/site/number-row";
-import { leadFirst } from "@/lib/business-first";
+import { takeTurns } from "@/lib/business-first";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import n from "@/components/site/numbers.module.css";
@@ -40,8 +40,8 @@ export default async function NumbersPage({ searchParams }: { searchParams: Prom
   const office = officeContacts();
   const groups = NUMBER_GROUPS.map((g) => ({
     ...g,
-    // the transport group opens with Khalid's, as on Pewe business
-    list: leadFirst(g.kinds.flatMap((k) => all.filter((x) => x.field === k))),
+    // the vehicles take turns at the top, 2 hours each, as on Pewe business
+    list: g.kinds.flatMap((k) => (k === "transport" ? takeTurns(all.filter((x) => x.field === k)) : all.filter((x) => x.field === k))),
   }));
   // a number whose kind is unknown still shows, under services
   const known = new Set(groups.flatMap((g) => g.list.map((x) => x.id)));

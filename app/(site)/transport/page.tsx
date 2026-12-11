@@ -6,7 +6,7 @@ import { TRANSPORT } from "@/lib/i18n/transport";
 import { DIRECTORY_IN } from "@/lib/i18n/directory";
 import { PageHead } from "@/components/site/page-head";
 import { NumberRow } from "@/components/site/number-row";
-import { leadFirst } from "@/lib/business-first";
+import { takeTurns } from "@/lib/business-first";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import n from "@/components/site/numbers.module.css";
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-/** Pewe transport: the vehicles Pewe people run (Khalid's first), apart from travel and booking. */
+/** Pewe transport: the vehicles Pewe people run (each takes a turn at the top, 2 hours at a time), apart from travel and booking. */
 export default async function TransportPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = TRANSPORT[lang];
@@ -27,7 +27,7 @@ export default async function TransportPage({ searchParams }: { searchParams: Pr
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const all = (await livePosts().catch(() => [] as Post[])).filter((x) => x.kind === "directory").sort((a, b) => a.id - b.id);
   const parts = [
-    { id: "vehicles", title: t.local, line: t.localLine, list: leadFirst(all.filter((x) => x.field === "transport")) },
+    { id: "vehicles", title: t.local, line: t.localLine, list: takeTurns(all.filter((x) => x.field === "transport")) },
     { id: "school", title: t.school, line: t.schoolLine, list: all.filter((x) => x.field === "rto") },
   ].filter((g) => g.list.length);
 

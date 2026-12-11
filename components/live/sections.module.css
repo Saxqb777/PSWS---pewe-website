@@ -286,14 +286,47 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .countK {
   letter-spacing: 0;
 }
 
-.countK .pillMini {
-  font-size: max(9px, 2.8cqw);
+.countK {
+  color: #f0d9a8;
 }
 
+/* a gold dot that breathes: the count is live */
+.liveDot {
+  flex: none;
+  width: max(8px, 2.2cqw);
+  height: max(8px, 2.2cqw);
+  border-radius: 50%;
+  background: #ecc66f;
+  box-shadow: 0 0 0 0 rgba(236, 198, 111, 0.7);
+  animation: liveDot 1.6s ease-out infinite;
+}
+
+@keyframes liveDot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(236, 198, 111, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 max(8px, 2.4cqw) rgba(236, 198, 111, 0);
+  }
+}
+
+/* which namaz, and at what time */
+.countWhat {
+  font-family: var(--l-body);
+  font-weight: 600;
+  font-size: max(15px, 4.4cqw);
+  line-height: 1.25;
+  color: var(--l-paper);
+}
+
+/* the hours, minutes and seconds, each with its name under it */
 .countN {
+  display: flex;
+  align-items: flex-start;
+  gap: 3cqw;
   font-family: var(--l-num);
   font-weight: 600;
-  font-size: 15cqw;
+  font-size: 13cqw;
   line-height: 0.95;
   color: #f0d9a8;
   text-shadow: 0 0 6px rgba(240, 217, 168, 0.9), 0 0 22px rgba(212, 165, 72, 0.8);
@@ -301,9 +334,50 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .countK {
   direction: ltr;
 }
 
+.unit {
+  display: grid;
+  justify-items: center;
+  gap: 1cqw;
+}
+
+.unit b {
+  font-weight: inherit;
+}
+
+.unit small {
+  font-family: var(--l-mono);
+  font-size: max(10px, 2.6cqw);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(246, 241, 230, 0.78);
+  text-shadow: none;
+}
+
+html:is(:lang(hi), :lang(mr), :lang(ur)) .unit small {
+  font-family: var(--l-body);
+  font-size: max(11px, 3cqw);
+  letter-spacing: 0;
+}
+
+/* what the count is down to */
+.countLeft {
+  font-size: max(13px, 3.4cqw);
+  line-height: 1.3;
+  color: rgba(246, 241, 230, 0.85);
+}
+
+/* jamaat time: the digits burn brighter, in gold (no green) */
 .go .countN {
-  color: #c8ffd9;
-  text-shadow: 0 0 6px rgba(111, 224, 167, 0.9), 0 0 22px rgba(236, 198, 111, 0.8);
+  color: #fff4d6;
+  text-shadow: 0 0 8px rgba(255, 244, 214, 0.95), 0 0 28px rgba(236, 198, 111, 0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveDot {
+    animation: none;
+  }
 }
 
 .hint {
@@ -451,7 +525,24 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .hint {
     justify-items: end;
   }
   .countN {
-    font-size: 9cqw;
+    font-size: 8cqw;
+    gap: 2cqw;
+  }
+
+  .countWhat {
+    font-size: max(15px, 2.6cqw);
+  }
+
+  .unit small {
+    font-size: max(10px, 1.5cqw);
+  }
+
+  .countLeft {
+    font-size: max(13px, 2cqw);
+  }
+
+  .countK {
+    font-size: max(11px, 2cqw);
   }
 }
 
@@ -728,6 +819,13 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .tK {
   text-shadow: 0 0 22px rgba(207, 162, 75, 0.35);
   direction: ltr;
   justify-self: start;
+}
+
+/* under the digits: what they are, and what they count down to */
+.nextLeft {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sub, var(--l-muted));
 }
 
 .skyBar {

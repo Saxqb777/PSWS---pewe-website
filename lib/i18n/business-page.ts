@@ -22,7 +22,7 @@ export interface BusinessPageWords {
 export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
   en: {
     where: "Where they are",
-    firstTag: "First on the list · Pewe transport",
+    firstTag: "On top now · everyone gets a turn, 2 hours each",
     allTransport: (n) => `All Pewe transport (${n})`,
     card: "Visiting card:",
     share: "Share",
@@ -37,7 +37,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
   },
   hn: {
     where: "Kahan hain",
-    firstTag: "Sabse pehle · Pewe ki gaadiyan",
+    firstTag: "Abhi sabse upar · sab ki baari aati hai, 2 ghante",
     allTransport: (n) => `Pewe ki saari gaadiyan (${n})`,
     card: "Visiting card:",
     share: "Bhejiye",
@@ -52,7 +52,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
   },
   hi: {
     where: "कहाँ हैं",
-    firstTag: "सबसे पहले · पेवे की गाड़ियाँ",
+    firstTag: "अभी सबसे ऊपर · सब की बारी आती है, 2 घंटे",
     allTransport: (n) => `पेवे की सारी गाड़ियाँ (${n})`,
     card: "विज़िटिंग कार्ड:",
     share: "भेजिए",
@@ -67,7 +67,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
   },
   mr: {
     where: "कुठे आहेत",
-    firstTag: "सर्वात आधी · पेवेची वाहने",
+    firstTag: "आत्ता सर्वात वर · प्रत्येकाची पाळी येते, 2 तास",
     allTransport: (n) => `पेवेची सर्व वाहने (${n})`,
     card: "व्हिजिटिंग कार्ड:",
     share: "पाठवा",
@@ -82,7 +82,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
   },
   ur: {
     where: "کہاں ہیں",
-    firstTag: "سب سے پہلے · پیوے کی گاڑیاں",
+    firstTag: "ابھی سب سے اوپر · سب کی باری آتی ہے، 2 گھنٹے",
     allTransport: (n) => `پیوے کی ساری گاڑیاں (${n})`,
     card: "وزیٹنگ کارڈ:",
     share: "بھیجیے",
