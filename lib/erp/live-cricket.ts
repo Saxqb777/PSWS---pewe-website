@@ -10,6 +10,12 @@ import "server-only";
  * 3 pages x 32 = 96 calls a day at most, inside the free 100 however many
  * people open the page. Without a key, or if the feed fails, there is simply
  * no live box.
+ *
+ * With a key in ELITESPORT_API_KEY, the live box comes from the Elite Sport
+ * API instead: every live match in one call, kept for ELITESPORT_REFRESH_SECONDS
+ * (2 minutes unless set), so the scores are minutes old, not most of an hour.
+ * If that feed fails (or its calls run out), the box falls back to CricketData.
+ * The guesses on the Cricket page still read CricketData's list.
  */
 
 export interface LiveInnings {
@@ -20,7 +26,8 @@ export interface LiveInnings {
   n: number;
   r: number;
   w: number;
-  o: number;
+  /** null when the feed does not say (the Elite feed gives overs for a side's first innings only) */
+  o: number | null;
 }
 
 export interface LiveMatch {
@@ -79,7 +86,7 @@ function sides(raw: Record<string, unknown>[], teams: string[]): LiveInnings[] {
   return out;
 }
 
-export const liveCricketOn = () => !!process.env.CRICKETDATA_API_KEY;
+export const liveCricketOn = () => !!(process.env.CRICKETDATA_API_KEY || process.env.ELITESPORT_API_KEY);
 
 const refreshSeconds = () => Math.max(60, Number(process.env.CRICKET_REFRESH_SECONDS) || 2700);
 /** the most pages read: 75 matches */
@@ -152,7 +159,18 @@ export async function feedMatches(): Promise<FeedMatch[]> {
   return out;
 }
 
-export async function liveCricket(): Promise<LiveCricket | null> {
+/** Is this match for the box (international: both sides countries, or India A), and where India comes in it. */
+function forBox(teams: string[]): { india: boolean; rank: number } | null {
+  const indiaA = teams.some((t) => /^India A$/i.test(t));
+  if (teams.length !== 2 || !(teams.every(country) || indiaA)) return null;
+  return {
+    india: teams.some((t) => /^India( A)?( Women)?$/i.test(t)),
+    rank: teams.some((t) => /^India$/i.test(t)) ? 0 : indiaA ? 1 : teams.some((t) => /^India Women$/i.test(t)) ? 2 : 3,
+  };
+}
+
+/** The live box from CricketData. */
+async function cricketDataLive(): Promise<LiveCricket | null> {
   const seconds = refreshSeconds();
   try {
     const read = await feed();
@@ -162,25 +180,15 @@ export async function liveCricket(): Promise<LiveCricket | null> {
     for (const raw of data) {
       const m = raw as Record<string, unknown>;
       const teams = Array.isArray(m.teams) ? (m.teams as unknown[]).map(String) : [];
-      // international matches only (both sides countries), and India A's
-      const indiaA = teams.some((t) => /^India A$/i.test(t));
-      if (teams.length !== 2 || !(teams.every(country) || indiaA)) continue;
+      const box = forBox(teams);
+      if (!box) continue;
       const scores = Array.isArray(m.score) ? sides(m.score as Record<string, unknown>[], teams) : [];
       const status = String(m.status ?? "");
       const started = m.matchStarted === undefined ? scores.length > 0 : !!m.matchStarted;
       const ended = m.matchEnded === undefined ? OVER.test(status) : !!m.matchEnded;
       if (!started || ended) continue;
       const name = String(m.name ?? "");
-      matches.push({
-        id: String(m.id ?? name),
-        name,
-        kind: String(m.matchType ?? "").toUpperCase(),
-        status,
-        venue: String(m.venue ?? ""),
-        scores,
-        india: teams.some((t) => /^India( A)?( Women)?$/i.test(t)),
-        rank: teams.some((t) => /^India$/i.test(t)) ? 0 : indiaA ? 1 : teams.some((t) => /^India Women$/i.test(t)) ? 2 : 3,
-      });
+      matches.push({ id: String(m.id ?? name), name, kind: String(m.matchType ?? "").toUpperCase(), status, venue: String(m.venue ?? ""), scores, ...box });
     }
     // India first, then India A, then India Women, then the other international matches as the feed gives them
     matches.sort((a, b) => a.rank - b.rank);
@@ -188,4 +196,113 @@ export async function liveCricket(): Promise<LiveCricket | null> {
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------- the Elite Sport API
+
+const eliteSeconds = () => Math.max(60, Number(process.env.ELITESPORT_REFRESH_SECONDS) || 120);
+
+interface EliteScore {
+  complete_score?: string;
+  wickets?: string;
+  overs?: string;
+}
+interface EliteMatch {
+  id?: number | string;
+  type?: string;
+  title?: string;
+  series_name?: string;
+  teama_name?: string;
+  teamb_name?: string;
+  teama_score?: EliteScore | null;
+  teamb_score?: EliteScore | null;
+  status?: string;
+  result?: string;
+  runs_needed?: string;
+  toss?: string;
+  venue?: string;
+}
+
+/** Every live match, in one call. The key goes in a header and never leaves the server. */
+async function eliteFeed(): Promise<{ data: EliteMatch[]; at: string | null } | null> {
+  const key = process.env.ELITESPORT_API_KEY;
+  if (!key) return null;
+  const base = (process.env.ELITESPORT_URL || "https://trial.elitesportapi.com/api/v2").replace(/\/+$/, "");
+  try {
+    const res = await fetch(`${base}/getLiveMatches`, { headers: { "x-api-key": key }, next: { revalidate: eliteSeconds() } });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { data?: unknown };
+    // nothing live is status false with an empty list: that is an answer, not a failure
+    if (!Array.isArray(j.data)) return null;
+    const said = Date.parse(res.headers.get("date") ?? "");
+    return { data: j.data as EliteMatch[], at: Number.isFinite(said) ? new Date(said).toISOString() : null };
+  } catch {
+    return null;
+  }
+}
+
+/** One side's innings: "238-10 & 201-3" is two. The feed gives overs for the first innings only. */
+function eliteInnings(team: string, s: EliteScore | null | undefined): LiveInnings[] {
+  const parts = String(s?.complete_score ?? "")
+    .split("&")
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const out: LiveInnings[] = [];
+  parts.forEach((p, i) => {
+    const m = p.match(/^(\d+)(?:-(\d+))?/);
+    if (!m) return;
+    const overs = i === 0 && s?.overs ? Number(s.overs) : NaN;
+    const w = m[2] !== undefined ? Number(m[2]) : i === 0 ? Number(s?.wickets) || 0 : 0;
+    out.push({ inning: `${team} Inning ${i + 1}`, team, n: i + 1, r: Number(m[1]), w, o: Number.isFinite(overs) ? overs : null });
+  });
+  return out;
+}
+
+/** Both sides' innings in playing order, the side batting now last. */
+function eliteSides(a: string, b: string, m: EliteMatch): LiveInnings[] {
+  const ia = eliteInnings(a, m.teama_score);
+  const ib = eliteInnings(b, m.teamb_score);
+  // batting now: the side that "needs" runs, else the only side with a score, else the side with more innings, else the second side
+  const needs = String(m.runs_needed ?? "").match(/^(.+?)\s+needs?\b/i)?.[1]?.trim().toLowerCase();
+  const nowA = needs === a.toLowerCase() ? true : needs === b.toLowerCase() ? false : !ib.length ? true : !ia.length ? false : ia.length > ib.length;
+  const now = nowA ? a : b;
+  const last = (x: LiveInnings) => (x.team === now ? 1 : 0);
+  return [...ia, ...ib].sort((x, y) => x.n - y.n || last(x) - last(y));
+}
+
+/** "Sri Lanka Need 296 Runs In 43.4 Overs To Win" → "Sri Lanka need 296 runs in 43.4 overs to win" */
+const tidy = (s: string) =>
+  s.replace(/\b(Needs?|Runs?|In|Overs?|Balls?|To|Win|Leads?|Trails?|By|Wickets?|Won|The|Toss|And|Opt|Opted|Elected|Chose|Bat|Bowl|First)\b/g, (x) => x.toLowerCase());
+
+/** The live box from the Elite Sport API; null when there is no key or the feed fails (then CricketData is asked). */
+async function eliteLive(): Promise<LiveCricket | null> {
+  const read = await eliteFeed();
+  if (!read) return null;
+  const matches: LiveMatch[] = [];
+  for (const m of read.data) {
+    const a = String(m.teama_name ?? "").trim();
+    const b = String(m.teamb_name ?? "").trim();
+    const box = forBox([a, b]);
+    if (!box) continue;
+    // a finished match can still say Live for a while: its result says it is over
+    if (String(m.status ?? "Live") !== "Live" || String(m.result ?? "").trim()) continue;
+    const scores = eliteSides(a, b, m);
+    if (!scores.length) continue;
+    const name = [`${a} vs ${b}`, m.title, m.series_name].map((x) => String(x ?? "").trim()).filter(Boolean).join(", ");
+    matches.push({
+      id: String(m.id ?? name),
+      name,
+      kind: String(m.type ?? "").toUpperCase(),
+      status: tidy(String(m.runs_needed || m.toss || "").trim()),
+      venue: String(m.venue ?? ""),
+      scores,
+      ...box,
+    });
+  }
+  matches.sort((x, y) => x.rank - y.rank);
+  return { matches, refreshMinutes: Math.round(eliteSeconds() / 60), at: read.at };
+}
+
+export async function liveCricket(): Promise<LiveCricket | null> {
+  return (await eliteLive().catch(() => null)) ?? cricketDataLive();
 }

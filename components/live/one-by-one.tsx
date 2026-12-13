@@ -95,7 +95,7 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
 
   // the match: India's score right now, else the match today or the next one
   const live = flash.find((x) => x.kind === "live" && x.score)?.score;
-  const score = live?.batting ? `${live.batting.team} ${live.batting.r}/${live.batting.w} (${live.batting.o})` : f.cricket?.score ?? null;
+  const score = live?.batting ? `${live.batting.team} ${live.batting.r}/${live.batting.w}${live.batting.o != null ? ` (${live.batting.o})` : ""}` : f.cricket?.score ?? null;
 
   const card: Record<OneKey, { live?: boolean; body: ReactNode; acts: Act[] }> = {
     news: {

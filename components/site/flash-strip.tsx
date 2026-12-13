@@ -25,7 +25,7 @@ const W: Record<
     posted: (x: string) => string;
     /** the live score: when it was read */
     updated: (x: string) => string;
-    score: (b: { team: string; r: number; w: number; o: number }, against: string | null) => ReactNode;
+    score: (b: { team: string; r: number; w: number; o: number | null }, against: string | null) => ReactNode;
   }
 > = {
   en: {
@@ -59,7 +59,7 @@ const W: Record<
     updated: (x) => `Updated ${x}`,
     score: (b, against) => (
       <>
-        {b.team} <Sc>{b.r}</Sc> for <Sc>{b.w}</Sc> <Sep /> <Sc>{b.o}</Sc> overs{against && <> <Sep /> v {against}</>}
+        {b.team} <Sc>{b.r}</Sc> for <Sc>{b.w}</Sc>{b.o != null && <> <Sep /> <Sc>{b.o}</Sc> overs</>}{against && <> <Sep /> v {against}</>}
       </>
     ),
   },
@@ -95,7 +95,7 @@ const W: Record<
     updated: (x) => `${x} par update`,
     score: (b, against) => (
       <>
-        {b.team} <Sc>{`${b.r}/${b.w}`}</Sc> <Sep /> <Sc>{b.o}</Sc> over{against && <> <Sep /> {against} ke khilaaf</>}
+        {b.team} <Sc>{`${b.r}/${b.w}`}</Sc>{b.o != null && <> <Sep /> <Sc>{b.o}</Sc> over</>}{against && <> <Sep /> {against} ke khilaaf</>}
       </>
     ),
   },
@@ -131,7 +131,7 @@ const W: Record<
     updated: (x) => `${x} पर अपडेट`,
     score: (b, against) => (
       <>
-        {b.team} <Sc>{`${b.r}/${b.w}`}</Sc> <Sep /> <Sc>{b.o}</Sc> ओवर{against && <> <Sep /> {against} के ख़िलाफ़</>}
+        {b.team} <Sc>{`${b.r}/${b.w}`}</Sc>{b.o != null && <> <Sep /> <Sc>{b.o}</Sc> ओवर</>}{against && <> <Sep /> {against} के ख़िलाफ़</>}
       </>
     ),
   },
@@ -167,7 +167,7 @@ const W: Record<
     updated: (x) => `${x} ला अपडेट`,
     score: (b, against) => (
       <>
-        {b.team} <Sc>{`${b.r}/${b.w}`}</Sc> <Sep /> <Sc>{b.o}</Sc> षटके{against && <> <Sep /> {against} विरुद्ध</>}
+        {b.team} <Sc>{`${b.r}/${b.w}`}</Sc>{b.o != null && <> <Sep /> <Sc>{b.o}</Sc> षटके</>}{against && <> <Sep /> {against} विरुद्ध</>}
       </>
     ),
   },
@@ -203,7 +203,7 @@ const W: Record<
     updated: (x) => `${x} پر اپڈیٹ`,
     score: (b, against) => (
       <>
-        <bdi>{b.team}</bdi> <Sc>{`${b.r}/${b.w}`}</Sc> <Sep /> <Sc>{b.o}</Sc> اوور{against && <> <Sep /> <bdi>{against}</bdi> کے خلاف</>}
+        <bdi>{b.team}</bdi> <Sc>{`${b.r}/${b.w}`}</Sc>{b.o != null && <> <Sep /> <Sc>{b.o}</Sc> اوور</>}{against && <> <Sep /> <bdi>{against}</bdi> کے خلاف</>}
       </>
     ),
   },

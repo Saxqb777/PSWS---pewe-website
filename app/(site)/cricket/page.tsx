@@ -92,7 +92,8 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
                         {x.scores.map((sc) => (
                           <span key={sc.inning} className={r.liveScore}>
                             {sc.team}
-                            {sc.n === 2 ? " (2nd)" : ""}: <b>{sc.r}/{sc.w}</b> ({sc.o} ov)
+                            {sc.n === 2 ? " (2nd)" : ""}: <b>{sc.r}/{sc.w}</b>
+                            {sc.o != null && ` (${sc.o} ov)`}
                           </span>
                         ))}
                         {x.status && <span className={r.liveStatus}>{x.status}</span>}

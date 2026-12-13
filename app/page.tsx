@@ -195,7 +195,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     if (x.kind === "death" && x.death) news.push({ key: x.id, label: kinds.death, value: deathOnBoard(lang, x.death.words ?? deathWords(null)), href: x.href ?? "/board" });
     else if (x.kind === "live" && x.score) {
       const b = x.score.batting;
-      news.push({ key: x.id, label: h2.live, value: b ? `${b.team} ${b.r}/${b.w} (${b.o})` : x.score.title, href: x.href ?? "/cricket" });
+      news.push({ key: x.id, label: h2.live, value: b ? `${b.team} ${b.r}/${b.w}${b.o != null ? ` (${b.o})` : ""}` : x.score.title, href: x.href ?? "/cricket" });
     } else if ((x.kind === "news" || x.kind === "notice") && x.text) news.push({ key: x.id, label: w.newsTabs, value: x.text, href: x.href ?? "/news" });
   }
   // the match today or the next one, when nothing is live

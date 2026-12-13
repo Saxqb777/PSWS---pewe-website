@@ -42,7 +42,7 @@ export interface FlashItem {
   /** a death: the words the family chose and the janaza time if the notice gives one for today. Never a name. */
   death?: { words: DeathWords; after: AfterNamaz | null; clock: string | null };
   /** India's live score: the match ("India vs South Africa"), the side batting now with its runs, wickets and overs, and the other side */
-  score?: { title: string; batting: { team: string; r: number; w: number; o: number } | null; against: string | null };
+  score?: { title: string; batting: { team: string; r: number; w: number; o: number | null } | null; against: string | null };
 }
 
 /** At most this many at once. */
