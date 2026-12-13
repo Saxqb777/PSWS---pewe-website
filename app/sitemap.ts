@@ -42,6 +42,7 @@ const PAGES: [path: string, priority: number, often: F][] = [
   ["/social", 0.4, "monthly"],
   ["/world", 0.4, "monthly"],
   ["/walk", 0.4, "monthly"],
+  ["/privacy", 0.3, "yearly"],
   ["/gulf", 0.4, "daily"],
 ];
 

@@ -300,6 +300,7 @@ export function Foot({ lang }: { lang: Lang }) {
           </span>
           <span style={{ display: "flex", gap: 18 }}>
             <a href="/about#committee">{w.links.committee}</a>
+            <a href="/privacy">{w.links.privacy}</a>
             <a href="#gate">
               {w.top} <span aria-hidden="true">↑</span>
             </a>
