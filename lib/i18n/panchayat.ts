@@ -1,8 +1,10 @@
 import type { Lang } from "@/lib/lang";
 import type { Guide } from "@/components/site/page-tools";
 
-export type LetterKind = "complaint" | "rti" | "request" | "follow";
-export const LETTER_KINDS: LetterKind[] = ["complaint", "request", "rti", "follow"];
+/** the first four letters; the two RTI appeals' names are in panchayat-more */
+export type BaseKind = "complaint" | "rti" | "request" | "follow";
+export type LetterKind = BaseKind | "appeal1" | "appeal2";
+export const LETTER_KINDS: LetterKind[] = ["complaint", "request", "rti", "appeal1", "appeal2", "follow"];
 
 export interface PanchayatText {
   title: string;
@@ -35,7 +37,7 @@ export interface PanchayatText {
   letterTitle: string;
   letterLine: string;
   privateLine: string;
-  kind: Record<LetterKind, string>;
+  kind: Record<BaseKind, string>;
   letterLang: string;
   f: { name: string; place: string; placePh: string; mobile: string; subject: string; subjectPh: string; detail: string; detailPh: string; earlier: string };
   optional: string;

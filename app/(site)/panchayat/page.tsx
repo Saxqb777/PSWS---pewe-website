@@ -3,8 +3,10 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { PANCHAYAT, PANCHAYAT_LINKS } from "@/lib/panchayat";
 import { PANCHAYAT_T } from "@/lib/i18n/panchayat";
+import { PANCHAYAT_MORE } from "@/lib/i18n/panchayat-more";
 import { PageHead } from "@/components/site/page-head";
 import { LetterMaker } from "@/components/site/letter-maker";
+import { RtiButtons, WadiFinder } from "@/components/site/wadi-finder";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -23,6 +25,7 @@ const n = (x: number) => x.toLocaleString("en-IN");
 export default async function PanchayatPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = PANCHAYAT_T[lang];
+  const m = PANCHAYAT_MORE[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   const mr = lang === "mr" || lang === "hi";
   const c = PANCHAYAT.census;
@@ -34,6 +37,14 @@ export default async function PanchayatPage({ searchParams }: { searchParams: Pr
         <div {...say}>
           <p className={y.lead}>{t.lead}</p>
           <p className={y.noMoney}>{t.notPanchayat}</p>
+        </div>
+      </section>
+
+      <section id="wadi" className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{m.wadiTitle}</h2>
+          <p className={y.checked}>{m.wadiLine}</p>
+          <WadiFinder t={m} mr={mr} />
         </div>
       </section>
 
@@ -133,12 +144,47 @@ export default async function PanchayatPage({ searchParams }: { searchParams: Pr
         </div>
       </section>
 
+      <section id="rti" className={pewe.section}>
+        <div {...say}>
+          <h2 className={pewe.sectionTitle}>{m.rtiTitle}</h2>
+          <p className={s.rtiWhat}>{m.rtiWhat}</p>
+          <ol className={s.rtiSteps}>
+            {m.rtiSteps.map((x, i) => (
+              <li key={x.head} className={i >= 4 ? s.appeal : undefined}>
+                <b>{x.head}</b>
+                <span>{x.text}</span>
+              </li>
+            ))}
+          </ol>
+          <dl className={s.rtiFacts}>
+            {m.rtiFacts.map((x) => (
+              <div key={x.k} style={{ display: "contents" }}>
+                <dt>{x.k}</dt>
+                <dd>{x.v}</dd>
+              </div>
+            ))}
+          </dl>
+          <RtiButtons t={m.rtiWrite} />
+          <p className={s.source}>{m.rtiNote}</p>
+        </div>
+      </section>
+
       <section id="letters" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div {...say}>
           <h2 className={pewe.sectionTitle}>{t.letterTitle}</h2>
           <p className={y.checked}>{t.letterLine}</p>
           <LetterMaker
-            t={{ letterTitle: t.letterTitle, letterLang: t.letterLang, kind: t.kind, f: t.f, optional: t.optional, copy: t.copy, copied: t.copied, print: t.print, privateLine: t.privateLine }}
+            t={{
+              letterTitle: t.letterTitle,
+              letterLang: t.letterLang,
+              kind: t.kind,
+              f: t.f,
+              optional: t.optional,
+              copy: t.copy,
+              copied: t.copied,
+              print: t.print,
+              more: { kind: m.kind, f: m.f, tidy: m.tidy, privateLine: m.privateLine },
+            }}
             lang={lang}
           />
         </div>

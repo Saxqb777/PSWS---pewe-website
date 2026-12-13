@@ -1,6 +1,7 @@
 import type { Lang } from "@/lib/lang";
 import { PLACES_NAV, type PlaceKey } from "@/lib/nav";
 import { YOJANAS } from "@/lib/yojana";
+import { WADIS } from "@/lib/wadis";
 
 /**
  * Every place on the site that someone might be looking for, with the words
@@ -75,6 +76,20 @@ export const FIND_PLACES: FindPlace[] = [
   { id: "learn", ...nav("learn"), about: "Learn English and Arabic words with sound, games for children, school books", words: ["learn", "seekhna", "english", "arabic", "words", "children", "bachche", "school book", "study", "padhai", "सीखना", "अंग्रेज़ी", "शिका", "سیکھنا", "انگریزی", "عربی"] },
   { id: "history", ...nav("history"), about: "History of Pewe from the 1497 royal grant (firman), Dabhol port, the Portuguese, Shivaji, the British, the bus and the light", words: ["history", "itihas", "tareekh", "old", "1497", "firman", "grant", "dabhol", "purana", "इतिहास", "तारीख़", "تاریخ", "فرمان"] },
   { id: "property", ...nav("property"), about: "Property and land: guntha, acre, square feet converters, plot calculator, land and flat rates near Pewe and in Mumbai", words: ["property", "land", "zameen", "jameen", "guntha", "acre", "sq ft", "square feet", "plot", "flat", "house price", "ghar", "rate per sq ft", "ज़मीन", "गुंठा", "जमीन", "زمین", "پلاٹ"] },
+  {
+    id: "wadi",
+    href: "/panchayat#wadi",
+    name: N("Find your wadi", "Apni wadi", "अपनी वाडी", "तुमची वाडी", "اپنی واڑی"),
+    about: `Every wadi and mohalla of Pewe and its Gram Panchayat: ${WADIS.map((w) => w.en).join(", ")}`,
+    words: ["wadi", "vadi", "mohalla", "ward", "वाडी", "मोहल्ला", "واڑی", "محلہ", ...WADIS.flatMap((w) => [w.en.toLowerCase(), w.mr])],
+  },
+  {
+    id: "rti",
+    href: "/panchayat#rti",
+    name: N("RTI: Right to Information", "RTI: Soochna ka Adhikaar", "सूचना का अधिकार (RTI)", "माहितीचा अधिकार (RTI)", "حقِ معلومات (RTI)"),
+    about: "How to use the Right to Information Act 2005 with the Gram Panchayat: the RTI application, ₹10 fee, 30 days, first appeal at Panchayat Samiti Guhagar, second appeal to the State Information Commission Konkan bench; ready RTI and appeal letters",
+    words: ["rti", "right to information", "rti application", "first appeal", "second appeal", "appeal", "information commission", "pio", "soochna adhikar", "माहितीचा अधिकार", "माहिती अधिकार", "सूचना का अधिकार", "अपील", "حق معلومات", "اپیل"],
+  },
   { id: "panchayat", ...nav("panchayat"), about: "Pewe Gram Panchayat (Peve), Taluka Guhagar, LGD code 187734: villages Pewe and Kharyachakond, census 2011 people and households, how to check the Panchayat plan and funds on eGramSwaraj, government links, and ready letters to the Panchayat: complaint, request, RTI application, reminder", words: ["panchayat", "gram panchayat", "grampanchayat", "sarpanch", "gram sevak", "gramsevak", "rti", "right to information", "complaint letter", "arji", "application", "egramswaraj", "panchayat fund", "census", "population", "ग्रामपंचायत", "ग्राम पंचायत", "पंचायत", "सरपंच", "ग्रामसेवक", "तक्रार", "माहिती अधिकार", "پنچایت", "سرپنچ"] },
   { id: "yojana", ...nav("yojana"), about: "Sarkari yojana: government schemes for Pewe families with who can get them, what you get, papers and where to apply: pensions, PM-KISAN, Namo Shetkari, crop insurance, Ladki Bahin, Lek Ladki, PM Awas, Ujjwala gas, scholarships, Ayushman health card, e-Shram, job card, PM Vishwakarma, certificates, fishing", words: ["yojana", "sarkari yojana", "government scheme", "scheme", "sarkari", "subsidy", "pension", "scholarship", "certificate", "dakhla", "आवास", "योजना", "सरकारी योजना", "पेन्शन", "शिष्यवृत्ती", "दाखला", "یوجنا", "اسکیم", "پنشن", "اسکالرشپ"] },
   ...YOJANAS.map((y) => ({

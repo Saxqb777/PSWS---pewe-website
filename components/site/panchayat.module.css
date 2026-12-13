@@ -326,3 +326,338 @@
   font-size: 13.5px;
   color: var(--ink-2);
 }
+
+/* ------------------------------------------------- tidy the words: one button under the boxes */
+
+.tidy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 12px 0 0;
+}
+
+.tidyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid var(--gold-line, var(--rule-2));
+  border-radius: 99px;
+  background: var(--gold-soft, var(--card));
+  color: var(--ink);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tidyBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tidyBtn:focus-visible,
+.undo:focus-visible,
+.wadiPick:focus-visible,
+.wadiWrite:focus-visible,
+.rtiBtn:focus-visible,
+.wadiFind input:focus-visible {
+  outline: 3px solid var(--focus, var(--gold));
+  outline-offset: 2px;
+}
+
+.undo {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--lead);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tidySays {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------- find your wadi */
+
+.wadiFind {
+  position: relative;
+  max-width: 520px;
+  margin: 16px 0 0;
+}
+
+.wadiFind svg {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.wadiFind input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px 0 44px;
+  border: 1.5px solid var(--rule-2, var(--rule));
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+}
+
+[dir="rtl"] .wadiFind input {
+  padding: 0 44px 0 14px;
+}
+
+.wadiCount {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.wadis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wadiPick {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 52px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--rule-2, var(--rule));
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wadiPick b {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.wadiPick small {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.wadiPick[aria-pressed="true"] {
+  border-color: var(--lead);
+  background: var(--lead);
+  color: var(--on-lead);
+}
+
+.wadiPick[aria-pressed="true"] small {
+  color: var(--on-lead-2, var(--on-lead));
+}
+
+/* the wadi picked: its names, its Panchayat, and a letter from it */
+.wadiCard {
+  max-width: 620px;
+  margin: 16px 0 0;
+  padding: 18px 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--rule-2, var(--rule));
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 14px;
+}
+
+.wadiCard h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.wadiCard h3 small {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.wadiCard dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 14px 0 0;
+  font-size: 15.5px;
+}
+
+.wadiCard dt {
+  color: var(--ink-2);
+}
+
+.wadiCard dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.wadiCard dd i {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.wadiWrite {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  margin: 16px 0 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lead);
+  color: var(--on-lead);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------- RTI: the six steps, the facts, the three letters */
+
+.rtiWhat {
+  max-width: 66ch;
+  margin: 14px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.rtiSteps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rti;
+}
+
+.rtiSteps li {
+  position: relative;
+  padding: 16px 16px 16px 58px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  counter-increment: rti;
+}
+
+[dir="rtl"] .rtiSteps li {
+  padding: 16px 58px 16px 16px;
+}
+
+.rtiSteps li::before {
+  content: counter(rti);
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--lead);
+  color: var(--on-lead);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* the two appeals: when the first answer fails */
+.rtiSteps li.appeal {
+  border-color: var(--gold-line, var(--rule-2));
+  background: var(--gold-soft, var(--card));
+}
+
+.rtiSteps li.appeal::before {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.rtiSteps b {
+  display: block;
+  font-size: 17px;
+}
+
+.rtiSteps span {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.rtiFacts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 18px;
+  max-width: 820px;
+  margin: 20px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.rtiFacts dt {
+  color: var(--ink-2);
+}
+
+.rtiFacts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .rtiFacts,
+  .wadiCard dl {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+  .rtiFacts dd {
+    margin-bottom: 10px;
+  }
+}
+
+.rtiBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 0;
+}
+
+.rtiBtn {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid var(--lead);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--lead);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rtiBtn.first {
+  background: var(--lead);
+  color: var(--on-lead);
+}

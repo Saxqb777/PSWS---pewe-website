@@ -39,7 +39,7 @@ const PARTS: { head: string; lines: string[] }[] = [
       "When you ask for help, make a Pewe card, list a business, send a notice or answer a meeting invite, what you type goes to the PSWS office and is used only for what you asked.",
       "A family's request for help stays private: the committee decides on a code, and only the Accountant and the Head of the Zakat Committee see who it is.",
       "Some tools use a trusted outside service to do their work, for example to read a payment screenshot or to write a business card in Marathi. Only what that tool needs is sent: a phone number never is.",
-      "The Gram Panchayat letters are made on your own phone. The site does not send or save them.",
+      "The Gram Panchayat letters are made on your own phone. The site does not send or save them. If you press Correct my English or Write it in proper Marathi, only the letter's subject and details are sent to that outside service to tidy the words: never your name, wadi or mobile, and nothing is kept.",
     ],
   },
   {
