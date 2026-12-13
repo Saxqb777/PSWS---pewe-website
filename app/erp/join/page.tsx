@@ -10,8 +10,10 @@ import pewe from "@/components/pewe/pewe.module.css";
 import d from "@/components/site/door.module.css";
 import g from "@/components/erp/google.module.css";
 import { askToJoin } from "./actions";
+import { LIVE } from "@/lib/palette";
 
-export const metadata = { title: "See the Pewe account" };
+export const metadata = { title: "Ask to see the Pewe account" };
+export const viewport = { themeColor: LIVE.cream };
 
 const SAID: Record<string, { ok: boolean; text: string }> = {
   waiting: {
@@ -37,12 +39,14 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
 
   return (
     <Door
-      eyebrow="PSWS · The Pewe account"
-      title={
-        <>
-          See the Pewe account. <em>For members of the Society.</em>
-        </>
-      }
+      head={{
+        lang: "en",
+        title: "Ask to see",
+        em: "the Pewe account",
+        lede: "For members of the Society. Tell the committee who you are; one of them says yes.",
+        kicker: "My PSWS",
+        icon: "members",
+      }}
       plate={
         said ? (
           <>
@@ -81,10 +85,6 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         )
       }
     >
-      <p className={pewe.text}>
-        Members of the Pewe Social Welfare Society can see the Society&rsquo;s account: what is in it now, the money
-        that came in and the money given out, month by month. No names, no phone numbers.
-      </p>
       <dl className={pewe.facts}>
         <div>
           <dt>Sign in with</dt>
@@ -99,6 +99,9 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
           <dd>The balance, money received and money given out</dd>
         </div>
       </dl>
+      <p className={d.small}>
+        <a href="/erp/login">Back to sign in</a>
+      </p>
     </Door>
   );
 }

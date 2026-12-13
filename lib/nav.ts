@@ -37,7 +37,7 @@ export const PLACES_NAV = {
   about: { id: "about", href: "/about", name: w("About us", "Hum kaun hain", "हम कौन हैं", "आमच्याबद्दल", "ہم کون ہیں"), line: "Hum kaun hain" },
   works: { id: "works", href: "/works", name: w("Work and accounts", "Kaam aur hisaab", "काम और हिसाब", "कामे आणि हिशोब", "کام اور حساب"), line: "Gaon ke kaam, hisaab" },
   accounts: { id: "accounts", href: "/accounts", name: w("Accounts", "Hisaab", "हिसाब", "हिशोब", "حساب"), line: "Hisaab" },
-  members: { id: "members", href: "/members", name: w("Members sign in", "Member login", "सदस्य लॉगिन", "सदस्य लॉगिन", "ممبر لاگ ان"), line: "Member login" },
+  members: { id: "members", href: "/erp/login", name: w("Members sign in", "Member login", "सदस्य लॉगिन", "सदस्य लॉगिन", "ممبر لاگ ان"), line: "Member login" },
   quran: { id: "quran", href: "/quran", name: w("Quran", "Quran Shareef", "क़ुरआन शरीफ़", "कुरआन शरीफ", "قرآن شریف"), line: "Suniye aur padhiye" },
   music: { id: "music", href: "/music", name: w("Music", "Gaane", "गाने", "गाणी", "گانے"), line: "Driver, Jhankar, Bollywood" },
   chat: { id: "chat", href: "/chat", name: w("Pewe chat", "Pewe chat", "पेवे चैट", "पेवे चॅट", "پیوے چیٹ"), line: "Sab se baat" },

@@ -127,6 +127,8 @@ export function PageHead({
   look,
   guide,
   tabs = true,
+  kicker,
+  icon,
 }: {
   lang: Lang;
   /** the page's name; the part in em is set in brass */
@@ -141,6 +143,10 @@ export function PageHead({
   look?: "ask" | "give";
   guide?: Guide;
   tabs?: boolean;
+  /** the small line over the title, for a page that is not in the menu (the group's name otherwise) */
+  kicker?: string;
+  /** the page's own picture, for a page that is not in the menu */
+  icon?: IconName;
 }) {
   const pathname = usePathname() ?? "/";
   const family = tabs ? familyOf(pathname) : null;
@@ -178,10 +184,10 @@ export function PageHead({
         {full ? (
           <div className={h.grid}>
             <div className={h.main}>
-              {group && <p className={h.kicker}>{group.name[lang]}</p>}
+              {(kicker ?? group) && <p className={h.kicker}>{kicker ?? group?.name[lang]}</p>}
               <div className={h.t}>
                 <span className={`${h.icon} ${look === "ask" ? h.ask : look === "give" ? h.give : ""}`} aria-hidden="true">
-                  <PlaceIcon name={iconFor(pathname)} size={26} />
+                  <PlaceIcon name={icon ?? iconFor(pathname)} size={26} />
                 </span>
                 <h1>
                   {title}

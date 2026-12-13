@@ -144,10 +144,10 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
               </p>
               <p className={pewe.text}>
                 When that is done, this page shows the year live from the office: received by fund, paid by purpose,
-                households on monthly help, families helped. Members already see the accounts in their portal.
+                households on monthly help, families helped. Members of the Society already see the totals in the Pewe account.
               </p>
-              <a className={p.more} href="/members">
-                The members&rsquo; portal <span className="fwd" aria-hidden="true">→</span>
+              <a className={p.more} href="/erp/login">
+                Members sign in <span className="fwd" aria-hidden="true">→</span>
               </a>
             </>
           )}

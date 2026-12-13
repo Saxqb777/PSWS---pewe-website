@@ -217,7 +217,7 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
               <div>
                 <dt>Members</dt>
                 <dd>
-                  <a href="/members">The members&rsquo; portal <span className="fwd" aria-hidden="true">→</span></a>
+                  <a href="/erp/login">Members sign in <span className="fwd" aria-hidden="true">→</span></a>
                 </dd>
               </div>
             </dl>

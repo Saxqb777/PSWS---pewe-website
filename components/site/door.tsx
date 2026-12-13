@@ -1,81 +1,73 @@
-import { siteHighlights } from "@/lib/erp/notices";
-import { BottomSpace, SiteBar } from "@/components/site/bar";
 import { pageLang } from "@/lib/lang-server";
 import type { Lang } from "@/lib/lang";
-import { SiteFooter } from "@/components/site/footer";
 import pewe from "@/components/pewe/pewe.module.css";
 import pg from "@/components/site/pages.module.css";
 import { HeadFrame, PageHead, type Guide } from "@/components/site/page-head";
+import type { IconName } from "@/components/site/place-icon";
 import { InnerShell } from "@/components/live/inner-shell";
 import d from "./door.module.css";
 
+/** What the page head says: the title (the part in em in gold), one line under it, and the ? guide. */
+export interface DoorHead {
+  lang: Lang;
+  title: string;
+  em?: string;
+  lede?: React.ReactNode;
+  guide?: Guide;
+  look?: "ask" | "give";
+  /** the small line over the title, when the page is not in the menu */
+  kicker?: string;
+  icon?: IconName;
+}
+
 /**
- * The door to the office and the members' portal, in the website's own
- * look: the same bar, head and footer as the pages, with the form on a
- * plate at the right. On a phone the plate drops under the words.
+ * The door: signing in, asking to join, the members' Pewe account and Ask
+ * for help, all in the website's own look (the same header, page head,
+ * footer and bottom bar as every page). The form sits on a plate; on a
+ * phone the words come after it.
  */
 export async function Door({
-  eyebrow,
-  title,
+  head,
   children,
   plate,
   lang,
   dir,
   navLang,
-  tools,
-  site,
 }: {
+  head: DoorHead;
   /** the page's language and writing direction, when not the site's English */
   lang?: string;
   dir?: "ltr" | "rtl";
-  eyebrow: string;
-  title: React.ReactNode;
   /** what the page says, beside the plate */
   children?: React.ReactNode;
   /** the form, on the plate */
   plate: React.ReactNode;
-  /** the bars' language: the page's own, else the reader's last choice */
+  /** the frame's language: the page's own, else the reader's last choice */
   navLang?: Lang;
-  /** the language switch, A+ and the ? guide, as on every other page */
-  tools?: React.ReactNode;
-  /** a public page (Ask for help): the navy page head with its title, and the pages' own foot, instead of the office's door */
-  site?: { lang: Lang; title: string; em?: string; guide: Guide; look?: "ask" | "give" };
 }) {
-  const bars = navLang ?? (await pageLang());
-  if (site)
-    return (
-      <InnerShell lang={site.lang} className={d.door}>
-        <HeadFrame>
-          <main>
-            <PageHead lang={site.lang} title={site.title} em={site.em} guide={site.guide} look={site.look} />
-            <section className={`${pewe.section} ${pg.head} ${d.head}`}>
-              <div className={`${pg.headGrid} ${d.grid}`} lang={lang} dir={dir}>
-                <div className={`${pewe.plate} ${d.plate}`}>{plate}</div>
-                <div className={d.lead}>{children}</div>
-              </div>
-            </section>
-          </main>
-        </HeadFrame>
-      </InnerShell>
-    );
+  const frame = navLang ?? (await pageLang());
   return (
-    <div className={`${pewe.site} ${d.door}`}>
-      <SiteBar lang={bars} notices={await siteHighlights()} />
-      <main>
-        <section className={`${pewe.section} ${pg.head} ${d.head}`}>
-          {tools}
-          <div className={`${pg.headGrid} ${d.grid}`} lang={lang} dir={dir}>
-            <div className={d.titleBlock}>
-              <p className={pewe.eyebrow}>{eyebrow}</p>
-              <h1 className={pg.title}>{title}</h1>
+    <InnerShell lang={frame} className={d.door}>
+      <HeadFrame>
+        <main>
+          <PageHead
+            lang={head.lang}
+            title={head.title}
+            em={head.em}
+            lede={head.lede}
+            guide={head.guide}
+            look={head.look}
+            kicker={head.kicker}
+            icon={head.icon}
+          />
+          <section className={`${pewe.section} ${pg.head} ${d.head}`}>
+            <div className={`${pg.headGrid} ${d.grid}`} lang={lang} dir={dir}>
+              <div className={`${pewe.plate} ${d.plate}`}>{plate}</div>
+              <div className={d.lead}>{children}</div>
             </div>
-            <div className={`${pewe.plate} ${d.plate}`}>{plate}</div>
-            <div className={d.lead}>{children}</div>
-          </div>
-        </section>
-      </main>
-      <SiteFooter lang={bars} />
-      <BottomSpace />
-    </div>
+          </section>
+        </main>
+      </HeadFrame>
+    </InnerShell>
   );
 }

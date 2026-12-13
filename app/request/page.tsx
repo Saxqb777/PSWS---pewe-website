@@ -84,15 +84,9 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
   return (
     <Door
       navLang={lang}
-      site={{ lang, title: t.title, em: t.titleEm, guide: g, look: "ask" }}
+      head={{ lang, title: t.title, em: t.titleEm, guide: g, look: "ask" }}
       lang={HTML_LANG[lang]}
       dir={RTL[lang] ? "rtl" : undefined}
-      eyebrow={t.eyebrow}
-      title={
-        <>
-          {t.title} <em>{t.titleEm}</em>
-        </>
-      }
       plate={
         sent ? (
           <div>

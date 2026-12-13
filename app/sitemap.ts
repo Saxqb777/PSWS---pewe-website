@@ -27,7 +27,6 @@ const PAGES: [path: string, priority: number, often: F][] = [
   ["/village", 0.6, "monthly"],
   ["/works", 0.6, "monthly"],
   ["/accounts", 0.6, "monthly"],
-  ["/members", 0.5, "monthly"],
   ["/news", 0.6, "hourly"],
   ["/rates", 0.6, "daily"],
   ["/weather", 0.6, "hourly"],

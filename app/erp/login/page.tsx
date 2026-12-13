@@ -14,19 +14,36 @@ import { demoAs, signIn } from "../actions";
 import { DemoTour } from "@/components/erp/demo-tour";
 import { getAccountant } from "@/lib/erp/control";
 import { googleOn } from "@/lib/erp/google";
+import { currentReader } from "@/lib/erp/readers";
 import { GoogleButton, GOOGLE_SAYS } from "@/components/erp/google-button";
 import g from "@/components/erp/google.module.css";
+import { WhatsAppChooser } from "@/components/site/whatsapp-chooser";
+import { officeContacts } from "@/lib/erp/contacts";
+import { GREETING } from "@/components/site/contact-links";
+import { LIVE } from "@/lib/palette";
 
 export const metadata = { title: "Sign in" };
+export const viewport = { themeColor: LIVE.cream };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ first?: string; next?: string; google?: string }> }) {
+const GUIDE = {
+  title: "How to sign in",
+  steps: [
+    "Members of the Society: tap Sign in with Google and choose your Gmail.",
+    "The first time, give your name, mobile number and town. A committee member says yes; then sign in with Google again and the Pewe account opens.",
+    "Committee: sign in with your mobile number and password, or with Google if the office has your Gmail.",
+    "First time in the office, or forgot your password? Ask the General Secretary for your own link on WhatsApp.",
+  ],
+};
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; google?: string }> }) {
   // made fresh for every visit, never once at build time
   await connection();
   const demo = await isDemo();
   // in the demo, anyone can come back here to be someone else
   if (!demo && (await currentUser())) redirect(homePath());
+  // a member already signed in with Google goes straight to the Pewe account
+  if (!demo && (await currentReader())) redirect("/erp/pewe");
   const sp = await searchParams;
-  const first = sp.first === "1";
   // where the person was going, when a link from WhatsApp brought them here
   const next = sp.next && NEXT_OK.test(sp.next) ? sp.next : "";
   const empty = !(await hasAnyone());
@@ -36,21 +53,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   // Google sign-in: the committee with the Gmail the office has for them, and members who see the Pewe account
   const google = googleOn() && !demo;
   const googleSays = sp.google ? GOOGLE_SAYS[sp.google] : null;
+  const contacts = officeContacts();
 
   return (
     <Door
-      eyebrow={portal ? "My PSWS · Members' sign in" : "PSWS Office · Committee sign in"}
-      title={
-        portal ? (
-          <>
-            My PSWS: <em>your own page in the Society&rsquo;s book.</em>
-          </>
-        ) : (
-          <>
-            The office. <em>For the committee.</em>
-          </>
-        )
-      }
+      head={{
+        lang: "en",
+        title: "Sign in",
+        em: "members and committee",
+        lede: "Members see the Pewe account with Google. The committee opens the office.",
+        guide: GUIDE,
+        kicker: "My PSWS",
+        icon: "members",
+      }}
       plate={
         <>
           {demo && (
@@ -112,95 +127,87 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </p>
           ) : (
             <>
-              <nav className={d.tabs} aria-label="Sign in">
-                <Link href="/erp/login" aria-current={first ? undefined : "page"}>
-                  Sign in
-                </Link>
-                <Link href="/erp/login?first=1" aria-current={first ? "page" : undefined}>
-                  First time here
-                </Link>
-              </nav>
-              {first ? (
-                <p className={d.note}>
-                  For your first sign-in, ask the General Secretary or an admin for your own link. It comes on WhatsApp
-                  and lets you choose your password. (Pehli baar ke liye office se apna link maangiye.)
+              {googleSays && (
+                <p className={g.msg} role="alert">
+                  {googleSays}
                 </p>
-              ) : (
-                <>
-                  {googleSays && (
-                    <p className={g.msg} role="alert">
-                      {googleSays}
-                    </p>
-                  )}
-                  {google && (
-                    <>
-                      <GoogleButton next={next || undefined} />
-                      <p className={g.or}>or with your mobile number and password</p>
-                    </>
-                  )}
-                  <ErpForm action={signIn} className={d.form}>
-                    {next && <input type="hidden" name="next" value={next} />}
-                    <Field
-                      label={portal ? "PSWS number or mobile number" : "Mobile number"}
-                      hint={portal ? "E.g. PSWS-48213" : "From abroad, start with +"}
-                      name="phone"
-                    >
-                      <input
-                        name="phone"
-                        type={portal ? "text" : "tel"}
-                        inputMode={portal ? "text" : "tel"}
-                        autoCapitalize={portal ? "characters" : undefined}
-                        autoComplete="username"
-                        placeholder={portal ? "PSWS-48213" : "98123 45678"}
-                      />
-                    </Field>
-                    <Field label="Password" name="password">
-                      <input name="password" type="password" autoComplete="current-password" />
-                    </Field>
-                    <Submit>Sign in</Submit>
-                  </ErpForm>
-                </>
               )}
+              {google && (
+                <section className={d.way} aria-labelledby="way-members">
+                  <h2 className={d.wayHead} id="way-members">
+                    Members
+                  </h2>
+                  <p className={d.wayText}>Sign in with your Google account (Gmail). No password to remember.</p>
+                  <GoogleButton next={next || undefined} />
+                  <p className={d.note}>The first time, you tell us who you are and a committee member says yes.</p>
+                </section>
+              )}
+              <section className={`${d.way} ${google ? d.wayNext : ""}`} aria-labelledby="way-committee">
+                <h2 className={d.wayHead} id="way-committee">
+                  Committee
+                </h2>
+                <p className={d.wayText}>Your mobile number and password.</p>
+                <ErpForm action={signIn} className={d.form}>
+                  {next && <input type="hidden" name="next" value={next} />}
+                  <Field
+                    label={portal ? "Mobile number or PSWS number" : "Mobile number"}
+                    hint="From abroad, start with +"
+                    name="phone"
+                  >
+                    <input
+                      name="phone"
+                      type={portal ? "text" : "tel"}
+                      inputMode={portal ? "text" : "tel"}
+                      autoCapitalize={portal ? "characters" : undefined}
+                      autoComplete="username"
+                      placeholder="98123 45678"
+                    />
+                  </Field>
+                  <Field label="Password" name="password">
+                    <input name="password" type="password" autoComplete="current-password" />
+                  </Field>
+                  <Submit>Sign in</Submit>
+                </ErpForm>
+              </section>
             </>
           )}
 
-          <p className={d.small}>Forgot your password? Ask the General Secretary to send you a new link.</p>
+          <p className={d.small}>
+            First time in the office, or forgot your password? Ask the General Secretary for your own link on WhatsApp.
+            (Pehli baar ya password bhool gaye? Office se apna link maangiye.)
+          </p>
           {demo && <DemoTour />}
         </>
       }
     >
-      {portal ? (
-        <>
-          <p className={pewe.text}>
-            Every member of the Pewe Social Welfare Society has a PSWS number and a page of their own: what you gave
-            and your receipts, the appeals, the office&rsquo;s notices and the committee&rsquo;s minutes.
-          </p>
-          <dl className={pewe.facts}>
-            <div>
-              <dt>Sign in with</dt>
-              <dd>Your PSWS number or mobile number, and your password</dd>
-            </div>
-            <div>
-              <dt>First time</dt>
-              <dd>The one-time link from the office, or First time here</dd>
-            </div>
-            <div>
-              <dt>Forgot the password</dt>
-              <dd>Ask the General Secretary for a new link</dd>
-            </div>
-            <div>
-              <dt>Not a member yet</dt>
-              <dd>
-                <a className={pewe.inlineLink} href="/members">
-                  How to join →
-                </a>
-              </dd>
-            </div>
-          </dl>
-        </>
-      ) : (
-        <p className={pewe.text}>For the committee of the Pewe Social Welfare Society.</p>
-      )}
+      <dl className={pewe.facts}>
+        <div>
+          <dt>Members see</dt>
+          <dd>The Pewe account: what is in it now, the money received and the money given out, month by month. Totals only, no names.</dd>
+        </div>
+        <div>
+          <dt>The first time</dt>
+          <dd>Sign in with Google, then give your name, mobile number and town. Once a committee member says yes, sign in with Google again.</dd>
+        </div>
+        <div>
+          <dt>The committee</dt>
+          <dd>Mobile number and password, or Google with the Gmail the office has for you. It opens the office.</dd>
+        </div>
+      </dl>
+      <div className={d.join}>
+        <p className={d.joinHead}>Not a member of the Society yet?</p>
+        <p className={d.joinText}>
+          If you or your family are from Pewe, you can be a member. Message the office with your name, your family&rsquo;s
+          house in Pewe and your mobile number.
+        </p>
+        <WhatsAppChooser
+          contacts={contacts}
+          label="Message the office on WhatsApp"
+          text={`${GREETING}\n\nI would like to become a member of PSWS. Name: ____  House in Pewe: ____  Mobile: ____`}
+          className={pewe.secondary}
+          itemClass={pewe.secondary}
+        />
+      </div>
     </Door>
   );
 }

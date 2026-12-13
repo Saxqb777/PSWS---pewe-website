@@ -482,3 +482,78 @@
     align-self: start;
   }
 }
+
+/* ------------------------------------------------- the office's names, in the website's colours */
+
+/* under /erp the office's own greens would show through; here they read as Pewe brown and brick */
+.door.door {
+  --in: #5b3a24;
+  --in-tint: #e8dcc4;
+  --out: #9a3520;
+  --out-tint: #f3e0d8;
+  --warn: #7a561a;
+  --warn-tint: #f1e3c2;
+  --ok: #7a561a;
+  --rule-strong: rgba(42, 31, 23, 0.4);
+}
+
+/* ------------------------------------------------- sign in: the two ways in, one under the other */
+
+.way {
+  display: grid;
+  gap: 12px;
+}
+
+/* the committee's way, under the members' one, with a line between */
+.wayNext {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule-2);
+}
+
+.wayHead {
+  margin: 0;
+  font-family: var(--l-mono, var(--mono));
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.wayText {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* not a member yet: a quiet card under the facts, with the office's WhatsApp */
+.join {
+  margin-top: 26px;
+  padding: 18px 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-radius: 14px;
+}
+
+.joinHead {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.joinText {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* the members' Pewe account: one readable column under the page head, in the middle */
+.account.account > * {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}

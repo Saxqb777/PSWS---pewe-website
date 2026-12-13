@@ -4,8 +4,10 @@ import { Door } from "@/components/site/door";
 import pewe from "@/components/pewe/pewe.module.css";
 import d from "@/components/site/door.module.css";
 import { setPassword } from "../actions";
+import { LIVE } from "@/lib/palette";
 
 export const metadata = { title: "Set your password" };
+export const viewport = { themeColor: LIVE.cream };
 
 /** Where the WhatsApp link lands: the person sets their own password. */
 export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
@@ -14,13 +16,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
   if (!invite) {
     return (
-      <Door
-        eyebrow="My PSWS · Your link"
-        title={
-          <>
-            This link has <em>run out.</em>
-          </>
-        }
+      <Door head={{ lang: "en", title: "This link has", em: "run out", kicker: "My PSWS", icon: "members" }}
         plate={
           <>
             <p className={pewe.text} style={{ marginTop: 0 }}>
@@ -42,12 +38,13 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const who = invite.accountant ? (invite.holder ?? "Accountant") : invite.name;
   return (
     <Door
-      eyebrow={invite.accountant ? "PSWS Office · The Accountant" : "My PSWS · Welcome"}
-      title={
-        <>
-          Welcome, {who}. <em>Choose your password.</em>
-        </>
-      }
+      head={{
+        lang: "en",
+        title: `Welcome, ${who}.`,
+        em: "Choose your password",
+        kicker: invite.accountant ? "PSWS Office · The Accountant" : "My PSWS",
+        icon: "members",
+      }}
       plate={
         <>
           <ErpForm action={setPassword} className={d.form}>

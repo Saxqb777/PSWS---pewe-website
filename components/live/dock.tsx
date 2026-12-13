@@ -81,7 +81,7 @@ export function Dock({ lang, children }: { lang: Lang; children: ReactNode }) {
             <a className={`${l.btn} ${l.ghost}`} href="/card">
               {PLACES_NAV.card.name[lang]}
             </a>
-            <a className={`${l.btn} ${l.ghost}`} href="/members">
+            <a className={`${l.btn} ${l.ghost}`} href="/erp/login">
               {w.membersIn}
             </a>
             <a className={`${l.btn} ${l.ghost}`} href="/erp/login">

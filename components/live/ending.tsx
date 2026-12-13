@@ -281,7 +281,7 @@ export function Foot({ lang }: { lang: Lang }) {
           <div>
             <h3 className={l.mono}>{w.account}</h3>
             <div className={l.footRow}>
-              <a className={`${l.btn} ${l.paper}`} href="/members">
+              <a className={`${l.btn} ${l.paper}`} href="/erp/login">
                 {w.membersIn}
               </a>
               <a className={`${l.btn} ${l.ghost}`} href="/erp/login">

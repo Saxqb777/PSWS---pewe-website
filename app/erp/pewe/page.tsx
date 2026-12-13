@@ -10,11 +10,15 @@ import { Door } from "@/components/site/door";
 import pewe from "@/components/pewe/pewe.module.css";
 import d from "@/components/site/door.module.css";
 import g from "@/components/erp/google.module.css";
-import p from "@/components/erp/portal.module.css";
 import a from "@/components/erp/pewe-account.module.css";
 import { signOutReader } from "./actions";
+import { pageLang } from "@/lib/lang-server";
+import { LIVE } from "@/lib/palette";
+import { InnerShell } from "@/components/live/inner-shell";
+import { HeadFrame, PageHead } from "@/components/site/page-head";
 
 export const metadata = { title: "The Pewe account" };
+export const viewport = { themeColor: LIVE.cream };
 
 const MONTHS = [
   "January",
@@ -55,12 +59,14 @@ export default async function PeweAccountPage({
     const says = sp.google ? GOOGLE_SAYS[sp.google] : null;
     return (
       <Door
-        eyebrow="PSWS · The Pewe account"
-        title={
-          <>
-            The Pewe account. <em>For members of the Society.</em>
-          </>
-        }
+        head={{
+          lang: "en",
+          title: "The Pewe",
+          em: "account",
+          lede: "For members of the Society. Totals only: no names, no phone numbers.",
+          kicker: "My PSWS",
+          icon: "accounts",
+        }}
         plate={
           <>
             {sp.out === "1" && (
@@ -89,7 +95,9 @@ export default async function PeweAccountPage({
       >
         <p className={pewe.text}>
           What is in the Society&rsquo;s account now, the money that came in and the money given out, month by month.
-          Totals only: no names, no phone numbers.
+        </p>
+        <p className={d.small}>
+          Committee? <a href="/erp/login">Sign in with your mobile number</a>
         </p>
       </Door>
     );
@@ -102,26 +110,33 @@ export default async function PeweAccountPage({
   const rows = [...both.entries()].sort((x, y) => y[0].localeCompare(x[0]));
   const most = Math.max(acc.inTotal, acc.outTotal, 1);
 
+  const lang = await pageLang();
   return (
-    <>
-      <header className={p.top}>
-        <Link href="/erp/pewe" className={p.brand}>
-          PSWS <span>Pewe account</span>
-        </Link>
-        {committee ? (
-          <Link href="/erp" className={p.office}>
-            Office
-          </Link>
-        ) : (
-          <form action={signOutReader}>
-            <button type="submit" className={p.office}>
-              Sign out
-            </button>
-          </form>
-        )}
-      </header>
-
-      <main className={`${p.main} ${a.page}`}>
+    <InnerShell lang={lang} className={d.door}>
+      <HeadFrame>
+        <PageHead
+          lang="en"
+          title="The Pewe"
+          em="account"
+          lede={acc.lastOn ? `Written up to ${showDay(acc.lastOn)}. Totals only: no names, no phone numbers.` : "Totals only: no names, no phone numbers."}
+          kicker="My PSWS"
+          icon="accounts"
+          side={
+            committee ? (
+              <Link href="/erp" className={pewe.secondary}>
+                Back to the office
+              </Link>
+            ) : (
+              <form action={signOutReader}>
+                <button type="submit" className={pewe.secondary}>
+                  Sign out
+                </button>
+              </form>
+            )
+          }
+          action
+        />
+      <main className={`${pewe.section} ${a.page} ${d.account}`}>
         {committee && (
           <p className={a.preview}>
             This is the page members see. Only totals: no names, no phones, no single payments.{" "}
@@ -257,6 +272,7 @@ export default async function PeweAccountPage({
           member.
         </p>
       </main>
-    </>
+      </HeadFrame>
+    </InnerShell>
   );
 }
