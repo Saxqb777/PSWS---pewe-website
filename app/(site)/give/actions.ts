@@ -5,6 +5,7 @@ import { ipHash } from "@/lib/erp/enquiry";
 import { pictureBytes } from "@/lib/erp/files";
 import { addPaidNote, paidTooMuch, referenceSent } from "@/lib/erp/paid";
 import { clean, normalPhone, toPaise, todayIST } from "@/lib/erp/labels";
+import { formPhone } from "@/lib/dial-codes";
 import { isPaidFund } from "@/lib/paid";
 import type { FormState } from "@/lib/erp/form-state";
 
@@ -19,7 +20,7 @@ export async function sendPaidNote(_: FormState, data: FormData): Promise<FormSt
   const errors: Record<string, string> = {};
   const name = clean(data.get("name"), 80);
   if (!name) errors.name = "Your name, as it should be on the receipt.";
-  const phone = normalPhone(data.get("phone"));
+  const phone = formPhone(data, normalPhone);
   if (!phone) errors.phone = "A mobile number with WhatsApp, for the receipt.";
   const fund = data.get("fund");
   if (!isPaidFund(fund)) errors.fund = "What is it for? Pick one.";

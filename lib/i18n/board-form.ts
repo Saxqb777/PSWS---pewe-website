@@ -30,6 +30,8 @@ export interface BoardFormText {
     fileOpt: string;
     fileHint: string;
     addFile: string;
+    morePhoto: string;
+    morePhotoHint: string;
     another: string;
     remove: string;
     cv: string;
@@ -126,7 +128,7 @@ const en: BoardFormText = {
     what: "What is it?", pickOne: "Pick one", required: "Required", optional: "Optional", more: "More about it", fewLines: "Optional. A few lines",
     village: "Village or town", show: "Number to show on the post", theNumber: "The number", numNeeded: "Required. Indian numbers only",
     numOptional: "Optional. Indian numbers only. Empty: people ask the office", fileOpt: "(optional)",
-    fileHint: "A photo or a PDF. Shown on the post once it is up", addFile: "Add a photo or a PDF", another: "Choose another", remove: "Remove",
+    fileHint: "A photo or a PDF. Shown on the post once it is up", morePhoto: "Another photo", morePhotoHint: "Up to 4 photos in all: the shop, the work, the menu or price list", addFile: "Add a photo or a PDF", another: "Choose another", remove: "Remove",
     cv: "Your CV", cvHint: "Optional. A photo or a PDF. Only the committee sees it", addCv: "Add your CV", name: "Your name",
     nameHint: "Shown on the post as Sent by", mobile: "Your mobile", mobileHint: "Required. Not shown: the committee rings this if needed",
     addMore: "Add more (optional)", change: "Change", send: "Send to the committee", sending: "Sending…",
@@ -209,7 +211,7 @@ const hn: BoardFormText = {
     what: "Kya hai?", pickOne: "Ek chuniye", required: "Zaroori", optional: "Agar chahein", more: "Aur jaankari", fewLines: "Agar chahein. Kuch lines",
     village: "Gaon ya shehar", show: "Post par dikhane wala number", theNumber: "Number", numNeeded: "Zaroori. Sirf Indian number",
     numOptional: "Agar chahein. Sirf Indian number. Khaali: log office se poochhenge", fileOpt: "(agar chahein)",
-    fileHint: "Photo ya PDF. Post lagne ke baad dikhegi", addFile: "Photo ya PDF lagaiye", another: "Doosri chuniye", remove: "Hataiye",
+    fileHint: "Photo ya PDF. Post lagne ke baad dikhegi", morePhoto: "Ek aur photo", morePhotoHint: "Kul 4 photo tak: dukaan, kaam, menu ya rate list", addFile: "Photo ya PDF lagaiye", another: "Doosri chuniye", remove: "Hataiye",
     cv: "Aapka CV", cvHint: "Agar chahein. Photo ya PDF. Sirf committee dekhegi", addCv: "Apna CV lagaiye", name: "Aapka naam",
     nameHint: "Post par 'Bheja' mein dikhega", mobile: "Aapka mobile", mobileHint: "Zaroori. Dikhega nahin: zaroorat ho to committee call karegi",
     addMore: "Aur jodiye (agar chahein)", change: "Badliye", send: "Committee ko bhejiye", sending: "Bhej rahe hain…",
@@ -291,7 +293,7 @@ const hi: BoardFormText = {
     what: "क्या है?", pickOne: "एक चुनिए", required: "ज़रूरी", optional: "वैकल्पिक", more: "और जानकारी", fewLines: "वैकल्पिक। कुछ पंक्तियाँ",
     village: "गाँव या शहर", show: "पोस्ट पर दिखाने वाला नंबर", theNumber: "नंबर", numNeeded: "ज़रूरी। सिर्फ़ भारतीय नंबर",
     numOptional: "वैकल्पिक। सिर्फ़ भारतीय नंबर। ख़ाली हो तो लोग दफ़्तर से पूछेंगे", fileOpt: "(वैकल्पिक)",
-    fileHint: "फ़ोटो या PDF। पोस्ट लगने के बाद दिखेगी", addFile: "फ़ोटो या PDF लगाइए", another: "दूसरी चुनिए", remove: "हटाइए",
+    fileHint: "फ़ोटो या PDF। पोस्ट लगने के बाद दिखेगी", morePhoto: "एक और फ़ोटो", morePhotoHint: "कुल 4 फ़ोटो तक: दुकान, काम, मेन्यू या रेट लिस्ट", addFile: "फ़ोटो या PDF लगाइए", another: "दूसरी चुनिए", remove: "हटाइए",
     cv: "आपका CV", cvHint: "वैकल्पिक। फ़ोटो या PDF। सिर्फ़ कमेटी देखेगी", addCv: "अपना CV लगाइए", name: "आपका नाम",
     nameHint: "पोस्ट पर 'भेजने वाले' में दिखेगा", mobile: "आपका मोबाइल", mobileHint: "ज़रूरी। दिखेगा नहीं: ज़रूरत हो तो कमेटी फ़ोन करेगी",
     addMore: "और जोड़िए (वैकल्पिक)", change: "बदलिए", send: "कमेटी को भेजिए", sending: "भेज रहे हैं…",
@@ -373,7 +375,7 @@ const mr: BoardFormText = {
     what: "काय आहे?", pickOne: "एक निवडा", required: "आवश्यक", optional: "ऐच्छिक", more: "अधिक माहिती", fewLines: "ऐच्छिक. काही ओळी",
     village: "गाव किंवा शहर", show: "पोस्टवर दाखवायचा नंबर", theNumber: "नंबर", numNeeded: "आवश्यक. फक्त भारतीय नंबर",
     numOptional: "ऐच्छिक. फक्त भारतीय नंबर. रिकामे असल्यास लोक कार्यालयाला विचारतील", fileOpt: "(ऐच्छिक)",
-    fileHint: "फोटो किंवा PDF. पोस्ट लागल्यावर दिसेल", addFile: "फोटो किंवा PDF जोडा", another: "दुसरी निवडा", remove: "काढा",
+    fileHint: "फोटो किंवा PDF. पोस्ट लागल्यावर दिसेल", morePhoto: "आणखी एक फोटो", morePhotoHint: "एकूण 4 फोटोपर्यंत: दुकान, काम, मेन्यू किंवा दरपत्रक", addFile: "फोटो किंवा PDF जोडा", another: "दुसरी निवडा", remove: "काढा",
     cv: "तुमचा CV", cvHint: "ऐच्छिक. फोटो किंवा PDF. फक्त समिती पाहील", addCv: "तुमचा CV जोडा", name: "तुमचे नाव",
     nameHint: "पोस्टवर 'पाठवणारे' म्हणून दिसेल", mobile: "तुमचा मोबाइल", mobileHint: "आवश्यक. दाखवला जाणार नाही: गरज असल्यास समिती फोन करेल",
     addMore: "आणखी जोडा (ऐच्छिक)", change: "बदला", send: "समितीकडे पाठवा", sending: "पाठवत आहे…",
@@ -455,7 +457,7 @@ const ur: BoardFormText = {
     what: "کیا ہے؟", pickOne: "ایک چنیں", required: "ضروری", optional: "اختیاری", more: "مزید معلومات", fewLines: "اختیاری۔ چند سطریں",
     village: "گاؤں یا شہر", show: "پوسٹ پر دکھانے والا نمبر", theNumber: "نمبر", numNeeded: "ضروری۔ صرف ہندوستانی نمبر",
     numOptional: "اختیاری۔ صرف ہندوستانی نمبر۔ خالی ہو تو لوگ دفتر سے پوچھیں گے", fileOpt: "(اختیاری)",
-    fileHint: "تصویر یا PDF۔ پوسٹ لگنے کے بعد دکھے گی", addFile: "تصویر یا PDF لگائیں", another: "دوسری چنیں", remove: "ہٹائیں",
+    fileHint: "تصویر یا PDF۔ پوسٹ لگنے کے بعد دکھے گی", morePhoto: "ایک اور تصویر", morePhotoHint: "کل 4 تصویروں تک: دکان، کام، مینو یا ریٹ لسٹ", addFile: "تصویر یا PDF لگائیں", another: "دوسری چنیں", remove: "ہٹائیں",
     cv: "آپ کا CV", cvHint: "اختیاری۔ تصویر یا PDF۔ صرف کمیٹی دیکھے گی", addCv: "اپنا CV لگائیں", name: "آپ کا نام",
     nameHint: "پوسٹ پر 'بھیجنے والے' میں دکھے گا", mobile: "آپ کا موبائل", mobileHint: "ضروری۔ دکھے گا نہیں: ضرورت ہو تو کمیٹی فون کرے گی",
     addMore: "مزید جوڑیں (اختیاری)", change: "بدلیں", send: "کمیٹی کو بھیجیں", sending: "بھیج رہے ہیں…",

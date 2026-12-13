@@ -23,6 +23,7 @@ const PAGES: [path: string, priority: number, often: F][] = [
   ["/history", 0.7, "yearly"],
   ["/food", 0.6, "daily"],
   ["/yojana", 0.8, "weekly"],
+  ["/panchayat", 0.7, "monthly"],
   ["/village", 0.6, "monthly"],
   ["/works", 0.6, "monthly"],
   ["/accounts", 0.6, "monthly"],

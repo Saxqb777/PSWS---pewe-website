@@ -3,6 +3,7 @@
 import { PAID_FUNDS, type PaidFund } from "@/lib/paid";
 import { ErpForm, Field, Submit, AmountInput } from "@/components/erp/form";
 import { FileInput } from "@/components/erp/file-input";
+import { CountryPhone } from "@/components/erp/country-phone";
 import { sendPaidNote } from "@/app/(site)/give/actions";
 
 /**
@@ -17,7 +18,7 @@ export function PaidForm({ fund }: { fund: PaidFund }) {
         <input name="name" autoComplete="name" maxLength={80} />
       </Field>
       <Field label="Your mobile" hint="With WhatsApp, for the receipt" name="phone">
-        <input name="phone" type="tel" inputMode="tel" autoComplete="tel" />
+        <CountryPhone />
       </Field>
       <Field label="What it is for" name="fund">
         <select name="fund" defaultValue={fund} key={fund}>

@@ -1,0 +1,13 @@
+/* the yes / no / take off buttons beside each member who asked */
+.inline {
+  display: inline-flex;
+  flex: none;
+  margin: 0;
+}
+
+.decide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 2px 12px;
+}

@@ -3,6 +3,8 @@
 import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
 import { PICK } from "@/lib/i18n/cricket-pick";
 import type { Lang } from "@/lib/lang";
+import { CountryPhone } from "@/components/erp/country-phone";
+import { PHONE_WORDS } from "@/lib/i18n/phone";
 import { sendPicks } from "@/app/(site)/cricket/actions";
 import d from "@/components/site/door.module.css";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -28,7 +30,7 @@ export function CricketPickForm({ lang, matches }: { lang: Lang; matches: { key:
           <input name="name" autoComplete="name" maxLength={40} />
         </Field>
         <Field label={t.mobile} hint={t.mobileHint} name="phone">
-          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" />
+          <CountryPhone words={PHONE_WORDS[lang]} />
         </Field>
         <input
           type="text"

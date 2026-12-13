@@ -17,7 +17,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ code: stri
     "VERSION:3.0",
     `FN:${esc(card.name)}`,
     `N:${esc(card.name)};;;;`,
-    `ORG:${esc(card.business ?? SOCIETY.name)}`,
+    // a company only when one was given; the society goes in the note
+    card.business ? `ORG:${esc(card.business)}` : null,
     card.title ? `TITLE:${esc(card.title)}` : null,
     `TEL;TYPE=CELL:+${card.phone}`,
     card.whatsapp ? `TEL;TYPE=CELL,MSG:+${card.whatsapp}` : null,

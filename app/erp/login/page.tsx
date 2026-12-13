@@ -13,10 +13,13 @@ import d from "@/components/site/door.module.css";
 import { demoAs, signIn } from "../actions";
 import { DemoTour } from "@/components/erp/demo-tour";
 import { getAccountant } from "@/lib/erp/control";
+import { googleOn } from "@/lib/erp/google";
+import { GoogleButton, GOOGLE_SAYS } from "@/components/erp/google-button";
+import g from "@/components/erp/google.module.css";
 
 export const metadata = { title: "Sign in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ first?: string; next?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ first?: string; next?: string; google?: string }> }) {
   // made fresh for every visit, never once at build time
   await connection();
   const demo = await isDemo();
@@ -30,6 +33,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const portal = portalOn();
   const samples = demo ? (await listPortalMembers()).filter((m) => m.active) : [];
   const accountant = demo ? await getAccountant() : null;
+  // Google sign-in: the committee with the Gmail the office has for them, and members who see the Pewe account
+  const google = googleOn() && !demo;
+  const googleSays = sp.google ? GOOGLE_SAYS[sp.google] : null;
 
   return (
     <Door
@@ -120,27 +126,40 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                   and lets you choose your password. (Pehli baar ke liye office se apna link maangiye.)
                 </p>
               ) : (
-                <ErpForm action={signIn} className={d.form}>
-                  {next && <input type="hidden" name="next" value={next} />}
-                  <Field
-                    label={portal ? "PSWS number or mobile number" : "Mobile number"}
-                    hint={portal ? "E.g. PSWS-48213" : "From abroad, start with +"}
-                    name="phone"
-                  >
-                    <input
+                <>
+                  {googleSays && (
+                    <p className={g.msg} role="alert">
+                      {googleSays}
+                    </p>
+                  )}
+                  {google && (
+                    <>
+                      <GoogleButton next={next || undefined} />
+                      <p className={g.or}>or with your mobile number and password</p>
+                    </>
+                  )}
+                  <ErpForm action={signIn} className={d.form}>
+                    {next && <input type="hidden" name="next" value={next} />}
+                    <Field
+                      label={portal ? "PSWS number or mobile number" : "Mobile number"}
+                      hint={portal ? "E.g. PSWS-48213" : "From abroad, start with +"}
                       name="phone"
-                      type={portal ? "text" : "tel"}
-                      inputMode={portal ? "text" : "tel"}
-                      autoCapitalize={portal ? "characters" : undefined}
-                      autoComplete="username"
-                      placeholder={portal ? "PSWS-48213" : "98123 45678"}
-                    />
-                  </Field>
-                  <Field label="Password" name="password">
-                    <input name="password" type="password" autoComplete="current-password" />
-                  </Field>
-                  <Submit>Sign in</Submit>
-                </ErpForm>
+                    >
+                      <input
+                        name="phone"
+                        type={portal ? "text" : "tel"}
+                        inputMode={portal ? "text" : "tel"}
+                        autoCapitalize={portal ? "characters" : undefined}
+                        autoComplete="username"
+                        placeholder={portal ? "PSWS-48213" : "98123 45678"}
+                      />
+                    </Field>
+                    <Field label="Password" name="password">
+                      <input name="password" type="password" autoComplete="current-password" />
+                    </Field>
+                    <Submit>Sign in</Submit>
+                  </ErpForm>
+                </>
               )}
             </>
           )}

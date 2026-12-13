@@ -217,7 +217,8 @@
   outline-offset: 2px;
 }
 
-.plate .form input:not([type="radio"]):not([type="checkbox"]) ~ span {
+.plate .form input:not([type="radio"]):not([type="checkbox"]) ~ span,
+.plate .form label > span:has(> input) ~ span {
   font-size: 14px;
   font-weight: 500;
   color: var(--alert);

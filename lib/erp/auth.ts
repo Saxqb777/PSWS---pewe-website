@@ -71,6 +71,23 @@ async function startSession(userId: number) {
   });
 }
 
+/**
+ * Signed in with Google: the office person whose Gmail this is gets a session,
+ * as with their password. False when no one in the office has this Gmail, or
+ * when two people share it (then neither, by Google). The owner's and the
+ * Accountant's shared accounts are never opened this way.
+ */
+export async function officeSignInByEmail(email: string): Promise<boolean> {
+  const rows = await db()`
+    SELECT id, role FROM erp_user
+     WHERE active AND lower(first_email) = ${email} AND phone NOT IN (${OWNER_PHONE}, ${ACCOUNTANT_PHONE})
+     ORDER BY id LIMIT 2`;
+  if (rows.length !== 1) return false;
+  if (rows[0].role === "member" && !portalOn()) return false;
+  await startSession(num(rows[0].id));
+  return true;
+}
+
 /** The person signed in on this browser, or null. */
 export async function currentUser(): Promise<User | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;

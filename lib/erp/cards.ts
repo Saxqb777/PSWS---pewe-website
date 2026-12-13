@@ -27,7 +27,7 @@ export interface CardFields {
   phone: string;
   whatsapp: string | null;
   email: string | null;
-  wadi: string;
+  wadi: string | null;
   city: string | null;
   /** for the office only: whose family, to check they are from Pewe */
   note: string | null;
@@ -57,7 +57,7 @@ const toCard = (r: Record<string, unknown>): Card => ({
   phone: String(r.phone),
   whatsapp: (r.whatsapp as string) ?? null,
   email: (r.email as string) ?? null,
-  wadi: String(r.wadi),
+  wadi: r.wadi ? String(r.wadi) : null,
   city: (r.city as string) ?? null,
   note: (r.note as string) ?? null,
   status: r.status as Card["status"],

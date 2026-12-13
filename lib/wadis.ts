@@ -26,7 +26,8 @@ export const WADIS: { id: string; mr: string; en: string }[] = [
 ];
 
 /** A wadi's name in the reader's script: Devanagari for Marathi and Hindi, else Latin letters. */
-export const wadiName = (id: string, lang: string): string | null => {
+export const wadiName = (id: string | null | undefined, lang: string): string | null => {
+  if (!id) return null;
   const w = WADIS.find((x) => x.id === id);
   return w ? (lang === "mr" || lang === "hi" ? w.mr : w.en) : null;
 };

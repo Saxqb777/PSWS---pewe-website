@@ -1,5 +1,6 @@
 "use server";
 
+import { formPhone } from "@/lib/dial-codes";
 import { headers } from "next/headers";
 import { ipHash } from "@/lib/erp/enquiry";
 import { clean } from "@/lib/erp/labels";
@@ -29,7 +30,7 @@ export async function sendPage(_: FormState, data: FormData): Promise<FormState>
   const whose = data.get("whose") === "other" ? "other" : "mine";
   const name = clean(data.get("name"), 40);
   if (!name || name.length < 2) errors.name = t.e.yourName;
-  const phone = indianMobile(data.get("phone"));
+  const phone = formPhone(data, indianMobile);
   if (!phone) errors.phone = t.e.mobile;
   if (Object.keys(errors).length) return { errors };
   const ip = ipHash((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null);

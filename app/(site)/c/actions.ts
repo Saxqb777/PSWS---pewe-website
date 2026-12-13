@@ -1,5 +1,7 @@
 "use server";
 
+import { placeWithCountry } from "@/lib/place-country";
+import { formPhone } from "@/lib/dial-codes";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ipHash } from "@/lib/erp/enquiry";
@@ -46,9 +48,9 @@ export async function giveAction(code: string, _: FormState, data: FormData): Pr
   const errors: Record<string, string> = {};
   const name = clean(data.get("name"), 60);
   if (!name || name.length < 2) errors.name = t.e.name;
-  const phone = indianMobile(data.get("phone"));
+  const phone = formPhone(data, indianMobile);
   if (!phone) errors.phone = t.e.phone;
-  const place = clean(data.get("place"), 40);
+  const place = placeWithCountry(clean(data.get("place"), 40))?.slice(0, 60) ?? null;
   const amount_paise = toPaise(data.get("amount"));
   if (!amount_paise || amount_paise > 10_00_000 * 100) errors.amount = t.e.amount;
   const paid = data.get("mode") === "paid";

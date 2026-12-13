@@ -272,3 +272,23 @@ export function splitPhone(p: string | null | undefined): { iso: string; rest: s
   const m = /^\+(\d{1,3}) (\d{6,12})$/.exec(p ?? "");
   return m ? { iso: isoOfCode(m[1]), rest: m[2] } : null;
 }
+
+/**
+ * The same number as digits with the country code (971501234567), the way
+ * the database keeps mobiles. The country comes from the list beside the
+ * box (`cc`); with no list (an older form), India.
+ */
+export function phoneDigits(iso: unknown, raw: unknown): string | null {
+  const p = cleanPhone(typeof iso === "string" && iso ? iso : "IN", raw);
+  return p ? p.replace(/\D/g, "") : null;
+}
+
+/**
+ * The mobile number from a form. With the country list beside the box (`cc`)
+ * the number is read for that country; a form without the list keeps its own
+ * older reading (`fallback`), so nothing changes for it.
+ */
+export function formPhone(data: FormData, fallback: (raw: unknown) => string | null, name = "phone", ccName = "cc"): string | null {
+  const cc = data.get(ccName);
+  return typeof cc === "string" && cc ? phoneDigits(cc, data.get(name)) : fallback(data.get(name));
+}

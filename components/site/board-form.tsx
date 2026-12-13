@@ -9,6 +9,8 @@ import { KNOWN_PLACES } from "@/lib/states";
 import { TEXT } from "@/lib/request-text";
 import { Chips, ErpForm, Field, Submit, useFieldError } from "@/components/erp/form";
 import { FileInput } from "@/components/erp/file-input";
+import { CountryPhone } from "@/components/erp/country-phone";
+import { PHONE_WORDS } from "@/lib/i18n/phone";
 import type { FormState } from "@/lib/erp/form-state";
 import d from "@/components/site/door.module.css";
 
@@ -66,6 +68,8 @@ export function BoardForm({
   const fileWords = { add: w.addFile, another: w.another, remove: w.remove, readying: TEXT[lang].readying, bad: TEXT[lang].eFile, big: TEXT[lang].eBig };
   const day = (iso: string) => dateIn(lang, iso);
   const [kind, setKind] = useState<PostKind | "">(initialKind ?? "");
+  // a business can send up to 4 photos: the next box shows once one is picked
+  const [photoBoxes, setPhotoBoxes] = useState(1);
   const [picking, setPicking] = useState(!initialKind);
   // the six people send most, as big tiles; "More kinds" opens all fourteen
   const [allKinds, setAllKinds] = useState(false);
@@ -181,8 +185,32 @@ export function BoardForm({
         <input name="contact" type="tel" inputMode="numeric" autoComplete="off" />
       </Field>
       {box.file && (
-        <FileInput name="file" label={`${box.file} ${w.fileOpt}`} hint={w.fileHint} words={fileWords} />
+        <FileInput
+          name="file"
+          label={`${box.file} ${w.fileOpt}`}
+          hint={w.fileHint}
+          words={fileWords}
+          onPicked={(f) => {
+            if (f && kind === "business") setPhotoBoxes((n) => Math.max(n, 2));
+          }}
+        />
       )}
+      {kind === "business" &&
+        [2, 3, 4]
+          .filter((i) => i <= photoBoxes)
+          .map((i) => (
+            <FileInput
+              key={i}
+              name={`file${i}`}
+              label={`${w.morePhoto} ${w.fileOpt}`}
+              hint={w.morePhotoHint}
+              words={{ ...fileWords, add: w.morePhoto }}
+              photosOnly
+              onPicked={(f) => {
+                if (f) setPhotoBoxes((n) => Math.max(n, i + 1));
+              }}
+            />
+          ))}
       {kind === "seeking" && (
         <FileInput
           name="cv"
@@ -204,7 +232,7 @@ export function BoardForm({
         hint={office ? "Optional. Not shown" : w.mobileHint}
         name="phone"
       >
-        <input name="phone" type="tel" inputMode="numeric" autoComplete={office ? "off" : "tel"} />
+        <CountryPhone words={PHONE_WORDS[lang]} autoComplete={office ? "off" : "tel-national"} />
       </Field>
       <Field label={office ? "Their email" : w.email} hint={office ? "Optional. Not shown" : w.emailHint} name="email">
         <input name="email" type="email" inputMode="email" autoComplete={office ? "off" : "email"} maxLength={120} />

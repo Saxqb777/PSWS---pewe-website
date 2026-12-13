@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { KINDS, OTHER_COUNTRIES, REQUEST_BANKS, TOP_COUNTRIES } from "@/lib/erp/labels";
+import { KINDS, OTHER_COUNTRIES, REQUEST_BANKS, TOP_COUNTRIES, isCountry } from "@/lib/erp/labels";
 import { KNOWN_PLACES, STATES, placeListFits } from "@/lib/states";
 import { COUNTRY_SAID, TEXT, type Lang, type RequestText } from "@/lib/request-text";
 import { Chips, ErpForm, Field, Submit } from "@/components/erp/form";
+import { CountryHint, CountryPhone } from "@/components/erp/country-phone";
+import { PHONE_WORDS } from "@/lib/i18n/phone";
+import { countryByCode } from "@/lib/countries";
+import { placeParts } from "@/lib/place-country";
 import { FileInput } from "@/components/erp/file-input";
 import d from "@/components/site/door.module.css";
 import rs from "./request-steps.module.css";
@@ -85,7 +89,7 @@ export function RequestForm({ lang }: { lang: Lang }) {
             <input name="name" autoComplete={me ? "name" : "off"} maxLength={80} />
           </Field>
           <Field label={me ? t.yourMobile : t.theirMobile} hint={me ? `${t.ringsThis} · ${t.required}` : t.optional} name="phone">
-            <input name="phone" type="tel" inputMode="numeric" autoComplete={me ? "tel" : "off"} />
+            <CountryPhone words={PHONE_WORDS[lang]} autoComplete={me ? "tel-national" : "off"} />
           </Field>
           <Field label={t.email} hint={t.emailHint} name="email">
             <input name="email" type="email" inputMode="email" autoComplete="email" maxLength={120} />
@@ -146,6 +150,8 @@ export function PlaceField({ t = TEXT.en, me = false, lang = "en" }: { t?: Reque
   const [state, setState] = useState("");
   // the village list's pick: "" for nothing, a place, or "other" for the box
   const [pick, setPick] = useState("");
+  // the town as typed, kept when the country changes, so the country can follow it
+  const [typed, setTyped] = useState("");
   const place = useRef<HTMLInputElement>(null);
   const list = STATES[country];
   const india = country === "India";
@@ -214,6 +220,8 @@ export function PlaceField({ t = TEXT.en, me = false, lang = "en" }: { t?: Reque
               name="place"
               autoComplete="off"
               maxLength={120}
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
               style={{ flex: "1 1 auto", minWidth: 0 }}
             />
           )}
@@ -233,7 +241,35 @@ export function PlaceField({ t = TEXT.en, me = false, lang = "en" }: { t?: Reque
         {/* what the list gave goes as the place; "Other" opens the box instead */}
         {fromList && pick !== "other" && <input type="hidden" name="place" value={pick} />}
         {fromList && pick === "other" && (
-          <input name="place" autoComplete="off" maxLength={120} style={{ marginTop: 8 }} autoFocus />
+          <input
+            name="place"
+            autoComplete="off"
+            maxLength={120}
+            style={{ marginTop: 8 }}
+            autoFocus
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+          />
+        )}
+        {/* "abudhabi" typed with India picked: offer the UAE in one tap */}
+        {(!fromList || pick === "other") && (
+          <CountryHint
+            place={typed}
+            current={country}
+            names={(iso) => {
+              const n = countryByCode(iso)?.name ?? null;
+              return n && isCountry(n) ? n : null;
+            }}
+            onPick={(n) => {
+              // the emirate or state too, and the town spelt properly, when the town is a known one
+              const { proper, region } = placeParts(typed);
+              setCountry(n);
+              setState(region && STATES[n]?.includes(region) ? region : "");
+              setPick("");
+              if (proper) setTyped(proper);
+            }}
+            words={PHONE_WORDS[lang]}
+          />
         )}
       </Field>
     </>

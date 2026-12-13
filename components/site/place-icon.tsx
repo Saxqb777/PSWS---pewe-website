@@ -7,7 +7,7 @@ export type IconName =
   | "home" | "board" | "numbers" | "request" | "give" | "namaz" | "bus" | "rates" | "holidays" | "cricket" | "news"
   | "marriages" | "send" | "about" | "works" | "accounts" | "members" | "quran" | "music" | "learn" | "work" | "village"
   | "weather" | "air" | "papers" | "facebook" | "history" | "social"
-  | "business" | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card" | "chat" | "search" | "transport" | "food" | "yojana";
+  | "business" | "zakat" | "property" | "world" | "travel" | "walk" | "gulf" | "ride" | "train" | "flight" | "card" | "chat" | "search" | "transport" | "food" | "yojana" | "panchayat";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: <path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" />,
@@ -202,6 +202,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M6 3.5h8.5L18 7v6M6 3.5v17h7M14.5 3.5V7H18M8.5 9h6M8.5 12h4" />
       <circle cx="17" cy="17.5" r="3.2" />
       <path d="m15.6 17.5 1 1 1.9-2" />
+    </>
+  ),
+  // an office with a flat roof, pillars and a flag: Gram Panchayat
+  panchayat: (
+    <>
+      <path d="M3.5 20.5h17M4.5 10.5h15L12 6.5ZM6.5 10.5v10M10 10.5v10M14 10.5v10M17.5 10.5v10" />
+      <path d="M12 6.5V2.5h3.5l-1 1 1 1H12" />
     </>
   ),
   // a bowl with steam: Kokani khana

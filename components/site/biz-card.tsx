@@ -16,7 +16,7 @@ export interface CardFace {
   phone: string;
   whatsapp: string | null;
   email: string | null;
-  wadi: string;
+  wadi: string | null;
   city: string | null;
 }
 
@@ -92,10 +92,9 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
             {socialLine(card.socials)}
           </p>
         )}
-        <p className={c.line}>
-          {wadi}
-          {card.city ? ` · ${LIVES[face]} ${card.city}` : ""}
-        </p>
+        {(wadi || card.city) && (
+          <p className={c.line}>{[wadi, card.city ? `${LIVES[face]} ${card.city}` : null].filter(Boolean).join(" · ")}</p>
+        )}
       </footer>
     </figure>
   );

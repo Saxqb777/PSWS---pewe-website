@@ -1,0 +1,164 @@
+/* One business on its own page: the photos, then the words and the buttons */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.layout {
+  display: grid;
+  gap: 20px;
+  margin: 8px 0 24px;
+}
+
+@media (min-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+
+.gallery {
+  display: grid;
+  gap: 10px;
+}
+
+.main {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.main img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumbs a {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.thumbs img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.main:focus-visible,
+.thumbs a:focus-visible,
+.back:focus-visible,
+.share:focus-visible,
+.pdf:focus-visible {
+  outline: 3px solid var(--focus, var(--gold));
+  outline-offset: 2px;
+}
+
+.painted {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  background: var(--laterite, #7a3b22);
+  color: #f3e8d6;
+}
+
+.painted b {
+  font-family: var(--serif);
+  font-size: 64px;
+  letter-spacing: 0.04em;
+}
+
+.text {
+  display: grid;
+  gap: 8px;
+}
+
+.what {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.name {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.owner,
+.place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.body {
+  margin: 6px 0 0;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-line;
+}
+
+.pdf {
+  justify-self: start;
+  font-weight: 600;
+  color: var(--lead);
+}
+
+.acts {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.share {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-3, var(--ink-2));
+}
+
+.checked {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}

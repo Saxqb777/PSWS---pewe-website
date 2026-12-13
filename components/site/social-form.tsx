@@ -5,6 +5,8 @@ import { SOCIAL } from "@/lib/i18n/social";
 import { PLATFORMS } from "@/lib/social";
 import { WADIS } from "@/lib/wadis";
 import type { Lang } from "@/lib/lang";
+import { CountryPhone } from "@/components/erp/country-phone";
+import { PHONE_WORDS } from "@/lib/i18n/phone";
 import { sendPage } from "@/app/(site)/social/actions";
 import d from "@/components/site/door.module.css";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -49,7 +51,7 @@ export function SocialForm({ lang }: { lang: Lang }) {
           <input name="name" autoComplete="name" maxLength={40} />
         </Field>
         <Field label={t.yourMobile} hint={t.mobileHint} name="phone">
-          <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" />
+          <CountryPhone words={PHONE_WORDS[lang]} />
         </Field>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", insetInlineStart: 0, width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)", opacity: 0, pointerEvents: "none" }} />
         <Submit busy={t.sending}>{t.send}</Submit>

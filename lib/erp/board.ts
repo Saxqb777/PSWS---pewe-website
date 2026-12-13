@@ -162,6 +162,23 @@ export async function publicPostFile(id: number): Promise<{ mime: string; bytes:
   return clean ? { mime, bytes: clean } : null;
 }
 
+/** A business's photos (up to 4) in the order they were sent, for anyone, only while it is up. */
+export async function businessPhotos(postId: number): Promise<{ id: number; pdf: boolean }[]> {
+  const rows = await db()`
+    SELECT f.id, f.mime FROM erp_file f JOIN erp_post p ON p.id = f.post_id
+     WHERE f.post_id = ${postId} AND f.kind = 'post' AND f.removed_at IS NULL
+       AND p.status = 'live' AND (p.ends_on IS NULL OR p.ends_on >= (now() AT TIME ZONE 'Asia/Kolkata')::date)
+     ORDER BY f.id LIMIT 4`;
+  return rows.map((r) => ({ id: num(r.id), pdf: String(r.mime) === "application/pdf" }));
+}
+
+/** Every photo sent with a post, for the office to check before it goes up. */
+export async function postPhotosForOffice(postId: number): Promise<{ id: number; pdf: boolean }[]> {
+  const rows = await db()`
+    SELECT id, mime FROM erp_file WHERE post_id = ${postId} AND kind = 'post' AND removed_at IS NULL ORDER BY id LIMIT 4`;
+  return rows.map((r) => ({ id: num(r.id), pdf: String(r.mime) === "application/pdf" }));
+}
+
 /** A CV with "looking for work": kept with the post, seen only by the office. */
 export async function keepCv(file: FormDataEntryValue | null, postId: number): Promise<string | null> {
   const saved = await keepPicture(file, "cv", null, { postId });

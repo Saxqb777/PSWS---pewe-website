@@ -15,12 +15,15 @@ export function FileInput({
   hint,
   words,
   onPicked,
+  photosOnly = false,
 }: {
   name: string;
   label: string;
   hint: string;
   words: { add: string; another: string; remove: string; readying: string; bad: string; big: string };
   onPicked?: (file: File | null) => void;
+  /** only a photo, no PDF: the extra photos of a business */
+  photosOnly?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const serverProblem = useFieldError(name);
@@ -61,7 +64,7 @@ export function FileInput({
           ref={input}
           name={name}
           type="file"
-          accept="image/*,application/pdf"
+          accept={photosOnly ? "image/*" : "image/*,application/pdf"}
           onChange={async (e) => {
             const file = e.target.files?.[0];
             setProblem(null);

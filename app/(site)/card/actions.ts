@@ -23,8 +23,9 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
   const errors: Record<string, string> = {};
   const name = clean(data.get("name"), 60);
   if (!name || name.length < 2) errors.name = t.e.name;
+  // what you do, where, and the wadi are all optional; a box that is filled must make sense
   const title = clean(data.get("title"), 60);
-  if (!title || title.length < 2) errors.title = t.e.title;
+  if (title && title.length < 2) errors.title = t.e.title;
   const phone = indianMobile(data.get("phone"));
   if (!phone) errors.phone = t.e.phone;
   const waRaw = String(data.get("whatsapp") ?? "").trim();
@@ -32,8 +33,9 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
   if (waRaw && !whatsapp) errors.whatsapp = t.e.phone;
   const email = readEmail(data.get("email"));
   if (email === false) errors.email = t.e.email;
-  const wadi = String(data.get("wadi") ?? "");
-  if (!WADIS.some((w) => w.id === wadi)) errors.wadi = t.e.wadi;
+  const wadiRaw = String(data.get("wadi") ?? "");
+  const wadi = wadiRaw ? wadiRaw : null;
+  if (wadi && !WADIS.some((w) => w.id === wadi)) errors.wadi = t.e.wadi;
   const note = clean(data.get("note"), 200);
   if (!note || note.length < 3) errors.note = t.e.note;
   // one or more social media handles: the site, and the handle or link typed for it
@@ -55,7 +57,7 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
     {
       name: name!,
       name_mr: clean(data.get("name_mr"), 60),
-      title,
+      title: title || null,
       title_mr: clean(data.get("title_mr"), 60),
       business: clean(data.get("business"), 60),
       business_mr: clean(data.get("business_mr"), 60),

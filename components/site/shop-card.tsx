@@ -12,6 +12,9 @@ import { fieldText } from "./board-field";
 import { shareLink } from "./board-post";
 import s from "./shop-card.module.css";
 
+/** the way to a business's own page, with all its photos */
+const MORE: Record<Lang, string> = { en: "Photos and details", hn: "Photo aur poori jaankari", hi: "फ़ोटो और पूरी जानकारी", mr: "फोटो आणि पूर्ण माहिती", ur: "تصویریں اور پوری معلومات" };
+
 /** "Name · Owner", as the office writes a business: the shop's name, and whose it is. */
 export function splitTitle(title: string): { name: string; owner: string | null } {
   const i = title.indexOf(" · ");
@@ -91,6 +94,11 @@ export function ShopCard({ p, lang, hello, solo = false }: { p: Post; lang: Lang
             wa={NUMBERS[lang].wa}
             who={name}
           />
+        )}
+        {p.kind === "business" && (
+          <a className={s.more} href={`/business/${p.id}${lang === "en" ? "" : `?lang=${lang}`}`}>
+            {MORE[lang]} →
+          </a>
         )}
         <a className={s.share} href={shareLink(p)} target="_blank" rel="noopener noreferrer">
           {w.share}

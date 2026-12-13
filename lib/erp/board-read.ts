@@ -1,4 +1,5 @@
 import "server-only";
+import { formPhone } from "@/lib/dial-codes";
 import { clean, cleanLong, isKey, todayIST } from "./labels";
 import type { PostFields } from "./board";
 import { BLOOD_GROUPS, DEATH_ASK, DEGREES, DIRECTORY, KIND_BOXES, WORK_KINDS, indianMobile, indianNumber, isDeathWords, isPostKind } from "@/lib/board";
@@ -73,7 +74,7 @@ export function readPost(data: FormData, office: boolean): { f: PostFields; erro
   const name = clean(data.get("name"), 80);
   if (!name) errors.name = e.name;
   const phoneRaw = String(data.get("phone") ?? "").trim();
-  const phone = phoneRaw ? indianMobile(phoneRaw) : null;
+  const phone = phoneRaw ? formPhone(data, indianMobile) : null;
   if (phoneRaw && !phone) errors.phone = e.mobile;
   if (!phoneRaw && !office) errors.phone = e.phoneNeeded;
   const email = readEmail(data.get("email"));

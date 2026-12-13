@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
-import { decidedPosts, marriageDates, marriageOn, waitingPosts, type Post } from "@/lib/erp/board";
+import { decidedPosts, marriageDates, marriageOn, postPhotosForOffice, waitingPosts, type Post } from "@/lib/erp/board";
 import { POST_KINDS, boardDate, showIndian } from "@/lib/board";
 import { canDo, showWhen } from "@/lib/erp/labels";
 import { smsLink, waLink, GREETING } from "@/components/site/contact-links";
@@ -21,6 +21,8 @@ const STATUS: Record<Post["status"], string> = { waiting: "Waiting", live: "Up",
 /** One post as the committee sees it: everything sent, with the sender's own number to ring. */
 async function PostBody({ p }: { p: Post }) {
   const clash = p.kind === "marriage" && p.event_on && p.status === "waiting" ? await marriageOn(p.event_on, p.id) : null;
+  // a business can come with up to 4 photos: the committee sees every one before it goes up
+  const photos = p.kind === "business" ? await postPhotosForOffice(p.id) : [];
   const field = fieldText(p);
   const hello = `${GREETING}\n\nAbout your post for the Pewe board: ${p.title}`;
   return (
@@ -73,14 +75,29 @@ async function PostBody({ p }: { p: Post }) {
             (only the committee sees it)
           </>
         )}
-        {p.file && (
+        {photos.length > 1 ? (
           <>
             <br />
-            <a href={`/erp/file/${p.file.id}`} target="_blank" rel="noopener noreferrer">
-              {p.file.pdf ? "Open the PDF sent with it" : "Open the photo sent with it"}
-            </a>{" "}
-            (shown on the post once it is up)
+            {photos.map((f, i) => (
+              <span key={f.id}>
+                {i > 0 && " · "}
+                <a href={`/erp/file/${f.id}`} target="_blank" rel="noopener noreferrer">
+                  {f.pdf ? `PDF ${i + 1}` : `Photo ${i + 1}`}
+                </a>
+              </span>
+            ))}{" "}
+            (all shown on its own page once it is up)
           </>
+        ) : (
+          p.file && (
+            <>
+              <br />
+              <a href={`/erp/file/${p.file.id}`} target="_blank" rel="noopener noreferrer">
+                {p.file.pdf ? "Open the PDF sent with it" : "Open the photo sent with it"}
+              </a>{" "}
+              (shown on the post once it is up)
+            </>
+          )
         )}
       </p>
     </>

@@ -1,4 +1,5 @@
 import "server-only";
+import { formPhone } from "@/lib/dial-codes";
 import type { EnquiryFields } from "./enquiry";
 import { keepPicture, pictureBytes } from "./files";
 import { KINDS, REQUEST_BANKS, clean, cleanLong, isCountry, isKey, normalPhone, toPaise } from "./labels";
@@ -19,7 +20,7 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
   const name = clean(data.get("name"), 80);
   if (!name) errors.name = forElse ? t.eName : t.eNameMe;
   // the number the office rings: the person's own, or, written in for someone else, the writer's
-  const phone = normalPhone(data.get("phone"));
+  const phone = formPhone(data, normalPhone);
   if (!forElse && !phone) errors.phone = t.ePhone;
   if (forElse && String(data.get("phone") ?? "").trim() && !phone) errors.phone = t.ePhoneBad;
   // where they live: the country from the list, its state (needed abroad), and the village or town (always)

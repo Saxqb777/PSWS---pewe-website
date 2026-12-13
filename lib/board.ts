@@ -189,7 +189,8 @@ export const STAYS: Record<PostKind, { days: number; fromDate?: boolean } | null
   work: { days: 60 },
   ration: { days: 15 },
   licence: { days: 30 },
-  business: { days: 90 },
+  // a business stays up a year; the office can take it down sooner
+  business: { days: 365 },
 };
 
 /** "2026-12-12" → "Sat 12 Dec 2026". */

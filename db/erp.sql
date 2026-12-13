@@ -1006,6 +1006,8 @@ ALTER TABLE erp_file ADD CONSTRAINT erp_file_kind_check CHECK (kind IN ('proof',
 -- the name and the work), and one or more social media handles: [{kind, handle}].
 ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS business_mr text;
 ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS socials     jsonb;
+-- the wadi is optional on a card (a student, or someone who does not want to say)
+ALTER TABLE erp_card ALTER COLUMN wadi DROP NOT NULL;
 
 -- ---------------------------------------------------------------- the office's flashes on the front page
 -- A line or two at the top of the front page until its hour to end. Several
@@ -1024,3 +1026,30 @@ CREATE TABLE IF NOT EXISTS pewe_flash (
   removed_by  bigint      REFERENCES erp_user(id)
 );
 CREATE INDEX IF NOT EXISTS pewe_flash_live ON pewe_flash (ends_at) WHERE removed_at IS NULL;
+
+-- ---------------------------------------------------------------- members who see the Pewe account
+-- Members of the Society sign in with Google to see one page: the money that
+-- came in, the money given out, and what is left. They are kept apart from the
+-- office's people on purpose (their own table and their own sessions), so a
+-- member's sign-in can never open an office page. A member asks once; one of
+-- the committee says yes or no. Their mobile is seen only by the committee.
+CREATE TABLE IF NOT EXISTS erp_reader (
+  id           bigserial   PRIMARY KEY,
+  email        text        NOT NULL UNIQUE CHECK (email = lower(email)),  -- the Google account
+  google_name  text,
+  name         text        NOT NULL,
+  phone        text        NOT NULL,                                       -- "+91 98XXXXXXXX", for the committee only
+  lives_in     text,
+  status       text        NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'approved', 'declined', 'removed')),
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  decided_at   timestamptz,
+  decided_by   bigint      REFERENCES erp_user(id),
+  last_seen_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS erp_reader_status ON erp_reader (status);
+CREATE TABLE IF NOT EXISTS erp_reader_session (
+  token_hash  text        PRIMARY KEY,                -- sha-256 of the cookie; the cookie itself is never stored
+  reader_id   bigint      NOT NULL REFERENCES erp_reader(id) ON DELETE CASCADE,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  expires_at  timestamptz NOT NULL
+);

@@ -1,0 +1,315 @@
+/*
+ * The Pewe account, for members: one figure that matters (what is left), then
+ * the year's money in and out side by side, then a ledger of months. Green for
+ * money in, rust for money out, the office's own two colours.
+ */
+.page {
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+}
+
+.preview {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  font-size: 14.5px;
+  background: var(--warn-tint);
+  border-inline-start: 4px solid var(--warn);
+}
+
+.preview a {
+  font-weight: 600;
+}
+
+.balance {
+  padding: 22px 20px 18px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--ink);
+}
+
+.kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.big {
+  margin: 4px 0 2px;
+  font-family: var(--serif);
+  font-size: clamp(40px, 11vw, 56px);
+  font-weight: 400;
+  line-height: 1.05;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.asOf {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.funds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.funds li {
+  display: flex;
+  gap: 6px;
+  font-size: 14.5px;
+}
+
+.funds li span {
+  color: var(--ink-3);
+}
+
+.funds li b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 4px;
+}
+
+.years a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--rule-strong);
+}
+
+.years a[aria-current="page"] {
+  color: var(--card);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.fyName {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 420px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+.side {
+  padding: 14px 14px 12px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+}
+
+.side h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.inSide h2,
+.inText {
+  color: var(--in);
+}
+
+.outSide h2,
+.outText {
+  color: var(--out);
+}
+
+.sum {
+  margin: 2px 0 8px;
+  font-family: var(--serif);
+  font-size: 28px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the two bars share one scale, so the bigger side is the longer bar */
+.bar {
+  display: block;
+  height: 6px;
+  background: var(--paper-2);
+}
+
+.bar::before {
+  content: "";
+  display: block;
+  width: var(--w, 0%);
+  height: 100%;
+  background: currentColor;
+}
+
+.inSide .bar {
+  color: var(--in);
+}
+
+.outSide .bar {
+  color: var(--out);
+}
+
+.count {
+  margin: 6px 0 8px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts li,
+.mBody li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 14.5px;
+  border-top: 1px solid var(--rule);
+}
+
+.parts b,
+.mBody b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.h2 {
+  margin: 26px 0 8px;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.empty {
+  color: var(--ink-3);
+}
+
+.months {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--rule);
+}
+
+.months > li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.months summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 4px 14px;
+  min-height: 52px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.months summary::-webkit-details-marker {
+  display: none;
+}
+
+.months summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.mName {
+  font-weight: 600;
+}
+
+.mName::after {
+  content: " ▸";
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+details[open] .mName::after {
+  content: " ▾";
+}
+
+.mIn,
+.mOut {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: end;
+}
+
+.mIn {
+  color: var(--in);
+}
+
+.mOut {
+  color: var(--out);
+}
+
+.mIn small,
+.mOut small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 420px) {
+  .months summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mName {
+    grid-column: 1 / -1;
+  }
+  .mIn,
+  .mOut {
+    text-align: start;
+  }
+}
+
+.mBody {
+  padding: 0 14px 10px;
+}
+
+.mBody ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mBody small {
+  color: var(--ink-3);
+}
+
+.foot {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}

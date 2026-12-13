@@ -1,5 +1,6 @@
 "use server";
 
+import { formPhone } from "@/lib/dial-codes";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { ipHash } from "@/lib/erp/enquiry";
@@ -27,7 +28,7 @@ export async function sendPicks(_: FormState, data: FormData): Promise<FormState
   if (!chosen.length) errors[`pick:${open[0].key}`] = t.eTeam;
   const name = clean(data.get("name"), 40);
   if (!name || name.length < 2) errors.name = t.eName;
-  const phone = anyMobile(data.get("phone"));
+  const phone = formPhone(data, anyMobile);
   if (!phone) errors.phone = t.eMobile;
   if (Object.keys(errors).length) return { errors };
   const ip = ipHash((await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null);

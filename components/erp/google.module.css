@@ -1,0 +1,63 @@
+/* "Sign in with Google": white, the four-colour G, as Google asks it to be drawn */
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  color: #1f1f1f;
+  background: #fff;
+  border: 1px solid #747775;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.google:hover {
+  background: #f8faff;
+}
+
+.google:focus-visible {
+  outline: 2px solid var(--focus, #1a73e8);
+  outline-offset: 2px;
+}
+
+.google svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 6px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--rule-strong, var(--ink-3));
+}
+
+.msg {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper-2, var(--card));
+  border-inline-start: 4px solid var(--alert, #b3261e);
+}
+
+.msg.ok {
+  border-inline-start-color: var(--ok, #2e7d32);
+}

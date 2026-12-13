@@ -5,6 +5,8 @@ import { ErpForm, Field, Submit, AmountInput } from "@/components/erp/form";
 import { FileInput } from "@/components/erp/file-input";
 import { UpiButtons } from "@/components/erp/upi-buttons";
 import { COLLECT, type CollectLang, type CollectText } from "@/lib/i18n/collect";
+import { CountryPhone, PlaceInput } from "@/components/erp/country-phone";
+import { PHONE_WORDS } from "@/lib/i18n/phone";
 import type { FormState } from "@/lib/erp/form-state";
 import s from "./collect.module.css";
 import d from "./door.module.css";
@@ -61,10 +63,10 @@ export function CollectForm({ action, lang, each }: { action: Action; lang: Coll
         <input name="name" autoComplete="name" maxLength={60} />
       </Field>
       <Field label={t.f.phone} hint={t.f.phoneHint} name="phone">
-        <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" />
+        <CountryPhone words={PHONE_WORDS[lang]} />
       </Field>
       <Field label={`${t.f.place} · ${t.f.optional}`} name="place">
-        <input name="place" autoComplete="address-level2" maxLength={40} />
+        <PlaceInput name="place" maxLength={40} />
       </Field>
       <AmountInput name="amount" label={t.f.amount} hint={t.f.amountHint} defaultPaise={each} />
       {mode === "paid" ? (

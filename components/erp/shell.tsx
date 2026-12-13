@@ -44,6 +44,7 @@ const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boole
     { href: "/erp/namaz", label: "Namaz times", admin: true, accountant: true },
     { href: "/erp/rates", label: "Rates and cricket", admin: true },
     { href: "/erp/people", label: "People with access", admin: true },
+    { href: "/erp/readers", label: "Members who see the account", admin: true },
     { href: "/erp/account", label: "My account" },
     { href: "/erp/control", label: "Control room", owner: true },
   ],
@@ -66,8 +67,11 @@ export function Nav({
   letters = 0,
   collect = false,
   collectWaiting = 0,
+  readers = 0,
 }: {
   admin: boolean;
+  /** members waiting for a yes or no to see the Pewe account */
+  readers?: number;
   /** letters waiting for this person to approve or sign */
   letters?: number;
   /** may make collection links, or handles the money they bring */
@@ -141,6 +145,11 @@ export function Nav({
                     {social}
                   </span>
                 )}
+                {l.href === "/erp/readers" && readers > 0 && (
+                  <span className={styles.badge} aria-label={`${readers} members waiting`}>
+                    {readers}
+                  </span>
+                )}
                 {l.href === "/erp/portal" && !!portal && (
                   <span className={styles.badge} aria-label={`${portal} waiting for the office`}>
                     {portal}
@@ -168,9 +177,11 @@ export function MobileMenu({
   letters = 0,
   collect = false,
   collectWaiting = 0,
+  readers = 0,
 }: {
   admin: boolean;
   name: string;
+  readers?: number;
   letters?: number;
   collect?: boolean;
   collectWaiting?: number;
@@ -204,8 +215,8 @@ export function MobileMenu({
         onClick={() => setOpen((o) => !o)}
       >
         {open ? "Close" : "Menu"}
-        {!open && needsMe + board + social + cards + letters + collectWaiting + (paid ?? 0) + (portal ?? 0) > 0 && (
-          <span className={styles.badge}>{needsMe + board + social + cards + letters + collectWaiting + (paid ?? 0) + (portal ?? 0)}</span>
+        {!open && needsMe + board + social + cards + letters + collectWaiting + readers + (paid ?? 0) + (portal ?? 0) > 0 && (
+          <span className={styles.badge}>{needsMe + board + social + cards + letters + collectWaiting + readers + (paid ?? 0) + (portal ?? 0)}</span>
         )}
       </button>
       {open && (
@@ -219,7 +230,7 @@ export function MobileMenu({
               </>
             )}
           </p>
-          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} social={social} cards={cards} paid={paid} letters={letters} collect={collect} collectWaiting={collectWaiting} />
+          <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} social={social} cards={cards} paid={paid} letters={letters} collect={collect} collectWaiting={collectWaiting} readers={readers} />
         </div>
       )}
     </>

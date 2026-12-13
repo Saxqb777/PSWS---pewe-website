@@ -66,7 +66,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <Field label={t.f.name} hint={t.f.nameHint} name="name">
               <input name="name" autoComplete="name" maxLength={60} />
             </Field>
-            <Field label={t.f.title} hint={t.f.titleHint} name="title">
+            <Field label={opt(t.f.title)} hint={t.f.titleHint} name="title">
               <input name="title" autoComplete="organization-title" maxLength={60} />
             </Field>
             <Field label={opt(t.f.business)} name="business">
@@ -84,9 +84,9 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <Field label={opt(t.f.email)} name="email">
               <input name="email" type="email" autoComplete="email" maxLength={120} />
             </Field>
-            <Field label={t.f.wadi} name="wadi">
+            <Field label={opt(t.f.wadi)} name="wadi">
               <select name="wadi" defaultValue="">
-                <option value="" disabled>
+                <option value="">
                   {t.f.wadiPick}
                 </option>
                 {WADIS.map((w) => (

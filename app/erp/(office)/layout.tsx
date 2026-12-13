@@ -10,6 +10,7 @@ import { cardsWaitingCount } from "@/lib/erp/cards";
 import { paidWaitingCount } from "@/lib/erp/paid";
 import { lettersForMe } from "@/lib/erp/ack";
 import { collectWaitingCount, seesLinks } from "@/lib/erp/collect";
+import { waitingReaders } from "@/lib/erp/readers";
 import { MobileMenu, Nav } from "@/components/erp/shell";
 import { DemoTour } from "@/components/erp/demo-tour";
 import styles from "@/components/erp/erp.module.css";
@@ -23,7 +24,7 @@ export default async function OfficeLayout({ children }: { children: React.React
   const u = await requireUser();
   const admin = canDo(u.role, "admin");
   const accountant = u.role === "accountant";
-  const [needsMe, portal, behind, holder, board, paid, social, cards, letters, collect] = await Promise.all([
+  const [needsMe, portal, behind, holder, board, paid, social, cards, letters, collect, readers] = await Promise.all([
     waitingForMe(u.id),
     portalOn() ? officeWaiting(u.id).then((w) => w.pledges + w.asks + w.messages) : Promise.resolve(null),
     accountant ? whoBehind() : Promise.resolve(null),
@@ -41,6 +42,8 @@ export default async function OfficeLayout({ children }: { children: React.React
     lettersForMe(u.id),
     // collection links: those who make them, and whoever handles the money they bring
     seesLinks(u).catch(() => false),
+    // members waiting for a yes or no to see the Pewe account (admins decide)
+    admin ? waitingReaders().catch(() => 0) : Promise.resolve(0),
   ]);
   const collectWaiting = collect && (accountant || u.phone === OWNER_PHONE) ? await collectWaitingCount() : 0;
   return (
@@ -73,6 +76,7 @@ export default async function OfficeLayout({ children }: { children: React.React
           letters={letters}
           collect={collect}
           collectWaiting={collectWaiting}
+          readers={readers}
         />
       </header>
       {behind && (
@@ -106,6 +110,7 @@ export default async function OfficeLayout({ children }: { children: React.React
             letters={letters}
             collect={collect}
             collectWaiting={collectWaiting}
+            readers={readers}
           />
         </aside>
         <main className={styles.main}>{children}</main>

@@ -33,14 +33,20 @@ export async function sendPost(_: FormState, data: FormData): Promise<FormState>
     const pic = await pictureBytes(cv, { papers: true });
     if (pic && "error" in pic) errors.cv = e.file;
   }
-  // a photo or a PDF with the post: a wedding card, a poster, a photo of what is for sale
-  const pic = KIND_BOXES[f.kind].file ? data.get("file") : null;
-  const hasPic = !!pic && typeof pic !== "string" && pic.size > 0;
-  if (hasPic && (pic as File).size > MOST_PAPER) errors.file = e.big;
-  else if (hasPic) {
-    const checked = await pictureBytes(pic, { papers: true });
-    if (checked && "error" in checked) errors.file = e.file;
+  // a photo or a PDF with the post: a wedding card, a poster, a photo of what is for sale;
+  // a business can send up to 4 photos
+  const slots = f.kind === "business" ? ["file", "file2", "file3", "file4"] : ["file"];
+  const pics = KIND_BOXES[f.kind].file
+    ? slots.map((n) => data.get(n)).filter((x): x is File => !!x && typeof x !== "string" && x.size > 0)
+    : [];
+  for (const pic of pics) {
+    if (pic.size > MOST_PAPER) errors.file = e.big;
+    else {
+      const checked = await pictureBytes(pic, { papers: true });
+      if (checked && "error" in checked) errors.file = e.file;
+    }
   }
+  if (pics.reduce((n, x) => n + x.size, 0) > MOST_PAPER + 512 * 1024) errors.file = e.big;
   if (f.kind === "marriage" && f.event_on && !errors.event_on) {
     const taken = await marriageOn(f.event_on);
     if (taken) errors.event_on = e.marriageTaken(dateIn(lang, f.event_on), taken);
@@ -55,7 +61,8 @@ export async function sendPost(_: FormState, data: FormData): Promise<FormState>
     const bad = await keepCv(cv, id);
     if (bad) return { errors: { cv: bad } };
   }
-  if (hasPic) await keepPostFile(pic, id, null);
+  // one by one, so they keep the order they were sent in
+  for (const pic of pics) await keepPostFile(pic, id, null);
   // "received, and under review", to the email they gave (once the Society's Gmail is set)
   after(() => sendAck(f.email, lang, "post"));
   redirect(done);
