@@ -24,6 +24,8 @@ export interface MushafText {
   back: string;
   friday: { title: string; line: string; open: string };
   needsNet: string;
+  withUrdu: string;
+  urduNow: string;
   tapHint: string;
   fullSurah: string;
 }
@@ -52,6 +54,8 @@ export const MUSHAF: Record<Lang, MushafText> = {
     back: "Back to where you were",
     friday: { title: "It is Friday", line: "Read Surah Al-Kahf today.", open: "Open Al-Kahf" },
     needsNet: "Listening ayah by ayah needs the internet. A saved surah plays below.",
+    withUrdu: "With Urdu tarjuma",
+    urduNow: "Urdu tarjuma",
     tapHint: "Tap any ayah to listen from there. Swipe or use the buttons to turn the page.",
     fullSurah: "The whole surah, and saving it on the phone",
   },
@@ -78,6 +82,8 @@ export const MUSHAF: Record<Lang, MushafText> = {
     back: "Jahan chhoda tha wahan",
     friday: { title: "Aaj Jumma hai", line: "Aaj Surah Al-Kahf padhiye.", open: "Al-Kahf kholiye" },
     needsNet: "Ayat-ayat sunne ke liye internet chahiye. Save ki hui surah neeche chalti hai.",
+    withUrdu: "Urdu tarjume ke saath",
+    urduNow: "Urdu tarjuma",
     tapHint: "Kisi bhi ayat ko dabaiye, wahan se suniye. Safha palatne ke liye swipe kariye ya button dabaiye.",
     fullSurah: "Poori surah, aur phone mein save karna",
   },
@@ -104,6 +110,8 @@ export const MUSHAF: Record<Lang, MushafText> = {
     back: "जहाँ छोड़ा था वहाँ",
     friday: { title: "आज जुमा है", line: "आज सूरह अल-कहफ़ पढ़िए।", open: "अल-कहफ़ खोलिए" },
     needsNet: "आयत-आयत सुनने के लिए इंटरनेट चाहिए। सेव की हुई सूरह नीचे चलती है।",
+    withUrdu: "उर्दू तर्जुमे के साथ",
+    urduNow: "उर्दू तर्जुमा",
     tapHint: "किसी भी आयत को दबाइए, वहाँ से सुनिए। सफ़्हा पलटने के लिए स्वाइप कीजिए या बटन दबाइए।",
     fullSurah: "पूरी सूरह, और फ़ोन में सेव करना",
   },
@@ -130,6 +138,8 @@ export const MUSHAF: Record<Lang, MushafText> = {
     back: "जिथे सोडले तिथे",
     friday: { title: "आज जुम्मा आहे", line: "आज सूरा अल-कहफ वाचा.", open: "अल-कहफ उघडा" },
     needsNet: "आयत-आयत ऐकण्यासाठी इंटरनेट लागते. सेव्ह केलेली सूरा खाली चालते.",
+    withUrdu: "उर्दू तर्जुम्यासह",
+    urduNow: "उर्दू तर्जुमा",
     tapHint: "कोणत्याही आयतवर दाबा, तिथून ऐका. पान उलटण्यासाठी स्वाइप करा किंवा बटण दाबा.",
     fullSurah: "पूर्ण सूरा, आणि फोनमध्ये सेव्ह करणे",
   },
@@ -156,6 +166,8 @@ export const MUSHAF: Record<Lang, MushafText> = {
     back: "جہاں چھوڑا تھا وہاں",
     friday: { title: "آج جمعہ ہے", line: "آج سورۃ الکہف پڑھیے۔", open: "الکہف کھولیے" },
     needsNet: "آیت آیت سننے کے لیے انٹرنیٹ چاہیے۔ محفوظ سورت نیچے چلتی ہے۔",
+    withUrdu: "اردو ترجمے کے ساتھ",
+    urduNow: "اردو ترجمہ",
     tapHint: "کسی بھی آیت کو دبائیے، وہاں سے سنیے۔ صفحہ پلٹنے کے لیے سوائپ کیجیے یا بٹن دبائیے۔",
     fullSurah: "پوری سورت، اور فون میں محفوظ کرنا",
   },

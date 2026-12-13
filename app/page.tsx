@@ -85,7 +85,8 @@ export async function generateMetadata(): Promise<Metadata> {
     alt: `${SOCIETY.name}, Pewe, Taluka Guhagar, District Ratnagiri`,
   };
   return {
-    title: { absolute: `Pewe · ${SOCIETY.name}` },
+    // what Google shows: the village and the district, the way people search for it
+    title: { absolute: `Pewe, Guhagar, Ratnagiri · ${SOCIETY.name} (PSWS)` },
     description: DESCRIPTION,
     openGraph: {
       type: "website",

@@ -5,8 +5,8 @@ import { hashIp } from "./erp/chat";
 import { cleanPhone } from "./dial-codes";
 
 /**
- * A meeting shared by link: members say if they are coming (in person or
- * online), and everyone with the link sees who is. It is run for another
+ * A meeting shared by link: members say if they will come or not (someone
+ * who is away can still join online), and everyone with the link sees who is. It is run for another
  * society, so nothing of this site's own name or look carries over.
  *
  * The names on it are what people type for themselves. The organiser's own
@@ -15,8 +15,9 @@ import { cleanPhone } from "./dial-codes";
  */
 
 export type MeetLang = "hn" | "en";
-export type Answer = "in" | "online" | "maybe" | "no";
-export const ANSWERS: Answer[] = ["in", "online", "maybe", "no"];
+/** Only two answers: I will come, or I will not come. */
+export type Answer = "in" | "no";
+export const ANSWERS: Answer[] = ["in", "no"];
 
 /** The three mohallas of Pewe, and everyone else. */
 export const MOHALLAS = ["varcha", "madhla", "sheri", "bahar"] as const;
@@ -139,10 +140,8 @@ export interface Reply {
 export interface Board {
   replies: Reply[];
   online: string | null;
-  /** heads coming in person (each reply counts its people) */
+  /** heads coming (each reply counts its people) */
   inPerson: number;
-  joining: number;
-  maybe: number;
   no: number;
   byMohalla: Record<Mohalla, number>;
 }
@@ -201,8 +200,6 @@ export async function board(slug: string): Promise<Board> {
     replies,
     online: link[0]?.url ?? null,
     inPerson,
-    joining: replies.filter((r) => r.answer === "online").reduce((n, r) => n + r.people, 0),
-    maybe: replies.filter((r) => r.answer === "maybe").length,
     no: replies.filter((r) => r.answer === "no").length,
     byMohalla,
   };
@@ -244,7 +241,7 @@ export async function saveReply(slug: string, token: string, ip: string, input: 
   const answer = isAnswer(input.answer) ? input.answer : null;
   const mohalla = isMohalla(input.mohalla) ? input.mohalla : null;
   const n = Math.round(Number(input.people));
-  const people = answer === "in" || answer === "online" ? (Number.isFinite(n) ? Math.min(10, Math.max(1, n)) : 1) : 1;
+  const people = answer === "in" ? (Number.isFinite(n) ? Math.min(10, Math.max(1, n)) : 1) : 1;
   if (!name || !answer || !mohalla) return { ok: false, why: "bad" };
   const phone = cleanPhone(input.cc, input.phone);
   if (!phone) return { ok: false, why: "phone" };

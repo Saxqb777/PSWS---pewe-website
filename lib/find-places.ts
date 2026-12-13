@@ -1,5 +1,6 @@
 import type { Lang } from "@/lib/lang";
 import { PLACES_NAV, type PlaceKey } from "@/lib/nav";
+import { YOJANAS } from "@/lib/yojana";
 
 /**
  * Every place on the site that someone might be looking for, with the words
@@ -21,6 +22,30 @@ export interface FindPlace {
 
 const nav = (k: PlaceKey) => ({ href: PLACES_NAV[k].href, name: PLACES_NAV[k].name });
 const N = (en: string, hn: string, hi: string, mr: string, ur: string): Record<Lang, string> => ({ en, hn, hi, mr, ur });
+
+/** The names people use for each scheme, so "ladki bahin" or "kisan ka paisa" finds it. */
+const YOJANA_WORDS: Record<string, string[]> = {
+  "sanjay-gandhi-niradhar": ["sanjay gandhi", "niradhar", "widow pension", "vidhwa pension", "divyang pension", "disabled pension", "संजय गांधी", "निराधार"],
+  "shravanbal-pension": ["shravanbal", "shravan bal", "old age pension", "budhapa pension", "senior pension", "श्रावणबाळ", "वृद्धापकाळ"],
+  "indira-gandhi-pensions": ["indira gandhi pension", "old age pension", "widow pension", "nsap", "family benefit", "इंदिरा गांधी"],
+  "pmay-gramin": ["pm awas", "awas yojana", "gharkul", "ghar yojana", "pmay", "house scheme", "pakka ghar", "आवास योजना", "घरकुल"],
+  "pm-kisan": ["pm kisan", "pm-kisan", "kisan samman", "kisan ka paisa", "6000", "farmer money", "किसान सन्मान", "पीएम किसान"],
+  "namo-shetkari": ["namo shetkari", "shetkari", "farmer scheme maharashtra", "नमो शेतकरी"],
+  "pm-fasal-bima": ["fasal bima", "crop insurance", "pik vima", "mango insurance", "पीक विमा", "फसल बीमा"],
+  "ladki-bahin": ["ladki bahin", "ladki behen", "majhi ladki bahin", "1500", "लाडकी बहीण"],
+  "lek-ladki": ["lek ladki", "girl child scheme", "beti scheme", "लेक लाडकी"],
+  "pm-matru-vandana": ["matru vandana", "pregnancy scheme", "pregnant", "maternity", "मातृ वंदना"],
+  "mahadbt-scholarships": ["mahadbt", "maha dbt", "scholarship", "college fees", "शिष्यवृत्ती", "महाडीबीटी"],
+  "nsp-minority-scholarships": ["minority scholarship", "nsp", "national scholarship", "muslim scholarship", "अल्पसंख्याक शिष्यवृत्ती"],
+  "health-cover": ["ayushman", "ayushman card", "jan arogya", "mahatma phule", "jeevandayee", "health card", "free treatment", "hospital scheme", "आयुष्मान", "जन आरोग्य"],
+  "e-shram": ["e-shram", "eshram", "shram card", "labour card", "majdoor card", "ई-श्रम"],
+  "pm-ujjwala": ["ujjwala", "gas connection", "lpg", "cylinder subsidy", "उज्ज्वला", "गॅस"],
+  "jan-suraksha": ["jeevan jyoti", "suraksha bima", "pmjjby", "pmsby", "atal pension", "436", "20 rupees insurance", "जीवन ज्योती", "सुरक्षा विमा"],
+  "rural-job-card": ["job card", "nrega", "mgnrega", "rozgar", "rojgar hami", "रोजगार हमी", "जॉब कार्ड"],
+  "pm-vishwakarma": ["vishwakarma", "artisan", "karigar", "tailor scheme", "carpenter", "विश्वकर्मा"],
+  "aaple-sarkar-certificates": ["aaple sarkar", "aapale sarkar", "income certificate", "domicile", "caste certificate", "uttapanna dakhla", "certificate", "आपले सरकार", "उत्पन्न दाखला", "जातीचा दाखला"],
+  "pm-matsya-sampada": ["matsya sampada", "fisherman scheme", "fishing scheme", "boat subsidy", "machhimar", "मत्स्य संपदा", "मच्छीमार"],
+};
 
 export const FIND_PLACES: FindPlace[] = [
   { id: "namaz", ...nav("namaz"), about: "Today's namaz times in Pewe, the next namaz, jamaat times, sunrise, Ramadan sehri and iftar", words: ["namaz", "namaaz", "prayer", "salah", "salat", "fajr", "zuhr", "zohar", "asr", "maghrib", "isha", "azan", "azaan", "jamaat", "jumma", "jumuah", "sehri", "sahri", "iftar", "roza", "ramzan", "ramadan", "sunrise", "नमाज़", "नमाज", "अज़ान", "इफ़्तार", "सेहरी", "نماز", "اذان", "افطار", "سحری", "روزہ", "رمضان"] },
@@ -50,6 +75,15 @@ export const FIND_PLACES: FindPlace[] = [
   { id: "learn", ...nav("learn"), about: "Learn English and Arabic words with sound, games for children, school books", words: ["learn", "seekhna", "english", "arabic", "words", "children", "bachche", "school book", "study", "padhai", "सीखना", "अंग्रेज़ी", "शिका", "سیکھنا", "انگریزی", "عربی"] },
   { id: "history", ...nav("history"), about: "History of Pewe from the 1497 royal grant (firman), Dabhol port, the Portuguese, Shivaji, the British, the bus and the light", words: ["history", "itihas", "tareekh", "old", "1497", "firman", "grant", "dabhol", "purana", "इतिहास", "तारीख़", "تاریخ", "فرمان"] },
   { id: "property", ...nav("property"), about: "Property and land: guntha, acre, square feet converters, plot calculator, land and flat rates near Pewe and in Mumbai", words: ["property", "land", "zameen", "jameen", "guntha", "acre", "sq ft", "square feet", "plot", "flat", "house price", "ghar", "rate per sq ft", "ज़मीन", "गुंठा", "जमीन", "زمین", "پلاٹ"] },
+  { id: "yojana", ...nav("yojana"), about: "Sarkari yojana: government schemes for Pewe families with who can get them, what you get, papers and where to apply: pensions, PM-KISAN, Namo Shetkari, crop insurance, Ladki Bahin, Lek Ladki, PM Awas, Ujjwala gas, scholarships, Ayushman health card, e-Shram, job card, PM Vishwakarma, certificates, fishing", words: ["yojana", "sarkari yojana", "government scheme", "scheme", "sarkari", "subsidy", "pension", "scholarship", "certificate", "dakhla", "आवास", "योजना", "सरकारी योजना", "पेन्शन", "शिष्यवृत्ती", "दाखला", "یوجنا", "اسکیم", "پنشن", "اسکالرشپ"] },
+  ...YOJANAS.map((y) => ({
+    id: `yojana-${y.id}`,
+    href: `/yojana#${y.id}`,
+    name: N(y.en, y.en, y.mr, y.mr, y.en),
+    about: `${y.en}: ${y.who} ${y.gets}`.slice(0, 400),
+    words: YOJANA_WORDS[y.id] ?? [],
+  })),
+  { id: "food", ...nav("food"), about: "Kokani khana: what to cook today (breakfast, lunch, evening chai, dinner), a meal idea for every day of the week, and Kokani dishes like ghavan, amboli, fish saalan, dalcha, satpadi, kharvas, sheer khurma", words: ["food", "khana", "kokani khana", "konkani food", "menu", "today menu", "aaj kya banaye", "recipe", "dish", "nashta", "breakfast", "lunch", "dinner", "ghavan", "amboli", "bhakri", "saalan", "fish curry", "biryani", "dalcha", "satpadi", "kharvas", "sheer khurma", "खाना", "जेवण", "पदार्थ", "کھانا", "پکوان"] },
   { id: "walk", ...nav("walk"), about: "Walk: count steps, daily goal, streak; walk together in groups with a leaderboard; walker of the month", words: ["walk", "steps", "kadam", "walking", "exercise", "health", "chalna", "सैर", "कदम", "चालणे", "سیر", "قدم"] },
   { id: "card", ...nav("card"), about: "Ask for a PSWS business card (visiting card) with your name, work and phone, in English and Marathi", words: ["pewe card", "business card", "visiting card", "card", "my card", "पेवे कार्ड", "پیوے کارڈ", "व्हिजिटिंग कार्ड", "कार्ड", "کارڈ"] },
   { id: "about", ...nav("about"), about: "About PSWS: the trust, registration, the elected committee and office bearers, the committee chart, contact and address", words: ["about", "psws", "society", "trust", "committee", "president", "secretary", "treasurer", "members", "office", "address", "contact office", "registration", "कमेटी", "समिती", "अध्यक्ष", "کمیٹی", "صدر"] },

@@ -3,7 +3,7 @@ import { Baloo_2, Mukta } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { MEET_COOKIE, MOHALLAS, board, meeting, myReply, type Answer, type Board, type Meeting, type Reply } from "@/lib/meet";
+import { ANSWERS, MEET_COOKIE, MOHALLAS, board, meeting, myReply, type Answer, type Board, type Meeting, type Reply } from "@/lib/meet";
 import { MEET_WORDS, type MeetLang } from "@/lib/i18n/meet";
 import { AnswerForm, Confetti, Countdown, ShareMeet, StayLive } from "@/components/meet/live";
 import m from "@/components/meet/meet.module.css";
@@ -52,7 +52,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export const viewport: Viewport = { themeColor: "#15352b" };
 
-const COLOR: Record<Answer, string> = { in: "var(--gold)", online: "var(--sky)", maybe: "var(--lilac)", no: "var(--rose)" };
+const COLOR: Record<Answer, string> = { in: "var(--gold)", no: "var(--rose)" };
 
 /** The hall: one seat per member, filling with everyone who is coming in person. */
 function Hall({ x, b, lang }: { x: Meeting; b: Board; lang: MeetLang }) {
@@ -121,7 +121,7 @@ export default async function MeetingPage({ params, searchParams }: Props) {
   return (
     <main className={`${m.page} ${baloo.variable} ${mukta.variable}`} dir="ltr" lang={lang === "en" ? "en-IN" : "hi-Latn"}>
       <StayLive />
-      <Confetti fire={done && (mine?.answer === "in" || mine?.answer === "online")} />
+      <Confetti fire={done && mine?.answer === "in"} />
       <div className={m.wrap}>
         <header className={m.top}>
           <p className={m.society}>{x.society}</p>
@@ -174,7 +174,7 @@ export default async function MeetingPage({ params, searchParams }: Props) {
                   <p className={`${m.holder} ${m.display}`}>{mine.name}</p>
                   <p className={m.holderMeta}>
                     {w.mohallas[mine.mohalla]}
-                    {mine.answer === "in" || mine.answer === "online" ? ` · ${w.people(mine.people)}` : ""}
+                    {mine.answer === "in" ? ` · ${w.people(mine.people)}` : ""}
                   </p>
                 </>
               ) : (
@@ -234,9 +234,9 @@ export default async function MeetingPage({ params, searchParams }: Props) {
             <small>{w.whoLine}</small>
           </h2>
           <div className={m.tiles}>
-            {(["in", "online", "maybe", "no"] as Answer[]).map((a) => (
+            {ANSWERS.map((a) => (
               <div key={a} className={m.tile} data-a={a}>
-                <b>{a === "in" ? b.inPerson : a === "online" ? b.joining : a === "maybe" ? b.maybe : b.no}</b>
+                <b>{a === "in" ? b.inPerson : b.no}</b>
                 <span>{w.tiles[a]}</span>
               </div>
             ))}
@@ -267,7 +267,7 @@ export default async function MeetingPage({ params, searchParams }: Props) {
               {w.nobody}
             </p>
           ) : (
-            (["in", "online", "maybe", "no"] as Answer[]).map((a) => {
+            ANSWERS.map((a) => {
               const list = b.replies.filter((r) => r.answer === a);
               if (!list.length) return null;
               return (

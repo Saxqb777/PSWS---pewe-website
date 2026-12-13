@@ -49,6 +49,8 @@ export const PLACES_NAV = {
   travel: { id: "travel", href: "/travel", name: w("Travel and booking", "Safar aur booking", "सफ़र और बुकिंग", "प्रवास आणि बुकिंग", "سفر اور بکنگ"), line: "Train, bus, flight, Ola" },
   // Pewe's own vehicles, apart from travel and booking
   transport: { id: "transport", href: "/transport", name: w("Pewe transport", "Pewe ki gaadiyan", "पेवे की गाड़ियाँ", "पेवेची वाहने", "پیوے کی گاڑیاں"), line: "Gaadi, taxi, tempo" },
+  yojana: { id: "yojana", href: "/yojana", name: w("Sarkari yojana", "Sarkari yojana", "सरकारी योजनाएँ", "सरकारी योजना", "سرکاری یوجنا"), line: "Pension, kisan, scholarship" },
+  food: { id: "food", href: "/food", name: w("Kokani khana", "Kokani khana", "कोकणी खाना", "कोकणी जेवण", "کوکنی کھانا"), line: "Aaj kya banayein" },
   walk: { id: "walk", href: "/walk", name: w("Walk", "Walk", "सैर", "चालणे", "سیر"), line: "Kadam giniye" },
   gulf: { id: "gulf", href: "/gulf", name: w("Gulf and world time", "Gulf aur duniya ka waqt", "खाड़ी और दुनिया का समय", "आखात आणि जगाची वेळ", "خلیج اور دنیا کا وقت"), line: "Dubai ka waqt, Hormuz" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
@@ -64,9 +66,9 @@ export type PlaceKey = keyof typeof PLACES_NAV;
 /** The menu and the footer: the groups. */
 export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceKey[] }[] = [
   { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["quran", "namaz", "bus", "travel", "weather", "air", "rates", "gulf", "holidays"] },
-  { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "business", "transport", "numbers", "news", "chat", "history"] },
+  { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "business", "transport", "numbers", "news", "chat", "food", "history"] },
   { id: "leisure", name: w("Leisure and tools", "Shauq aur tools", "शौक़ और साधन", "विरंगुळा आणि साधने", "شوق اور اوزار"), line: "Cricket, gaane, seekhiye", places: ["cricket", "music", "learn", "walk", "property"] },
-  { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "give", "zakat", "works", "about", "card", "members", "village"] },
+  { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "yojana", "give", "zakat", "works", "about", "card", "members", "village"] },
 ];
 
 /** Each group's colour. Ink and brass gives every group the same navy band (the group is named by its

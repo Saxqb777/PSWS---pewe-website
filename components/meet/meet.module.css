@@ -330,12 +330,6 @@
 .stamp[data-a="in"] {
   color: #1f8a5b;
 }
-.stamp[data-a="online"] {
-  color: #1d6fc2;
-}
-.stamp[data-a="maybe"] {
-  color: #7254c9;
-}
 .stamp[data-a="no"] {
   color: #b23b1e;
 }
@@ -430,14 +424,6 @@
 .choice[data-a="in"] input:checked + label {
   border-color: var(--gold);
   background: rgba(242, 180, 65, 0.18);
-}
-.choice[data-a="online"] input:checked + label {
-  border-color: var(--sky);
-  background: rgba(142, 197, 255, 0.16);
-}
-.choice[data-a="maybe"] input:checked + label {
-  border-color: var(--lilac);
-  background: rgba(201, 184, 245, 0.16);
 }
 .choice[data-a="no"] input:checked + label {
   border-color: var(--rose);
@@ -642,7 +628,7 @@
 /* ---------- who is coming ---------- */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 .tile {
@@ -669,12 +655,6 @@
 }
 .tile[data-a="in"] b {
   color: var(--gold);
-}
-.tile[data-a="online"] b {
-  color: var(--sky);
-}
-.tile[data-a="maybe"] b {
-  color: var(--lilac);
 }
 .tile[data-a="no"] b {
   color: var(--rose);
@@ -1033,9 +1013,6 @@
 }
 
 @media (max-width: 380px) {
-  .tiles {
-    grid-template-columns: 1fr 1fr;
-  }
   .bar {
     grid-template-columns: 96px 1fr 28px;
   }

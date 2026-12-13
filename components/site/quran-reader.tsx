@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { JUZ_PAGE, JUZ_SURAH, QURAN_CACHE, SURAHS, ayahAudio, surahAudio, surahText, TRANSLATIONS, type Translation } from "@/lib/quran";
+import { JUZ_PAGE, JUZ_SURAH, QURAN_CACHE, SURAHS, ayahAudio, surahAudio, surahText, ayahUrduAudio, TRANSLATIONS, type Translation } from "@/lib/quran";
 import type { QuranText } from "@/lib/i18n/media";
 import { MUSHAF } from "@/lib/i18n/mushaf";
 import type { Lang } from "@/lib/lang";
@@ -123,7 +123,10 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
   const toListen = useRef(false);
   const player = useRef<HTMLAudioElement | null>(null);
   const ahead = useRef<HTMLAudioElement | null>(null);
-  const live = useRef<{ surah: Surah | null; current: number | null }>({ surah: null, current: null });
+  const live = useRef<{ surah: Surah | null; current: number | null; urdu: boolean; inUrdu: boolean }>({ surah: null, current: null, urdu: false, inUrdu: false });
+  // listen with the Urdu tarjuma: each ayah in Arabic, then the same ayah in Urdu, kept on the phone
+  const [withUrdu, setWithUrdu] = useState(false);
+  const [inUrdu, setInUrdu] = useState(false);
   live.current.surah = surah;
 
   const refreshSaved = useCallback(async () => {
@@ -178,7 +181,9 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
   const stop = useCallback(() => {
     player.current?.pause();
     live.current.current = null;
+    live.current.inUrdu = false;
     setCurrent(null);
+    setInUrdu(false);
     setPaused(false);
   }, []);
 
@@ -192,6 +197,7 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
         el.addEventListener("ended", () => {
           const now = live.current.current;
           const all = live.current.surah?.ayahs ?? [];
+          if (now && live.current.urdu && !live.current.inUrdu) return urduRef.current(now);
           if (now && now < all.length) playRef.current(now + 1);
           else stop();
         });
@@ -203,18 +209,21 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
         player.current = el;
       }
       live.current.current = from;
+      live.current.inUrdu = false;
+      setInUrdu(false);
       setCurrent(from);
       setChosen(from);
       setPaused(false);
       setListenFailed(false);
       player.current.src = ayahAudio(a.g);
       player.current.play().catch(() => {});
-      // the next ayah, fetched while this one is read, so there is no pause between them
+      // what comes next, fetched while this one is read, so there is no pause between them
       const next = list.find((x) => x.n === from + 1);
-      if (next) {
+      const coming = live.current.urdu ? ayahUrduAudio(a.g) : next ? ayahAudio(next.g) : null;
+      if (coming) {
         ahead.current ??= new Audio();
         ahead.current.preload = "auto";
-        ahead.current.src = ayahAudio(next.g);
+        ahead.current.src = coming;
       }
       if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
         navigator.mediaSession.metadata = new MediaMetadata({ title: `${SURAHS[n - 1][0]} · ${from}`, artist: "Mishary Rashid Alafasy" });
@@ -224,6 +233,41 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
   );
   const playRef = useRef(playFrom);
   playRef.current = playFrom;
+
+  /** The Urdu tarjuma of the ayah just read; the next Arabic ayah is fetched meanwhile. */
+  const playUrdu = useCallback((at: number) => {
+    const list = live.current.surah?.ayahs ?? [];
+    const a = list.find((x) => x.n === at);
+    const el = player.current;
+    if (!a || !el) return stop();
+    live.current.inUrdu = true;
+    setInUrdu(true);
+    el.src = ayahUrduAudio(a.g);
+    el.play().catch(() => {});
+    const next = list.find((x) => x.n === at + 1);
+    if (next) {
+      ahead.current ??= new Audio();
+      ahead.current.preload = "auto";
+      ahead.current.src = ayahAudio(next.g);
+    }
+  }, [stop]);
+  const urduRef = useRef(playUrdu);
+  urduRef.current = playUrdu;
+  const switchUrdu = (on: boolean) => {
+    setWithUrdu(on);
+    live.current.urdu = on;
+    try {
+      localStorage.setItem("pewe:quran-urdu", on ? "1" : "0");
+    } catch {}
+  };
+  // the choice is kept on the phone
+  useEffect(() => {
+    try {
+      const on = localStorage.getItem("pewe:quran-urdu") === "1";
+      setWithUrdu(on);
+      live.current.urdu = on;
+    } catch {}
+  }, []);
 
   const toggle = () => {
     const el = player.current;
@@ -522,6 +566,7 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
                   </button>
                   <span>
                     {w.ayah} {current} {w.of} {count}
+                    {inUrdu && <> · {w.urduNow}</>}
                   </span>
                 </>
               ) : (
@@ -529,6 +574,10 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
                   {w.fromAyah} {chosen ?? 1}
                 </span>
               )}
+              <label className={k.urduSwitch}>
+                <input type="checkbox" checked={withUrdu} onChange={(e) => switchUrdu(e.target.checked)} />
+                <span>{w.withUrdu}</span>
+              </label>
               {listenFailed && <p className={k.listenNote}>{w.needsNet}</p>}
             </div>
           )}

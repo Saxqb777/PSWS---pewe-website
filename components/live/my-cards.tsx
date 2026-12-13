@@ -1,6 +1,8 @@
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
 import { islamicDayNow } from "@/lib/islamic-day";
+import { WEEK, mealAt, peweNow } from "@/lib/food";
+import { FOOD } from "@/lib/i18n/food";
 import { PLACES_NAV } from "@/lib/nav";
 import { LIVE } from "@/lib/i18n/live";
 import { HOME2 } from "@/lib/i18n/home2";
@@ -42,6 +44,10 @@ export function MyCards({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFa
   const air = f.weather?.now.air;
   const vehicles = f.transport.filter((x) => x.field === "transport").length;
   const news = f.news ?? f.papers.toi[0]?.title ?? null;
+  // Kokani khana: the meal of this hour, from today's menu
+  const pn = peweNow(nowMs);
+  const meal = mealAt(pn.hour);
+  const dish = (WEEK.find((d) => d.day === pn.day) ?? WEEK[0])[meal];
 
   const face: Record<LiveCard, Face> = {
     namaz: { label: m.label.namaz, value: f.namaz.at, sub: namazName(lang, f.namaz.name), dirLtr: true },
@@ -63,6 +69,7 @@ export function MyCards({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFa
     business: { label: m.label.business, value: String(f.business.length), sub: m.count(f.business.length), dirLtr: true },
     transport: { label: m.label.transport, value: String(vehicles), sub: m.count(vehicles), dirLtr: true },
     numbers: { label: m.label.numbers, value: String(f.numbers), sub: m.count(f.numbers), dirLtr: true },
+    food: { label: m.label.food, value: lang === "mr" ? dish.mr : dish.en, sub: FOOD[lang].meal[meal] },
   };
 
   const isLive = (k: CardKey): k is LiveCard => (LIVE_CARDS as readonly string[]).includes(k);

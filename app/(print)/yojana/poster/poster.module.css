@@ -1,0 +1,201 @@
+/* The Sarkari yojana poster: one A4 sheet for a notice board, Marathi first, with the code to scan */
+
+.page {
+  min-height: 100vh;
+  padding: 24px 16px 40px;
+  background: #ece6d6;
+  color: #1d1a16;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+
+.tools {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 18px;
+}
+
+.tools button,
+.tools a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #5a3a24;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tools a {
+  background: transparent;
+  color: #5a3a24;
+  border: 1.5px solid #5a3a24;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 794px;
+  margin: 0 auto;
+  padding: 36px 34px 28px;
+  background: #fff;
+  border: 3px double #b08a3e;
+  box-shadow: 0 6px 30px rgb(0 0 0 / 0.12);
+}
+
+.org {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #6b5a44;
+}
+
+.title {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: clamp(34px, 7vw, 52px);
+  line-height: 1.1;
+  font-weight: 800;
+}
+
+.titleEn {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 20px;
+  color: #3d342a;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  align-items: center;
+  margin: 24px 0 0;
+  padding: 18px;
+  border: 1.5px solid #d8c9a6;
+  border-radius: 12px;
+}
+
+.qr {
+  width: 170px;
+  height: 170px;
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scan {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.scanEn {
+  margin: 6px 0 0;
+  font-size: 16px;
+  color: #3d342a;
+}
+
+.url {
+  margin: 10px 0 0;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.groups {
+  columns: 2;
+  column-gap: 26px;
+  margin: 22px 0 0;
+}
+
+.group {
+  break-inside: avoid;
+  margin: 0 0 14px;
+}
+
+.group h2 {
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid #b08a3e;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.group ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group li {
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+.group li span {
+  display: block;
+  color: #5f554a;
+  font-size: 12px;
+}
+
+.foot {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  background: #f6efe0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.footEn {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  .sheet {
+    padding: 22px 16px;
+  }
+  .top {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .groups {
+    columns: 1;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  .page {
+    padding: 0;
+    background: #fff;
+  }
+  .tools {
+    display: none;
+  }
+  .sheet {
+    max-width: none;
+    border: 3px double #b08a3e;
+    box-shadow: none;
+  }
+}

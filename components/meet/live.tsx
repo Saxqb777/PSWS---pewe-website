@@ -7,9 +7,9 @@ import { DIAL_ALL, DIAL_TOP, cleanPhone, dialOf, flag, splitPhone } from "@/lib/
 import { MEET_WORDS, type MeetLang } from "@/lib/i18n/meet";
 import m from "./meet.module.css";
 
-type A = "in" | "online" | "maybe" | "no";
+type A = "in" | "no";
 type M = "varcha" | "madhla" | "sheri" | "bahar";
-const ANSWERS: A[] = ["in", "online", "maybe", "no"];
+const ANSWERS: A[] = ["in", "no"];
 const MOHALLAS: M[] = ["varcha", "madhla", "sheri", "bahar"];
 
 /** The answers keep themselves up to date while the page is on screen, but never while someone is typing. */
@@ -209,7 +209,7 @@ export function AnswerForm({
   const [answer, setAnswer] = useState<A | null>(mine?.answer ?? null);
   const [people, setPeople] = useState(mine?.people ?? 1);
   const nameRef = useRef<HTMLInputElement>(null);
-  const counts = answer === "in" || answer === "online";
+  const counts = answer === "in";
   return (
     <form action={action} className={m.form}>
       <input type="hidden" name="lang" value={lang} />
@@ -389,7 +389,7 @@ export function HostPanel({ lang, slug, title, api }: { lang: MeetLang; slug: st
         if (!rs.length) return [];
         const heads = rs.reduce((n, r) => n + r.people, 0);
         return [
-          `*${w.groups[a]}* (${a === "in" || a === "online" ? heads : rs.length})`,
+          `*${w.groups[a]}* (${a === "in" ? heads : rs.length})`,
           ...rs.map((r, i) => `${i + 1}. ${r.name} · ${w.mohallas[r.mohalla]}${r.people > 1 ? ` · ${w.people(r.people)}` : ""}`),
           "",
         ];

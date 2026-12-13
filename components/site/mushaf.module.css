@@ -229,6 +229,25 @@
   font-size: 14px;
 }
 
+/* listen with the Urdu tarjuma: a plain checkbox, big enough for a thumb */
+.urduSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-inline-start: auto;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.urduSwitch input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--lead);
+}
+
 .listenNote {
   flex-basis: 100%;
   margin: 0;

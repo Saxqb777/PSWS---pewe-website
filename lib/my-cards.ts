@@ -10,7 +10,7 @@ export const MY_CARDS_KEY = "pewe:my-cards";
 
 export const LIVE_CARDS = [
   "namaz", "bus", "weather", "air", "dirham", "riyal", "gold", "petrol", "cricket",
-  "board", "holiday", "hijri", "quran", "news", "business", "transport", "numbers",
+  "board", "holiday", "hijri", "quran", "news", "business", "transport", "numbers", "food",
 ] as const;
 export type LiveCard = (typeof LIVE_CARDS)[number];
 
@@ -24,7 +24,7 @@ export type CardKey = LiveCard | PageCard;
 export const ALL_CARDS: CardKey[] = [...LIVE_CARDS, ...PAGE_CARDS];
 
 /** What everyone sees until they choose their own. */
-export const DEFAULT_CARDS: CardKey[] = ["namaz", "bus", "weather", "dirham", "gold", "cricket"];
+export const DEFAULT_CARDS: CardKey[] = ["namaz", "bus", "weather", "dirham", "gold", "cricket", "food"];
 
 export const LIVE_CARD_AT: Record<LiveCard, { icon: IconName; href: string }> = {
   namaz: { icon: "namaz", href: "/namaz" },
@@ -44,6 +44,7 @@ export const LIVE_CARD_AT: Record<LiveCard, { icon: IconName; href: string }> = 
   business: { icon: "business", href: "/business" },
   transport: { icon: "transport", href: "/transport" },
   numbers: { icon: "numbers", href: "/numbers" },
+  food: { icon: "food", href: "/food" },
 };
 
 /** A saved list, checked: only known cards, each once. */

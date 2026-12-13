@@ -76,6 +76,8 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   applicationName: SOCIETY.name,
+  // Google Search Console's ownership check: the code it gives is set as GOOGLE_SITE_VERIFICATION on Vercel
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   keywords: [
     "Pewe", "Pewe Social Welfare Society", "PSWS", "Guhagar", "Ratnagiri",
     "Konkan", "village welfare society", "Zakat", "Maharashtra",

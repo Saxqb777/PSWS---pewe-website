@@ -1,0 +1,205 @@
+/* Kokani khana: today's four meals as cards, the week as a list, the dishes grouped */
+
+.lead {
+  max-width: 62ch;
+  margin: 16px 0 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.today {
+  display: grid;
+  gap: 14px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .today {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.meal {
+  position: relative;
+  padding: 18px 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+.mealNow {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold-line, var(--gold));
+}
+
+.mealKind {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.nowTag {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 14px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--lead);
+  color: var(--on-lead);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.mealName {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.mr {
+  margin: 4px 0 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.desc {
+  margin: 10px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.week {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid var(--ink);
+}
+
+.day {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.dayToday {
+  background: var(--paper-2);
+  margin-inline: -12px;
+  padding-inline: 12px;
+}
+
+.dayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.kokani {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.todayTag {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dayMeals {
+  display: grid;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+}
+
+@media (min-width: 720px) {
+  .dayMeals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dayMeals div {
+  display: flex;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.dayMeals dt {
+  flex: 0 0 auto;
+  min-width: 6.5em;
+  color: var(--ink-3);
+}
+
+.dayMeals dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.kindTitle {
+  margin: 28px 0 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--laterite);
+}
+
+.dishes {
+  display: grid;
+  gap: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid var(--ink);
+}
+
+@media (min-width: 800px) {
+  .dishes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+}
+
+.dish {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.dishName {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dishName span {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.dish p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}

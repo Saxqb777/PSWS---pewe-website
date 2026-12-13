@@ -48,7 +48,7 @@ export const MY_CARDS: Record<Lang, MyCardsWords> = {
     label: {
       namaz: "Next namaz", bus: "Next ST bus", weather: "Weather", air: "Air", dirham: "Dirham", riyal: "Riyal", gold: "Gold, 10 g", petrol: "Petrol, a litre",
       cricket: "Cricket", board: "Notice board", holiday: "Next holiday", hijri: "Islamic date", quran: "Village Khatam", news: "News",
-      business: "Pewe business", transport: "Pewe transport", numbers: "Pewe numbers",
+      business: "Pewe business", transport: "Pewe transport", numbers: "Pewe numbers", food: "Today's menu",
     },
     to: (p) => `to ${p}`,
     tomorrow: "tomorrow",
@@ -77,7 +77,7 @@ export const MY_CARDS: Record<Lang, MyCardsWords> = {
     label: {
       namaz: "Agli namaz", bus: "Agli ST bus", weather: "Mausam", air: "Hawa", dirham: "Dirham", riyal: "Riyal", gold: "Sona, 10 g", petrol: "Petrol, litre",
       cricket: "Cricket", board: "Notice board", holiday: "Agli chhutti", hijri: "Islami tareekh", quran: "Gaon ka Khatam", news: "Khabar",
-      business: "Pewe ke kaarobaar", transport: "Pewe ki gaadiyan", numbers: "Pewe ke number",
+      business: "Pewe ke kaarobaar", transport: "Pewe ki gaadiyan", numbers: "Pewe ke number", food: "Aaj ka menu",
     },
     to: (p) => `${p} ke liye`,
     tomorrow: "kal",
@@ -106,7 +106,7 @@ export const MY_CARDS: Record<Lang, MyCardsWords> = {
     label: {
       namaz: "अगली नमाज़", bus: "अगली एसटी बस", weather: "मौसम", air: "हवा", dirham: "दिरहम", riyal: "रियाल", gold: "सोना, 10 ग्राम", petrol: "पेट्रोल, लीटर",
       cricket: "क्रिकेट", board: "सूचना पट", holiday: "अगली छुट्टी", hijri: "इस्लामी तारीख़", quran: "गाँव का ख़त्म", news: "ख़बरें",
-      business: "पेवे के कारोबार", transport: "पेवे की गाड़ियाँ", numbers: "पेवे के नंबर",
+      business: "पेवे के कारोबार", transport: "पेवे की गाड़ियाँ", numbers: "पेवे के नंबर", food: "आज का मेन्यू",
     },
     to: (p) => `${p} के लिए`,
     tomorrow: "कल",
@@ -135,7 +135,7 @@ export const MY_CARDS: Record<Lang, MyCardsWords> = {
     label: {
       namaz: "पुढची नमाज", bus: "पुढची एसटी बस", weather: "हवामान", air: "हवा", dirham: "दिरहम", riyal: "रियाल", gold: "सोने, 10 ग्रॅम", petrol: "पेट्रोल, लिटर",
       cricket: "क्रिकेट", board: "सूचना फलक", holiday: "पुढची सुट्टी", hijri: "इस्लामी तारीख", quran: "गावाचा खत्म", news: "बातम्या",
-      business: "पेवेचे व्यवसाय", transport: "पेवेची वाहने", numbers: "पेवेचे नंबर",
+      business: "पेवेचे व्यवसाय", transport: "पेवेची वाहने", numbers: "पेवेचे नंबर", food: "आजचा मेन्यू",
     },
     to: (p) => `${p}साठी`,
     tomorrow: "उद्या",
@@ -164,7 +164,7 @@ export const MY_CARDS: Record<Lang, MyCardsWords> = {
     label: {
       namaz: "اگلی نماز", bus: "اگلی ایس ٹی بس", weather: "موسم", air: "ہوا", dirham: "درہم", riyal: "ریال", gold: "سونا، 10 گرام", petrol: "پیٹرول، لیٹر",
       cricket: "کرکٹ", board: "نوٹس بورڈ", holiday: "اگلی چھٹی", hijri: "اسلامی تاریخ", quran: "گاؤں کا ختم", news: "خبریں",
-      business: "پیوے کے کاروبار", transport: "پیوے کی گاڑیاں", numbers: "پیوے کے نمبر",
+      business: "پیوے کے کاروبار", transport: "پیوے کی گاڑیاں", numbers: "پیوے کے نمبر", food: "آج کا مینو",
     },
     to: (p) => `${p} کے لیے`,
     tomorrow: "کل",
