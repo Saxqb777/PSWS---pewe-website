@@ -90,6 +90,20 @@ export const FIND_PLACES: FindPlace[] = [
     about: "How to use the Right to Information Act 2005 with the Gram Panchayat: the RTI application, ₹10 fee, 30 days, first appeal at Panchayat Samiti Guhagar, second appeal to the State Information Commission Konkan bench; ready RTI and appeal letters",
     words: ["rti", "right to information", "rti application", "first appeal", "second appeal", "appeal", "information commission", "pio", "soochna adhikar", "माहितीचा अधिकार", "माहिती अधिकार", "सूचना का अधिकार", "अपील", "حق معلومات", "اپیل"],
   },
+  {
+    id: "shares",
+    href: "/rates#shares",
+    name: N("Shares and crypto", "Share aur crypto", "शेयर और क्रिप्टो", "शेअर आणि क्रिप्टो", "شیئر اور کرپٹو"),
+    about: "Sensex and Nifty, the last price; Bitcoin, Ethereum, Tether, BNB, Solana and XRP in rupees with the 24 hour change. Prices only, not advice",
+    words: ["sensex", "nifty", "share", "shares", "share market", "stock", "stock market", "crypto", "bitcoin", "btc", "ethereum", "usdt", "शेयर", "सेंसेक्स", "निफ्टी", "शेअर बाजार", "क्रिप्टो", "बिटकॉइन", "شیئر", "کرپٹو", "بٹ کوائن"],
+  },
+  {
+    id: "shipping",
+    href: "/rates#shipping",
+    name: N("Shipping and customs clearance", "Shipping aur customs", "शिपिंग और कस्टम क्लीयरेंस", "शिपिंग आणि कस्टम क्लिअरन्स", "شپنگ اور کسٹم کلیئرنس"),
+    about: "Sending goods to and from the Gulf: this week's ships' fuel, container index and Nhava Sheva to Jebel Ali rates; air, sea or land; containers, FCL and LCL; Incoterms; how customs clearance works in India for export and import: IEC, shipping bill, bill of entry, ICEGATE, duty, delivery order",
+    words: ["shipping", "cargo", "container", "freight", "customs", "custom", "customs clearance", "clearance", "export", "import", "bill of lading", "bill of entry", "shipping bill", "icegate", "iec", "cha", "jebel ali", "nhava sheva", "gri", "vlsfo", "incoterms", "fob", "cif", "शिपिंग", "कंटेनर", "कस्टम", "निर्यात", "आयात", "شپنگ", "کنٹینر", "کسٹم"],
+  },
   { id: "panchayat", ...nav("panchayat"), about: "Pewe Gram Panchayat (Peve), Taluka Guhagar, LGD code 187734: villages Pewe and Kharyachakond, census 2011 people and households, how to check the Panchayat plan and funds on eGramSwaraj, government links, and ready letters to the Panchayat: complaint, request, RTI application, reminder", words: ["panchayat", "gram panchayat", "grampanchayat", "sarpanch", "gram sevak", "gramsevak", "rti", "right to information", "complaint letter", "arji", "application", "egramswaraj", "panchayat fund", "census", "population", "ग्रामपंचायत", "ग्राम पंचायत", "पंचायत", "सरपंच", "ग्रामसेवक", "तक्रार", "माहिती अधिकार", "پنچایت", "سرپنچ"] },
   { id: "yojana", ...nav("yojana"), about: "Sarkari yojana: government schemes for Pewe families with who can get them, what you get, papers and where to apply: pensions, PM-KISAN, Namo Shetkari, crop insurance, Ladki Bahin, Lek Ladki, PM Awas, Ujjwala gas, scholarships, Ayushman health card, e-Shram, job card, PM Vishwakarma, certificates, fishing", words: ["yojana", "sarkari yojana", "government scheme", "scheme", "sarkari", "subsidy", "pension", "scholarship", "certificate", "dakhla", "आवास", "योजना", "सरकारी योजना", "पेन्शन", "शिष्यवृत्ती", "दाखला", "یوجنا", "اسکیم", "پنشن", "اسکالرشپ"] },
   ...YOJANAS.map((y) => ({

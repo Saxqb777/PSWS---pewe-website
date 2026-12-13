@@ -17,6 +17,11 @@ import { pageLang } from "@/lib/lang-server";
 import { RATES, SILVER } from "@/lib/i18n/rates";
 import { PageHead } from "@/components/site/page-head";
 import { RatesCalculator } from "@/components/site/rates-calculator";
+import { MarketsPart, ShippingPart } from "@/components/site/rates-more";
+import { coinQuotes, indexQuotes } from "@/lib/markets";
+import { shippingDesk } from "@/lib/erp/shipping";
+import { MARKETS } from "@/lib/i18n/markets";
+import { SHIPPING } from "@/lib/i18n/shipping";
 import dl from "@/components/site/daily.module.css";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -59,7 +64,15 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   const sv = SILVER[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   // an outside price page that is slow is left out this time, never waited on
-  const [m, fuel, saved, veg] = await Promise.all([inTime(market(), 3000, null), inTime(fuelPrices(), 3000, null), inTime(marketRates(), 3000, null), inTime(vegPrices(), 3000, null)]);
+  const [m, fuel, saved, veg, indices, coins, desk] = await Promise.all([
+    inTime(market(), 3000, null),
+    inTime(fuelPrices(), 3000, null),
+    inTime(marketRates(), 3000, null),
+    inTime(vegPrices(), 3000, null),
+    inTime(indexQuotes(), 3000, []),
+    inTime(coinQuotes(), 3000, null),
+    inTime(shippingDesk(), 3000, null),
+  ]);
   // vegetables from today's page, fish and meat from the weekly check, groceries from the daily one
   const mk = saved || veg ? { ...(saved ?? { checked_on: veg!.date, by: "ai" as const, sources: [] }), rows: { ...(saved?.rows ?? {}), ...(veg?.rows ?? {}) } } : null;
   const mt = MARKET[lang];
@@ -116,6 +129,8 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
             <a href="#gold">{JUMP[lang].gold}</a>
             {fuel && <a href="#fuel">{JUMP[lang].fuel}</a>}
             <a href="#market">{JUMP[lang].market}</a>
+            {(indices.length > 0 || coins) && <a href="#shares">{MARKETS[lang].jump}</a>}
+            <a href="#shipping">{SHIPPING[lang].jump}</a>
           </nav>
           </div>
           {m && (
@@ -379,6 +394,9 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
             />
           </div>
         </section>
+
+        <MarketsPart lang={lang} indices={indices} coins={coins} />
+        <ShippingPart lang={lang} desk={desk} />
       </div>
     </>
   );

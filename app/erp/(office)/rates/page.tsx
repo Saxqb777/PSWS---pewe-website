@@ -4,12 +4,13 @@ import { FUELS, rupees } from "@/lib/rates";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { checkCricketNowAction, checkMarketNowAction, checkNowAction, checkPropertyNowAction, saveFuelAction, saveMarketAction, savePropertyAction } from "./actions";
+import { checkCricketNowAction, checkMarketNowAction, checkNowAction, checkPropertyNowAction, saveFuelAction, saveMarketAction, savePropertyAction, saveShippingAction } from "./actions";
 import { marketRates } from "@/lib/erp/market";
 import { propertyRates } from "@/lib/erp/property";
 import { MARKET_ITEMS } from "@/lib/market";
 import { RATE_ROWS, rateText } from "@/lib/property";
 import { cricket } from "@/lib/erp/cricket";
+import { shippingDesk } from "@/lib/erp/shipping";
 
 export const metadata = { title: "Rates" };
 // "Ask the AI to check now" searches the web: give it the time it needs
@@ -18,7 +19,7 @@ export const maxDuration = 300;
 /** The office's side of the Rates page: the fuel prices the AI found each month, and a box to correct them. */
 export default async function OfficeRatesPage() {
   await requireUser("admin");
-  const [fuel, factor, m, day, mk, pr] = await Promise.all([fuelPrices(), goldFactor(), market(), cricket(), marketRates(), propertyRates()]);
+  const [fuel, factor, m, day, mk, pr, ship] = await Promise.all([fuelPrices(), goldFactor(), market(), cricket(), marketRates(), propertyRates(), shippingDesk()]);
   const range = (b: [number, number] | undefined) => (b ? (b[0] === b[1] ? String(b[0]) : `${b[0]}-${b[1]}`) : "");
   return (
     <>
@@ -151,6 +152,39 @@ export default async function OfficeRatesPage() {
             <Submit>Save the property rates</Submit>
           </ErpForm>
         </details>
+      </section>
+
+      <section className={styles.card} style={{ marginTop: 16 }}>
+        <h2 className={styles.h2} style={{ marginTop: 0 }}>
+          Shipping desk
+        </h2>
+        <p className={styles.muted} style={{ marginTop: 0 }}>
+          The &ldquo;This week&rdquo; numbers in the Shipping part of the Rates page. Type them once a week, in US dollars. Leave a box empty to show nothing.
+          {ship?.week ? ` Last typed for the week of ${ship.week}.` : " Nothing typed yet."}
+        </p>
+        <ErpForm action={saveShippingAction} className={styles.form}>
+          <Field label="For the week of" name="week">
+            <input type="date" name="week" defaultValue={ship?.week ?? ""} />
+          </Field>
+          <Field label="Ships' fuel (VLSFO), Singapore" hint="US$ a tonne" name="vlsfo">
+            <input name="vlsfo" inputMode="decimal" defaultValue={ship?.vlsfo ?? ""} />
+          </Field>
+          <Field label="World Container Index (Drewry)" hint="US$ a 40 ft box, the world average" name="wci">
+            <input name="wci" inputMode="decimal" defaultValue={ship?.wci ?? ""} />
+          </Field>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <Field label="Nhava Sheva → Jebel Ali, 20 ft" hint="US$ a box" name="lane20">
+              <input name="lane20" inputMode="decimal" defaultValue={ship?.lane20 ?? ""} />
+            </Field>
+            <Field label="Nhava Sheva → Jebel Ali, 40 ft" hint="US$ a box" name="lane40">
+              <input name="lane40" inputMode="decimal" defaultValue={ship?.lane40 ?? ""} />
+            </Field>
+          </div>
+          <Field label="Rate rises announced (GRI)" hint="A short note, for example a line's rise per box from a date. No names of people." name="gri">
+            <textarea name="gri" rows={3} maxLength={400} defaultValue={ship?.gri ?? ""} />
+          </Field>
+          <Submit>Save the shipping desk</Submit>
+        </ErpForm>
       </section>
 
       <p className={styles.muted} style={{ marginTop: 16 }}>

@@ -11,6 +11,7 @@ import { checkMarketRates, saveMarketByOffice } from "@/lib/erp/market";
 import { checkPropertyRates, savePropertyByOffice } from "@/lib/erp/property";
 import { MARKET_ITEMS, MARKET_PLACES, cleanBand, type Band, type MarketId, type MarketPlace } from "@/lib/market";
 import { RATE_ROWS } from "@/lib/property";
+import { SHIPPING_RANGE, saveShippingDesk } from "@/lib/erp/shipping";
 
 const fresh = () => {
   revalidatePath("/erp/rates");
@@ -115,4 +116,31 @@ export async function savePropertyAction(_: FormState, data: FormData): Promise<
   revalidatePath("/erp/rates");
   revalidatePath("/property");
   return { done: "Saved. The Property and land page shows these now." };
+}
+
+/* ------------------------------------------------------------ the shipping desk */
+
+const SHIP_NAMES = { vlsfo: "Ships' fuel", wci: "World Container Index", lane20: "Nhava Sheva → Jebel Ali, 20 ft", lane40: "Nhava Sheva → Jebel Ali, 40 ft" } as const;
+
+/** The office types this week's shipping numbers; an empty box shows nothing. */
+export async function saveShippingAction(_: FormState, data: FormData): Promise<FormState> {
+  const u = await requireUser("admin");
+  const errors: Record<string, string> = {};
+  const got: Record<keyof typeof SHIP_NAMES, number | null> = { vlsfo: null, wci: null, lane20: null, lane40: null };
+  for (const k of Object.keys(SHIP_NAMES) as (keyof typeof SHIP_NAMES)[]) {
+    const raw = String(data.get(k) ?? "").replace(/[$,\s]/g, "");
+    if (!raw) continue;
+    const n = Number(raw);
+    const [lo, hi] = SHIPPING_RANGE[k];
+    if (!Number.isFinite(n) || n < lo || n > hi) errors[k] = `${SHIP_NAMES[k]}: between US$ ${lo} and US$ ${hi}.`;
+    else got[k] = Math.round(n);
+  }
+  const week = String(data.get("week") ?? "").trim();
+  if (week && !/^\d{4}-\d{2}-\d{2}$/.test(week)) errors.week = "Pick the week's date.";
+  if (Object.keys(errors).length) return { errors };
+  const gri = clean(data.get("gri"), 400) ?? "";
+  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  await saveShippingDesk(u, { ...got, gri, week: week || today });
+  fresh();
+  return { done: "Saved. The Rates page shows these now." };
 }
