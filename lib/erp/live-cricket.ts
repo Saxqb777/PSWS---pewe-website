@@ -13,7 +13,7 @@ import "server-only";
  *
  * With a key in ELITESPORT_API_KEY, the live box comes from the Elite Sport
  * API instead: every live match in one call, kept for ELITESPORT_REFRESH_SECONDS
- * (10 minutes unless set), so the scores are minutes old, not most of an hour.
+ * (3 minutes unless set), so the scores are minutes old, not most of an hour.
  * Its calls are few (a trial of 500 in all), so it is asked only while India
  * (or India A, or India Women) is playing by CricketData's list; set
  * ELITESPORT_ALWAYS=1 on a bigger plan to ask it for every match. If it fails
@@ -203,7 +203,7 @@ async function cricketDataLive(): Promise<LiveCricket | null> {
 
 // ---------------------------------------------------------------- the Elite Sport API
 
-const eliteSeconds = () => Math.max(60, Number(process.env.ELITESPORT_REFRESH_SECONDS) || 600);
+const eliteSeconds = () => Math.max(60, Number(process.env.ELITESPORT_REFRESH_SECONDS) || 180);
 
 interface EliteScore {
   complete_score?: string;
