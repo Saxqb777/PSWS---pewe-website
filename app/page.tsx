@@ -40,6 +40,7 @@ import { Intro, INTRO_BOOT } from "@/components/live/intro";
 import { LiveHeader } from "@/components/live/header";
 import { Gate } from "@/components/live/gate";
 import { Ticker, type TickItem } from "@/components/live/ticker";
+import { RamadanBand } from "@/components/live/ramadan-band";
 import { Today } from "@/components/live/today";
 import { QuranPart } from "@/components/live/quran-part";
 import { BusinessPart } from "@/components/live/business-part";
@@ -247,6 +248,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <main>
         <Gate lang={lang} nowMs={nowMs} jamaat={f.jamaat} />
         <Ticker lang={lang} items={items} news={news.slice(0, 12)} urgent={urgent} />
+        <RamadanBand lang={lang} nowMs={nowMs} shift={f.hijriShift} />
         <MyCards lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />
         <VillageBand lang={lang} />
         <QuranPart lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />

@@ -26,6 +26,15 @@ function pageName(pathname: string, lang: Lang): string | null {
 
 const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
 
+/** What the A− and A+ buttons in the bar do, for screen readers and on a long press. */
+const SIZE_WORDS: Record<Lang, { smaller: string; bigger: string }> = {
+  en: { smaller: "Smaller text", bigger: "Bigger text" },
+  hn: { smaller: "Chhote akshar", bigger: "Bade akshar" },
+  hi: { smaller: "छोटे अक्षर", bigger: "बड़े अक्षर" },
+  mr: { smaller: "लहान अक्षरे", bigger: "मोठी अक्षरे" },
+  ur: { smaller: "چھوٹے حروف", bigger: "بڑے حروف" },
+};
+
 /**
  * The header: the seal; the section counter ("03 / 13" in big digits and
  * the section's name, written in by the page's motion); the live pill with
@@ -160,6 +169,16 @@ export function LiveHeader({
           </svg>
           <span className={l.memberWord}>{w.membersIn}</span>
         </a>
+
+        {/* A− and A+ right in the bar: a step smaller or bigger, kept on this phone (the four sizes are also in the settings) */}
+        <span className={l.sizes} role="group" aria-label={w.textSize}>
+          <button type="button" className={l.sizeBtn} onClick={() => setText(Math.max(0, size - 1))} disabled={size === 0} aria-label={SIZE_WORDS[lang].smaller} title={SIZE_WORDS[lang].smaller}>
+            <span aria-hidden="true">A−</span>
+          </button>
+          <button type="button" className={`${l.sizeBtn} ${l.sizeUp}`} onClick={() => setText(Math.min(TEXT_SIZES.length - 1, size + 1))} disabled={size === TEXT_SIZES.length - 1} aria-label={SIZE_WORDS[lang].bigger} title={SIZE_WORDS[lang].bigger}>
+            <span aria-hidden="true">A+</span>
+          </button>
+        </span>
 
         <button type="button" className={l.iconBtn} onClick={() => sheet.current?.showModal()} aria-label={w.settings} title={w.settings}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

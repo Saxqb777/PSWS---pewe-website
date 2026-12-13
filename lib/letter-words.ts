@@ -24,7 +24,7 @@ Rewrite both parts in the language asked for:
 Rules:
 - Keep every fact exactly: names, places, dates, numbers, amounts, what happened and what is asked.
 - Do not add facts, demands, laws, deadlines or threats that are not in the person's words. Do not add a greeting, sign-off or the person's name.
-- The subject is a short phrase naming the matter, with no full stop. In Marathi it must read well before the word "बाबत"; in English after the word "about".
+- The subject is a short noun phrase naming the matter, with no full stop and no verb ending. The letter puts it before the word "बाबत" in Marathi (for example "शाळेजवळील बंद पथदिवा", "मशिदीजवळील रस्त्यावरील खड्डे") and after the word "about" in English (for example "the broken street light near the school").
 - The details stay short: the same points, in at most about 8 sentences.
 - If the details are empty, return an empty string for them.`;
 

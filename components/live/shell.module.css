@@ -738,6 +738,90 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .here {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
+/* A− and A+: one small pill of two halves */
+.sizes {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sizeBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+  font: inherit;
+  font-family: var(--l-body);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.sizeUp {
+  font-size: 17px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+.sizeBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.sizeBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sizeBtn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+
+/* phones: room for A− and A+ in the bar. The time stays (the weather is in the ticker just below);
+   with bigger letters, or on the smallest phones, the time gives its room up too */
+@media (max-width: 479px) {
+  .bar {
+    gap: 4px;
+  }
+  .bar .iconBtn,
+  .bar .bellWrap > button {
+    width: 40px;
+  }
+  .bar .pillWx {
+    display: none;
+  }
+  .sizeBtn {
+    width: 32px;
+  }
+  :global(html:is([style*="--pewe-zoom: 1.1"], [style*="--pewe-zoom: 1.2"])) .bar .livePill {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .bar .livePill {
+    display: none;
+  }
+}
+/* a computer with the biggest letters: the sign in keeps its icon only */
+@media (min-width: 720px) {
+  :global(html:is([style*="--pewe-zoom: 1.2"])) .memberWord {
+    display: none;
+  }
+  :global(html:is([style*="--pewe-zoom: 1.2"])) .memberTop {
+    width: 44px;
+    padding: 0;
+  }
+}
+
 .donate {
   display: none;
   min-height: 42px;
