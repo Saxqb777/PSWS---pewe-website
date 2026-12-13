@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { JUZ_NAME } from "@/lib/quran";
 import type { Lang } from "@/lib/lang";
 import type { JuzState, KhatamState } from "@/lib/erp/khatam";
+import { GROUP_OPEN, GROUP_WORDS } from "@/lib/khatam-groups";
 import { ThingIcon } from "./thing-icon";
 import s from "./quran-hub.module.css";
 
@@ -150,41 +151,45 @@ export function KhatamStrip({ juz, mine }: { juz: JuzState[]; mine: number[] }) 
 /**
  * The Community Khatam: where this round stands, and this phone's part in
  * it. On the front page the strip of 30 and one button; on the Quran page (full) the
- * 30 juz by name, each free one ready to take.
+ * 30 juz by name, each free one ready to take. With `group`, the same for a
+ * khatam group (its own name, a week to read a juz, up to ten juz a phone).
  */
-export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
+export function Khatam({ lang, full = false, group }: { lang: Lang; full?: boolean; group?: { code: string; name: string } }) {
   const w = KHATAM_WORDS[lang];
+  const gw = GROUP_WORDS[lang];
+  const api = group ? `/api/khatam/g/${group.code}` : "/api/khatam";
+  const most = group ? GROUP_OPEN : 2;
   const [state, setState] = useState<KhatamState | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let gone = false;
-    fetch("/api/khatam", { cache: "no-store" })
+    fetch(api, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((v) => !gone && v && setState(v))
       .catch(() => {});
     return () => {
       gone = true;
     };
-  }, []);
+  }, [api]);
 
   const act = useCallback(
     async (action: "take" | "done" | "back", juz?: number) => {
       setBusy(true);
       setNote(null);
       try {
-        const r = await fetch("/api/khatam", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, juz }) });
+        const r = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, juz }) });
         const v = (await r.json()) as { ok: boolean; why?: Why; finished?: boolean; state?: KhatamState };
         if (v.state) setState(v.state);
-        if (!v.ok) setNote(w.why[v.why ?? "net"]);
+        if (!v.ok) setNote(group && v.why === "busy" ? gw.busy : w.why[v.why ?? "net"]);
         else if (action === "done") setNote(v.finished ? w.finished : w.thanks);
       } catch {
         setNote(w.why.net);
       }
       setBusy(false);
     },
-    [w],
+    [w, gw, api, group],
   );
 
   const open = state?.mine.filter((m) => !m.done) ?? [];
@@ -195,7 +200,7 @@ export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
       <p className={s.khatamTitle}>
         <b>
           <ThingIcon name="khatam" size={20} />
-          {w.title}
+          <span dir="auto">{group ? group.name : w.title}</span>
         </b>
         {state && <span>{w.round(state.round)}</span>}
       </p>
@@ -204,7 +209,8 @@ export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
         <p className={s.khatamStat}>
           <b>{w.read(state.done)}</b>
           {state.reading > 0 && <span>{w.reading(state.reading)}</span>}
-          {state.thisMonth > 0 && <span className={s.khatamMonth}>{w.month(state.thisMonth)}</span>}
+          {!group && state.thisMonth > 0 && <span className={s.khatamMonth}>{w.month(state.thisMonth)}</span>}
+          {group && state.total > 0 && <span className={s.khatamMonth}>{gw.finishedN(state.total)}</span>}
         </p>
       ) : (
         <p className={s.khatamStat}>{w.line}</p>
@@ -229,7 +235,7 @@ export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
 
       {!full && (
         <div className={s.khatamActions}>
-          {open.length < 2 && (
+          {open.length < most && (
             <button type="button" className={s.take} disabled={busy || !state} onClick={() => act("take")} aria-busy={busy}>
               {busy ? "…" : w.take}
             </button>
@@ -258,7 +264,7 @@ export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
                   <button
                     type="button"
                     className={`${s.cell} ${st === "done" ? s.cellDone : st === "reading" ? s.cellReading : ""} ${me ? s.cellMine : ""}`}
-                    disabled={busy || st !== "free" || open.length >= 2}
+                    disabled={busy || st !== "free" || open.length >= most}
                     onClick={() => act("take", j)}
                     aria-label={`${j} ${JUZ_NAME[i]} · ${w.legend[st]}`}
                   >
@@ -274,7 +280,7 @@ export function Khatam({ lang, full = false }: { lang: Lang; full?: boolean }) {
           </ol>
         </>
       )}
-      <p className={s.counts}>{w.counts}</p>
+      <p className={s.counts}>{group ? gw.counts : w.counts}</p>
     </div>
   );
 }

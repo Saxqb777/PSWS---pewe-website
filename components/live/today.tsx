@@ -98,7 +98,7 @@ export function WeatherIcon({ sky, className }: { sky: Sky; className?: string }
 const Arrow = ({ rtl }: { rtl: boolean }) => <span aria-hidden="true">{rtl ? "←" : "→"}</span>;
 
 /**
- * 07, Today in Pewe: the day's bento. The big tile is the day (the next
+ * 06, Today in Pewe: the day's bento. The big tile is the day (the next
  * jamaat counting down, the sky bar, the namaz and the buses); then the
  * Islamic calendar with the reminder to send on WhatsApp (the Quran and
  * the village Khatam have their own part, after the 3D village), this morning's rates, the weather and the air, and
@@ -157,9 +157,9 @@ export function Today({
   );
 
   return (
-    <section className={s.section} id="today" data-section="7" data-name={w.sections[2]} data-tone="paper" aria-labelledby="today-h" {...say}>
+    <section className={s.section} id="today" data-section="6" data-name={w.sections[2]} data-tone="paper" aria-labelledby="today-h" {...say}>
       <div className={l.wrap}>
-        <LabelRow n={7} name={w.sections[2]} status={dateLine} />
+        <LabelRow n={6} name={w.sections[2]} status={dateLine} />
         <h2 className={`${s.h2} ${l.rise}`} id="today-h" data-reveal-rise>
           <span>
             <span>{w.sections[2]}</span>

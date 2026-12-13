@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 /**
  * The page's one motion controller, so the whole page costs one scroll
- * listener and two observers:
+ * listener and three observers (the third only notices parts that stream in late):
  *  - reveals: [data-reveal], [data-reveal-rise] and [data-blur] get data-in once seen;
  *  - the part in view: the header's counter and name, and the page's colour (paper, green, ink);
  *  - the scroll: the ruler under the header, the header's turn into a pill, the fly through
@@ -30,7 +30,19 @@ export function Motion() {
       },
       { rootMargin: "0px 0px -12% 0px" },
     );
-    root.querySelectorAll("[data-reveal], [data-reveal-rise], [data-blur]").forEach((el) => seen.observe(el));
+    const REVEAL = "[data-reveal], [data-reveal-rise], [data-blur]";
+    root.querySelectorAll(REVEAL).forEach((el) => seen.observe(el));
+    // a part that streams in after the page (the day's ayah on its first fetch) is watched as it arrives,
+    // so it never stays hidden until a refresh
+    const late = new MutationObserver((ms) => {
+      for (const m of ms)
+        for (const n of m.addedNodes) {
+          if (!(n instanceof Element)) continue;
+          if (n.matches(REVEAL) && !n.hasAttribute("data-in")) seen.observe(n);
+          n.querySelectorAll(REVEAL).forEach((el) => !el.hasAttribute("data-in") && seen.observe(el));
+        }
+    });
+    late.observe(root, { childList: true, subtree: true });
 
     // the part in view
     const sections = Array.from(root.querySelectorAll<HTMLElement>("[data-section]"));
@@ -125,7 +137,9 @@ export function Motion() {
         }
         if (one && oCards.length) {
           const p = progress(one);
-          setOne(Math.min(oCards.length - 1, Math.floor(p * oCards.length)));
+          const at = p * oCards.length;
+          // a card changes only once the scroll is a little past the line, so a finger resting on it does not flick back and forth
+          if (lastOne < 0 || at < lastOne - 0.12 || at > lastOne + 1.12) setOne(Math.min(oCards.length - 1, Math.max(0, Math.floor(at))));
           oBar?.style.setProperty("--p", p.toFixed(4));
         }
         if (story) {
@@ -140,6 +154,7 @@ export function Motion() {
     window.addEventListener("resize", onScroll);
     return () => {
       seen.disconnect();
+      late.disconnect();
       active.disconnect();
       ac.abort();
       window.removeEventListener("scroll", onScroll);

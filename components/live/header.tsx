@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { PLACES_NAV, familyOf, type PlaceKey } from "@/lib/nav";
 import { HTML_LANG, LANGS, LANG_COOKIE, LANG_NAMES, RTL, type Lang } from "@/lib/lang";
 import { CITIES, PEWE_TZ, offsetMinutes } from "@/lib/world";
-import { TEXT_SIZES, TEXT_SIZE_KEY } from "@/lib/text-size";
+import { TEXT_SIZES, TEXT_SIZE_KEY, TEXT_SIZE_LABELS, TEXT_SIZE_NORMAL } from "@/lib/text-size";
 import type { Highlight } from "@/lib/erp/notices";
 import { LIVE } from "@/lib/i18n/live";
 import { NoticeBell } from "@/components/site/notices";
@@ -27,7 +27,7 @@ function pageName(pathname: string, lang: Lang): string | null {
 const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
 
 /**
- * The header: the seal; the section counter ("03 / 14" in big digits and
+ * The header: the seal; the section counter ("03 / 13" in big digits and
  * the section's name, written in by the page's motion); the live pill with
  * Pewe's time and sky (a tap shows Dubai and Riyadh); What's new; one
  * control for the language, the text size and the guide; Donate; and the
@@ -57,7 +57,7 @@ export function LiveHeader({
   const here = inner ? pageName(pathname, lang) : null;
   const [min, setMin] = useState(at);
   const [gulf, setGulf] = useState(false);
-  const [size, setSize] = useState(0);
+  const [size, setSize] = useState(TEXT_SIZE_NORMAL);
   const sheet = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function LiveHeader({
     const id = window.setInterval(tick, 15000);
     try {
       const i = TEXT_SIZES.indexOf(parseFloat(localStorage.getItem(TEXT_SIZE_KEY) ?? "1"));
-      if (i > 0) setSize(i);
+      if (i >= 0) setSize(i);
     } catch {}
     return () => window.clearInterval(id);
   }, []);
@@ -113,7 +113,7 @@ export function LiveHeader({
               01
             </span>
             <span className={l.cOf} dir="ltr">
-              / 14
+              / 13
             </span>
             <span className={l.cName} data-c-name>
               {w.sections[0]}
@@ -215,8 +215,8 @@ export function LiveHeader({
             </p>
             <div className={l.choices}>
               {TEXT_SIZES.map((z, i) => (
-                <button key={z} type="button" className={l.choice} aria-pressed={i === size} onClick={() => setText(i)} style={{ fontSize: 16 + i * 3 }}>
-                  A{"+".repeat(i)}
+                <button key={z} type="button" className={l.choice} aria-pressed={i === size} onClick={() => setText(i)} style={{ fontSize: 14 + i * 3 }}>
+                  {TEXT_SIZE_LABELS[i]}
                 </button>
               ))}
             </div>

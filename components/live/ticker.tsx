@@ -20,15 +20,19 @@ const AWAY_KEY = "pewe-flash-away";
 const today = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 
 /**
- * 02, live: one moving line of what changes through the day (the rates,
- * the weather and the air, the next ST buses, Ramadan, the janaza notice,
- * the score). The office's urgent message stands still at its start, in
- * gold, until it is put away for today. The line stops under a finger
- * or the mouse, and has its own pause button.
+ * 02, live: two moving lines. The first carries the numbers that change
+ * through the day (the rates, the weather and the air, the next ST buses,
+ * Ramadan); the second the words (a janaza notice, the score, the office's
+ * notices, what is new on the board, the day's news). The office's urgent
+ * message stands still at the start, in gold, until it is put away for
+ * today. A line stops under a finger or the mouse; the button at the start
+ * stops and starts both, and only the button decides.
  */
-export function Ticker({ lang, items, urgent }: { lang: Lang; items: TickItem[]; urgent: { id: string; text: string; href: string | null } | null }) {
+export function Ticker({ lang, items, news, urgent }: { lang: Lang; items: TickItem[]; news: TickItem[]; urgent: { id: string; text: string; href: string | null } | null }) {
   const w = LIVE[lang];
   const [paused, setPaused] = useState(false);
+  // the line under a finger right now (it moves again when the finger lifts)
+  const [held, setHeld] = useState<0 | 1 | 2>(0);
   const [away, setAway] = useState(false);
 
   useEffect(() => {
@@ -49,33 +53,44 @@ export function Ticker({ lang, items, urgent }: { lang: Lang; items: TickItem[];
     } catch {}
   };
 
-  const line = (hidden: boolean) => (
-    <div className={s.track} aria-hidden={hidden || undefined} style={{ ["--dur" as string]: `${Math.max(40, items.length * 7)}s` }}>
-      {[0, 1].map((copy) =>
-        items.map((x) => {
-          const inner = (
-            <>
-              <span className={s.tK}>{x.label}</span>
-              <span className={`${s.tV} ${x.move === "up" ? s.up : x.move === "down" ? s.down : ""}`}>
-                <bdi dir="auto">{x.value}</bdi>
-                {x.move && <span aria-label={x.move}>{x.move === "up" ? " ▲" : " ▼"}</span>}
+  // a line's speed follows how much it says, so the words read at the same pace on both
+  const seconds = (list: TickItem[]) => Math.max(40, Math.round(list.reduce((n, x) => n + x.label.length + x.value.length + 8, 0) * 0.32));
+
+  const row = (list: TickItem[], n: 1 | 2) => (
+    <div
+      className={`${s.marquee} ${n === 2 ? s.tWords : ""}`}
+      data-held={held === n || undefined}
+      onTouchStart={() => setHeld(n)}
+      onTouchEnd={() => setHeld(0)}
+      onTouchCancel={() => setHeld(0)}
+    >
+      <div className={s.track} style={{ ["--dur" as string]: `${seconds(list)}s` }}>
+        {[0, 1].map((copy) =>
+          list.map((x) => {
+            const inner = (
+              <>
+                <span className={s.tK}>{x.label}</span>
+                <span className={`${s.tV} ${x.move === "up" ? s.up : x.move === "down" ? s.down : ""}`}>
+                  <bdi dir="auto">{x.value}</bdi>
+                  {x.move && <span aria-label={x.move}>{x.move === "up" ? " ▲" : " ▼"}</span>}
+                </span>
+              </>
+            );
+            const k = `${copy}-${x.key}`;
+            const cls = `${s.tItem} ${x.urgent ? s.tUrgent : ""}`;
+            // the second copy only carries the loop round; it is hidden from screen readers and from the keyboard
+            return x.href ? (
+              <a key={k} className={cls} href={x.href} tabIndex={copy ? -1 : undefined} aria-hidden={copy ? true : undefined}>
+                {inner}
+              </a>
+            ) : (
+              <span key={k} className={cls} aria-hidden={copy ? true : undefined}>
+                {inner}
               </span>
-            </>
-          );
-          const k = `${copy}-${x.key}`;
-          const cls = `${s.tItem} ${x.urgent ? s.tUrgent : ""}`;
-          // the second copy only carries the loop round; it is hidden from screen readers and from the keyboard
-          return x.href ? (
-            <a key={k} className={cls} href={x.href} tabIndex={copy || hidden ? -1 : undefined} aria-hidden={copy ? true : undefined}>
-              {inner}
-            </a>
-          ) : (
-            <span key={k} className={cls} aria-hidden={copy ? true : undefined}>
-              {inner}
-            </span>
-          );
-        }),
-      )}
+            );
+          }),
+        )}
+      </div>
     </div>
   );
 
@@ -91,9 +106,18 @@ export function Ticker({ lang, items, urgent }: { lang: Lang; items: TickItem[];
       lang={HTML_LANG[lang]}
       dir={RTL[lang] ? "rtl" : undefined}
       data-paused={paused || undefined}
-      onTouchStart={() => setPaused(true)}
-      onTouchEnd={() => setPaused(false)}
     >
+      <button type="button" className={s.pause} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? w.play : w.pause} title={paused ? w.play : w.pause}>
+        {paused ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 5v14l12-7z" />
+          </svg>
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+          </svg>
+        )}
+      </button>
       {urgent && !away && (
         <div className={s.urgentPin} role="alert">
           <b>{w.urgent}</b>
@@ -113,18 +137,10 @@ export function Ticker({ lang, items, urgent }: { lang: Lang; items: TickItem[];
           </button>
         </div>
       )}
-      <div className={s.marquee}>{line(false)}</div>
-      <button type="button" className={s.pause} onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? w.play : w.pause}>
-        {paused ? (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M7 5v14l12-7z" />
-          </svg>
-        ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
-          </svg>
-        )}
-      </button>
+      <div className={s.tRows}>
+        {items.length > 0 && row(items, 1)}
+        {news.length > 0 && row(news, 2)}
+      </div>
     </section>
   );
 }

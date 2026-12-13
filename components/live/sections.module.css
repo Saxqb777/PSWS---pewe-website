@@ -579,6 +579,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .hint {
   position: relative;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   min-height: 64px;
   color: var(--l-ink);
@@ -635,12 +636,36 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .hint {
   display: none;
 }
 
+.tRows {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .marquee {
   flex: 1;
   min-width: 0;
+  min-height: 52px;
   display: flex;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+/* the second line: the words (a janaza, the score, the notices, the news) */
+.tWords {
+  min-height: 44px;
+  border-block-start: 1px solid rgba(42, 31, 23, 0.1);
+  background: rgba(42, 31, 23, 0.035);
+}
+
+.tWords .tV {
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.tWords .tK {
+  color: var(--l-brown);
 }
 
 .track {
@@ -649,10 +674,18 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .hint {
   animation: tick var(--dur, 70s) linear infinite;
 }
 
-.ticker:hover .track,
+/* the button stops both lines; a finger, or a link reached by keyboard, stops only its own */
 .ticker[data-paused] .track,
-.ticker:focus-within .track {
+.marquee[data-held] .track,
+.marquee:focus-within .track {
   animation-play-state: paused;
+}
+
+/* the mouse stops a line only where there is a real mouse (a tap must not leave it stuck) */
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes tick {
@@ -720,12 +753,37 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .tK {
   flex: none;
   display: grid;
   place-items: center;
-  width: 56px;
+  width: 52px;
+  min-height: 52px;
   color: inherit;
-  background: rgba(42, 31, 23, 0.05);
+  background: rgba(42, 31, 23, 0.06);
   border: 0;
-  border-inline-start: 1px solid rgba(42, 31, 23, 0.12);
+  border-inline-end: 1px solid rgba(42, 31, 23, 0.12);
   cursor: pointer;
+}
+
+.pause[aria-pressed="true"] {
+  color: var(--l-paper, #fff);
+  background: var(--l-ink);
+}
+
+@media (max-width: 700px) {
+  /* on a phone the urgent message gets its own row above the two lines */
+  .urgentPin {
+    order: -1;
+    flex-basis: 100%;
+    max-width: none;
+    min-height: 52px;
+  }
+  .tItem {
+    padding: 0 18px;
+  }
+  .tV {
+    font-size: 17px;
+  }
+  .tWords .tV {
+    font-size: 15px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -742,6 +800,18 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .tK {
   .pause {
     display: none;
   }
+}
+
+/* the way to make a khatam group, under the village Khatam on the front page */
+.qGroups {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 10px;
+  font-weight: 600;
+  color: inherit;
+  text-underline-offset: 4px;
 }
 
 /* ================================================================ 03 TODAY IN PEWE */
@@ -1882,6 +1952,81 @@ html:lang(ur) .oHead h3 {
   text-decoration: underline;
 }
 
+/* the count under a list that shows only the newest */
+.oMore {
+  margin: 10px 0 0;
+  font-weight: 600;
+  color: var(--l-muted);
+}
+
+/* the emergency numbers, a tap to call from the card itself */
+.oSos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.oSos a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 16px;
+  color: var(--l-ink);
+  text-decoration: none;
+  border: 1.5px solid rgba(36, 24, 17, 0.22);
+  border-radius: 999px;
+}
+
+.oSos b {
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.oSos span {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.oSos a:hover {
+  background: rgba(36, 24, 17, 0.06);
+}
+
+/* the card's name opens its page, as Open does */
+.oHead h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.oHead h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 719px) {
+  .oNews a {
+    font-size: 17px;
+  }
+  .oNews li {
+    padding: 9px 0;
+  }
+  /* a phone's pinned card shows the first three; the page itself has the rest */
+  [data-motion] .oNews li:nth-child(n + 4),
+  [data-motion] .oMore {
+    display: none;
+  }
+  .oSos a {
+    padding: 8px 13px;
+  }
+  .oSos b {
+    font-size: 21px;
+  }
+}
+
 /* the rates: gold big, the rest in a ruled table */
 .oRates {
   display: grid;
@@ -2205,6 +2350,13 @@ html:lang(ur) .oHead h3 {
   height: calc((var(--n) * 50 + 100) * var(--svh));
 }
 
+/* on a phone a flick goes far: each card gets a longer stretch, so one flick is about one card */
+@media (max-width: 719px) {
+  [data-motion] .one {
+    height: calc((var(--n) * 64 + 100) * var(--svh));
+  }
+}
+
 [data-motion] .oStick {
   position: sticky;
   top: var(--l-hdr);
@@ -2260,6 +2412,14 @@ html:lang(ur) .oHead h3 {
   opacity: 1;
   transform: none;
   pointer-events: auto;
+}
+
+/* on a phone the cards cross-fade with only a small lift, so a quick scroll does not jump up and down */
+@media (max-width: 719px) {
+  [data-motion] .oCard {
+    transform: translateY(8px);
+    transition: opacity 0.32s ease, transform 0.42s var(--l-out);
+  }
 }
 
 /* the card in view moves a little: the bars play, the dots type, the steps walk */
@@ -2326,6 +2486,14 @@ html:lang(ur) .oHead h3 {
 /* a short phone: the line under each name, the second buttons and the last rates give way; the news keeps two stories */
 [data-motion] .oBody {
   overflow: hidden;
+}
+
+/* on a short screen a row that does not fit fades out, rather than being cut through */
+@media (max-width: 719px) {
+  [data-motion] .oBody {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  }
 }
 
 @media (max-height: 740px) {
@@ -3525,6 +3693,28 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) :is(.bTag, .bWhere) {
   align-items: end;
   justify-content: space-between;
   gap: 16px;
+}
+
+/* Ask Pewe anything, at the top of My cards: the gold band as one rounded panel */
+.mcAsk {
+  margin: 26px 0 0;
+  padding: clamp(18px, 3.4vw, 36px);
+  border-radius: 26px;
+}
+
+.mcAskTitle {
+  margin: 0;
+  font-family: var(--l-display);
+  font-size: clamp(30px, 5vw, 60px);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.mcAskLine {
+  max-width: 60ch;
+  margin: 8px 0 18px;
+  color: var(--sub);
 }
 
 .mcGrid {

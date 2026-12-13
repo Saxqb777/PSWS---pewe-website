@@ -8,6 +8,13 @@ import { WA_GROUP_URL } from "@/lib/social";
 import { LIVE } from "@/lib/i18n/live";
 import { HOME2 } from "@/lib/i18n/home2";
 import { PROPERTY } from "@/lib/i18n/property";
+import { BOARD_FORM } from "@/lib/i18n/board-form";
+import { NUMBERS } from "@/lib/i18n/numbers";
+import { BUSINESS_PART } from "@/lib/i18n/live-more";
+import { EMERGENCY } from "@/lib/site";
+import { isLeadBusiness, takeTurns } from "@/lib/business-first";
+import { AREA_NAME, areaOf } from "@/lib/business-area";
+import { splitTitle } from "@/components/site/shop-card";
 import { ONE, ONE_KEYS, type OneKey } from "@/lib/i18n/one-by-one";
 import { PlaceIcon } from "@/components/site/place-icon";
 import { WaIcon } from "@/components/site/contact-buttons";
@@ -32,7 +39,7 @@ function Move({ v }: { v: number | null }) {
 }
 
 /**
- * 10, one by one: every place on Pewe takes its turn. With the page awake
+ * 07, one by one: every place on Pewe takes its turn. With the page awake
  * the part pins while it is scrolled through: the list of places down one
  * side (a row of chips on a phone), one big live card at a time beside it,
  * and a bar for how far along it is; a tap on a place goes straight to its
@@ -53,19 +60,30 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
   const notice = flash.find((x) => x.kind === "notice" && x.text);
   const message = notices.find((x) => x.kind === "message");
   const local = flash.find((x) => x.kind === "news" && x.text);
-  const paper =
-    lang === "ur" && f.papers.inquilab[0]
-      ? { src: "Inquilab", ...f.papers.inquilab[0], urdu: true }
-      : f.papers.toi[0]
-        ? { src: "Times of India", ...f.papers.toi[0] }
-        : f.papers.kokan[0]
-          ? { src: "Kokan Katta", ...f.papers.kokan[0] }
-          : null;
+  // a headline from each paper (Inquilab first for those who read Urdu), then a second from the Times of India
+  const said = new Set<string>();
+  const paper = (src: string, list: { title: string; url: string }[], at: number, urdu?: boolean) => {
+    const x = list.filter((h) => !said.has(h.title))[at];
+    if (!x) return null;
+    said.add(x.title);
+    return { k: src, text: x.title, href: x.url, urdu };
+  };
   const news = [
     notice ? { k: o.office, text: notice.text!, href: notice.href ?? "/news" } : message ? { k: o.office, text: message.text, href: message.href } : null,
     local ? { k: "Guhagar", text: local.text!, href: local.href ?? "/news#guhagar" } : f.news ? { k: "Guhagar", text: f.news, href: "/news#guhagar" } : null,
-    paper ? { k: paper.src, text: paper.title, href: paper.url, urdu: "urdu" in paper } : null,
+    lang === "ur" ? paper("Inquilab", f.papers.inquilab, 0, true) : null,
+    paper("Kokan Katta", f.papers.kokan, 0),
+    paper("Times of India", f.papers.toi, 0),
+    paper("Times of India", f.papers.toi, 0),
   ].filter((x): x is { k: string; text: string; href: string; urdu?: boolean } => !!x);
+
+  // the board: its newest posts (a janaza stays on the board itself, where it is shown without a name)
+  const kinds = BOARD_FORM[lang].kinds;
+  const posts = f.boardNow.filter((p) => p.kind !== "death").slice(0, 3);
+  // Pewe business: the next three in turn, the one on top first (Khalid's transport takes its turn too)
+  const lead = f.transport.find(isLeadBusiness) ?? null;
+  const shops = takeTurns(lead ? [lead, ...f.business] : f.business).slice(0, 3);
+  const nw = NUMBERS[lang];
 
   // the rates: gold big, the Gulf's money and petrol under it
   const rates = [
@@ -84,8 +102,8 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
       live: news.length > 0,
       body: news.length ? (
         <ul className={s.oNews}>
-          {news.map((x) => (
-            <li key={x.k}>
+          {news.map((x, i) => (
+            <li key={`${x.k}-${i}`}>
               <span className={l.mono}>{x.k}</span>
               <a href={x.href} {...away(x.href)} lang={x.urdu ? "ur" : undefined} dir={x.urdu ? "rtl" : undefined}>
                 {x.text}
@@ -130,24 +148,67 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
     },
     board: {
       live: f.boardUp > 0,
-      body: f.boardUp > 0 ? <p className={s.oSay}>{o.boardUp(f.boardUp)}</p> : null,
+      body:
+        posts.length > 0 ? (
+          <>
+            <ul className={s.oNews}>
+              {posts.map((p) => (
+                <li key={p.id}>
+                  <span className={l.mono}>{kinds[p.kind]}</span>
+                  <a href={`/board#post-${p.id}`} dir="auto">
+                    {p.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {f.boardUp > posts.length && <p className={s.oMore}>{o.boardUp(f.boardUp)}</p>}
+          </>
+        ) : f.boardUp > 0 ? (
+          <p className={s.oSay}>{o.boardUp(f.boardUp)}</p>
+        ) : null,
       acts: [
         { href: "/board/send", label: w.putUp },
         { href: "/board/marriages", label: o.marriages },
       ],
     },
-    business: { body: null, acts: [{ href: "/board/send?kind=business", label: o.addBusiness }] },
+    business: {
+      live: shops.length > 0,
+      body: shops.length ? (
+        <ul className={s.oNews}>
+          {shops.map((p) => (
+            <li key={p.id}>
+              <span className={l.mono}>{p === lead ? BUSINESS_PART[lang].transport : AREA_NAME[areaOf(p.place, p.field)][lang]}</span>
+              <a href={p === lead ? "/transport" : `/business#post-${p.id}`} dir="auto">
+                {splitTitle(p.title).name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null,
+      acts: [{ href: "/board/send?kind=business", label: o.addBusiness }],
+    },
     numbers: {
       live: f.numbers > 0,
-      body:
-        f.numbers > 0 ? (
-          <p className={s.oSay}>
-            <b className={s.oBig} dir="ltr">
-              <Digits text={String(f.numbers)} />
-            </b>{" "}
-            {o.numbersIn}
+      body: (
+        <>
+          <p className={s.oSos}>
+            {EMERGENCY.map((e) => (
+              <a key={e.number} href={`tel:${e.number}`}>
+                <b dir="ltr">{e.number}</b>
+                <span>{nw.sos[e.number] ?? e.name}</span>
+              </a>
+            ))}
           </p>
-        ) : null,
+          {f.numbers > 0 && (
+            <p className={s.oSay}>
+              <b className={s.oBig} dir="ltr">
+                <Digits text={String(f.numbers)} />
+              </b>{" "}
+              {o.numbersIn}
+            </p>
+          )}
+        </>
+      ),
       acts: [],
     },
     chat: {
@@ -245,9 +306,9 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
   const line = (k: OneKey) => (k === "music" ? w.musicLine : o.lines[k]);
 
   return (
-    <section className={s.section} id="one" data-section="10" data-name={w.sections[5]} data-tone="brown" aria-labelledby="one-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="one" data-section="7" data-name={w.sections[5]} data-tone="brown" aria-labelledby="one-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <div className={l.wrap}>
-        <LabelRow n={10} name={w.sections[5]} status={<span dir="ltr">{pad(n)}</span>} />
+        <LabelRow n={7} name={w.sections[5]} status={<span dir="ltr">{pad(n)}</span>} />
         <h2 className={`${s.h2} ${l.rise}`} id="one-h" data-reveal-rise>
           <span>
             <span>{o.title}</span>
@@ -277,7 +338,7 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
                 <span className={s.oBar} aria-hidden="true">
                   <span data-obar />
                 </span>
-                <a className={s.oSkip} href="#society">
+                <a className={s.oSkip} href="#business">
                   {o.skip} <span aria-hidden="true">↓</span>
                 </a>
               </div>
@@ -297,7 +358,9 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
                     </p>
                     <div className={s.oHead}>
                       <PlaceIcon name={k} size={40} />
-                      <h3 id={`one-${k}-h`}>{place.name[lang]}</h3>
+                      <h3 id={`one-${k}-h`}>
+                        <a href={place.href}>{place.name[lang]}</a>
+                      </h3>
                     </div>
                     <p className={s.oLine}>{line(k)}</p>
                     {c.body && <div className={s.oBody}>{c.body}</div>}

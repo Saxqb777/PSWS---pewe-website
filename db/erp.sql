@@ -873,6 +873,33 @@ CREATE TABLE IF NOT EXISTS pewe_khatam_juz (
 );
 CREATE INDEX IF NOT EXISTS pewe_khatam_juz_device ON pewe_khatam_juz (device);
 
+-- Khatam groups: anyone makes a khatam for a family, friends or a mohalla and
+-- shares its link; only those with the link see it. The same as the village
+-- Khatam (counts only, no names), with a week to read a juz. The name is what
+-- the group calls itself, shown only on its own page.
+CREATE TABLE IF NOT EXISTS pewe_khatam_group (
+  id          serial      PRIMARY KEY,
+  code        text        NOT NULL UNIQUE,
+  name        text        NOT NULL,
+  device      text        NOT NULL,
+  ip_hash     text,
+  round       integer     NOT NULL DEFAULT 1,
+  finished    integer     NOT NULL DEFAULT 0,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS pewe_khatam_group_ip ON pewe_khatam_group (ip_hash, created_at);
+CREATE TABLE IF NOT EXISTS pewe_khatam_group_juz (
+  group_id    integer     NOT NULL REFERENCES pewe_khatam_group (id) ON DELETE CASCADE,
+  round       integer     NOT NULL,
+  juz         smallint    NOT NULL CHECK (juz BETWEEN 1 AND 30),
+  device      text        NOT NULL,
+  ip_hash     text,
+  taken_at    timestamptz NOT NULL DEFAULT now(),
+  done_at     timestamptz,
+  PRIMARY KEY (group_id, round, juz)
+);
+CREATE INDEX IF NOT EXISTS pewe_khatam_group_juz_device ON pewe_khatam_group_juz (device);
+
 -- ---------------------------------------------------------------- acknowledgement: letters approved, e-signed and stamped
 -- The office makes a letter: a NEFT letter to the bank (the payees and their
 -- bank details) or any other letter. The approvers approve it, then the

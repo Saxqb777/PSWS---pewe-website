@@ -1,7 +1,7 @@
 "use client";
 
 import { NEW_WORDS } from "@/lib/whats-new";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/lang";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import type { Highlight } from "@/lib/erp/notices";
@@ -47,36 +47,76 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
   const w = WORDS[lang];
   const [open, setOpen] = useState(false);
   const [unseen, setUnseen] = useState(0);
+  // where the list opens: just under the bell, wherever the top bar is at that moment
+  const [at, setAt] = useState<{ top: number; end: number } | null>(null);
+  const bell = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const seen = new Set((read("pewe:bell-seen") ?? "").split(",").filter(Boolean));
     setUnseen(items.filter((x) => !seen.has(x.id)).length);
   }, [items]);
+  // it closes on Escape, on a tap anywhere else, and when the page is turned sideways
+  useEffect(() => {
+    if (!open) return;
+    const ac = new AbortController();
+    const shut = (focus: boolean) => {
+      setOpen(false);
+      if (focus) bell.current?.focus();
+    };
+    document.addEventListener("keydown", (e) => e.key === "Escape" && shut(true), { signal: ac.signal });
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        const t = e.target as Node;
+        if (!panel.current?.contains(t) && !bell.current?.contains(t)) shut(false);
+      },
+      { signal: ac.signal },
+    );
+    window.addEventListener("resize", () => shut(false), { signal: ac.signal });
+    panel.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+    return () => ac.abort();
+  }, [open]);
+  const toggle = () => {
+    const r = bell.current?.getBoundingClientRect();
+    const rtl = RTL[lang];
+    if (r) setAt({ top: Math.round(r.bottom + 10), end: Math.max(12, Math.round(rtl ? r.left : window.innerWidth - r.right)) });
+    setOpen((o) => !o);
+    write("pewe:bell-seen", items.map((x) => x.id).join(","));
+    setUnseen(0);
+  };
   const tags = tagsOf(w);
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>
-      <button
-        type="button"
-        className={n.bell}
-        onClick={() => {
-          setOpen((o) => !o);
-          write("pewe:bell-seen", items.map((x) => x.id).join(","));
-          setUnseen(0);
-        }}
-        aria-expanded={open}
-      >
-        <span className={n.sr}>{w.bell} </span>
+      <button ref={bell} type="button" className={n.bell} onClick={toggle} aria-expanded={open} aria-haspopup="dialog">
+        <span className={n.sr}>
+          {w.bell}
+          {unseen > 0 ? ` (${unseen})` : ""}{" "}
+        </span>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20a2 2 0 0 0 4 0" />
         </svg>
-        {unseen > 0 && <span className={n.count}>{unseen}</span>}
+        {unseen > 0 && (
+          <span className={n.count} aria-hidden="true">
+            {unseen}
+          </span>
+        )}
       </button>
       {open && (
-        <div className={n.panel} {...say}>
+        <div
+          ref={panel}
+          className={n.panel}
+          role="dialog"
+          aria-label={w.bell}
+          style={at ? { top: at.top, insetInlineEnd: at.end, maxHeight: `calc(100dvh - ${at.top + 100}px)` } : undefined}
+          {...say}
+        >
           <div className={n.panelHead}>
             <b>{w.bell}</b>
-            <button type="button" onClick={() => setOpen(false)}>
-              {w.close}
+            <button type="button" onClick={() => setOpen(false)} aria-label={w.close} title={w.close}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
             </button>
           </div>
           {items.length ? (
@@ -85,7 +125,7 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
                 <li key={x.id} className={x.kind === "urgent" ? n.itemUrgent : x.kind === "death" ? n.itemDeath : ""}>
                   <a href={x.href} onClick={() => setOpen(false)}>
                     <small>{tags[x.kind]}</small>
-                    {textOf(x, w)}
+                    <span dir="auto">{textOf(x, w)}</span>
                   </a>
                 </li>
               ))}
@@ -102,7 +142,8 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
               window.dispatchEvent(new Event("pewe:whats-new"));
             }}
           >
-            {NEW_WORDS[lang].bell} <span className="fwd" aria-hidden="true">→</span>
+            <span>{NEW_WORDS[lang].bell}</span>
+            <span aria-hidden="true">{RTL[lang] ? "←" : "→"}</span>
           </button>
         </div>
       )}

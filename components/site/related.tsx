@@ -19,8 +19,8 @@ const placeAt = (href: string): PlaceKey | null =>
   (Object.keys(PLACES_NAV) as PlaceKey[]).find((k) => k !== "home" && PLACES_NAV[k].href === href) ?? null;
 
 /**
- * At the foot of every page: the other pages of its group, the Quran always
- * first, and the way to every page on Pewe last.
+ * At the foot of every page: the other pages of its group (the Quran first
+ * among the everyday pages), and the way to every page on Pewe last.
  */
 export function Related({ lang }: { lang: Lang }) {
   const pathname = usePathname() ?? "/";
@@ -29,7 +29,8 @@ export function Related({ lang }: { lang: Lang }) {
   const key = placeAt(pathname) ?? (fam ? placeAt(fam.tabs[0].href) : null);
   const group = NAV_GROUPS.find((g) => key && g.places.includes(key)) ?? NAV_GROUPS[0];
   const here = new Set([pathname, ...(fam?.tabs.map((t) => t.href) ?? [])]);
-  const items = ["quran" as PlaceKey, ...group.places.filter((p) => p !== "quran")].filter((p) => !here.has(PLACES_NAV[p].href)).slice(0, 7);
+  // the Quran only with its own group (every day, where it comes first), never under "More to enjoy"
+  const items = group.places.filter((p) => !here.has(PLACES_NAV[p].href)).slice(0, 7);
   const w = WORDS[lang];
   return (
     <section className={r.rel} aria-labelledby="rel-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>

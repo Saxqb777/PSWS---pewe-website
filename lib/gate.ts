@@ -62,6 +62,8 @@ export function isOpenPath(pathname: string): boolean {
   if (pathname === "/enter" || pathname === "/api/enter") return true;
   // the search box, the Pewe chat and the Community Khatam, used from the public pages; each route limits itself
   if (pathname === "/api/find" || pathname === "/chat" || pathname.startsWith("/api/chat") || pathname === "/api/khatam") return true;
+  // a khatam group, opened by its own link, and its list of juz; the page and the route check the group
+  if (/^\/quran\/g\/[a-z0-9]{8}$/.test(pathname) || /^\/api\/khatam\/g(\/[a-z0-9]{8})?$/.test(pathname)) return true;
   // the morning job (reminders, cricket, monthly rates): Vercel calls it with the project's secret, which the route checks itself
   if (pathname === "/api/cron/daily") return true;
   // the morning note to phones that asked for it: the same secret, checked by the route

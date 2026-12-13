@@ -36,7 +36,7 @@ function Reach({ p, lang, text }: { p: Post; lang: Lang; text: string }) {
 }
 
 /**
- * 06, Pewe business: the one on top now (every business and Khalid's
+ * 08, Pewe business: the one on top now (every business and Khalid's
  * transport take turns there, 2 hours each), then the next ones (six at most), each with its visiting
  * card, whose it is, and Call and WhatsApp; a tile to put up your own fills
  * the row when there are fewer than six; then every business.
@@ -53,9 +53,9 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
   const topName = top && top !== lead ? splitTitle(top.title) : null;
   const count = f.business.length + (lead ? 1 : 0);
   return (
-    <section className={s.section} id="business" data-section="6" data-name={w.sections[11]} data-tone="brown" aria-labelledby="business-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="business" data-section="8" data-name={w.sections[11]} data-tone="brown" aria-labelledby="business-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <div className={l.wrap}>
-        <LabelRow n={6} name={w.sections[11]} status={count ? <span dir="ltr">{count} ●</span> : undefined} />
+        <LabelRow n={8} name={w.sections[11]} status={count ? <span dir="ltr">{count} ●</span> : undefined} />
         <h2 className={`${s.h2} ${l.rise}`} id="business-h" data-reveal-rise>
           <span>
             <span>{b.title}</span>

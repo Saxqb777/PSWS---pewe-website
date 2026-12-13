@@ -6,6 +6,7 @@ import { QURAN } from "@/lib/i18n/media";
 import { PageHead } from "@/components/site/page-head";
 import { QuranReader } from "@/components/site/quran-reader";
 import { Khatam } from "@/components/site/khatam";
+import { KhatamGroups } from "@/components/site/khatam-groups";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -33,6 +34,8 @@ export default async function QuranPage({ searchParams }: { searchParams: Promis
         {/* the village's Khatam: all 30 juz by name, each free one ready to take */}
         <div className={m.khatamBlock}>
           <Khatam lang={lang} full />
+          {/* a khatam of their own: for a family, friends or a mohalla, shared by its link */}
+          <KhatamGroups lang={lang} />
         </div>
       </div>
     </section>

@@ -10,6 +10,7 @@ import { namazName } from "@/lib/i18n/namaz-words";
 import { monthText } from "@/components/site/islamic-words";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
 import { ALL_CARDS, DEFAULT_CARDS, LIVE_CARDS, LIVE_CARD_AT, type CardKey, type LiveCard } from "@/lib/my-cards";
+import { FindBox } from "@/components/site/find-box";
 import { LabelRow } from "./label-row";
 import { MyCardsChoose, type ChoiceItem } from "./my-cards-choose";
 import l from "./shell.module.css";
@@ -18,7 +19,8 @@ import s from "./sections.module.css";
 type Face = { label: string; value: string | null; sub?: string | null; live?: boolean; dirLtr?: boolean };
 
 /**
- * 03, My cards: everyone's own front page. A row of cards, each today's
+ * 03, My cards: everyone's own front page. Ask Pewe anything on top (one
+ * box on ink, the mic in it, the answer right there), then a row of cards, each today's
  * number (the next namaz, the next bus, the dirham, the weather...) or a
  * door to a page, chosen and put in order by the person on their phone.
  * Every card is drawn here with today's facts; the chooser beside it only
@@ -83,6 +85,12 @@ export function MyCards({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFa
             </h2>
             <p className={s.lead}>{m.lead}</p>
           </div>
+        </div>
+
+        <div className={s.mcAsk} id="ask" data-tour="find" data-tone="ink" data-keep>
+          <h3 className={s.mcAskTitle}>{w.askTitle}</h3>
+          <p className={s.mcAskLine}>{w.askLine}</p>
+          <FindBox lang={lang} skin="live" />
         </div>
 
         <ul className={s.mcGrid} data-mcgrid>

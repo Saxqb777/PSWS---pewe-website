@@ -3,7 +3,6 @@ import { SOCIETY } from "@/lib/site";
 import { COMPLETED_WORKS, IMPACT } from "@/lib/record";
 import { LIVE } from "@/lib/i18n/live";
 import { ONE } from "@/lib/i18n/one-by-one";
-import { FindBox } from "@/components/site/find-box";
 import { LabelRow, Roll } from "./label-row";
 import { Counter } from "./counter";
 import l from "./shell.module.css";
@@ -12,27 +11,6 @@ import s from "./sections.module.css";
 const Arrow = ({ rtl }: { rtl: boolean }) => <span aria-hidden="true">{rtl ? "←" : "→"}</span>;
 
 const ZAKAT: Record<Lang, string> = { en: "Zakat", hn: "Zakat", hi: "ज़कात", mr: "जकात", ur: "زکوٰۃ" };
-
-/** 05, Ask Pewe anything: one huge box on ink, the mic in it, examples under it, the answer right here. */
-export function Ask({ lang }: { lang: Lang }) {
-  const w = LIVE[lang];
-  return (
-    <section className={s.section} id="ask" data-section="9" data-name={w.sections[4]} data-tone="ink" aria-labelledby="ask-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
-      <div className={l.wrap}>
-        <LabelRow n={9} name={w.sections[4]} status="● ● ●" />
-        <h2 className={`${s.h2} ${l.rise}`} id="ask-h" data-reveal-rise>
-          <span>
-            <span>{w.askTitle}</span>
-          </span>
-        </h2>
-        <p className={s.lead}>{w.askLine}</p>
-        <div className={s.askBox} data-tour="find">
-          <FindBox lang={lang} skin="live" />
-        </div>
-      </div>
-    </section>
-  );
-}
 
 const Torn = () => (
   <div className={s.torn} aria-hidden="true">
@@ -46,7 +24,7 @@ const Torn = () => (
 );
 
 /**
- * 11, the Society: a torn edge leads in; the numbers (the works done, the
+ * 10, the Society: a torn edge leads in; the numbers (the works done, the
  * families and patients helped, the year it began) in big tall digits that
  * count up; how Zakat reaches a family, in one line, with the Zakat page;
  * Donate, and Ask for help in private; the two registrations; and the pages
@@ -62,10 +40,10 @@ export function Society({ lang }: { lang: Lang }) {
     { n: String(SOCIETY.foundedYear), k: w.since },
   ];
   return (
-    <section className={s.section} id="society" data-section="11" data-name={w.sections[6]} data-tone="paper" data-keep aria-labelledby="society-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
+    <section className={s.section} id="society" data-section="10" data-name={w.sections[6]} data-tone="paper" data-keep aria-labelledby="society-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <Torn />
       <div className={l.wrap}>
-        <LabelRow n={11} name={w.sections[6]} status={`${w.since} ${SOCIETY.foundedYear}`} />
+        <LabelRow n={10} name={w.sections[6]} status={`${w.since} ${SOCIETY.foundedYear}`} />
         <h2 className={`${s.h2} ${l.rise}`} id="society-h" data-reveal-rise>
           <span>
             <span>{w.societyTitle}</span>

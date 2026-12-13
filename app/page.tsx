@@ -45,7 +45,7 @@ import { QuranPart } from "@/components/live/quran-part";
 import { BusinessPart } from "@/components/live/business-part";
 import { MyCards } from "@/components/live/my-cards";
 import { Board } from "@/components/live/board";
-import { Ask, Society } from "@/components/live/society";
+import { Society } from "@/components/live/society";
 import { OneByOne } from "@/components/live/one-by-one";
 import { Story } from "@/components/live/story";
 import { Closing, Everything, Foot } from "@/components/live/ending";
@@ -137,11 +137,11 @@ const dir = (v: number | null): TickItem["move"] => (v ? (v > 0 ? "up" : "down")
 /**
  * The front page, "Pewe, live": 00 the intro once a day; 01 the gate (a
  * tunnel of greetings, Pewe by the creek at the far end with the next jamaat
- * counting down); 02 the live line; 03 My cards (each person's own cards, in
- * their order, kept on their phone); 04 the 3D village; 05 the Quran; 06 Pewe
- * business (Khalid's transport first); 07 Today in Pewe; 08 the board; 09 Ask
- * Pewe; 10 one by one (every place, a card at a time); 11 the Society; 12
- * Pewe's story; 13 everything else; 14 together; then the footer. The office's urgent
+ * counting down); 02 the live line; 03 My cards with Ask Pewe anything (each
+ * person's own cards, in their order, kept on their phone); 04 the 3D village;
+ * 05 the Quran; 06 Today in Pewe; 07 one by one (every place, a card at a
+ * time); 08 Pewe business (taking turns at the top); 09 the board; 10 the
+ * Society; 11 Pewe's story; 12 everything else; 13 together; then the footer. The office's urgent
  * message shows only on the live line and the board.
  *
  * Every outside read has its own time limit, so one slow source never holds
@@ -186,16 +186,37 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const un = notices.find((x) => x.kind === "urgent");
   const urgent = uf ? { id: uf.id, text: uf.text!, href: uf.href } : un ? { id: un.id, text: un.text, href: un.href } : null;
 
-  // the live line
+  // the live line: the numbers on the first line, the words on the second
   const items: TickItem[] = [];
+  const news: TickItem[] = [];
   const kinds = BOARD_FORM[lang].kinds;
   for (const x of flash) {
-    if (x.kind === "death" && x.death) items.push({ key: x.id, label: kinds.death, value: deathOnBoard(lang, x.death.words ?? deathWords(null)), href: x.href ?? "/board" });
+    if (x.kind === "death" && x.death) news.push({ key: x.id, label: kinds.death, value: deathOnBoard(lang, x.death.words ?? deathWords(null)), href: x.href ?? "/board" });
     else if (x.kind === "live" && x.score) {
       const b = x.score.batting;
-      items.push({ key: x.id, label: h2.live, value: b ? `${b.team} ${b.r}/${b.w} (${b.o})` : x.score.title, href: x.href ?? "/cricket" });
-    } else if ((x.kind === "news" || x.kind === "notice") && x.text) items.push({ key: x.id, label: w.newsTabs, value: x.text, href: x.href ?? "/news" });
+      news.push({ key: x.id, label: h2.live, value: b ? `${b.team} ${b.r}/${b.w} (${b.o})` : x.score.title, href: x.href ?? "/cricket" });
+    } else if ((x.kind === "news" || x.kind === "notice") && x.text) news.push({ key: x.id, label: w.newsTabs, value: x.text, href: x.href ?? "/news" });
   }
+  // the match today or the next one, when nothing is live
+  if (f.cricket && !flash.some((x) => x.kind === "live" && x.score)) {
+    const when = f.cricket.today ? w.today : `${f.cricket.date.slice(8, 10)}/${f.cricket.date.slice(5, 7)}`;
+    news.push({ key: "match", label: w.cricket, value: f.cricket.score ? `${f.cricket.teams} · ${f.cricket.score}` : `${f.cricket.teams} · ${when}`, href: "/cricket" });
+  }
+  // the office's messages (the urgent one is pinned already); people's own posts stay on the board, so no name moves across the home page
+  for (const x of notices) if (x.kind === "message" && x.text && x.id !== urgent?.id) news.push({ key: x.id, label: w.office, value: x.text });
+  if (f.news && !flash.some((x) => x.kind === "news" && x.text)) news.push({ key: "guhagar", label: "Guhagar", value: f.news, href: "/news#guhagar" });
+  // two headlines from each paper (Inquilab only for those who read Urdu)
+  const papers: [string, { title: string }[]][] = [
+    ["Inquilab", lang === "ur" ? f.papers.inquilab : []],
+    ["Kokan Katta", f.papers.kokan],
+    ["Times of India", f.papers.toi],
+  ];
+  const said = new Set<string>();
+  for (const [k, list] of papers)
+    list
+      .filter((x) => !said.has(x.title) && said.add(x.title))
+      .slice(0, 2)
+      .forEach((x, i) => news.push({ key: `paper-${k}-${i}`, label: k, value: x.title, href: "/news" }));
   if (f.gold10) items.push({ key: "gold", label: w.gold, value: f.gold10, move: dir(f.moves.gold10), href: "/rates" });
   if (f.dirham) items.push({ key: "aed", label: "AED", value: f.dirham, move: dir(f.moves.aed), href: "/rates" });
   if (f.riyal) items.push({ key: "sar", label: "SAR", value: f.riyal, move: dir(f.moves.sar), href: "/rates" });
@@ -224,15 +245,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <LiveHeader lang={lang} at={at} weather={f.weather ? { temp: f.weather.now.temp, sky: h2.sky[f.weather.now.sky] } : null} notices={notices} guide={guide} />
       <main>
         <Gate lang={lang} nowMs={nowMs} jamaat={f.jamaat} />
-        <Ticker lang={lang} items={items} urgent={urgent} />
+        <Ticker lang={lang} items={items} news={news.slice(0, 12)} urgent={urgent} />
         <MyCards lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />
         <VillageBand lang={lang} />
         <QuranPart lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />
-        <BusinessPart lang={lang} f={f} />
         <Today lang={lang} f={f} nowMs={nowMs} notes={notes} office={ownReminder} />
-        <Board lang={lang} posts={f.boardNow} urgent={urgent} />
-        <Ask lang={lang} />
         <OneByOne lang={lang} f={f} flash={flash} notices={notices} />
+        <BusinessPart lang={lang} f={f} />
+        <Board lang={lang} posts={f.boardNow} urgent={urgent} />
         <Society lang={lang} />
         <Story lang={lang} />
         <Everything lang={lang} f={f}>

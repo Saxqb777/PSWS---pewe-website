@@ -66,14 +66,16 @@ export async function siteHighlights(): Promise<Highlight[]> {
   try {
     const [msg, posts] = await Promise.all([siteMessage(), livePosts()]);
     const out: Highlight[] = [];
-    if (msg) out.push({ id: `msg-${msg.at}`, kind: msg.urgent ? "urgent" : "message", text: msg.text, href: "/" });
+    // the office's message is on the front page's live line
+    if (msg) out.push({ id: `msg-${msg.at}`, kind: msg.urgent ? "urgent" : "message", text: msg.text, href: "/#live" });
     const recent = new Date(Date.now() - 3 * 86400000).toISOString();
     const fresh = posts
       .filter((p) => p.kind !== "directory" && (p.decided_at ?? "") >= recent)
       .sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""));
     // a death is told without the name (the text is left empty and the bell says it in the reader's language); the notice is on the board
     for (const p of fresh.filter((x) => x.kind === "death")) out.push({ id: `post-${p.id}`, kind: "death", text: "", href: `/board#post-${p.id}` });
-    for (const p of fresh.filter((x) => x.kind !== "death").slice(0, 5)) out.push({ id: `post-${p.id}`, kind: "post", text: p.title, href: "/board" });
+    // each opens its own post on the board
+    for (const p of fresh.filter((x) => x.kind !== "death").slice(0, 5)) out.push({ id: `post-${p.id}`, kind: "post", text: p.title, href: `/board#post-${p.id}` });
     return out;
   } catch {
     return [];

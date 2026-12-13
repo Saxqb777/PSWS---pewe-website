@@ -8,6 +8,7 @@ import { inTime } from "@/lib/in-time";
 import { islamicDayNow } from "@/lib/islamic-day";
 import { LIVE } from "@/lib/i18n/live";
 import { QURAN_PART } from "@/lib/i18n/live-more";
+import { GROUP_WORDS } from "@/lib/khatam-groups";
 import { LabelRow } from "./label-row";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
@@ -96,6 +97,10 @@ export function QuranPart({ lang, f, nowMs, khatamDone }: { lang: Lang; f: Today
                   <i key={i} className={done !== null && i < done ? s.read : undefined} />
                 ))}
               </span>
+            </a>
+            {/* a khatam of their own, for a family, friends or a mohalla */}
+            <a className={s.qGroups} href="/quran#groups">
+              {GROUP_WORDS[lang].homeLink} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
             </a>
           </div>
         </div>
