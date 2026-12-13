@@ -1,7 +1,7 @@
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
 import { islamicDayNow } from "@/lib/islamic-day";
-import { WEEK, mealAt, peweNow } from "@/lib/food";
+import { mealAt, menuOn, peweNow } from "@/lib/food";
 import { FOOD } from "@/lib/i18n/food";
 import { PLACES_NAV } from "@/lib/nav";
 import { LIVE } from "@/lib/i18n/live";
@@ -44,10 +44,10 @@ export function MyCards({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFa
   const air = f.weather?.now.air;
   const vehicles = f.transport.filter((x) => x.field === "transport").length;
   const news = f.news ?? f.papers.toi[0]?.title ?? null;
-  // Kokani khana: the meal of this hour, from today's menu
+  // Kokani khana: the meal of this hour, from today's menu in the four weeks
   const pn = peweNow(nowMs);
   const meal = mealAt(pn.hour);
-  const dish = (WEEK.find((d) => d.day === pn.day) ?? WEEK[0])[meal];
+  const dish = menuOn(pn.date).day[meal];
 
   const face: Record<LiveCard, Face> = {
     namaz: { label: m.label.namaz, value: f.namaz.at, sub: namazName(lang, f.namaz.name), dirLtr: true },

@@ -18,12 +18,16 @@ export const LANG_COOKIE = "psws_lang";
 const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN-u-nu-latn", mr: "mr-IN-u-nu-latn", ur: "ur-IN-u-nu-latn" };
 
 /** "2026-12-12" → "Sat 12 Dec 2026" in English, "शनि, 12 दिस॰ 2026" in Hindi, and so on. */
-export function dateIn(lang: Lang, iso: string, { year = true, long = false }: { year?: boolean; long?: boolean } = {}): string {
+export function dateIn(
+  lang: Lang,
+  iso: string,
+  { year = true, long = false, weekday = true }: { year?: boolean; long?: boolean; weekday?: boolean } = {},
+): string {
   if (!/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso;
   const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
   return d.toLocaleDateString(LOCALE[lang], {
     timeZone: "UTC",
-    weekday: long ? "long" : "short",
+    ...(weekday ? { weekday: long ? "long" : "short" } : {}),
     day: "numeric",
     month: long ? "long" : "short",
     ...(year ? { year: "numeric" } : {}),
