@@ -1,0 +1,84 @@
+/* a driver's visiting card under his line on Transport */
+
+.block {
+  padding: 4px 0 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2, var(--ink));
+}
+
+.pic {
+  display: block;
+  max-width: 560px;
+  overflow: hidden;
+  background: #fcfbf7;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1050 / 600;
+}
+
+a.pic:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.save,
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--lead);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--card);
+  border: 1.5px solid var(--lead);
+  border-radius: 999px;
+}
+
+
+.send svg {
+  color: var(--wa);
+}
+
+.save:hover,
+.send:hover {
+  background: var(--lead-tint);
+}
+
+.save:focus-visible,
+.send:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.send:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

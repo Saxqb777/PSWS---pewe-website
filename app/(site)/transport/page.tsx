@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
+import { vanCards } from "@/lib/erp/van-card";
+import { VanCardBlock } from "@/components/site/van-card";
 import { livePosts, type Post } from "@/lib/erp/board";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -25,6 +28,7 @@ export default async function TransportPage({ searchParams }: { searchParams: Pr
   const t = TRANSPORT[lang];
   const q = lang === "en" ? "" : `?lang=${lang}`;
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  const cards = await vanCards();
   const all = (await livePosts().catch(() => [] as Post[])).filter((x) => x.kind === "directory").sort((a, b) => a.id - b.id);
   const parts = [
     { id: "vehicles", title: t.local, line: t.localLine, list: takeTurns(all.filter((x) => x.field === "transport")) },
@@ -70,15 +74,21 @@ export default async function TransportPage({ searchParams }: { searchParams: Pr
             <p className={pewe.text}>{g.line}</p>
             <ul className={n.rows}>
               {g.list.map((x) => (
-                <NumberRow
-                  key={x.id}
-                  name={x.title}
-                  kind={g.id === "school" ? DIRECTORY_IN[lang].rto : DIRECTORY_IN[lang].transport}
-                  line={[x.body, x.place].filter(Boolean).join(" · ") || null}
-                  digits={x.contact}
-                  lang={lang}
-                  from={t.hello}
-                />
+                <Fragment key={x.id}>
+                  <NumberRow
+                    name={x.title}
+                    kind={g.id === "school" ? DIRECTORY_IN[lang].rto : DIRECTORY_IN[lang].transport}
+                    line={[x.body, x.place].filter(Boolean).join(" · ") || null}
+                    digits={x.contact}
+                    lang={lang}
+                    from={t.hello}
+                  />
+                  {g.id === "vehicles" && cards[x.id] && x.contact && (
+                    <li id={`card-${x.id}`}>
+                      <VanCardBlock lang={lang} id={x.id} name={x.title} />
+                    </li>
+                  )}
+                </Fragment>
               ))}
             </ul>
           </div>

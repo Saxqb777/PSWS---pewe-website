@@ -4,6 +4,7 @@ import { pageLang } from "@/lib/lang-server";
 import { DISHES, MEALS, WEEKS, isoOf, mealAt, menuOn, mondayOf, nextOnMenu, peweNow, type DishKind, type Meal } from "@/lib/food";
 import { DAY_NAMES, FOOD } from "@/lib/i18n/food";
 import { PageHead } from "@/components/site/page-head";
+import { ShareWA } from "@/components/site/share-wa";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -73,6 +74,13 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
               );
             })}
           </ul>
+          <ShareWA
+            lang={lang}
+            big
+            text={[`${t.today(DAY_NAMES[lang][today.day])} · Pewe`, ...MEALS.map((k) => `${t.meal[k]}: ${name(today[k])}`)].join("\n")}
+            path="/food#today"
+            label={t.today(DAY_NAMES[lang][today.day])}
+          />
         </div>
       </section>
 

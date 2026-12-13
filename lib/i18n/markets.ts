@@ -6,6 +6,9 @@ export interface MarketsWords {
   jump: string;
   indices: string;
   indicesAt: (t: string) => string;
+  /** the US part's heading, and when its prices are from with the US market's hours in India time */
+  us: string;
+  usAt: (t: string) => string;
   crypto: string;
   cryptoAt: (t: string) => string;
   day: string;
@@ -18,6 +21,8 @@ export const MARKETS: Record<Lang, MarketsWords> = {
     jump: "Shares, crypto",
     indices: "Sensex and Nifty",
     indicesAt: (t) => `Last price, ${t}. It can be 15 minutes or more behind.`,
+    us: "US shares: Nasdaq, Dow, S&P 500",
+    usAt: (t) => `Last price, ${t} India time. The US market is open 7 pm to 1:30 am India time from March to early November, and 8 pm to 2:30 am in winter.`,
     crypto: "Crypto in rupees",
     cryptoAt: (t) => `${t}, from CoinGecko. The change is over 24 hours.`,
     day: "today",
@@ -28,6 +33,8 @@ export const MARKETS: Record<Lang, MarketsWords> = {
     jump: "Share, crypto",
     indices: "Sensex aur Nifty",
     indicesAt: (t) => `Aakhri bhaav, ${t}. Yeh 15 minute ya zyada peeche ho sakta hai.`,
+    us: "US share: Nasdaq, Dow, S&P 500",
+    usAt: (t) => `Aakhri bhaav, ${t} India ke time se. US market March se November ki shuruaat tak India ke time se shaam 7 se raat 1:30 tak khula rehta hai, aur sardi mein raat 8 se 2:30 tak.`,
     crypto: "Crypto rupaye mein",
     cryptoAt: (t) => `${t}, CoinGecko se. Badlaav 24 ghante ka hai.`,
     day: "aaj",
@@ -38,6 +45,8 @@ export const MARKETS: Record<Lang, MarketsWords> = {
     jump: "शेयर, क्रिप्टो",
     indices: "सेंसेक्स और निफ़्टी",
     indicesAt: (t) => `आख़िरी भाव, ${t}। यह 15 मिनट या ज़्यादा पीछे हो सकता है।`,
+    us: "अमेरिकी शेयर: Nasdaq, Dow, S&P 500",
+    usAt: (t) => `आख़िरी भाव, ${t} भारत के समय से। अमेरिकी बाज़ार मार्च से नवंबर की शुरुआत तक भारत के समय से शाम 7 से रात 1:30 तक खुला रहता है, और सर्दियों में रात 8 से 2:30 तक।`,
     crypto: "क्रिप्टो रुपये में",
     cryptoAt: (t) => `${t}, CoinGecko से। बदलाव 24 घंटे का है।`,
     day: "आज",
@@ -48,6 +57,8 @@ export const MARKETS: Record<Lang, MarketsWords> = {
     jump: "शेअर, क्रिप्टो",
     indices: "सेन्सेक्स आणि निफ्टी",
     indicesAt: (t) => `शेवटचा भाव, ${t}. तो 15 मिनिटे किंवा जास्त मागे असू शकतो.`,
+    us: "अमेरिकी शेअर: Nasdaq, Dow, S&P 500",
+    usAt: (t) => `शेवटचा भाव, ${t} भारतीय वेळेनुसार. अमेरिकी बाजार मार्च ते नोव्हेंबरच्या सुरुवातीपर्यंत भारतीय वेळेनुसार संध्याकाळी 7 ते रात्री 1:30 पर्यंत, आणि हिवाळ्यात रात्री 8 ते 2:30 पर्यंत सुरू असतो.`,
     crypto: "क्रिप्टो रुपयांत",
     cryptoAt: (t) => `${t}, CoinGecko कडून. बदल 24 तासांतील आहे.`,
     day: "आज",
@@ -58,6 +69,8 @@ export const MARKETS: Record<Lang, MarketsWords> = {
     jump: "شیئر، کرپٹو",
     indices: "سینسیکس اور نفٹی",
     indicesAt: (t) => `آخری بھاؤ، ${t}۔ یہ 15 منٹ یا زیادہ پیچھے ہو سکتا ہے۔`,
+    us: "امریکی شیئر: Nasdaq، Dow، S&P 500",
+    usAt: (t) => `آخری بھاؤ، ${t} بھارتی وقت سے۔ امریکی بازار مارچ سے نومبر کے شروع تک بھارتی وقت سے شام 7 سے رات 1:30 تک کھلا رہتا ہے، اور سردیوں میں رات 8 سے 2:30 تک۔`,
     crypto: "کرپٹو روپے میں",
     cryptoAt: (t) => `${t}، CoinGecko سے۔ تبدیلی 24 گھنٹے کی ہے۔`,
     day: "آج",

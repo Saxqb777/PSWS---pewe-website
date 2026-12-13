@@ -1,6 +1,7 @@
 import type { GuhagarNews } from "@/lib/erp/guhagar-news";
 import { dateIn, type Lang } from "@/lib/lang";
 import { paperName, readsAsNews } from "@/lib/news-clean";
+import { ShareWA, shareRow } from "./share-wa";
 import s from "./guhagar-news.module.css";
 
 export const GN_WORDS: Record<Lang, { title: string; line: string; empty: string; read: string; more: string }> = {
@@ -29,6 +30,13 @@ export function GuhagarNewsList({ news, lang, max = 6 }: { news: GuhagarNews | n
               {/^\d{4}-\d{2}-\d{2}$/.test(x.date) ? ` · ${dateIn(lang, x.date, { year: false })}` : ""} · {w.read} ↗
             </span>
           </a>
+          <div className={shareRow}>
+            <ShareWA
+              lang={lang}
+              text={`${x.headline[lang] || x.headline.en}\n\n${x.line[lang] || x.line.en}\n\n${paperName(x.paper)}: ${x.url}`}
+              label={x.headline[lang] || x.headline.en}
+            />
+          </div>
         </li>
       ))}
     </ol>

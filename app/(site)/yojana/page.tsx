@@ -4,6 +4,7 @@ import { pageLang } from "@/lib/lang-server";
 import { YOJANAS, YOJANA_CHECKED, YOJANA_GROUPS } from "@/lib/yojana";
 import { YOJANA } from "@/lib/i18n/yojana";
 import { PageHead } from "@/components/site/page-head";
+import { ShareWA, shareRow } from "@/components/site/share-wa";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -100,6 +101,9 @@ export default async function YojanaPage({ searchParams }: { searchParams: Promi
                       </>
                     )}
                   </details>
+                  <div className={shareRow}>
+                    <ShareWA lang={lang} text={`${y.en} · ${y.mr}\n\n${t.who}: ${y.who}\n${t.gets}: ${y.gets}`} path={`/yojana#${y.id}`} label={y.en} />
+                  </div>
                 </li>
               ))}
             </ul>

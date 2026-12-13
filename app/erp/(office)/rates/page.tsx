@@ -10,7 +10,8 @@ import { propertyRates } from "@/lib/erp/property";
 import { MARKET_ITEMS } from "@/lib/market";
 import { RATE_ROWS, rateText } from "@/lib/property";
 import { cricket } from "@/lib/erp/cricket";
-import { shippingDesk } from "@/lib/erp/shipping";
+import { BUNKER_FUELS, BUNKER_PORTS, ROUTES, shippingDesk } from "@/lib/erp/shipping";
+import { SHIP_FORM } from "@/lib/erp/shipping-form";
 
 export const metadata = { title: "Rates" };
 // "Ask the AI to check now" searches the web: give it the time it needs
@@ -159,27 +160,41 @@ export default async function OfficeRatesPage() {
           Shipping desk
         </h2>
         <p className={styles.muted} style={{ marginTop: 0 }}>
-          The &ldquo;This week&rdquo; numbers in the Shipping part of the Rates page. Type them once a week, in US dollars. Leave a box empty to show nothing.
+          The &ldquo;This week&rdquo; numbers in the Shipping part of the Rates page. Type them once a week, in US dollars, from the prices your shipping line, agent or a trade report gives. Leave a box empty to show nothing.
           {ship?.week ? ` Last typed for the week of ${ship.week}.` : " Nothing typed yet."}
         </p>
         <ErpForm action={saveShippingAction} className={styles.form}>
           <Field label="For the week of" name="week">
             <input type="date" name="week" defaultValue={ship?.week ?? ""} />
           </Field>
-          <Field label="Ships' fuel (VLSFO), Singapore" hint="US$ a tonne" name="vlsfo">
-            <input name="vlsfo" inputMode="decimal" defaultValue={ship?.vlsfo ?? ""} />
-          </Field>
+          <p className={styles.muted} style={{ margin: "4px 0 0" }}>
+            <b>Ships&rsquo; fuel (bunker)</b>, US$ a tonne
+          </p>
+          {BUNKER_PORTS.map((port) => (
+            <div key={port} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
+              {BUNKER_FUELS.map((fuel) => (
+                <Field key={fuel} label={`${SHIP_FORM.fuel[fuel]}, ${SHIP_FORM.port[port]}`} name={`b_${port}_${fuel}`}>
+                  <input name={`b_${port}_${fuel}`} inputMode="decimal" defaultValue={ship?.bunker[port][fuel] ?? ""} />
+                </Field>
+              ))}
+            </div>
+          ))}
           <Field label="World Container Index (Drewry)" hint="US$ a 40 ft box, the world average" name="wci">
             <input name="wci" inputMode="decimal" defaultValue={ship?.wci ?? ""} />
           </Field>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            <Field label="Nhava Sheva → Jebel Ali, 20 ft" hint="US$ a box" name="lane20">
-              <input name="lane20" inputMode="decimal" defaultValue={ship?.lane20 ?? ""} />
-            </Field>
-            <Field label="Nhava Sheva → Jebel Ali, 40 ft" hint="US$ a box" name="lane40">
-              <input name="lane40" inputMode="decimal" defaultValue={ship?.lane40 ?? ""} />
-            </Field>
-          </div>
+          <p className={styles.muted} style={{ margin: "4px 0 0" }}>
+            <b>Sea freight from Nhava Sheva</b>, US$ a box
+          </p>
+          {ROUTES.map((route) => (
+            <div key={route} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <Field label={`→ ${SHIP_FORM.route[route]}, 20 ft`} name={`r_${route}_20`}>
+                <input name={`r_${route}_20`} inputMode="decimal" defaultValue={ship?.lanes[route].c20 ?? ""} />
+              </Field>
+              <Field label={`→ ${SHIP_FORM.route[route]}, 40 ft`} name={`r_${route}_40`}>
+                <input name={`r_${route}_40`} inputMode="decimal" defaultValue={ship?.lanes[route].c40 ?? ""} />
+              </Field>
+            </div>
+          ))}
           <Field label="Rate rises announced (GRI)" hint="A short note, for example a line's rise per box from a date. No names of people." name="gri">
             <textarea name="gri" rows={3} maxLength={400} defaultValue={ship?.gri ?? ""} />
           </Field>

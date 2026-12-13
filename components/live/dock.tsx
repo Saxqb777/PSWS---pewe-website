@@ -15,8 +15,8 @@ const Icon = ({ d }: { d: string }) => (
 );
 
 /**
- * On a phone: the floating ink pill at the bottom (Home, Namaz, Board, Ask
- * for help in gold, Menu), the page in view marked; and the menu itself,
+ * On a phone: the floating ink pill at the bottom (Home, Namaz, Donate ringed
+ * in gold, Ask for help in gold, Menu), the page in view marked; and the menu itself,
  * a full sheet with search, then every place in the four groups (the same
  * tiles as on the page, passed in).
  */
@@ -43,9 +43,10 @@ export function Dock({ lang, children }: { lang: Lang; children: ReactNode }) {
           <Icon d="M12 3a5 5 0 0 0 0 10 5 5 0 0 1 0-10ZM4 21h16M6 21v-6h12v6M12 13v2" />
           <span>{w.namaz}</span>
         </a>
-        <a className={l.dockItem} href="/board" aria-current={on("/board")}>
-          <Icon d="M4 4h16v12H4zM8 20h8M12 16v4M8 8h8M8 12h5" />
-          <span>{w.board}</span>
+        {/* Donate stays in reach once the first screen's buttons have gone; the notice board is in the menu */}
+        <a className={`${l.dockItem} ${l.dockGive}`} href="/give" aria-current={on("/give")}>
+          <Icon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM9 7.5h6M9 10.5h6M13.2 7.5c0 2.6-1.4 3.9-4.2 3.9l5 5.1" />
+          <span>{w.donate}</span>
         </a>
         <a className={`${l.dockItem} ${l.dockHelp}`} href="/request" aria-current={on("/request")}>
           <Icon d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z" />
@@ -77,6 +78,9 @@ export function Dock({ lang, children }: { lang: Lang; children: ReactNode }) {
             </a>
             <a className={`${l.btn} ${l.ink}`} href="/request">
               {w.askHelp}
+            </a>
+            <a className={`${l.btn} ${l.ghost}`} href="/board">
+              {PLACES_NAV.board.name[lang]}
             </a>
             <a className={`${l.btn} ${l.ghost}`} href="/card">
               {PLACES_NAV.card.name[lang]}

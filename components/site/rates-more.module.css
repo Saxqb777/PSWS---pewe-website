@@ -290,3 +290,152 @@
   font-size: 14px;
   font-weight: 700;
 }
+
+/* The bunker and freight tables in the desk */
+.tableWrap {
+  margin: 4px 0 14px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.table caption {
+  caption-side: top;
+  text-align: start;
+  padding: 6px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.table caption small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.table th,
+.table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--rule);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.table tbody th,
+.table thead th:first-child {
+  text-align: start;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.table tbody td {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A sub-heading inside a fold (Dubai's "Good to know", the short-form groups) */
+.foldSub {
+  margin: 4px 18px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.glossGroup + .glossGroup .foldSub {
+  margin-top: 0;
+}
+
+.gloss {
+  margin: 0;
+  padding: 8px 18px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.gloss > div {
+  display: grid;
+  gap: 2px;
+}
+
+.gloss dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.glossKey {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lead, #5b3a24);
+}
+
+.glossFull {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.gloss dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (min-width: 760px) {
+  .gloss {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 28px;
+  }
+}
+
+/* Shipping: the live prices that move a ship's costs */
+.live {
+  margin-top: 28px;
+}
+
+.liveGrid {
+  display: grid;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+@media (min-width: 760px) {
+  .liveGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+}
+
+.liveUnit {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.liveNote {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}

@@ -16,9 +16,10 @@ import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { RATES, SILVER } from "@/lib/i18n/rates";
 import { PageHead } from "@/components/site/page-head";
+import { ShareWA } from "@/components/site/share-wa";
 import { RatesCalculator } from "@/components/site/rates-calculator";
 import { MarketsPart, ShippingPart } from "@/components/site/rates-more";
-import { coinQuotes, indexQuotes } from "@/lib/markets";
+import { coinQuotes, indexQuotes, shipQuotes } from "@/lib/markets";
 import { shippingDesk } from "@/lib/erp/shipping";
 import { MARKETS } from "@/lib/i18n/markets";
 import { SHIPPING } from "@/lib/i18n/shipping";
@@ -64,7 +65,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   const sv = SILVER[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   // an outside price page that is slow is left out this time, never waited on
-  const [m, fuel, saved, veg, indices, coins, desk] = await Promise.all([
+  const [m, fuel, saved, veg, indices, coins, desk, shipLive] = await Promise.all([
     inTime(market(), 3000, null),
     inTime(fuelPrices(), 3000, null),
     inTime(marketRates(), 3000, null),
@@ -72,6 +73,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
     inTime(indexQuotes(), 3000, []),
     inTime(coinQuotes(), 3000, null),
     inTime(shippingDesk(), 3000, null),
+    inTime(shipQuotes(), 3000, []),
   ]);
   // vegetables from today's page, fish and meat from the weekly check, groceries from the daily one
   const mk = saved || veg ? { ...(saved ?? { checked_on: veg!.date, by: "ai" as const, sources: [] }), rows: { ...(saved?.rows ?? {}), ...(veg?.rows ?? {}) } } : null;
@@ -80,6 +82,24 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   after(() => Promise.all([ensureRatesFresh(), ensureMarketFresh()]));
   const rate = (code: string) => m?.inr[code] ?? null;
   const moves = await rateMoves({ aed: rate("AED"), sar: rate("SAR"), usd: rate("USD"), gold24: m?.gold24 ?? null });
+  // today's rates as one WhatsApp message, in the page's language
+  const fuelLine = (k: "petrol" | "diesel") => {
+    const v = fuel?.prices[k];
+    return v != null ? `${FUELS.find((f) => f.key === k)!.name}: ${rupees(v, true)}` : null;
+  };
+  const todayText = m
+    ? [
+        `${t.today} · ${dateIn(lang, m.date)} · Pewe`,
+        rate("AED") ? `${t.aed}: ${rupees(rate("AED")!, true)}` : null,
+        rate("SAR") ? `${t.sar}: ${rupees(rate("SAR")!, true)}` : null,
+        m.gold24 ? `${t.gold10}: ${rupees(m.gold24 * 10)}` : null,
+        m.silverKg ? `${sv.plate}: ${rupees(m.silverKg)}` : null,
+        fuelLine("petrol"),
+        fuelLine("diesel"),
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : "";
   const currencies = RATE_GROUPS.flatMap((g) => g.currencies.map((x) => ({ code: x.code, name: x.name })));
   return (
     <>
@@ -123,6 +143,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
               <p className={r.note}>{t.noRates}</p>
             )}
           </div>
+          {m && <ShareWA lang={lang} big text={todayText} path="/rates" label={t.today} />}
           {/* one tap to each part of this long page */}
           <nav className={r.jumps} aria-label={t.eyebrow}>
             <a href="#money">{JUMP[lang].money}</a>
@@ -396,7 +417,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
         </section>
 
         <MarketsPart lang={lang} indices={indices} coins={coins} />
-        <ShippingPart lang={lang} desk={desk} />
+        <ShippingPart lang={lang} desk={desk} live={shipLive} usdInr={rate("USD")} aedInr={rate("AED")} />
       </div>
     </>
   );

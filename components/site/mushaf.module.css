@@ -614,3 +614,21 @@
     animation: none;
   }
 }
+
+/* each ayah can be sent on WhatsApp: a small button at its foot, out of the way of the words */
+.ayahShare {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.look[data-look="night"] .ayahShare a,
+.look[data-look="night"] .listenShare {
+  color: var(--m-ink);
+  background: transparent;
+  border-color: var(--m-gold);
+}
+
+.listen .listenShare {
+  min-height: 44px;
+}

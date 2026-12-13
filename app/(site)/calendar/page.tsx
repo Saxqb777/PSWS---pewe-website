@@ -2,6 +2,7 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
 import { PageHead } from "@/components/site/page-head";
+import { ShareWA } from "@/components/site/share-wa";
 import type { Metadata } from "next";
 import { HOLIDAYS, RBI_HOLIDAYS_URL, holidayDate, nextHolidays, todayInPewe } from "@/lib/holidays";
 import { ramadan } from "@/lib/namaz";
@@ -50,6 +51,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const thisMonth = today.slice(0, 7);
   const nextMonth = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 1)).toISOString().slice(0, 7);
   const panchangMonths = [thisMonth, nextMonth].filter((m) => panchangMonth(m).length);
+  // today's and the coming days' festivals and vrats as one WhatsApp message (the next three if the week is quiet)
+  const ahead = panchangMonths.flatMap((m) => panchangMonth(m)).filter((d) => d.date >= today);
+  const coming = ahead.filter((d) => d.date <= soon).length ? ahead.filter((d) => d.date <= soon) : ahead.slice(0, 3);
+  const dayOf = (iso: string) =>
+    marathi
+      ? new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "mr-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+      : holidayDate(iso).replace(/ \d{4}$/, "");
+  const comingText = coming.length
+    ? [`${pw.title} · Pewe`, ...coming.map((d) => `${d.date === today ? `${dayOf(d.date)} ★` : dayOf(d.date)} · ${marathi ? d.mr : d.en}`)].join("\n")
+    : "";
 
   return (
     <>
@@ -106,6 +117,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <div {...say}>
           <h2 className={pewe.sectionTitle}>{pw.title}</h2>
           <p className={c.note}>{pw.note}</p>
+          {comingText && <ShareWA lang={lang} big text={comingText} path="/calendar#panchang" label={pw.title} />}
           <div className={c.months}>
             {panchangMonths.map((m) => (
               <div key={m} className={c.month}>

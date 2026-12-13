@@ -6,6 +6,7 @@ import type { QuranText } from "@/lib/i18n/media";
 import { MUSHAF } from "@/lib/i18n/mushaf";
 import type { Lang } from "@/lib/lang";
 import { Mushaf, arNum, type MAyah } from "./mushaf";
+import { ShareWA } from "./share-wa";
 import m from "./media.module.css";
 import k from "./mushaf.module.css";
 
@@ -412,6 +413,9 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
   const isSaved = saved.includes(n);
   const [name, arabic, meaning, count] = SURAHS[n - 1];
   const nameOf = (x: number) => `${x}. ${SURAHS[x - 1][0]}`;
+  /** An ayah for WhatsApp: the Arabic, its meaning when shown, and where it is. */
+  const ayahText = (a: MAyah) => [a.ar, tr !== "none" && a.tr ? a.tr : null, `(${name} ${n}:${a.n})`].filter(Boolean).join("\n\n");
+  const sendAyah = surah?.ayahs.find((a) => a.n === (current ?? chosen)) ?? null;
   const goSurah = (x: number) => {
     setN(x);
     window.history.replaceState(null, "", `#${x}`);
@@ -547,6 +551,10 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
                       <b>{a.n}.</b> {a.tr}
                     </p>
                   )}
+                  {/* sending an ayah does not move the recitation */}
+                  <div className={k.ayahShare} onClick={(e) => e.stopPropagation()}>
+                    <ShareWA lang={lang} text={ayahText(a)} path={`/quran#${n}`} label={`${name} ${n}:${a.n}`} />
+                  </div>
                 </li>
               ))}
             </ol>
@@ -573,6 +581,9 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
                 <span>
                   {w.fromAyah} {chosen ?? 1}
                 </span>
+              )}
+              {view === "book" && sendAyah && (
+                <ShareWA lang={lang} text={ayahText(sendAyah)} path={`/quran#${n}`} label={`${name} ${n}:${sendAyah.n}`} className={k.listenShare} />
               )}
               <label className={k.urduSwitch}>
                 <input type="checkbox" checked={withUrdu} onChange={(e) => switchUrdu(e.target.checked)} />

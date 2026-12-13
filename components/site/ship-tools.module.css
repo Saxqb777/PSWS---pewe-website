@@ -1,0 +1,772 @@
+/* The shipping tools in the Shipping part of the Rates page (components/site/ship-tools.tsx):
+   boxes in a container, Dubai duty and VAT, freight for a load, the route map and the
+   three containers to scale. The look follows rates-more.module.css (cards, folds,
+   tables) and the Zakat calculator's boxes. Every colour, the map's and the drawings'
+   too, comes from the site's tokens, so they follow the page's theme. */
+
+.tools {
+  min-width: 0;
+  max-width: 860px;
+  margin-top: 34px;
+}
+
+.h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+}
+
+.intro {
+  max-width: 48em;
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.n {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ the folds */
+
+.folds {
+  display: grid;
+  /* one column that may shrink to the phone, never wider than it */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.fold {
+  min-width: 0;
+  background: var(--card, #fff);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 18px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary::after {
+  content: "+";
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--lead, inherit);
+}
+
+.fold[open] > summary::after {
+  content: "−";
+}
+
+.fold > summary:focus-visible {
+  outline: 2px solid var(--focus, var(--lead));
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  padding: 0 18px 18px;
+}
+
+.line {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.small {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.note {
+  margin: 0;
+  padding-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  border-top: 1px solid var(--rule);
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  border: 1.5px dashed var(--rule-2);
+}
+
+/* ------------------------------------------------------------ typing */
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldName {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.fieldName small {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.inputWrap {
+  display: flex;
+  align-items: stretch;
+  min-height: 48px;
+  background: var(--card, #fff);
+  border: 1px solid var(--ctl, var(--ink));
+}
+
+.inputWrap:focus-within {
+  outline: 3px solid var(--focus, var(--lead));
+  outline-offset: 1px;
+}
+
+.inputWrap input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+.inputWrap b {
+  display: grid;
+  place-items: center;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-2);
+  background: var(--paper-2, var(--paper));
+  border-inline-start: 1px solid var(--rule);
+}
+
+.select {
+  min-height: 48px;
+  max-width: 100%;
+  padding: 0 10px;
+  font: inherit;
+  /* 16px or more, so a phone does not zoom in when it opens */
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--card, #fff);
+  border: 1px solid var(--ctl, var(--ink));
+  border-radius: 0;
+}
+
+.select:focus-visible {
+  outline: 3px solid var(--focus, var(--lead));
+  outline-offset: 1px;
+}
+
+/* 20 ft or 40 ft */
+.seg {
+  display: flex;
+}
+
+.seg button {
+  flex: 1;
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--card, #fff);
+  border: 1px solid var(--ctl, var(--ink));
+  cursor: pointer;
+}
+
+.seg button + button {
+  border-inline-start: 0;
+}
+
+.seg button[aria-pressed="true"] {
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
+}
+
+/* − 3 + */
+.stepper {
+  display: flex;
+  min-height: 48px;
+  background: var(--card, #fff);
+  border: 1px solid var(--ctl, var(--ink));
+}
+
+.stepper button {
+  flex: none;
+  width: 48px;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper-2, var(--paper));
+  border: 0;
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.stepper input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-inline: 1px solid var(--rule);
+  outline: none;
+}
+
+.stepper:focus-within {
+  outline: 3px solid var(--focus, var(--lead));
+  outline-offset: 1px;
+}
+
+.seg button:focus-visible,
+.stepper button:focus-visible,
+.legend button:focus-visible {
+  outline: 3px solid var(--focus, var(--lead));
+  outline-offset: 2px;
+  position: relative;
+}
+
+/* the CEPA tick */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--lead);
+}
+
+.check:has(input:focus-visible) {
+  outline: 3px solid var(--focus, var(--lead));
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------ results */
+
+.result {
+  padding: 12px 16px 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+.rows {
+  margin: 0;
+}
+
+.rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rows dt {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.rows dd {
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: end;
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin: 12px 0 0;
+}
+
+.total > span {
+  font-family: var(--serif);
+  font-size: 20px;
+}
+
+.total small {
+  font-family: var(--sans, inherit);
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.total b {
+  margin-inline-start: auto;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--lead);
+}
+
+.inr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+}
+
+.inr span {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.inr b {
+  margin-inline-start: auto;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.inr small {
+  flex-basis: 100%;
+  font-size: 13px;
+  text-align: end;
+  color: var(--ink-3);
+}
+
+/* how many boxes: one card a container */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px 14px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--lead);
+}
+
+.cardName {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.big {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.big b {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.none {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--alert, #b3261e);
+}
+
+.bar {
+  height: 10px;
+  background: var(--paper-2, var(--rule));
+  border: 1px solid var(--rule-2);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--lead);
+  transition: inline-size 0.3s ease;
+}
+
+.warn {
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--alert, #b3261e) 7%, transparent);
+  border-inline-start: 3px solid var(--alert, #b3261e);
+}
+
+.warn > b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--alert, #b3261e);
+}
+
+/* ------------------------------------------------------------ the map and the drawings */
+
+.block {
+  display: grid;
+  /* the map has no width of its own: without this its column would grow past the screen */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  margin-top: 26px;
+}
+
+.blockTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 21px;
+}
+
+.mapFig {
+  min-width: 0;
+  max-width: 760px;
+  margin: 4px 0 0;
+  overflow: hidden;
+  background: var(--card, #fff);
+  border: 1px solid var(--rule-2);
+}
+
+/* the drawing takes the width it is given, never more: its labels grow and shrink with it */
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.land,
+.island {
+  fill: color-mix(in srgb, var(--gold) 20%, var(--paper));
+}
+
+.sea {
+  fill: color-mix(in srgb, var(--lead) 11%, var(--card, #fff));
+}
+
+.coast,
+.island {
+  stroke: color-mix(in srgb, var(--ink) 35%, transparent);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.coast {
+  fill: none;
+}
+
+.route,
+.routeOn {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.route {
+  stroke: color-mix(in srgb, var(--lead) 55%, transparent);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 2.4;
+}
+
+.routeOn {
+  stroke: var(--lead);
+  stroke-width: 2.2;
+}
+
+.leader {
+  stroke: var(--ink-3);
+  stroke-width: 0.6;
+}
+
+.port {
+  fill: var(--card, #fff);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+
+.portOn {
+  fill: var(--lead);
+  stroke: var(--card, #fff);
+  stroke-width: 1.2;
+}
+
+.origin {
+  fill: var(--gold-ink, var(--ink));
+  stroke: var(--card, #fff);
+  stroke-width: 1.4;
+}
+
+/* labels: a halo of the ground colour keeps them readable over lines and coasts */
+.label,
+.labelOn,
+.strait {
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--paper) 90%, transparent);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+}
+
+.labelOn .portName {
+  fill: var(--lead-2, var(--lead));
+}
+
+.portName {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.days {
+  font-size: 10px;
+  font-weight: 500;
+  fill: var(--ink-2);
+}
+
+.seaName {
+  font-size: 10px;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  fill: color-mix(in srgb, var(--lead) 70%, var(--ink));
+}
+
+.strait {
+  font-size: 9px;
+  font-style: italic;
+  fill: var(--ink-2);
+}
+
+/* Devanagari and Urdu have no italics: a slanted copy reads badly */
+.tools:is(:lang(hi):not(:lang(hi-Latn)), :lang(mr), :lang(ur)) :is(.seaName, .strait) {
+  font-style: normal;
+}
+
+/* under the map: the ports as buttons, which also pick the freight sum's port */
+.legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 6px;
+  max-width: 760px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  inline-size: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  text-align: start;
+  color: var(--ink);
+  background: var(--card, #fff);
+  border: 1px solid var(--rule-2);
+  border-inline-start: 4px solid var(--rule-2);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.legend button:hover {
+  border-color: var(--lead);
+}
+
+.legend button[aria-pressed="true"] {
+  border-color: var(--lead);
+  border-inline-start-color: var(--lead);
+  background: var(--lead-tint, var(--paper));
+}
+
+.legendName {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.legendDays {
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.crates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 600px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crates > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.crateName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.crateName b {
+  font-family: var(--serif);
+  font-size: 18px;
+}
+
+.crateName span {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.crate {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.cFront,
+.cTop,
+.cEnd {
+  stroke: var(--ink);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.cFront {
+  fill: color-mix(in srgb, var(--gold) 34%, var(--card, #fff));
+}
+
+.cTop {
+  fill: color-mix(in srgb, var(--gold) 16%, var(--card, #fff));
+}
+
+.cEnd {
+  fill: color-mix(in srgb, var(--gold) 55%, var(--card, #fff));
+}
+
+.cRib {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+  stroke-width: 0.6;
+}
+
+.crateFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* a phone: a little less padding inside the folds */
+@media (max-width: 420px) {
+  .fold > summary {
+    padding: 10px 14px;
+  }
+
+  .body {
+    padding: 0 12px 14px;
+  }
+
+  .result {
+    padding: 10px 12px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar span,
+  .legend button {
+    transition: none;
+  }
+}

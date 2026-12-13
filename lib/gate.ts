@@ -48,6 +48,8 @@ export function isOpenPath(pathname: string): boolean {
   if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/business", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/transport", "/walk", "/food", "/yojana", "/yojana/poster", "/panchayat", "/gulf", "/card", "/weather", "/air", "/privacy"].includes(pathname)) return true;
   // one business's own page; the page checks it is up
   if (/^\/business\/[0-9]{1,9}$/.test(pathname)) return true;
+  // a driver's visiting card on Transport, and its picture; the page and the route check the listing is up
+  if (/^\/transport\/card\/[0-9]{1,9}(\/image)?$/.test(pathname)) return true;
   // a PSWS business card, opened by its own link; the page checks the card was made
   if (/^\/card\/[a-z0-9]{8}(\/vcf)?$/.test(pathname)) return true;
   // a collection link shared on WhatsApp, and a giver's own link back to it; the page checks the collection

@@ -183,6 +183,10 @@
   white-space: nowrap;
 }
 
+.shareT svg {
+  color: var(--acc);
+}
+
 .q {
   font: 600 1.125rem/1 var(--sans);
   color: var(--acc);
@@ -657,5 +661,54 @@
   }
   to {
     opacity: 0.3;
+  }
+}
+
+/* sending the page on WhatsApp: in the tools row, or under the page's name on a small phone where the row is full */
+.shareLine {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 14px;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+  border: 1.5px solid var(--hl);
+  border-radius: 999px;
+}
+
+.shareLine svg {
+  color: var(--acc);
+  flex: none;
+}
+
+.shareLine:hover {
+  border-color: currentColor;
+}
+
+.shareLine:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 479px) {
+  .shareT {
+    display: none;
+  }
+
+  .shareLine {
+    display: inline-flex;
+  }
+}
+
+@media print {
+  .shareT,
+  .shareLine {
+    display: none;
   }
 }

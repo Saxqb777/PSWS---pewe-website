@@ -717,28 +717,28 @@ export const TOGETHER_ALL: { lang: Lang; text: string }[] = [
  */
 export const LIVE_GUIDE_STEPS: Record<Lang, Record<number, string>> = {
   en: {
-    1: "The bar at the bottom of the screen takes you Home, to the Namaz times, the Board and Ask for help, and opens the Menu with every page.",
-    3: "To give Zakat or a donation, tap Donate: at the top on a computer, in the Menu on a phone.",
+    1: "The bar at the bottom of the screen takes you Home, to the Namaz times, Donate and Ask for help, and opens the Menu with every page, the Notice board too.",
+    3: "To give Zakat or a donation, tap Donate: at the top on a computer, in the bar at the bottom on a phone.",
     4: "The globe button at the top changes the language (English, Hinglish, Hindi, Marathi or Urdu) and makes the letters bigger.",
   },
   hn: {
-    1: "Neeche ki patti se Home, Namaz, Board aur Madad khulte hain, aur Menu mein saare pages hain.",
-    3: "Zakat ya daan dene ke liye 'Daan' dabaiye: computer par upar, phone par Menu mein.",
+    1: "Neeche ki patti se Home, Namaz, Daan aur Madad khulte hain, aur Menu mein Notice board samet saare pages hain.",
+    3: "Zakat ya daan dene ke liye 'Daan' dabaiye: computer par upar, phone par neeche ki patti mein.",
     4: "Upar globe wala button bhasha badalta hai (English, Hinglish, Hindi, Marathi ya Urdu) aur akshar bade karta hai.",
   },
   hi: {
-    1: "नीचे की पट्टी से होम, नमाज़, बोर्ड और मदद खुलते हैं, और मेन्यू में सारे पेज हैं।",
-    3: "ज़कात या दान देने के लिए 'दान' दबाइए: कंप्यूटर पर ऊपर, फ़ोन पर मेन्यू में।",
+    1: "नीचे की पट्टी से होम, नमाज़, दान और मदद खुलते हैं, और मेन्यू में सूचना पट समेत सारे पेज हैं।",
+    3: "ज़कात या दान देने के लिए 'दान' दबाइए: कंप्यूटर पर ऊपर, फ़ोन पर नीचे की पट्टी में।",
     4: "ऊपर ग्लोब वाला बटन भाषा बदलता है (English, Hinglish, हिन्दी, मराठी या اردو) और अक्षर बड़े करता है।",
   },
   mr: {
-    1: "खालच्या पट्टीतून मुख्यपान, नमाज, फलक आणि मदत उघडतात, आणि मेनूमध्ये सगळी पाने आहेत.",
-    3: "जकात किंवा दान देण्यासाठी 'दान' दाबा: संगणकावर वर, फोनवर मेनूमध्ये.",
+    1: "खालच्या पट्टीतून मुख्यपान, नमाज, दान आणि मदत उघडतात, आणि मेनूमध्ये सूचना फलकासह सगळी पाने आहेत.",
+    3: "जकात किंवा दान देण्यासाठी 'दान' दाबा: संगणकावर वर, फोनवर खालच्या पट्टीत.",
     4: "वरचे ग्लोबचे बटण भाषा बदलते (English, Hinglish, हिन्दी, मराठी किंवा اردو) आणि अक्षरे मोठी करते.",
   },
   ur: {
-    1: "نیچے کی پٹی سے ہوم، نماز، بورڈ اور مدد کھلتے ہیں، اور مینو میں سارے صفحے ہیں۔",
-    3: "زکوٰۃ یا عطیہ دینے کے لیے 'عطیہ' دبائیں: کمپیوٹر پر اوپر، فون پر مینو میں۔",
+    1: "نیچے کی پٹی سے ہوم، نماز، عطیہ اور مدد کھلتے ہیں، اور مینو میں نوٹس بورڈ سمیت سارے صفحے ہیں۔",
+    3: "زکوٰۃ یا عطیہ دینے کے لیے 'عطیہ' دبائیں: کمپیوٹر پر اوپر، فون پر نیچے کی پٹی میں۔",
     4: "اوپر گلوب والا بٹن زبان بدلتا ہے (English، Hinglish، हिन्दी، मराठी یا اردو) اور حروف بڑے کرتا ہے۔",
   },
 };

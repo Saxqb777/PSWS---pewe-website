@@ -1166,6 +1166,12 @@ html:lang(ur) .dockItem {
   line-height: 1.05;
 }
 
+/* Donate: ringed in gold beside the filled Ask for help */
+.dockGive {
+  color: var(--l-brown);
+  box-shadow: inset 0 0 0 2px var(--l-acc);
+}
+
 /* the page in view: a gold bar over its icon */
 .dockItem[aria-current="page"]:not(.dockHelp) {
   position: relative;

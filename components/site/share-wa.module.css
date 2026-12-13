@@ -1,0 +1,62 @@
+/* WhatsApp share buttons: the small one beside a line, the big one under a card */
+
+.small,
+.big {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--lead);
+  text-decoration: none;
+  background: var(--card);
+  border: 1.5px solid var(--lead);
+}
+
+.small {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+  border-radius: 999px;
+}
+
+.big {
+  width: 100%;
+  max-width: 420px;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 0 16px;
+  font-size: 1rem;
+}
+
+.small:hover,
+.big:hover {
+  background: var(--lead-tint);
+}
+
+.small:focus-visible,
+.big:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mark {
+  flex: none;
+  color: var(--wa);
+}
+
+@media print {
+  .small,
+  .big {
+    display: none;
+  }
+}
+
+/* the small button on its own line at the foot of a thing */
+.row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}

@@ -11,7 +11,8 @@ import { checkMarketRates, saveMarketByOffice } from "@/lib/erp/market";
 import { checkPropertyRates, savePropertyByOffice } from "@/lib/erp/property";
 import { MARKET_ITEMS, MARKET_PLACES, cleanBand, type Band, type MarketId, type MarketPlace } from "@/lib/market";
 import { RATE_ROWS } from "@/lib/property";
-import { SHIPPING_RANGE, saveShippingDesk } from "@/lib/erp/shipping";
+import { BUNKER_FUELS, BUNKER_PORTS, ROUTES, SHIPPING_RANGE, emptyBunker, emptyLanes, saveShippingDesk } from "@/lib/erp/shipping";
+import { SHIP_FORM } from "@/lib/erp/shipping-form";
 
 const fresh = () => {
   revalidatePath("/erp/rates");
@@ -120,27 +121,36 @@ export async function savePropertyAction(_: FormState, data: FormData): Promise<
 
 /* ------------------------------------------------------------ the shipping desk */
 
-const SHIP_NAMES = { vlsfo: "Ships' fuel", wci: "World Container Index", lane20: "Nhava Sheva → Jebel Ali, 20 ft", lane40: "Nhava Sheva → Jebel Ali, 40 ft" } as const;
-
 /** The office types this week's shipping numbers; an empty box shows nothing. */
 export async function saveShippingAction(_: FormState, data: FormData): Promise<FormState> {
   const u = await requireUser("admin");
   const errors: Record<string, string> = {};
-  const got: Record<keyof typeof SHIP_NAMES, number | null> = { vlsfo: null, wci: null, lane20: null, lane40: null };
-  for (const k of Object.keys(SHIP_NAMES) as (keyof typeof SHIP_NAMES)[]) {
-    const raw = String(data.get(k) ?? "").replace(/[$,\s]/g, "");
-    if (!raw) continue;
+  const read = (field: string, label: string, [lo, hi]: readonly [number, number]): number | null => {
+    const raw = String(data.get(field) ?? "").replace(/[$,\s]/g, "");
+    if (!raw) return null;
     const n = Number(raw);
-    const [lo, hi] = SHIPPING_RANGE[k];
-    if (!Number.isFinite(n) || n < lo || n > hi) errors[k] = `${SHIP_NAMES[k]}: between US$ ${lo} and US$ ${hi}.`;
-    else got[k] = Math.round(n);
-  }
+    if (!Number.isFinite(n) || n < lo || n > hi) {
+      errors[field] = `${label}: between US$ ${lo} and US$ ${hi}.`;
+      return null;
+    }
+    return Math.round(n);
+  };
+  const bunker = emptyBunker();
+  for (const p of BUNKER_PORTS)
+    for (const f of BUNKER_FUELS) bunker[p][f] = read(`b_${p}_${f}`, `${SHIP_FORM.fuel[f]} at ${SHIP_FORM.port[p]}`, SHIPPING_RANGE[f]);
+  const lanes = emptyLanes();
+  for (const r of ROUTES)
+    lanes[r] = {
+      c20: read(`r_${r}_20`, `Nhava Sheva → ${SHIP_FORM.route[r]}, 20 ft`, SHIPPING_RANGE.c20),
+      c40: read(`r_${r}_40`, `Nhava Sheva → ${SHIP_FORM.route[r]}, 40 ft`, SHIPPING_RANGE.c40),
+    };
+  const wci = read("wci", "World Container Index", SHIPPING_RANGE.wci);
   const week = String(data.get("week") ?? "").trim();
   if (week && !/^\d{4}-\d{2}-\d{2}$/.test(week)) errors.week = "Pick the week's date.";
   if (Object.keys(errors).length) return { errors };
   const gri = clean(data.get("gri"), 400) ?? "";
   const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-  await saveShippingDesk(u, { ...got, gri, week: week || today });
+  await saveShippingDesk(u, { bunker, wci, lanes, gri, week: week || today });
   fresh();
   return { done: "Saved. The Rates page shows these now." };
 }
