@@ -13,8 +13,11 @@ import "server-only";
  *
  * With a key in ELITESPORT_API_KEY, the live box comes from the Elite Sport
  * API instead: every live match in one call, kept for ELITESPORT_REFRESH_SECONDS
- * (2 minutes unless set), so the scores are minutes old, not most of an hour.
- * If that feed fails (or its calls run out), the box falls back to CricketData.
+ * (10 minutes unless set), so the scores are minutes old, not most of an hour.
+ * Its calls are few (a trial of 500 in all), so it is asked only while India
+ * (or India A, or India Women) is playing by CricketData's list; set
+ * ELITESPORT_ALWAYS=1 on a bigger plan to ask it for every match. If it fails
+ * (or its calls run out), the box shows CricketData's.
  * The guesses on the Cricket page still read CricketData's list.
  */
 
@@ -200,7 +203,7 @@ async function cricketDataLive(): Promise<LiveCricket | null> {
 
 // ---------------------------------------------------------------- the Elite Sport API
 
-const eliteSeconds = () => Math.max(60, Number(process.env.ELITESPORT_REFRESH_SECONDS) || 120);
+const eliteSeconds = () => Math.max(60, Number(process.env.ELITESPORT_REFRESH_SECONDS) || 600);
 
 interface EliteScore {
   complete_score?: string;
@@ -304,5 +307,11 @@ async function eliteLive(): Promise<LiveCricket | null> {
 }
 
 export async function liveCricket(): Promise<LiveCricket | null> {
-  return (await eliteLive().catch(() => null)) ?? cricketDataLive();
+  const free = await cricketDataLive();
+  // the Elite feed's calls are counted: only while India is playing, unless told to always ask
+  if (process.env.ELITESPORT_ALWAYS === "1" || free?.matches.some((m) => m.india)) {
+    const elite = await eliteLive().catch(() => null);
+    if (elite) return elite;
+  }
+  return free;
 }
