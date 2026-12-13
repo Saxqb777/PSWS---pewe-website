@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { DIAL_ALL, DIAL_TOP, cleanPhone, dialOf, flag, splitPhone } from "@/lib/dial-codes";
 import { MEET_WORDS, type MeetLang } from "@/lib/i18n/meet";
 import m from "./meet.module.css";
 
@@ -122,6 +123,79 @@ function SendButton({ label, busy }: { label: string; busy: string }) {
 }
 
 /** The answer, on the page itself (no pop-up): what, who, which mohalla, how many. */
+/**
+ * The mobile number: the country from a list (a scroll wheel on a phone),
+ * then the rest typed any way. The phone itself says when it cannot be right.
+ */
+function PhoneField({ lang, saved }: { lang: MeetLang; saved: string | null }) {
+  const w = MEET_WORDS[lang];
+  const was = splitPhone(saved);
+  const [iso, setIso] = useState(was?.iso ?? "IN");
+  const numRef = useRef<HTMLInputElement>(null);
+  const code = dialOf(iso)?.[2] ?? "91";
+  const check = (cc: string) => {
+    const el = numRef.current;
+    if (!el) return;
+    el.setCustomValidity(!el.value.trim() || cleanPhone(cc, el.value) ? "" : w.phoneBad);
+  };
+  return (
+    <div className={m.field}>
+      <label className={m.fieldLabel} htmlFor="meet-phone">
+        {w.phone}
+      </label>
+      <div className={m.phone}>
+        <span className={m.cc}>
+          <span className={m.ccFace} aria-hidden="true">
+            {flag(iso)} +{code}
+            <i>▾</i>
+          </span>
+          <select
+            name="cc"
+            aria-label={w.cc}
+            autoComplete="tel-country-code"
+            value={iso}
+            onChange={(e) => {
+              setIso(e.target.value);
+              check(e.target.value);
+            }}
+          >
+            <optgroup label={w.ccTop}>
+              {DIAL_TOP.map(([i, n, c]) => (
+                <option key={`t-${i}`} value={i}>
+                  {flag(i)} {n} +{c}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={w.ccAll}>
+              {DIAL_ALL.map(([i, n, c]) => (
+                <option key={`a-${i}`} value={i}>
+                  {flag(i)} {n} +{c}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </span>
+        <input
+          ref={numRef}
+          id="meet-phone"
+          className={m.input}
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          required
+          maxLength={30}
+          defaultValue={was?.rest ?? ""}
+          placeholder={w.phonePh}
+          onInput={() => check(iso)}
+          onBlur={() => check(iso)}
+        />
+      </div>
+      <span className={m.phoneNote}>{w.phoneNote}</span>
+    </div>
+  );
+}
+
 export function AnswerForm({
   lang,
   action,
@@ -129,7 +203,7 @@ export function AnswerForm({
 }: {
   lang: MeetLang;
   action: (data: FormData) => void | Promise<void>;
-  mine: { answer: A; name: string; mohalla: M; people: number } | null;
+  mine: { answer: A; name: string; mohalla: M; people: number; phone: string | null } | null;
 }) {
   const w = MEET_WORDS[lang];
   const [answer, setAnswer] = useState<A | null>(mine?.answer ?? null);
@@ -183,6 +257,8 @@ export function AnswerForm({
           placeholder={w.namePh}
         />
       </label>
+
+      <PhoneField lang={lang} saved={mine?.phone ?? null} />
 
       <fieldset className={m.field} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
         <legend className={m.fieldLabel} style={{ padding: 0, marginBottom: 8 }}>
@@ -265,6 +341,7 @@ export interface HostReply {
   mohalla: M;
   answer: A;
   people: number;
+  phone: string | null;
 }
 
 type HostApi = {
@@ -377,6 +454,17 @@ export function HostPanel({ lang, slug, title, api }: { lang: MeetLang; slug: st
                 · {w.mohallas[r.mohalla]} · {w.groups[r.answer]}
                 {r.people > 1 ? ` · ${w.people(r.people)}` : ""}
               </small>
+              {r.phone ? (
+                <span className={m.hostPhone}>
+                  <span dir="ltr">{r.phone}</span>
+                  <a href={`tel:${r.phone.replace(/\s/g, "")}`}>{w.host.call}</a>
+                  <a href={`https://wa.me/${r.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" data-no-greeting="">
+                    {w.host.whatsapp}
+                  </a>
+                </span>
+              ) : (
+                <span className={m.hostPhone}>{w.host.noPhone}</span>
+              )}
             </span>
             <button
               type="button"

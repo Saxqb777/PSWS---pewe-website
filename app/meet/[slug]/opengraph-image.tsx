@@ -24,9 +24,10 @@ export default async function Image({ params }: { params: Promise<{ slug: string
               <div style={{ display: "flex", fontSize: 28, fontWeight: 700, letterSpacing: 4 }}>DEC 2026</div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", marginLeft: 40 }}>
-              <div style={{ display: "flex", fontSize: 50, fontWeight: 800 }}>{x ? `${x.day.en}, ${x.india.en}` : ""}</div>
-              <div style={{ display: "flex", fontSize: 32, color: "#4c5a53", marginTop: 6 }}>{x ? `India · ${x.gulf.en}` : ""}</div>
-              <div style={{ display: "flex", fontSize: 36, fontWeight: 700, marginTop: 18 }}>{x?.venue ?? ""}</div>
+              <div style={{ display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: 2, color: "#4c5a53" }}>{(x?.day.en ?? "").toUpperCase()}</div>
+              <div style={{ display: "flex", fontSize: 50, fontWeight: 800, marginTop: 2 }}>{x ? `India time: ${x.india.en}` : ""}</div>
+              <div style={{ display: "flex", fontSize: 32, color: "#4c5a53", marginTop: 4 }}>{x ? x.gulf.en : ""}</div>
+              <div style={{ display: "flex", fontSize: 36, fontWeight: 700, marginTop: 14 }}>{x?.venue ?? ""}</div>
             </div>
           </div>
           <div style={{ display: "flex", marginTop: "auto", alignItems: "center", justifyContent: "space-between" }}>

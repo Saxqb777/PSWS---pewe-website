@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { MEET_COOKIE, board, cleanOnline, hostOk, meeting, removeReply, saveReply, setOnline } from "@/lib/meet";
+import { MEET_COOKIE, board, cleanOnline, hostOk, meeting, phones, removeReply, saveReply, setOnline } from "@/lib/meet";
 
 /** Sending an answer: this phone's own answer, then back to the page with its pass stamped. */
 export async function answer(slug: string, data: FormData) {
@@ -30,6 +30,8 @@ export async function answer(slug: string, data: FormData) {
     mohalla: data.get("mohalla"),
     answer: data.get("answer"),
     people: data.get("people"),
+    cc: data.get("cc"),
+    phone: data.get("phone"),
   });
   redirect(back(r.ok ? "done=1" : `err=${r.why}`));
 }
@@ -37,11 +39,11 @@ export async function answer(slug: string, data: FormData) {
 /** The organiser's view: every answer with its id, and the online link. */
 export async function hostLoad(slug: string, key: string) {
   if (!meeting(slug) || !hostOk(key)) return { ok: false as const };
-  const b = await board(slug);
+  const [b, nums] = await Promise.all([board(slug), phones(slug)]);
   return {
     ok: true as const,
     online: b.online,
-    replies: b.replies.map((r) => ({ id: r.id, name: r.name, mohalla: r.mohalla, answer: r.answer, people: r.people })),
+    replies: b.replies.map((r) => ({ id: r.id, name: r.name, mohalla: r.mohalla, answer: r.answer, people: r.people, phone: nums.get(r.id) ?? null })),
   };
 }
 

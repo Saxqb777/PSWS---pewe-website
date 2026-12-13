@@ -23,6 +23,13 @@ export interface MeetWords {
   answers: Record<A, { label: string; line: string; icon: string }>;
   name: string;
   namePh: string;
+  phone: string;
+  phonePh: string;
+  phoneNote: string;
+  phoneBad: string;
+  cc: string;
+  ccTop: string;
+  ccAll: string;
   mohalla: string;
   mohallas: Record<M, string>;
   howMany: string;
@@ -33,7 +40,7 @@ export interface MeetWords {
   sending: string;
   change: string;
   saved: string;
-  errors: { bad: string; slow: string; closed: string };
+  errors: { bad: string; phone: string; slow: string; closed: string };
   onlineTitle: string;
   onlineLine: string;
   onlineJoin: string;
@@ -73,6 +80,9 @@ export interface MeetWords {
     list: string;
     remove: string;
     removeAsk: (name: string) => string;
+    noPhone: string;
+    call: string;
+    whatsapp: string;
     copyList: string;
     copiedList: string;
     open: string;
@@ -82,7 +92,7 @@ export interface MeetWords {
 export const MEET_WORDS: Record<MeetLang, MeetWords> = {
   hn: {
     langName: "Hinglish",
-    india: "India",
+    india: "India time",
     map: "Raasta",
     mapLine: "Google Maps par kholo",
     countLabel: "Meeting mein baaki",
@@ -105,6 +115,13 @@ export const MEET_WORDS: Record<MeetLang, MeetWords> = {
     },
     name: "Aapka naam",
     namePh: "Apna poora naam likhein",
+    phone: "Mobile number",
+    phonePh: "Apna mobile number",
+    phoneNote: "Number sirf organiser dekh sakte hain. Page par kisi ko nahi dikhega.",
+    phoneBad: "Mobile number sahi nahi lag raha. Country code chunein, phir poora number likhein.",
+    cc: "Country code",
+    ccTop: "Zyada tar",
+    ccAll: "Sab desh",
     mohalla: "Aapka mohalla",
     mohallas: { varcha: "Varcha Mohalla", madhla: "Madhla Mohalla", sheri: "Sheri Mohalla", bahar: "Bahar se" },
     howMany: "Kitne log?",
@@ -117,6 +134,7 @@ export const MEET_WORDS: Record<MeetLang, MeetWords> = {
     saved: "Shukriya! Aapka jawab list mein aa gaya.",
     errors: {
       bad: "Naam likhein aur apna mohalla chunein.",
+      phone: "Mobile number sahi nahi lag raha. Country code chunein, phir poora number likhein.",
       slow: "Is connection se bahut jawab aa chuke hain. Thodi der baad koshish karein.",
       closed: "Meeting ho chuki hai, ab jawab band hain.",
     },
@@ -159,6 +177,9 @@ export const MEET_WORDS: Record<MeetLang, MeetWords> = {
       list: "Saare jawab",
       remove: "Hatao",
       removeAsk: (n) => `"${n}" ka jawab hata dein?`,
+      noPhone: "Number nahi diya",
+      call: "Call",
+      whatsapp: "WhatsApp",
       copyList: "WhatsApp ke liye list copy karo",
       copiedList: "List copy ho gayi",
       open: "Meeting ka page kholo",
@@ -166,7 +187,7 @@ export const MEET_WORDS: Record<MeetLang, MeetWords> = {
   },
   en: {
     langName: "English",
-    india: "India",
+    india: "India time",
     map: "Directions",
     mapLine: "Open in Google Maps",
     countLabel: "Meeting starts in",
@@ -189,6 +210,13 @@ export const MEET_WORDS: Record<MeetLang, MeetWords> = {
     },
     name: "Your name",
     namePh: "Your full name",
+    phone: "Mobile number",
+    phonePh: "Your mobile number",
+    phoneNote: "Only the organiser sees your number. It never shows on the page.",
+    phoneBad: "That mobile number doesn’t look right. Choose the country code, then type the full number.",
+    cc: "Country code",
+    ccTop: "Most used",
+    ccAll: "All countries",
     mohalla: "Your mohalla",
     mohallas: { varcha: "Varcha Mohalla", madhla: "Madhla Mohalla", sheri: "Sheri Mohalla", bahar: "From outside" },
     howMany: "How many people?",
@@ -201,6 +229,7 @@ export const MEET_WORDS: Record<MeetLang, MeetWords> = {
     saved: "Thank you! Your answer is on the list.",
     errors: {
       bad: "Write your name and choose your mohalla.",
+      phone: "That mobile number doesn’t look right. Choose the country code, then type the full number.",
       slow: "Too many answers from this connection. Please try again a little later.",
       closed: "The meeting is over; answers are closed.",
     },
@@ -243,6 +272,9 @@ export const MEET_WORDS: Record<MeetLang, MeetWords> = {
       list: "All answers",
       remove: "Remove",
       removeAsk: (n) => `Remove the answer from "${n}"?`,
+      noPhone: "No number given",
+      call: "Call",
+      whatsapp: "WhatsApp",
       copyList: "Copy the list for WhatsApp",
       copiedList: "List copied",
       open: "Open the meeting page",

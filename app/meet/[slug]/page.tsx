@@ -26,7 +26,7 @@ const parts = (iso: string) => {
 const whenLine = (x: Meeting, lang: MeetLang) => {
   const p = parts(x.start);
   const mon = p.mon.charAt(0) + p.mon.slice(1, 3).toLowerCase();
-  return `${x.day[lang]}, ${p.dd} ${mon} · ${x.india[lang]} (India) · ${x.venue}`;
+  return `${x.day[lang]}, ${p.dd} ${mon} · ${x.india[lang]} (India time) · ${x.venue}`;
 };
 
 // Run for another society: nothing of this site's own name, picture or address carries over, and search engines stay out.
@@ -41,6 +41,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: { absolute: title },
     description: about,
     applicationName: null,
+    manifest: null,
     keywords: null,
     alternates: null,
     openGraph: { type: "website", title, description: about, siteName: x.society },
@@ -147,8 +148,8 @@ export default async function MeetingPage({ params, searchParams }: Props) {
               </div>
               <div className={m.times}>
                 <span className={`${m.india} ${m.display}`}>
-                  {x.india[lang]}
                   <small>{w.india}</small>
+                  {x.india[lang]}
                 </span>
                 <span className={m.gulf}>{x.gulf[lang]}</span>
               </div>
@@ -202,7 +203,7 @@ export default async function MeetingPage({ params, searchParams }: Props) {
             <AnswerForm
               lang={lang}
               action={answer.bind(null, slug)}
-              mine={mine ? { answer: mine.answer, name: mine.name, mohalla: mine.mohalla, people: mine.people } : null}
+              mine={mine ? { answer: mine.answer, name: mine.name, mohalla: mine.mohalla, people: mine.people, phone: mine.phone } : null}
             />
           )}
         </section>

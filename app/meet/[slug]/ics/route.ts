@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${slug}@pewe-psws.com`,
+    `UID:${slug}-meeting@pses`,
     `DTSTAMP:${stamp(new Date().toISOString())}`,
     `DTSTART:${stamp(x.start)}`,
     `DTEND:${stamp(x.end)}`,

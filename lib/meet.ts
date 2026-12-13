@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { db, num } from "./erp/db";
 import { hashIp } from "./erp/chat";
+import { cleanPhone } from "./dial-codes";
 
 /**
  * A meeting shared by link: members say if they are coming (in person or
@@ -56,8 +57,8 @@ export const MEETINGS: Record<string, Meeting> = {
     title: { hn: "General Meeting", en: "General Meeting" },
     start: "2026-12-30T05:30:00Z",
     end: "2026-12-30T07:30:00Z",
-    india: { hn: "Subah 11:00 – Dopahar 1:00", en: "11:00 AM – 1:00 PM" },
-    gulf: { hn: "UAE mein subah 9:30 – 11:30", en: "9:30 – 11:30 AM in the UAE" },
+    india: { hn: "Subah 11 baje se", en: "11 AM onwards" },
+    gulf: { hn: "UAE time: subah 9:30 baje se", en: "UAE time: 9:30 AM onwards" },
     day: { hn: "Budhwar", en: "Wednesday" },
     venue: "Taloja Panchanand, Navi Mumbai",
     mapQuery: "Taloja Panchanand, Navi Mumbai",
@@ -207,19 +208,34 @@ export async function board(slug: string): Promise<Board> {
   };
 }
 
-export async function myReply(slug: string, token: string | undefined): Promise<Reply | null> {
+/** This phone's own answer, with the number it gave, to fill the form again. Only ever shown back to the same phone. */
+export async function myReply(slug: string, token: string | undefined): Promise<(Reply & { phone: string | null }) | null> {
   if (!token) return null;
-  const rows = (await db()`SELECT id, name, mohalla, answer, people, at FROM meet_reply
+  const rows = (await db()`SELECT id, name, mohalla, answer, people, at, phone FROM meet_reply
                            WHERE slug = ${slug} AND voter = ${voterKey(token)} AND removed_at IS NULL`) as Record<string, unknown>[];
   const r = rows[0];
   if (!r || !isAnswer(r.answer) || !isMohalla(r.mohalla)) return null;
-  return { id: num(r.id), name: String(r.name), mohalla: r.mohalla, answer: r.answer, people: num(r.people) || 1, at: new Date(r.at as string).toISOString() };
+  return {
+    id: num(r.id),
+    name: String(r.name),
+    mohalla: r.mohalla,
+    answer: r.answer,
+    people: num(r.people) || 1,
+    at: new Date(r.at as string).toISOString(),
+    phone: typeof r.phone === "string" ? r.phone : null,
+  };
 }
 
-export type SaveResult = { ok: true } | { ok: false; why: "bad" | "slow" | "closed" };
+/** The numbers, for the organiser's page only: never part of the board everyone sees. */
+export async function phones(slug: string): Promise<Map<number, string>> {
+  const rows = (await db()`SELECT id, phone FROM meet_reply WHERE slug = ${slug} AND removed_at IS NULL AND phone IS NOT NULL`) as Record<string, unknown>[];
+  return new Map(rows.map((r) => [num(r.id), String(r.phone)]));
+}
+
+export type SaveResult = { ok: true } | { ok: false; why: "bad" | "phone" | "slow" | "closed" };
 
 /** One answer per phone; answering again changes it. A few phones on one connection is fine, a flood is not. */
-export async function saveReply(slug: string, token: string, ip: string, input: { name: unknown; mohalla: unknown; answer: unknown; people: unknown }): Promise<SaveResult> {
+export async function saveReply(slug: string, token: string, ip: string, input: { name: unknown; mohalla: unknown; answer: unknown; people: unknown; cc: unknown; phone: unknown }): Promise<SaveResult> {
   const m = meeting(slug);
   if (!m) return { ok: false, why: "bad" };
   // answers stay open until the meeting ends
@@ -230,16 +246,18 @@ export async function saveReply(slug: string, token: string, ip: string, input: 
   const n = Math.round(Number(input.people));
   const people = answer === "in" || answer === "online" ? (Number.isFinite(n) ? Math.min(10, Math.max(1, n)) : 1) : 1;
   if (!name || !answer || !mohalla) return { ok: false, why: "bad" };
+  const phone = cleanPhone(input.cc, input.phone);
+  if (!phone) return { ok: false, why: "phone" };
   const voter = voterKey(token);
   const ipHash = hashIp(ip);
   const [{ mine, fromHere }] = (await db()`SELECT
       (SELECT count(*) FROM meet_reply WHERE slug = ${slug} AND voter = ${voter})::int AS mine,
       (SELECT count(*) FROM meet_reply WHERE slug = ${slug} AND ip_hash = ${ipHash} AND at > now() - interval '1 day')::int AS "fromHere"`) as { mine: number; fromHere: number }[];
   if (!mine && fromHere >= 25) return { ok: false, why: "slow" };
-  await db()`INSERT INTO meet_reply (slug, voter, ip_hash, name, mohalla, answer, people)
-             VALUES (${slug}, ${voter}, ${ipHash}, ${name}, ${mohalla}, ${answer}, ${people})
+  await db()`INSERT INTO meet_reply (slug, voter, ip_hash, name, mohalla, answer, people, phone)
+             VALUES (${slug}, ${voter}, ${ipHash}, ${name}, ${mohalla}, ${answer}, ${people}, ${phone})
              ON CONFLICT (slug, voter) DO UPDATE SET name = EXCLUDED.name, mohalla = EXCLUDED.mohalla, answer = EXCLUDED.answer,
-               people = EXCLUDED.people, ip_hash = EXCLUDED.ip_hash, at = now(), removed_at = NULL`;
+               people = EXCLUDED.people, phone = EXCLUDED.phone, ip_hash = EXCLUDED.ip_hash, at = now(), removed_at = NULL`;
   return { ok: true };
 }
 
