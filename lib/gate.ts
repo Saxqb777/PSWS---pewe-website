@@ -78,5 +78,7 @@ export function isOpenPath(pathname: string): boolean {
   if (pathname === "/erp" || pathname.startsWith("/erp/")) return true;
   // A vote is shared by link with the members who vote on it.
   if (pathname.startsWith("/vote/")) return true;
+  // A meeting is shared by link with the members it calls; its pages check the meeting, the organiser's its own key.
+  if (pathname.startsWith("/meet/")) return true;
   return false;
 }

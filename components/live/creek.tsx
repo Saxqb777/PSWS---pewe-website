@@ -15,9 +15,81 @@ function Palm({ x, y, s = 1, flip = false }: { x: number; y: number; s?: number;
   );
 }
 
+/** An onion dome on a neck: base centre (cx, b), half-width w, height h. */
+const onion = (cx: number, b: number, w: number, h: number) =>
+  `M${cx - w * 0.5} ${b} C ${cx - w * 1.2} ${b - h * 0.32}, ${cx - w * 0.95} ${b - h * 0.78}, ${cx} ${b - h} C ${cx + w * 0.95} ${b - h * 0.78}, ${cx + w * 1.2} ${b - h * 0.32}, ${cx + w * 0.5} ${b} Z`;
+
+/** An arched window: left x, top of the arch y, width w, height h. */
+const arch = (x: number, y: number, w: number, h: number) => `M${x} ${y + h} V ${y + w / 2} a ${w / 2} ${w / 2} 0 0 1 ${w} 0 V ${y + h} Z`;
+
+/**
+ * The Pewe masjid as it stands across the paddy (public/images/hero): a long
+ * two-storey hall with a row of arched windows on each floor under a frieze
+ * of small arches, a low sheet roof, a square corner tower under an onion
+ * dome at each end of the front, and the tall thin minaret rising behind on
+ * the left, with its balcony and small dome.
+ */
+function Masjid({ body, trim, roof, lit }: { body: string; trim: string; roof: string; lit: string }) {
+  const xs = [258, 272, 286, 300, 314, 328, 342];
+  return (
+    <g>
+      {/* the minaret behind the hall */}
+      <g fill={body}>
+        <rect x="267" y="250" width="7" height="38" />
+        <rect x="264" y="264" width="13" height="3" />
+        <rect x="265" y="252" width="11" height="2.5" />
+        <rect x="268" y="244" width="5" height="8" />
+        <path d={onion(270.5, 244, 5.6, 11)} />
+        <rect x="270" y="224" width="1" height="11" />
+      </g>
+      {/* the low sheet roof over the terrace */}
+      <path d="M252 286 L 258 279 H 342 L 348 286 Z" fill={roof} />
+      {/* the hall: two floors, a band between them, a frieze of small arches under the parapet */}
+      <rect x="248" y="285" width="104" height="45" fill={body} />
+      <g fill={trim}>
+        <rect x="248" y="306" width="104" height="1.6" />
+        <rect x="248" y="289" width="104" height="1.2" />
+        <rect x="246" y="327" width="108" height="3" />
+        {xs.map((x) => (
+          <path key={`f${x}`} d={arch(x - 2.5, 285.6, 5, 3)} />
+        ))}
+      </g>
+      <g fill={lit}>
+        {xs.map((x) => (
+          <path key={`u${x}`} d={arch(x - 3, 292.5, 6, 11)} />
+        ))}
+        {xs.map((x) => (
+          <path key={`g${x}`} d={arch(x - 3, 310, 6, 15)} />
+        ))}
+      </g>
+      {/* the corner towers under their onion domes, the left one nearer so a little larger */}
+      <g fill={body}>
+        <rect x="232" y="276" width="20" height="54" />
+        <rect x="229.5" y="273" width="25" height="3.5" />
+        <rect x="235.5" y="266" width="13" height="7" />
+        <path d={onion(242, 266, 11.5, 25)} />
+        <rect x="241.4" y="234" width="1.2" height="8" />
+        <circle cx="242" cy="233" r="1.6" />
+        <rect x="349" y="278" width="18" height="52" />
+        <rect x="346.8" y="275.2" width="22.4" height="3.2" />
+        <rect x="352" y="269" width="12" height="6.4" />
+        <path d={onion(358, 269, 10.2, 22)} />
+        <rect x="357.4" y="240" width="1.2" height="7.5" />
+        <circle cx="358" cy="239" r="1.4" />
+      </g>
+      <g fill={lit}>
+        <path d={arch(239, 284, 6, 12)} />
+        <path d={arch(239, 304, 6, 18)} />
+        <path d={arch(355, 285, 6, 11)} />
+        <path d={arch(355, 304, 6, 17)} />
+      </g>
+    </g>
+  );
+}
+
 /**
  * Pewe by the Vashishti creek, drawn: the hills, the palms, the masjid with
- * its domes and minarets on the far shore, and a boat on the water, under
+ * its domes and minaret on the far shore, and a boat on the water, under
  * the sky of this minute (the sun by its real rising and setting, the moon
  * in its real phase). A drawing, so it is light and sharp at any size.
  */
@@ -27,6 +99,9 @@ export function Creek({ sky, className, title }: { sky: SkyNow; className?: stri
   const shore = mixHex([12, 20, 22], [44, 62, 52], sky.light);
   const masjid = mixHex([16, 22, 24], [236, 230, 214], sky.light * 0.9);
   const glow = sky.night ? "#ffd58a" : "transparent";
+  // the brown trims and the dark roof sheet show by day; at night they sink into the silhouette
+  const trim = mixHex([12, 18, 20], [170, 122, 78], sky.light * 0.9);
+  const roof = mixHex([10, 14, 16], [74, 84, 92], sky.light * 0.9);
   const sun = sky.sun ? { cx: 40 + sky.sun.x * 520, cy: H - 10 - sky.sun.y * 250 } : null;
   const moon = sky.moon ? { cx: 40 + sky.moon.x * 520, cy: H - 40 - sky.moon.y * 220, p: sky.moon.phase } : null;
   // the moon's shadow slides across it: none at full, all at new; from the right while it grows, from the left while it wanes
@@ -87,17 +162,8 @@ export function Creek({ sky, className, title }: { sky: SkyNow; className?: stri
       <path d="M0 300 C 40 270, 90 262, 140 284 S 200 306, 230 300 L 230 331 H 0 Z" fill={land} />
       <path d="M380 304 C 430 274, 480 262, 530 278 S 590 290, 600 282 V 331 H 380 Z" fill={land} />
 
-      {/* the masjid on the far shore: a hall, a dome, two minarets */}
-      <g fill={masjid}>
-        <rect x="262" y="290" width="78" height="40" />
-        <path d="M276 290 a 25 25 0 0 1 50 0 Z" />
-        <rect x="299" y="258" width="4" height="10" />
-        <rect x="250" y="246" width="9" height="84" />
-        <path d="M248 248 a 6.5 8 0 0 1 13 0 Z" />
-        <rect x="343" y="246" width="9" height="84" />
-        <path d="M341 248 a 6.5 8 0 0 1 13 0 Z" />
-        <path d="M268 306 h 8 v 24 h -8 Z M286 306 h 8 v 24 h -8 Z M308 306 h 8 v 24 h -8 Z M326 306 h 8 v 24 h -8 Z" fill={glow} />
-      </g>
+      {/* the Pewe masjid on the far shore, drawn from the photographs */}
+      <Masjid body={masjid} trim={trim} roof={roof} lit={sky.night ? glow : trim} />
 
       {/* palms along the shore */}
       <g color={land}>

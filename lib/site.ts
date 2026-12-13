@@ -18,7 +18,7 @@ export const SOCIETY = {
     line3: "Dist. Ratnagiri",
     state: "Maharashtra",
     country: "India",
-    pin: "415703",
+    pin: "415719",
   },
 
   phone: "+91 2359 247253",

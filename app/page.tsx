@@ -105,7 +105,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** What search engines are told: which Pewe this is (Guhagar taluka, Ratnagiri, PIN 415703, the spot on the map) and whom to ring. */
+/** What search engines are told: which Pewe this is (Guhagar taluka, Ratnagiri, PIN 415719, the spot on the map) and whom to ring. */
 function Structured() {
   const data = {
     "@context": "https://schema.org",

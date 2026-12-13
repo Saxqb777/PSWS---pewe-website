@@ -86,6 +86,8 @@ export function GreetingPicker() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || !isMessage(a.href)) return;
+      // a page that sends its own words (the meeting's share button) is left alone
+      if (a.hasAttribute("data-no-greeting")) return;
       const choice = saved();
       if (choice && fixed()) {
         a.href = withGreeting(a.href, choice);

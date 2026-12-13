@@ -34,6 +34,8 @@ export function Everything({ lang, f, children }: { lang: Lang; f: TodayFacts; c
   const w = LIVE[lang];
   const rtl = RTL[lang];
   const pages = NAV_GROUPS.reduce((n, g) => n + g.places.length, 0);
+  /** drivers only: the driving school and RTO work have their own place on the transport page */
+  const drivers = f.transport.filter((x) => x.field === "transport");
   const tabs = [
     { id: "local", name: "Guhagar", items: f.news ? [{ title: f.news, url: "/news#guhagar" }] : [], more: "/news#guhagar" },
     { id: "toi", name: "Times of India", items: f.papers.toi, more: "/news#papers" },
@@ -63,11 +65,11 @@ export function Everything({ lang, f, children }: { lang: Lang; f: TodayFacts; c
             )}
           </div>
           <div style={{ display: "grid", gap: 12 }}>
-            {f.transport.length > 0 && (
+            {drivers.length > 0 && (
               <div className={s.box} data-reveal style={{ ["--i" as string]: 1 }}>
                 <h3 className={l.mono}>{w.drivers}</h3>
                 <ul className={s.people}>
-                  {f.transport.map((x) => (
+                  {drivers.map((x) => (
                     <li key={x.id}>
                       <span>{x.title}</span>
                       {x.contact && (
@@ -79,7 +81,7 @@ export function Everything({ lang, f, children }: { lang: Lang; f: TodayFacts; c
                           {/^91[6-9]/.test(x.contact) && (
                             <a
                               className={`${l.btn} ${s.wa}`}
-                              href={waLink(x.contact, `${GREETING}\n\n${x.field === "rto" ? "I need help with driving school or RTO work." : "I need a vehicle."}`)}
+                              href={waLink(x.contact, `${GREETING}\n\nI need a vehicle.`)}
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`${w.wa}: ${x.title}`}

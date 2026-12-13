@@ -866,7 +866,6 @@ export function PeweExperience({
                   asks={[
                     "Office timings",
                     "An email address, if the office has one",
-                    "The right PIN code: the old records say 415703, the bank statement says 415724",
                   ]}
                 />
               )}
