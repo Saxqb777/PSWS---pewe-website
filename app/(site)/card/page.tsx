@@ -60,6 +60,10 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
       <section className={`${pewe.section} ${pewe.sectionAlt}`} id="ask">
         <div {...say}>
           <h2 className={k.ask}>{t.ask}</h2>
+          <p className={k.bizNote}>
+            {t.bizNote}{" "}
+            <a href="/board/send?kind=business">{t.bizGo} →</a>
+          </p>
           <div className={`${pewe.plate} ${d.plate} ${k.plate}`}>
           <ErpForm action={askCard} className={`${d.form} ${k.form}`} checkText={t.e.check}>
             <input type="hidden" name="lang" value={lang} />

@@ -61,6 +61,8 @@ export interface FindFacts {
     starts: Record<Salah | "sunrise", string>;
     /** the masjid's jamaat times; null when they could not be read just now */
     jamaat: Record<Salah | "jumuah", string | null> | null;
+    /** the masjid's azaan times, where the office gives them */
+    azaan: Partial<Record<Salah | "jumuah", string | null>> | null;
     next: { key: Salah; at: string; jamaat: boolean; tomorrow: boolean };
   };
   buses: { to: "Guhagar" | "Chiplun"; time: string; tomorrow: boolean }[];

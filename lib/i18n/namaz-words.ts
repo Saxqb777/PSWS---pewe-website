@@ -27,6 +27,8 @@ export const NAMAZ_WORDS: Record<
     boardSays: string;
     next: string;
     starts: string;
+    /** the masjid's azaan time, where the office gives one */
+    azaan: string;
     shafi: string;
     ramadan: string;
     day: (n: number) => string;
@@ -43,6 +45,7 @@ export const NAMAZ_WORDS: Record<
     boardSays: "jamaat as the board says, start as the sun says",
     next: "next",
     starts: "starts",
+    azaan: "azaan",
     shafi: "Shafi",
     ramadan: "Ramadan",
     day: (n) => `Day ${n}`,
@@ -58,6 +61,7 @@ export const NAMAZ_WORDS: Record<
     boardSays: "jamaat board ke hisaab se, shuru suraj ke hisaab se",
     next: "agli",
     starts: "shuru",
+    azaan: "Azaan",
     shafi: "Shafai",
     ramadan: "Ramzan",
     day: (n) => `${n}va roza`,
@@ -73,6 +77,7 @@ export const NAMAZ_WORDS: Record<
     boardSays: "जमात बोर्ड के अनुसार, शुरू सूरज के अनुसार",
     next: "अगली",
     starts: "शुरू",
+    azaan: "अज़ान",
     shafi: "शाफ़ई",
     ramadan: "रमज़ान",
     day: (n) => `${n}वाँ रोज़ा`,
@@ -88,6 +93,7 @@ export const NAMAZ_WORDS: Record<
     boardSays: "जमात फलकानुसार, सुरुवात सूर्यानुसार",
     next: "पुढची",
     starts: "सुरुवात",
+    azaan: "अजान",
     shafi: "शाफई",
     ramadan: "रमजान",
     day: (n) => `${n}वा रोजा`,
@@ -103,6 +109,7 @@ export const NAMAZ_WORDS: Record<
     boardSays: "جماعت بورڈ کے مطابق، آغاز سورج کے مطابق",
     next: "اگلی",
     starts: "آغاز",
+    azaan: "اذان",
     shafi: "شافعی",
     ramadan: "رمضان",
     day: (n) => `${n}واں روزہ`,

@@ -10,6 +10,7 @@ import { hijriShift } from "@/lib/erp/hijri-shift";
 import { UsefulLinks } from "@/components/site/useful-links";
 import { MonthGrid } from "@/components/site/month-grid";
 import { PANCHANG_PDFS, panchangMonth } from "@/lib/panchang";
+import { EXAM_WORDS, SSC_2027, examDate, examTime, sscText, type ExamDay } from "@/lib/exams";
 import type { Lang } from "@/lib/lang";
 
 /** The panchang part of the page, in each language. */
@@ -47,6 +48,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const soon = new Date(new Date(`${today}T00:00:00Z`).getTime() + 7 * 86400000).toISOString().slice(0, 10);
   // the panchang: this month and the next, in Marathi for Marathi and Hindi readers
   const pw = PANCHANG_WORDS[lang];
+  // the next exam day from today, marked like the coming festivals
+  const nextExam = (SSC_2027.days as ExamDay[]).find((d) => d.date >= today)?.date;
   const marathi = lang === "mr" || lang === "hi";
   const thisMonth = today.slice(0, 7);
   const nextMonth = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 1)).toISOString().slice(0, 7);
@@ -97,6 +100,38 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           </div>
         </div>
       </section>
+
+      {today <= SSC_2027.end && (
+        <section id="ssc" className={pewe.section}>
+          <div {...say}>
+            <h2 className={pewe.sectionTitle}>{SSC_2027.name[lang]}</h2>
+            <p className={c.note}>{EXAM_WORDS[lang].line}</p>
+            <ul className={`${c.rows} ${c.exams}`}>
+              {(SSC_2027.days as ExamDay[]).map((d) => (
+                <li key={d.date} className={`${c.row} ${d.date < today ? c.past : ""} ${d.date === nextExam ? c.soon : ""}`}>
+                  <span className={c.day}>{examDate(lang, d.date)}</span>
+                  <span>
+                    <span className={c.festival}>{d.subject[lang]}</span>
+                    <span className={c.examTime}>{examTime(lang, d.from, d.to)}</span>
+                    {d.also && (
+                      <span className={c.examAlso}>
+                        + {examTime(lang, d.also.from, d.also.to)} · {d.also.subject[lang]}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className={c.note}>{EXAM_WORDS[lang].final}</p>
+            <ShareWA lang={lang} big text={sscText(lang)} path="/calendar#ssc" label={EXAM_WORDS[lang].share} />
+            <div className={c.pdfs}>
+              <a href={SSC_2027.pdf} target="_blank" rel="noopener">
+                {EXAM_WORDS[lang].pdf} ↓
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section id="holidays" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>

@@ -48,7 +48,10 @@ export function Motion() {
     const sections = Array.from(root.querySelectorAll<HTMLElement>("[data-section]"));
     const num = document.querySelector<HTMLElement>("[data-c-num]");
     const name = document.querySelector<HTMLElement>("[data-c-name]");
-    if (!still) {
+    // On a phone each part keeps its own colour: there the address bar comes and goes while scrolling,
+    // the line in the middle of the screen moves with it, and the whole page flashed between colours.
+    const shift = !still && !window.matchMedia("(max-width: 699px)").matches;
+    if (shift) {
       // the gate is paper; the tone follows the part in view from here
       root.dataset.tone = "paper";
       root.setAttribute("data-shift", "");
@@ -61,7 +64,7 @@ export function Motion() {
           const n = el.dataset.section ?? "1";
           if (num) num.textContent = n.padStart(2, "0");
           if (name) name.textContent = el.dataset.name ?? "";
-          if (!still && !el.hasAttribute("data-keep")) root.dataset.tone = el.dataset.tone ?? "paper";
+          if (shift && !el.hasAttribute("data-keep")) root.dataset.tone = el.dataset.tone ?? "paper";
         }
       },
       { rootMargin: "-45% 0px -54% 0px" },
@@ -126,8 +129,9 @@ export function Motion() {
         const y = window.scrollY;
         const max = document.documentElement.scrollHeight - window.innerHeight;
         root.style.setProperty("--scroll", String(max > 0 ? Math.min(1, y / max) : 0));
-        if (y > 40) root.setAttribute("data-compact", "");
-        else root.removeAttribute("data-compact");
+        // the bar turns into the floating pill past 48px and back only under 16px, so a finger resting near the line does not make it jump
+        if (y > 48) root.setAttribute("data-compact", "");
+        else if (y < 16) root.removeAttribute("data-compact");
         if (still) return;
         if (gate) {
           const fly = progress(gate);

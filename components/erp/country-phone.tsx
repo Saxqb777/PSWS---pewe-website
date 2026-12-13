@@ -41,6 +41,8 @@ export function CountryPhone({
   required = false,
   placeholder = "98123 45678",
   autoComplete = "tel-national",
+  id,
+  onValue,
 }: {
   name?: string;
   ccName?: string;
@@ -50,6 +52,10 @@ export function CountryPhone({
   required?: boolean;
   placeholder?: string;
   autoComplete?: string;
+  /** the number box's id, so a label outside can point at it */
+  id?: string;
+  /** for a page that reads the number as it is typed (no form): the country picked and the number as typed */
+  onValue?: (v: { iso: string; number: string }) => void;
 }) {
   const was = splitPhone(asPlus(defaultValue));
   const [iso, setIso] = useState(was?.iso ?? "IN");
@@ -59,6 +65,7 @@ export function CountryPhone({
     const el = numRef.current;
     if (!el) return;
     el.setCustomValidity(!el.value.trim() || cleanPhone(cc, el.value) ? "" : words.bad);
+    onValue?.({ iso: cc, number: el.value });
   };
   return (
     <span className={c.phone}>
@@ -96,6 +103,7 @@ export function CountryPhone({
       </span>
       <input
         ref={numRef}
+        id={id}
         name={name}
         type="tel"
         inputMode="tel"

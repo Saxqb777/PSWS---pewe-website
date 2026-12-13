@@ -32,7 +32,7 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
   const d = minutesOf(next.at) - minute;
   const left = d > 0 ? durationIn(lang, d) : null;
   const five = todaysFive(times, jamaat);
-  const share = [`*Namaz in Pewe · ${dateIn("en", todayInPewe())}*`, ...five.map((x) => `${x.name}: ${x.at}`), "", `${LIVE_URL}/namaz`].join("\n");
+  const share = [`*Namaz in Pewe · ${dateIn("en", todayInPewe())}*`, ...five.map((x) => (x.azaan && x.starts !== x.at ? `${x.name}: azaan ${x.starts} · namaz ${x.at}` : `${x.name}: ${x.at}`)), "", `${LIVE_URL}/namaz`].join("\n");
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>

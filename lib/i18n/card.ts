@@ -9,6 +9,9 @@ export interface CardText {
   lead: string;
   sample: string;
   ask: string;
+  /** before the form: the card is only a contact card; a business is listed in its own place */
+  bizNote: string;
+  bizGo: string;
   f: {
     name: string;
     nameHint: string;
@@ -67,6 +70,8 @@ export const CARD: Record<Lang, CardText> = {
     lead: "A business card with the Society's name, in English and Marathi. Share it on WhatsApp, save it in a phone, or print it. Only for people of Pewe: the committee checks, then makes it.",
     sample: "How it looks",
     ask: "Ask for your card",
+    bizNote: "Selling something or offering a service? This card is only a contact card. To be shown in Pewe business, apply there.",
+    bizGo: "List my business",
     f: {
       name: "Your name",
       nameHint: "As it should show on the card",
@@ -141,6 +146,8 @@ export const CARD: Record<Lang, CardText> = {
     lead: "Society ke naam wala business card, English aur Marathi mein. WhatsApp par bhejiye, phone mein save kariye, ya print kariye. Sirf Pewe ke logon ke liye: committee check karke banati hai.",
     sample: "Aisa dikhega",
     ask: "Apna card maangiye",
+    bizNote: "Kuch bechte hain ya koi seva dete hain? Yeh card sirf contact card hai. Pewe business mein dikhne ke liye wahan apply kijiye.",
+    bizGo: "Apna business daaliye",
     f: {
       name: "Aapka naam",
       nameHint: "Jaisa card par dikhna chahiye",
@@ -215,6 +222,8 @@ export const CARD: Record<Lang, CardText> = {
     lead: "सोसाइटी के नाम वाला बिज़नेस कार्ड, अंग्रेज़ी और मराठी में। व्हाट्सऐप पर भेजिए, फ़ोन में सेव कीजिए, या प्रिंट कीजिए। सिर्फ़ पेवे के लोगों के लिए: कमेटी जाँच कर बनाती है।",
     sample: "ऐसा दिखेगा",
     ask: "अपना कार्ड माँगिए",
+    bizNote: "कुछ बेचते हैं या कोई सेवा देते हैं? यह कार्ड सिर्फ़ संपर्क कार्ड है। पेवे बिज़नेस में दिखने के लिए वहाँ आवेदन कीजिए।",
+    bizGo: "अपना बिज़नेस डालिए",
     f: {
       name: "आपका नाम",
       nameHint: "जैसा कार्ड पर दिखना चाहिए",
@@ -289,6 +298,8 @@ export const CARD: Record<Lang, CardText> = {
     lead: "संस्थेच्या नावाचे व्हिजिटिंग कार्ड, इंग्रजी आणि मराठीत. व्हॉट्सॲपवर पाठवा, फोनमध्ये सेव्ह करा, किंवा प्रिंट करा. फक्त पेवेच्या लोकांसाठी: समिती तपासून बनवते.",
     sample: "असे दिसेल",
     ask: "तुमचे कार्ड मागा",
+    bizNote: "काही विकता किंवा एखादी सेवा देता? हे कार्ड फक्त संपर्क कार्ड आहे. पेवे बिझनेसमध्ये दिसण्यासाठी तिथे अर्ज करा.",
+    bizGo: "माझा बिझनेस टाका",
     f: {
       name: "तुमचे नाव",
       nameHint: "कार्डवर जसे दिसावे तसे",
@@ -363,6 +374,8 @@ export const CARD: Record<Lang, CardText> = {
     lead: "سوسائٹی کے نام والا بزنس کارڈ، انگریزی اور مراٹھی میں۔ واٹس ایپ پر بھیجیے، فون میں محفوظ کیجیے، یا پرنٹ کیجیے۔ صرف پیوے کے لوگوں کے لیے: کمیٹی جانچ کر بناتی ہے۔",
     sample: "ایسا دکھے گا",
     ask: "اپنا کارڈ مانگیے",
+    bizNote: "کچھ بیچتے ہیں یا کوئی خدمت دیتے ہیں؟ یہ کارڈ صرف رابطے کا کارڈ ہے۔ پیوے بزنس میں دکھنے کے لیے وہاں درخواست دیجیے۔",
+    bizGo: "اپنا بزنس ڈالیے",
     f: {
       name: "آپ کا نام",
       nameHint: "جیسا کارڈ پر دکھنا چاہیے",

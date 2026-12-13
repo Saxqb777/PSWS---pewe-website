@@ -664,51 +664,19 @@
   }
 }
 
-/* sending the page on WhatsApp: in the tools row, or under the page's name on a small phone where the row is full */
-.shareLine {
-  display: none;
-  align-items: center;
-  gap: 7px;
-  width: fit-content;
-  min-height: 44px;
-  margin-top: 12px;
-  padding: 0 14px;
-  font-family: var(--sans);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: inherit;
-  text-decoration: none;
-  border: 1.5px solid var(--hl);
-  border-radius: 999px;
-}
-
-.shareLine svg {
-  color: var(--acc);
-  flex: none;
-}
-
-.shareLine:hover {
-  border-color: currentColor;
-}
-
-.shareLine:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-
+/* a phone: the language box keeps only its globe (the top bar has the language too), so Share and "?" stay in the one row */
 @media (max-width: 479px) {
-  .shareT {
+  .lw {
     display: none;
   }
 
-  .shareLine {
-    display: inline-flex;
+  .lang {
+    padding-inline: 10px 28px;
   }
 }
 
 @media print {
-  .shareT,
-  .shareLine {
+  .shareT {
     display: none;
   }
 }

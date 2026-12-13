@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { requireNamazKeeper } from "@/lib/erp/auth";
 import { JAMAAT_LABEL, JAMAAT_NAMES, jamaatTimes } from "@/lib/erp/jamaat";
 import { namazTimes } from "@/lib/namaz";
@@ -8,7 +9,7 @@ import { saveNamaz } from "./actions";
 
 export const metadata = { title: "Namaz times" };
 
-/** The jamaat times at the village, as the board says them. The start times come from the sun on their own. */
+/** The azaan and jamaat times at the village, as the masjid gives them. An empty azaan falls back to the start time the sun gives. */
 export default async function NamazPage() {
   await requireNamazKeeper();
   const j = await jamaatTimes();
@@ -16,13 +17,18 @@ export default async function NamazPage() {
   const starts: Record<string, string> = { fajr: t.fajr, zuhr: t.zuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha, jumuah: t.zuhr };
   return (
     <>
-      <PageHead title="Namaz times" sub="The jamaat times as the board at the village says them. The front page shows these beside the start times, which the sun gives each day." />
+      <PageHead title="Namaz times" sub="The azaan and jamaat times as the masjid gives them. An empty azaan shows the start time the sun gives each day." />
       <ErpForm action={saveNamaz}>
         <div className={styles.grid}>
           {JAMAAT_NAMES.map((name) => (
-            <Field key={name} label={JAMAAT_LABEL[name]} hint={name === "maghrib" ? `Leave empty to follow the sun (today ${starts[name]})` : name === "jumuah" ? "Optional" : `Starts today at ${starts[name]}`} name={name}>
-              <input name={name} defaultValue={j[name] ?? ""} placeholder={name === "maghrib" ? "" : starts[name]} autoComplete="off" inputMode="numeric" />
-            </Field>
+            <Fragment key={name}>
+              <Field label={`${JAMAAT_LABEL[name]} · azaan`} hint={name === "jumuah" ? "Optional" : `Empty: the start time, today ${starts[name]}`} name={`azaan_${name}`}>
+                <input name={`azaan_${name}`} defaultValue={j.azaan?.[name] ?? ""} placeholder={starts[name]} autoComplete="off" inputMode="numeric" />
+              </Field>
+              <Field label={`${JAMAAT_LABEL[name]} · jamaat`} hint={name === "maghrib" ? "Empty: straight after the azaan" : name === "jumuah" ? "Optional" : "The namaz itself"} name={name}>
+                <input name={name} defaultValue={j[name] ?? ""} autoComplete="off" inputMode="numeric" />
+              </Field>
+            </Fragment>
           ))}
         </div>
         <p className={styles.muted}>Type 5:55 or 5:55 am. Change these when the board changes, with the season.</p>

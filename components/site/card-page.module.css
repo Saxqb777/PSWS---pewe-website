@@ -49,6 +49,24 @@
   font-weight: 500;
 }
 
+/* before the form: a business has its own place */
+.bizNote {
+  max-width: 900px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+}
+
+.bizNote a {
+  display: inline-block;
+  font-weight: 600;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 .plate {
   max-width: 900px;
 }

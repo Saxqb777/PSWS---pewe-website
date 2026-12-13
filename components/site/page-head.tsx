@@ -67,21 +67,13 @@ function LangBox({ lang }: { lang: Lang }) {
 }
 
 /** Send this page on WhatsApp: its name, then its link (without the language, so each person sees their own). */
-function PageShare({ lang, line = false }: { lang: Lang; line?: boolean }) {
+function PageShare({ lang }: { lang: Lang }) {
   const [href, setHref] = useState("https://wa.me/");
   useEffect(() => {
     const name = document.querySelector("h1")?.textContent?.trim() || document.title;
     setHref(waText(`${name} · Pewe`, window.location.pathname));
   }, []);
   const w = SHARE_WORDS[lang];
-  // on a small phone the tools row has no room: the same button sits under the page's name instead
-  if (line)
-    return (
-      <a className={h.shareLine} href={href} target="_blank" rel="noopener noreferrer" aria-label={w.page}>
-        <WaMark size={17} />
-        <span>{w.share}</span>
-      </a>
-    );
   return (
     <a className={`${h.tl} ${h.shareT}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={w.page}>
       <WaMark size={19} />
@@ -226,7 +218,6 @@ export function PageHead({
                 </h1>
               </div>
               {lede && <p className={h.lede}>{lede}</p>}
-              <PageShare lang={lang} line />
             </div>
             {side && <div className={`${h.side} ${action ? "" : h.bare}`}>{side}</div>}
           </div>
@@ -241,7 +232,6 @@ export function PageHead({
                 <b>{name}</b>
               </p>
             )}
-            <PageShare lang={lang} line />
           </>
         )}
         {hasTabs && (

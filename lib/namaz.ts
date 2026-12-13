@@ -172,12 +172,17 @@ export function minutesOf(t: string): number {
 
 export const JAMAAT_NAMES = ["fajr", "zuhr", "asr", "maghrib", "isha", "jumuah"] as const;
 export type JamaatName = (typeof JAMAAT_NAMES)[number];
-/** The jamaat times the office keeps, "5:55 am"; null means "as the sun says". */
-export type Jamaat = Record<JamaatName, string | null>;
+/** The azaan times the office keeps beside the jamaat, "5:55 am"; a missing one means "when the sun says it starts". */
+export type Azaan = Partial<Record<JamaatName, string | null>>;
+/** The jamaat times the office keeps, "5:55 am"; null means "as the sun says". The azaan times ride along. */
+export type Jamaat = Record<JamaatName, string | null> & { azaan?: Azaan };
 export const NO_JAMAAT: Jamaat = { fajr: null, zuhr: null, asr: null, maghrib: null, isha: null, jumuah: null };
 
-/** The five of the day with the time the village actually stands: the jamaat where the board gives one, else the start. */
-export function todaysFive(t: NamazTimes, j: Jamaat = NO_JAMAAT): { name: string; at: string; starts: string; jamaat: boolean }[] {
+/**
+ * The five of the day with the time the village actually stands: the jamaat where the board gives one, else the start.
+ * `starts` is the masjid's azaan where the office gives one (`azaan` true), else the time the sun gives.
+ */
+export function todaysFive(t: NamazTimes, j: Jamaat = NO_JAMAAT): { name: string; at: string; starts: string; jamaat: boolean; azaan: boolean }[] {
   const five = [
     ["Fajr", "fajr", t.fajr],
     ["Zuhr", "zuhr", t.zuhr],
@@ -185,7 +190,11 @@ export function todaysFive(t: NamazTimes, j: Jamaat = NO_JAMAAT): { name: string
     ["Maghrib", "maghrib", t.maghrib],
     ["Isha", "isha", t.isha],
   ] as const;
-  return five.map(([name, key, starts]) => ({ name, at: j[key] ?? starts, starts, jamaat: !!j[key] }));
+  return five.map(([name, key, sun]) => {
+    const azaan = j.azaan?.[key] ?? null;
+    const starts = azaan ?? sun;
+    return { name, at: j[key] ?? starts, starts, jamaat: !!j[key], azaan: !!azaan };
+  });
 }
 
 /** The next of the five after this minute, or Fajr for tomorrow. */

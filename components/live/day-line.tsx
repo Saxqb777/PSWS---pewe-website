@@ -141,7 +141,7 @@ export function DayLine({ lang, nowMs, jamaat, notes }: { lang: Lang; nowMs: num
               {e.k === "namaz" ? (
                 <>
                   <span className={s.dT}>
-                    <small>{sw.begins}</small>
+                    <small>{e.azaan ? sw.azaan : sw.begins}</small>
                     {time(e.starts)}
                   </span>
                   <span className={`${s.dT} ${s.jam}`}>

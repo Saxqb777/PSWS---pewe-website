@@ -21,6 +21,8 @@ import { joinCounts } from "@/lib/erp/join";
 import { officeReminder } from "@/lib/erp/reminder";
 import { inTime } from "@/lib/in-time";
 import { minutesNowIST, ramadan } from "@/lib/namaz";
+import { todayInPewe } from "@/lib/holidays";
+import { EXAM_WORDS, sscNow } from "@/lib/exams";
 import { islamicDayNow } from "@/lib/islamic-day";
 import { deathWords } from "@/lib/board";
 import { flashNow, type FlashItem } from "@/lib/flash";
@@ -232,6 +234,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const rm = ramadan(new Date(nowMs), f.hijriShift);
   if (rm.day) items.push({ key: "ramadan", label: "Ramadan", value: w.ramadanNow(rm.day), href: "/calendar" });
   else if (rm.daysToGo) items.push({ key: "ramadan", label: "Ramadan", value: w.ramadanIn(rm.daysToGo), href: "/calendar" });
+  // the 10th Board exam, from a month before the first paper to the last one
+  const exam = sscNow(lang, todayInPewe(), minutesNowIST());
+  if (exam) items.push({ key: "ssc", label: EXAM_WORDS[lang].label, value: exam.value, href: "/calendar#ssc" });
 
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   // "How to use", with the steps that changed for this page

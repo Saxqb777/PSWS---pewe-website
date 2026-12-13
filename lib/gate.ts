@@ -56,8 +56,8 @@ export function isOpenPath(pathname: string): boolean {
   if (/^\/c\/[a-z0-9]{6}(\/[a-z0-9]{12})?$/.test(pathname)) return true;
   // the helper that keeps pages for no internet
   if (pathname === "/sw.js") return true;
-  // the panchang PDFs on the Calendar page
-  if (pathname.startsWith("/calendars/")) return true;
+  // the panchang PDFs on the Calendar page, and the Board's exam timetables
+  if (pathname.startsWith("/calendars/") || pathname.startsWith("/exams/")) return true;
   // what a phone needs to keep Pewe on its home screen
   if (pathname === "/manifest.webmanifest" || pathname.startsWith("/erp/icons/")) return true;
   // a photo or a PDF on a post that is up on the board; the route itself checks the post is up

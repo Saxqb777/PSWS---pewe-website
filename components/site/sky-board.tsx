@@ -263,9 +263,9 @@ export function SkyBoard({
                       </>
                     )}
                   </p>
-                  {e.jamaat && (
+                  {(e.jamaat || e.azaan) && (
                     <p className={s.evS}>
-                      {w.begins} <bdi>{e.starts}</bdi>
+                      {e.azaan ? w.azaan : w.begins} <bdi>{e.starts}</bdi>
                     </p>
                   )}
                   {note && <p className={`${s.evS} ${s.note}`}>{note}</p>}

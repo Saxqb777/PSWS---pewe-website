@@ -361,3 +361,216 @@ export const PANCHAYAT_T: Record<Lang, PanchayatText> = {
     },
   },
 };
+
+/** The letter maker's newer words: the address, the PDF, and signing on the screen. */
+export interface LetterExtra {
+  /** over the two address choices */
+  where: string;
+  inPewe: string;
+  elsewhere: string;
+  country: string;
+  state: string;
+  district: string;
+  taluka: string;
+  choose: string;
+  /** the last choice in a taluka list, for a taluka that is not there */
+  notListed: string;
+  /** outside India */
+  region: string;
+  city: string;
+  area: string;
+  areaPh: string;
+  loading: string;
+  savePdf: string;
+  sendPdf: string;
+  making: string;
+  pdfSaved: string;
+  pdfFailed: string;
+  sign: {
+    title: string;
+    line: string;
+    open: string;
+    pad: string;
+    clear: string;
+    done: string;
+    again: string;
+    remove: string;
+    alt: string;
+    /** no signature drawn: `mark` is the letter's own "(Signature)" line */
+    pen: (mark: string) => string;
+    stays: string;
+  };
+}
+
+export const LETTER_EXTRA: Record<Lang, LetterExtra> = {
+  en: {
+    where: "Your address",
+    inPewe: "In Pewe",
+    elsewhere: "Somewhere else",
+    country: "Country",
+    state: "State / UT",
+    district: "District",
+    taluka: "Taluka / Tehsil",
+    choose: "Choose…",
+    notListed: "Not in the list",
+    region: "State, province or emirate",
+    city: "City or town",
+    area: "House, street and area",
+    areaPh: "For example: Flat 4, Sai Nagar",
+    loading: "Getting the list…",
+    savePdf: "Save PDF",
+    sendPdf: "Send PDF",
+    making: "Making the PDF…",
+    pdfSaved: "The PDF is in your downloads.",
+    pdfFailed: "The PDF could not be made here. Tap Print and choose Save as PDF.",
+    sign: {
+      title: "How to sign?",
+      line: "Sign here on the screen with your finger, or sign with a pen after you print.",
+      open: "Sign on the screen",
+      pad: "Sign inside this box with your finger or the mouse",
+      clear: "Clear",
+      done: "Done",
+      again: "Sign again",
+      remove: "Remove the signature",
+      alt: "Your signature",
+      pen: (m) => `Not signing here? The letter keeps the ${m} line, so sign there with a pen after you print.`,
+      stays: "Your signature stays on this phone only. It is not sent or saved.",
+    },
+  },
+  hn: {
+    where: "Aapka pata",
+    inPewe: "Pewe mein",
+    elsewhere: "Kahin aur",
+    country: "Desh",
+    state: "Rajya / UT",
+    district: "Zilla",
+    taluka: "Taluka / Tehsil",
+    choose: "Chuniye…",
+    notListed: "List mein nahi hai",
+    region: "Rajya, province ya emirate",
+    city: "Shehar ya gaon",
+    area: "Ghar, gali aur ilaka",
+    areaPh: "Jaise: Flat 4, Sai Nagar",
+    loading: "List aa rahi hai…",
+    savePdf: "PDF save karo",
+    sendPdf: "PDF bhejo",
+    making: "PDF ban raha hai…",
+    pdfSaved: "PDF aapke downloads mein hai.",
+    pdfFailed: "Yahan PDF nahi ban paya. Print dabaiye aur Save as PDF chuniye.",
+    sign: {
+      title: "Sign kaise karein?",
+      line: "Yahin screen par ungli se sign kijiye, ya print ke baad pen se.",
+      open: "Screen par sign karo",
+      pad: "Is box mein ungli ya mouse se sign kijiye",
+      clear: "Mitao",
+      done: "Ho gaya",
+      again: "Phir se sign karo",
+      remove: "Sign hatao",
+      alt: "Aapka sign",
+      pen: (m) => `Yahan sign nahi kiya? Letter mein ${m} wali line rahegi, print ke baad wahan pen se sign kijiye.`,
+      stays: "Sign sirf is phone par rehta hai. Na bheja jaata hai na rakha jaata hai.",
+    },
+  },
+  hi: {
+    where: "आपका पता",
+    inPewe: "पेवे में",
+    elsewhere: "कहीं और",
+    country: "देश",
+    state: "राज्य",
+    district: "ज़िला",
+    taluka: "तालुका / तहसील",
+    choose: "चुनिए…",
+    notListed: "सूची में नहीं है",
+    region: "राज्य, प्रांत या अमीरात",
+    city: "शहर या गाँव",
+    area: "घर, गली और इलाका",
+    areaPh: "जैसे: फ़्लैट 4, साई नगर",
+    loading: "सूची आ रही है…",
+    savePdf: "PDF सेव करें",
+    sendPdf: "PDF भेजें",
+    making: "PDF बन रहा है…",
+    pdfSaved: "PDF आपके डाउनलोड में है।",
+    pdfFailed: "यहाँ PDF नहीं बन पाया। प्रिंट दबाइए और Save as PDF चुनिए।",
+    sign: {
+      title: "साइन कैसे करें?",
+      line: "यहीं स्क्रीन पर उँगली से साइन कीजिए, या प्रिंट के बाद पेन से।",
+      open: "स्क्रीन पर साइन करें",
+      pad: "इस बॉक्स में उँगली या माउस से साइन कीजिए",
+      clear: "मिटाएँ",
+      done: "हो गया",
+      again: "फिर से साइन करें",
+      remove: "साइन हटाएँ",
+      alt: "आपका साइन",
+      pen: (m) => `यहाँ साइन नहीं किया? पत्र में ${m} वाली लाइन रहेगी, प्रिंट के बाद वहाँ पेन से साइन कीजिए।`,
+      stays: "साइन सिर्फ़ इसी फ़ोन पर रहता है। न भेजा जाता है, न रखा जाता है।",
+    },
+  },
+  mr: {
+    where: "तुमचा पत्ता",
+    inPewe: "पेवेमध्ये",
+    elsewhere: "दुसरीकडे",
+    country: "देश",
+    state: "राज्य",
+    district: "जिल्हा",
+    taluka: "तालुका",
+    choose: "निवडा…",
+    notListed: "यादीत नाही",
+    region: "राज्य, प्रांत किंवा अमिरात",
+    city: "शहर किंवा गाव",
+    area: "घर, रस्ता आणि परिसर",
+    areaPh: "उदा.: फ्लॅट 4, साई नगर",
+    loading: "यादी येत आहे…",
+    savePdf: "PDF सेव्ह करा",
+    sendPdf: "PDF पाठवा",
+    making: "PDF तयार होत आहे…",
+    pdfSaved: "PDF तुमच्या डाउनलोडमध्ये आहे.",
+    pdfFailed: "इथे PDF तयार झाली नाही. 'छापा' दाबा आणि Save as PDF निवडा.",
+    sign: {
+      title: "सही कशी करायची?",
+      line: "इथेच स्क्रीनवर बोटाने सही करा, किंवा छापल्यावर पेनने करा.",
+      open: "स्क्रीनवर सही करा",
+      pad: "या चौकटीत बोटाने किंवा माउसने सही करा",
+      clear: "पुसा",
+      done: "झाले",
+      again: "पुन्हा सही करा",
+      remove: "सही काढा",
+      alt: "तुमची सही",
+      pen: (m) => `इथे सही केली नाही? पत्रात ${m} ही ओळ राहील, छापल्यावर तिथे पेनने सही करा.`,
+      stays: "सही फक्त याच फोनवर राहते. ती पाठवली जात नाही, ठेवलीही जात नाही.",
+    },
+  },
+  ur: {
+    where: "آپ کا پتہ",
+    inPewe: "پیوے میں",
+    elsewhere: "کہیں اور",
+    country: "ملک",
+    state: "ریاست",
+    district: "ضلع",
+    taluka: "تعلقہ / تحصیل",
+    choose: "چنیے…",
+    notListed: "فہرست میں نہیں ہے",
+    region: "ریاست، صوبہ یا امارت",
+    city: "شہر یا گاؤں",
+    area: "گھر، گلی اور علاقہ",
+    areaPh: "جیسے: فلیٹ 4، سائی نگر",
+    loading: "فہرست آ رہی ہے…",
+    savePdf: "PDF محفوظ کریں",
+    sendPdf: "PDF بھیجیں",
+    making: "PDF بن رہی ہے…",
+    pdfSaved: "PDF آپ کے ڈاؤن لوڈ میں ہے۔",
+    pdfFailed: "یہاں PDF نہیں بن سکی۔ پرنٹ دبائیں اور Save as PDF چنیں۔",
+    sign: {
+      title: "دستخط کیسے کریں؟",
+      line: "یہیں اسکرین پر انگلی سے دستخط کیجیے، یا پرنٹ کے بعد قلم سے۔",
+      open: "اسکرین پر دستخط کریں",
+      pad: "اس خانے میں انگلی یا ماؤس سے دستخط کیجیے",
+      clear: "مٹائیں",
+      done: "ہو گیا",
+      again: "پھر سے دستخط کریں",
+      remove: "دستخط ہٹائیں",
+      alt: "آپ کے دستخط",
+      pen: (m) => `یہاں دستخط نہیں کیے؟ خط میں ${m} والی لائن رہے گی، پرنٹ کے بعد وہاں قلم سے دستخط کیجیے۔`,
+      stays: "دستخط صرف اسی فون پر رہتے ہیں۔ نہ بھیجے جاتے ہیں، نہ رکھے جاتے ہیں۔",
+    },
+  },
+};

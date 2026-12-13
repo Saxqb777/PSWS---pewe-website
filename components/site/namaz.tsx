@@ -51,10 +51,10 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat =
             </dt>
             <dd style={x.name === next ? { fontWeight: 600 } : undefined}>
               <bdi>{x.at}</bdi>
-              {x.jamaat && (
+              {(x.jamaat || x.azaan) && x.starts !== x.at && (
                 <span style={{ opacity: 0.7, fontWeight: 400 }}>
                   {" "}
-                  · {w.starts} <bdi>{x.starts}</bdi>
+                  · {x.azaan ? w.azaan : w.starts} <bdi>{x.starts}</bdi>
                 </span>
               )}
               {x.name === "Asr" && (

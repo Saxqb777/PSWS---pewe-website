@@ -116,6 +116,24 @@
   color: var(--ink);
 }
 
+/* the 10th Board exam days: the paper, then its time under it */
+.exams {
+  margin-top: 14px;
+}
+
+.examTime {
+  display: block;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.examAlso {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
 /* the panchang: festivals stand out, vrats quieter */
 .festival {
   font-weight: 600;

@@ -5,7 +5,7 @@ import { jamaatTimes } from "./jamaat";
 import { cricket } from "./cricket";
 import { peweWeather } from "./weather";
 import { hijriShift } from "./hijri-shift";
-import { minutesNowIST, minutesOf, namazTimes, nextOfFive, ramadan, todaysFive, type Jamaat } from "@/lib/namaz";
+import { JAMAAT_NAMES, minutesNowIST, minutesOf, namazTimes, nextOfFive, ramadan, todaysFive, type Jamaat } from "@/lib/namaz";
 import { HOLIDAYS, nextHolidays, todayInPewe } from "@/lib/holidays";
 import { nextFestival } from "@/lib/panchang";
 import { BUS_TIMES, PEWE_DEPARTURES, nextBuses } from "@/components/pewe/content";
@@ -49,7 +49,7 @@ export async function findFacts(need: readonly FactSource[] = ALL): Promise<Find
     hijriShift(),
   ]);
   // no jamaat time at all reads the same as the masjid's list not answering: then say only where to look, never "none"
-  const jamaat = read && Object.values(read).some(Boolean) ? read : null;
+  const jamaat = read && (JAMAAT_NAMES.some((n) => read[n]) || Object.values(read.azaan ?? {}).some(Boolean)) ? read : null;
 
   const date = todayInPewe();
   const minute = minutesNowIST();
@@ -77,6 +77,7 @@ export async function findFacts(need: readonly FactSource[] = ALL): Promise<Find
     namaz: {
       starts: { fajr: t.fajr, sunrise: t.sunrise, zuhr: t.zuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha },
       jamaat: jamaat ? { fajr: jamaat.fajr, zuhr: jamaat.zuhr, asr: jamaat.asr, maghrib: jamaat.maghrib, isha: jamaat.isha, jumuah: jamaat.jumuah } : null,
+      azaan: jamaat?.azaan ?? null,
       next: { key, at: next.at, jamaat: !!nextRow?.jamaat, tomorrow: minutesOf(next.at) <= minute },
     },
     buses: nextBuses(minute),
@@ -138,6 +139,11 @@ export function factsBlock(f: FindFacts): string {
   }
   const s = f.namaz.starts;
   lines.push(`Namaz START times in Pewe today: Fajr ${s.fajr}, sunrise ${s.sunrise}, Zuhr ${s.zuhr}, Asr ${s.asr}, Maghrib ${s.maghrib}, Isha ${s.isha}. Sehri ends at Fajr start; iftar is at Maghrib.`);
+  const az = f.namaz.azaan;
+  if (az) {
+    const set = (["fajr", "zuhr", "asr", "maghrib", "isha", "jumuah"] as const).filter((k) => az[k]).map((k) => `${k === "jumuah" ? "Jumu'ah (Friday)" : k[0].toUpperCase() + k.slice(1)} ${az[k]}`);
+    if (set.length) lines.push(`AZAAN times at the masjid: ${set.join(", ")}.`);
+  }
   if (f.namaz.jamaat) {
     const j = f.namaz.jamaat;
     const set = (["fajr", "zuhr", "asr", "maghrib", "isha", "jumuah"] as const).filter((k) => j[k]).map((k) => `${k === "jumuah" ? "Jumu'ah (Friday)" : k[0].toUpperCase() + k.slice(1)} ${j[k]}`);

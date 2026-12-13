@@ -17,6 +17,8 @@ export const W: Record<
     time: string;
     pewe: string;
     begins: string;
+    /** the masjid's azaan time, where the office gives one in place of the start */
+    azaan: string;
     jamaat: string;
     nextJamaat: string;
     nextNamaz: string;
@@ -32,11 +34,11 @@ export const W: Record<
     busTable: string;
   }
 > = {
-  en: { title: "Namaz and ST bus", time: "Time", pewe: "Time in Pewe", begins: "Begins", jamaat: "Jamaat", nextJamaat: "Next jamaat", nextNamaz: "Next namaz", sunset: "Sunset", busTo: (p) => `ST bus to ${p}`, leaves: "Leaves", via: "via Pangari", timetable: "by the timetable", now: "Now", earlier: (n) => `Earlier today: ${n}`, hide: "Hide earlier today", allNamaz: "All namaz times", busTable: "Bus timetable" },
-  hn: { title: "Namaz aur ST bus", time: "Waqt", pewe: "Pewe ka waqt", begins: "Shuru", jamaat: "Jamaat", nextJamaat: "Agli jamaat", nextNamaz: "Agli namaz", sunset: "Sooraj doobna", busTo: (p) => `${p} ki ST bus`, leaves: "Chhootegi", via: "Pangari hote hue", timetable: "time-table ke hisaab se", now: "Abhi", earlier: (n) => `Aaj pehle: ${n}`, hide: "Pehle wale chhupaiye", allNamaz: "Namaz ke saare waqt", busTable: "Bus ka time-table" },
-  hi: { title: "नमाज़ और एसटी बस", time: "समय", pewe: "पेवे का समय", begins: "शुरू", jamaat: "जमात", nextJamaat: "अगली जमात", nextNamaz: "अगली नमाज़", sunset: "सूर्यास्त", busTo: (p) => `${p} की एसटी बस`, leaves: "छूटेगी", via: "पांगारी होकर", timetable: "टाइम-टेबल के अनुसार", now: "अभी", earlier: (n) => `आज पहले: ${n}`, hide: "पहले वाले छिपाएँ", allNamaz: "नमाज़ के सभी वक़्त", busTable: "बस टाइम-टेबल" },
-  mr: { title: "नमाज आणि एसटी बस", time: "वेळ", pewe: "पेवेची वेळ", begins: "सुरू", jamaat: "जमात", nextJamaat: "पुढची जमात", nextNamaz: "पुढची नमाज", sunset: "सूर्यास्त", busTo: (p) => `${p}साठी एसटी बस`, leaves: "सुटते", via: "पांगारीमार्गे", timetable: "वेळापत्रकानुसार", now: "आत्ता", earlier: (n) => `आज आधी: ${n}`, hide: "आधीचे लपवा", allNamaz: "नमाजच्या सर्व वेळा", busTable: "बसचे वेळापत्रक" },
-  ur: { title: "نماز اور ایس ٹی بس", time: "وقت", pewe: "پیوے کا وقت", begins: "شروع", jamaat: "جماعت", nextJamaat: "اگلی جماعت", nextNamaz: "اگلی نماز", sunset: "غروبِ آفتاب", busTo: (p) => `${p} کی ایس ٹی بس`, leaves: "روانگی", via: "پانگاری ہو کر", timetable: "ٹائم ٹیبل کے مطابق", now: "ابھی", earlier: (n) => `آج پہلے: ${n}`, hide: "پہلے والے چھپائیں", allNamaz: "نماز کے سب اوقات", busTable: "بس ٹائم ٹیبل" },
+  en: { title: "Namaz and ST bus", time: "Time", pewe: "Time in Pewe", begins: "Begins", azaan: "Azaan", jamaat: "Jamaat", nextJamaat: "Next jamaat", nextNamaz: "Next namaz", sunset: "Sunset", busTo: (p) => `ST bus to ${p}`, leaves: "Leaves", via: "via Pangari", timetable: "by the timetable", now: "Now", earlier: (n) => `Earlier today: ${n}`, hide: "Hide earlier today", allNamaz: "All namaz times", busTable: "Bus timetable" },
+  hn: { title: "Namaz aur ST bus", time: "Waqt", pewe: "Pewe ka waqt", begins: "Shuru", azaan: "Azaan", jamaat: "Jamaat", nextJamaat: "Agli jamaat", nextNamaz: "Agli namaz", sunset: "Sooraj doobna", busTo: (p) => `${p} ki ST bus`, leaves: "Chhootegi", via: "Pangari hote hue", timetable: "time-table ke hisaab se", now: "Abhi", earlier: (n) => `Aaj pehle: ${n}`, hide: "Pehle wale chhupaiye", allNamaz: "Namaz ke saare waqt", busTable: "Bus ka time-table" },
+  hi: { title: "नमाज़ और एसटी बस", time: "समय", pewe: "पेवे का समय", begins: "शुरू", azaan: "अज़ान", jamaat: "जमात", nextJamaat: "अगली जमात", nextNamaz: "अगली नमाज़", sunset: "सूर्यास्त", busTo: (p) => `${p} की एसटी बस`, leaves: "छूटेगी", via: "पांगारी होकर", timetable: "टाइम-टेबल के अनुसार", now: "अभी", earlier: (n) => `आज पहले: ${n}`, hide: "पहले वाले छिपाएँ", allNamaz: "नमाज़ के सभी वक़्त", busTable: "बस टाइम-टेबल" },
+  mr: { title: "नमाज आणि एसटी बस", time: "वेळ", pewe: "पेवेची वेळ", begins: "सुरू", azaan: "अजान", jamaat: "जमात", nextJamaat: "पुढची जमात", nextNamaz: "पुढची नमाज", sunset: "सूर्यास्त", busTo: (p) => `${p}साठी एसटी बस`, leaves: "सुटते", via: "पांगारीमार्गे", timetable: "वेळापत्रकानुसार", now: "आत्ता", earlier: (n) => `आज आधी: ${n}`, hide: "आधीचे लपवा", allNamaz: "नमाजच्या सर्व वेळा", busTable: "बसचे वेळापत्रक" },
+  ur: { title: "نماز اور ایس ٹی بس", time: "وقت", pewe: "پیوے کا وقت", begins: "شروع", azaan: "اذان", jamaat: "جماعت", nextJamaat: "اگلی جماعت", nextNamaz: "اگلی نماز", sunset: "غروبِ آفتاب", busTo: (p) => `${p} کی ایس ٹی بس`, leaves: "روانگی", via: "پانگاری ہو کر", timetable: "ٹائم ٹیبل کے مطابق", now: "ابھی", earlier: (n) => `آج پہلے: ${n}`, hide: "پہلے والے چھپائیں", allNamaz: "نماز کے سب اوقات", busTable: "بس ٹائم ٹیبل" },
 };
 
 export const PLACE: Record<string, Record<Lang, string>> = {
@@ -111,7 +113,7 @@ export const dayOf = (iso: string) => {
 export const isoIST = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 
 export type Ev =
-  | { k: "namaz"; t: number; name: string; at: string; starts: string; jamaat: boolean; tomorrow: boolean }
+  | { k: "namaz"; t: number; name: string; at: string; starts: string; jamaat: boolean; azaan: boolean; tomorrow: boolean }
   | { k: "sun"; t: number; name: "Sunrise" | "Sunset"; at: string }
   | { k: "bus"; t: number; to: string; at: string; via: boolean; tomorrow: boolean }
   | { k: "break"; t: number };
@@ -125,7 +127,9 @@ export function dayEvents(iso: string, minute: number, jamaat: Jamaat | undefine
     const jum = friday && f.name === "Zuhr";
     const own = jum ? jamaat?.jumuah ?? null : null;
     const at = own ?? f.at;
-    return { k: "namaz" as const, t: minutesOf(at), name: jum ? "Jumuah" : f.name, at, starts: f.starts, jamaat: own ? true : f.jamaat, tomorrow: false };
+    // on a Friday the office's Jumu'ah azaan, where it gives one, stands in for Zuhr's
+    const ownAzaan = jum ? jamaat?.azaan?.jumuah ?? null : null;
+    return { k: "namaz" as const, t: minutesOf(at), name: jum ? "Jumuah" : f.name, at, starts: ownAzaan ?? f.starts, jamaat: own ? true : f.jamaat, azaan: ownAzaan ? true : f.azaan, tomorrow: false };
   });
   list.push({ k: "sun", t: minutesOf(t.sunrise), name: "Sunrise", at: t.sunrise });
   // Maghrib is worked out as sunset and three minutes
@@ -138,7 +142,7 @@ export function dayEvents(iso: string, minute: number, jamaat: Jamaat | undefine
   }
   list.push({ k: "break", t: 1440 });
   const fajr = todaysFive(namazTimes(doy + 1), jamaat)[0];
-  list.push({ k: "namaz", t: minutesOf(fajr.at) + 1440, name: "Fajr", at: fajr.at, starts: fajr.starts, jamaat: fajr.jamaat, tomorrow: true });
+  list.push({ k: "namaz", t: minutesOf(fajr.at) + 1440, name: "Fajr", at: fajr.at, starts: fajr.starts, jamaat: fajr.jamaat, azaan: fajr.azaan, tomorrow: true });
   // the break sits before tomorrow's first; same-minute rows keep their order
   return list.map((e, i) => ({ e, i })).sort((a, b) => a.e.t - b.e.t || (a.e.k === "break" ? -1 : b.e.k === "break" ? 1 : a.i - b.i)).map((x) => x.e);
 }
