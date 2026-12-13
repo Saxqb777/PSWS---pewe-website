@@ -1,5 +1,12 @@
 # Minutes of Meeting
 
+> **Not on the public website (Dec 2026).** The routes `/mom`, `/mom/hi` and
+> the live `/minutes` page were removed: minutes belong in the office (ERP).
+> `/minutes` now sends an old link to the office sign-in.
+> `sheet.tsx` and `content.ts` are kept only as the record of the 13 Sep 2026
+> minutes until they are entered in the office; `mom.css` is still used by
+> office print pages.
+
 One layout, `sheet.tsx`, fed by `content.ts`, reached three ways.
 
 | Route | What it is |

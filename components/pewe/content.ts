@@ -187,7 +187,7 @@ export const NOTICES = [
     kind: "Meeting",
     title: "The new committee meets and appoints its office bearers",
     body: `Meeting online, ${ROLL.present} of the ${ROLL.total} elected members agreed a simpler structure: six offices, the President, General Secretary and Treasurer, and the heads of the Zakat, Development and Advisory committees. They serve two years, with a review of the work after the first.`,
-    link: { href: "/minutes", label: "Read the minutes" },
+    link: { href: "/about#committee", label: "See the committee" },
   },
   {
     date: "5 Sep 2026",

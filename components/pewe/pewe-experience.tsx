@@ -939,10 +939,6 @@ export function PeweExperience({
                 Every meeting notice and report goes up here. A member abroad sees it on the same day as a member in the
                 village.
               </p>
-              <a className={styles.more} href="/minutes">
-                The committee&rsquo;s minutes →
-              </a>
-              <br />
               <a className={styles.more} href="/board">
                 The Pewe board: marriages, jobs, numbers →
               </a>
@@ -1069,7 +1065,6 @@ export function PeweExperience({
               <a href="/about#committee">The committee</a>
               <a href="/works">Our work</a>
               <a href="/accounts">Accounts</a>
-              <a href="/minutes">Minutes</a>
             </div>
           </nav>
         </div>

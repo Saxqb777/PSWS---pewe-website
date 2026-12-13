@@ -120,9 +120,6 @@ export function Society({ lang }: { lang: Lang }) {
           <a className={s.more} href="/about#committee">
             {w.links.committee} <Arrow rtl={rtl} />
           </a>
-          <a className={s.more} href="/minutes">
-            {w.links.minutes} <Arrow rtl={rtl} />
-          </a>
         </nav>
       </div>
     </section>

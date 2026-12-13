@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { FindBox } from "@/components/site/find-box";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { LIVE } from "@/lib/i18n/live";
+import { PLACES_NAV } from "@/lib/nav";
 import l from "./shell.module.css";
 
 const Icon = ({ d }: { d: string }) => (
@@ -76,6 +77,9 @@ export function Dock({ lang, children }: { lang: Lang; children: ReactNode }) {
             </a>
             <a className={`${l.btn} ${l.ink}`} href="/request">
               {w.askHelp}
+            </a>
+            <a className={`${l.btn} ${l.ghost}`} href="/card">
+              {PLACES_NAV.card.name[lang]}
             </a>
             <a className={`${l.btn} ${l.ghost}`} href="/members">
               {w.membersIn}

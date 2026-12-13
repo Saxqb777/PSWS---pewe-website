@@ -191,8 +191,7 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
           <h3 className={pewe.subTitle} {...en}>The committee, as a chart</h3>
           <CommitteeChart />
           <p className={pewe.committeeNote} {...en}>
-            Office bearers serve two years, with a review of the work after the first. From the minutes of the meeting of {COMMITTEE.meetingDate}.{" "}
-            <a href="/minutes">Read the minutes <span className="fwd" aria-hidden="true">→</span></a>
+            Office bearers serve two years, with a review of the work after the first.
           </p>
         </div>
       </section>

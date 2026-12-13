@@ -18,7 +18,7 @@ import d from "@/components/site/door.module.css";
 import k from "@/components/site/card-page.module.css";
 
 export const metadata: Metadata = {
-  title: "PSWS business card",
+  title: "Pewe card",
   description: "A PSWS business card for Pewe's people, in English and Marathi: share it, save it or print it. The committee checks and makes it.",
 };
 

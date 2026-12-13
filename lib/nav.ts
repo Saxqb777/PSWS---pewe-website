@@ -53,7 +53,7 @@ export const PLACES_NAV = {
   gulf: { id: "gulf", href: "/gulf", name: w("Gulf and world time", "Gulf aur duniya ka waqt", "खाड़ी और दुनिया का समय", "आखात आणि जगाची वेळ", "خلیج اور دنیا کا وقت"), line: "Dubai ka waqt, Hormuz" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
   work: { id: "work", href: "/board/send?kind=work", name: w("Village work needed", "Gaon ka kaam", "गाँव का काम", "गावाचे काम", "گاؤں کا کام"), line: "Road light, paani, marammat" },
-  card: { id: "card", href: "/card", name: w("PSWS business card", "PSWS business card", "PSWS बिज़नेस कार्ड", "PSWS व्हिजिटिंग कार्ड", "PSWS بزنس کارڈ"), line: "Pewe ke logon ke liye" },
+  card: { id: "card", href: "/card", name: w("Pewe card", "Pewe card", "पेवे कार्ड", "पेवे कार्ड", "پیوے کارڈ"), line: "Pewe ke logon ke liye" },
   weather: { id: "weather", href: "/weather", name: w("Weather", "Mausam", "मौसम", "हवामान", "موسم"), line: "Pewe aur bahar ka mausam" },
   air: { id: "air", href: "/air", name: w("Air quality", "Hawa ki quality", "हवा की गुणवत्ता", "हवेची गुणवत्ता", "ہوا کا معیار"), line: "Aaj ki hawa, AQI" },
   village: { id: "village", href: "/village", name: w("3D village", "Pewe 3D mein", "पेवे 3D में", "पेवे 3D मध्ये", "پیوے 3D میں"), line: "Pewe 3D mein" },

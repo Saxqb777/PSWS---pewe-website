@@ -90,7 +90,7 @@ export interface LiveWords {
   private: string;
   trust: string;
   society: string;
-  links: { about: string; history: string; works: string; committee: string; minutes: string };
+  links: { about: string; history: string; works: string; committee: string };
   storyTitle: string;
   story: [string, string, string];
   village3d: string;
@@ -205,7 +205,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     private: "Private. Only the committee sees it.",
     trust: "Public Trust",
     society: "Society",
-    links: { about: "About us", history: "History", works: "Work and accounts", committee: "Committee", minutes: "Minutes" },
+    links: { about: "About us", history: "History", works: "Work and accounts", committee: "Committee" },
     storyTitle: "Pewe's story",
     story: [
       "Until the 1970s, Pewe was reached by boat.",
@@ -321,7 +321,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     private: "Private. Sirf committee dekhti hai.",
     trust: "Public Trust",
     society: "Society",
-    links: { about: "Hum kaun hain", history: "Tareekh", works: "Kaam aur hisaab", committee: "Committee", minutes: "Minutes" },
+    links: { about: "Hum kaun hain", history: "Tareekh", works: "Kaam aur hisaab", committee: "Committee" },
     storyTitle: "Pewe ki kahani",
     story: [
       "1970 ke dashak tak Pewe naav se aate the.",
@@ -437,7 +437,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     private: "निजी। सिर्फ़ कमेटी देखती है।",
     trust: "पब्लिक ट्रस्ट",
     society: "सोसाइटी",
-    links: { about: "हम कौन हैं", history: "इतिहास", works: "काम और हिसाब", committee: "कमेटी", minutes: "कार्यवृत्त" },
+    links: { about: "हम कौन हैं", history: "इतिहास", works: "काम और हिसाब", committee: "कमेटी" },
     storyTitle: "पेवे की कहानी",
     story: [
       "1970 के दशक तक पेवे नाव से पहुँचा जाता था।",
@@ -553,7 +553,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     private: "खाजगी. फक्त समिती पाहते.",
     trust: "पब्लिक ट्रस्ट",
     society: "संस्था",
-    links: { about: "आमच्याबद्दल", history: "इतिहास", works: "कामे आणि हिशोब", committee: "समिती", minutes: "इतिवृत्त" },
+    links: { about: "आमच्याबद्दल", history: "इतिहास", works: "कामे आणि हिशोब", committee: "समिती" },
     storyTitle: "पेवेची कहाणी",
     story: [
       "1970 च्या दशकापर्यंत पेवेला होडीने यावे लागे.",
@@ -669,7 +669,7 @@ export const LIVE: Record<Lang, LiveWords> = {
     private: "نجی۔ صرف کمیٹی دیکھتی ہے۔",
     trust: "پبلک ٹرسٹ",
     society: "سوسائٹی",
-    links: { about: "ہم کون ہیں", history: "تاریخ", works: "کام اور حساب", committee: "کمیٹی", minutes: "روداد" },
+    links: { about: "ہم کون ہیں", history: "تاریخ", works: "کام اور حساب", committee: "کمیٹی" },
     storyTitle: "پیوے کی کہانی",
     story: [
       "1970 کی دہائی تک پیوے کشتی سے پہنچا جاتا تھا۔",

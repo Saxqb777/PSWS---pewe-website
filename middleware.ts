@@ -3,7 +3,7 @@ import { GATE_COOKIE, expectedDigest, digestsMatch, isOpenPath } from "@/lib/gat
 import { LANG_COOKIE, isLang } from "@/lib/lang";
 
 /** Pages that exist but are only for the committee: these still ask for the shared password. */
-const PRIVATE = /^\/(login|kyc|mom|og-preview|preview|api)(\/|$)/;
+const PRIVATE = /^\/(login|kyc|og-preview|preview|api)(\/|$)/;
 
 /** The office, the gate and the votes are in English; every other page follows the reader's language. */
 const ENGLISH_ONLY = /^\/(erp|enter|vote|minutes|api|kyc)(\/|$)/;

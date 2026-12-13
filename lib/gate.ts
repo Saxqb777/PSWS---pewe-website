@@ -40,8 +40,7 @@ export function digestsMatch(a: string, b: string): boolean {
 
 /**
  * Paths anyone may open without the password: the front page (which decides
- * for itself what to show), the gate itself, and the minutes, which the
- * committee shares by link on purpose.
+ * for itself what to show), the gate itself, and the public pages.
  */
 export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
@@ -68,6 +67,7 @@ export function isOpenPath(pathname: string): boolean {
   if (pathname === "/api/cron/daily") return true;
   // the morning note to phones that asked for it: the same secret, checked by the route
   if (pathname === "/api/cron/morning") return true;
+  // an old link to the minutes, shared on WhatsApp: the page only sends it on to the office sign-in
   if (pathname === "/minutes") return true;
   // The details form is opened from a WhatsApp link, so members are not sent
   // hunting for a password to fill it. Its report is held, like everything else.

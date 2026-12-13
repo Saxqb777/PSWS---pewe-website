@@ -13,6 +13,7 @@ import { ALL_CARDS, DEFAULT_CARDS, LIVE_CARDS, LIVE_CARD_AT, type CardKey, type 
 import { FindBox } from "@/components/site/find-box";
 import { LabelRow } from "./label-row";
 import { MyCardsChoose, type ChoiceItem } from "./my-cards-choose";
+import { PeweCardStrip } from "./pewe-card-strip";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
 
@@ -127,6 +128,7 @@ export function MyCards({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFa
         </ul>
 
         <MyCardsChoose lang={lang} items={items} rtl={rtl} />
+        <PeweCardStrip lang={lang} />
       </div>
     </section>
   );

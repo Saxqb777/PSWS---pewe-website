@@ -62,7 +62,7 @@ export interface CardText {
 export const CARD: Record<Lang, CardText> = {
   en: {
     eyebrow: "For Pewe's people",
-    title: "PSWS business",
+    title: "Pewe",
     titleEm: "card",
     lead: "A business card with the Society's name, in English and Marathi. Share it on WhatsApp, save it in a phone, or print it. Only for people of Pewe: the committee checks, then makes it.",
     sample: "How it looks",
@@ -136,7 +136,7 @@ export const CARD: Record<Lang, CardText> = {
   },
   hn: {
     eyebrow: "Pewe ke logon ke liye",
-    title: "PSWS business",
+    title: "Pewe",
     titleEm: "card",
     lead: "Society ke naam wala business card, English aur Marathi mein. WhatsApp par bhejiye, phone mein save kariye, ya print kariye. Sirf Pewe ke logon ke liye: committee check karke banati hai.",
     sample: "Aisa dikhega",
@@ -210,7 +210,7 @@ export const CARD: Record<Lang, CardText> = {
   },
   hi: {
     eyebrow: "पेवे के लोगों के लिए",
-    title: "PSWS बिज़नेस",
+    title: "पेवे",
     titleEm: "कार्ड",
     lead: "सोसाइटी के नाम वाला बिज़नेस कार्ड, अंग्रेज़ी और मराठी में। व्हाट्सऐप पर भेजिए, फ़ोन में सेव कीजिए, या प्रिंट कीजिए। सिर्फ़ पेवे के लोगों के लिए: कमेटी जाँच कर बनाती है।",
     sample: "ऐसा दिखेगा",
@@ -284,7 +284,7 @@ export const CARD: Record<Lang, CardText> = {
   },
   mr: {
     eyebrow: "पेवेच्या लोकांसाठी",
-    title: "PSWS व्हिजिटिंग",
+    title: "पेवे",
     titleEm: "कार्ड",
     lead: "संस्थेच्या नावाचे व्हिजिटिंग कार्ड, इंग्रजी आणि मराठीत. व्हॉट्सॲपवर पाठवा, फोनमध्ये सेव्ह करा, किंवा प्रिंट करा. फक्त पेवेच्या लोकांसाठी: समिती तपासून बनवते.",
     sample: "असे दिसेल",
@@ -358,7 +358,7 @@ export const CARD: Record<Lang, CardText> = {
   },
   ur: {
     eyebrow: "پیوے کے لوگوں کے لیے",
-    title: "PSWS بزنس",
+    title: "پیوے",
     titleEm: "کارڈ",
     lead: "سوسائٹی کے نام والا بزنس کارڈ، انگریزی اور مراٹھی میں۔ واٹس ایپ پر بھیجیے، فون میں محفوظ کیجیے، یا پرنٹ کیجیے۔ صرف پیوے کے لوگوں کے لیے: کمیٹی جانچ کر بناتی ہے۔",
     sample: "ایسا دکھے گا",
