@@ -749,6 +749,33 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .here {
   display: none;
 }
 
+/* members sign in: the icon on a phone, the words beside it on a computer */
+.memberTop {
+  text-decoration: none;
+}
+.memberWord {
+  display: none;
+}
+/* on a small phone the part counter (01 / 13) gives its room to the sign in */
+@media (max-width: 459px) {
+  .counter {
+    display: none;
+  }
+}
+@media (min-width: 1180px) {
+  .memberTop {
+    width: auto;
+    padding: 0 12px 0 10px;
+    gap: 6px;
+    grid-auto-flow: column;
+    border-radius: 999px;
+    font-size: 15px;
+  }
+  .memberWord {
+    display: inline;
+  }
+}
+
 .helpTop {
   display: none;
   min-height: 42px;
@@ -797,7 +824,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .here {
   color: var(--l-ink);
 }
 
-@media (min-width: 420px) {
+/* the part's name shows once there is room beside the sign in (not on a small phone) */
+@media (min-width: 520px) {
   .cName {
     display: block;
     max-width: calc(34 * var(--vw));
@@ -866,6 +894,13 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .here {
 @media (min-width: 900px) and (max-width: 1179px) {
   .pillLong,
   .cName {
+    display: none;
+  }
+}
+
+/* a tablet: the weather words give their room to the part counter and the sign in */
+@media (min-width: 720px) and (max-width: 899px) {
+  .pillLong {
     display: none;
   }
 }

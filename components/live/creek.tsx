@@ -97,11 +97,11 @@ export function Creek({ sky, className, title }: { sky: SkyNow; className?: stri
   const land = mixHex([10, 28, 24], [34, 86, 62], sky.light);
   const far = mixHex([22, 34, 44], [92, 128, 120], sky.light);
   const shore = mixHex([12, 20, 22], [44, 62, 52], sky.light);
-  const masjid = mixHex([16, 22, 24], [236, 230, 214], sky.light * 0.9);
   const glow = sky.night ? "#ffd58a" : "transparent";
-  // the brown trims and the dark roof sheet show by day; at night they sink into the silhouette
-  const trim = mixHex([12, 18, 20], [170, 122, 78], sky.light * 0.9);
-  const roof = mixHex([10, 14, 16], [74, 84, 92], sky.light * 0.9);
+  // by day the masjid is in its own colours; at night its walls are floodlit, as after maghrib, so it never sinks into the hills
+  const masjid = sky.night ? "rgb(184,170,140)" : mixHex([16, 22, 24], [236, 230, 214], sky.light * 0.9);
+  const trim = sky.night ? "rgb(128,96,64)" : mixHex([12, 18, 20], [170, 122, 78], sky.light * 0.9);
+  const roof = sky.night ? "rgb(78,80,84)" : mixHex([10, 14, 16], [74, 84, 92], sky.light * 0.9);
   const sun = sky.sun ? { cx: 40 + sky.sun.x * 520, cy: H - 10 - sky.sun.y * 250 } : null;
   const moon = sky.moon ? { cx: 40 + sky.moon.x * 520, cy: H - 40 - sky.moon.y * 220, p: sky.moon.phase } : null;
   // the moon's shadow slides across it: none at full, all at new; from the right while it grows, from the left while it wanes
@@ -119,6 +119,11 @@ export function Creek({ sky, className, title }: { sky: SkyNow; className?: stri
           <stop offset="0.25" stopColor={sky.water} />
           <stop offset="1" stopColor={sky.water} />
         </linearGradient>
+        <radialGradient id="lv-halo">
+          <stop offset="0" stopColor="#ffd58a" stopOpacity="0.26" />
+          <stop offset="0.55" stopColor="#ffd58a" stopOpacity="0.08" />
+          <stop offset="1" stopColor="#ffd58a" stopOpacity="0" />
+        </radialGradient>
         <radialGradient id="lv-sun">
           <stop offset="0" stopColor="#fff6d6" />
           <stop offset="0.45" stopColor="#ffe3a0" stopOpacity="0.9" />
@@ -162,6 +167,9 @@ export function Creek({ sky, className, title }: { sky: SkyNow; className?: stri
       <path d="M0 300 C 40 270, 90 262, 140 284 S 200 306, 230 300 L 230 331 H 0 Z" fill={land} />
       <path d="M380 304 C 430 274, 480 262, 530 278 S 590 290, 600 282 V 331 H 380 Z" fill={land} />
 
+      {/* at night a warm light around the masjid */}
+      {sky.night && <ellipse cx="300" cy="292" rx="125" ry="78" fill="url(#lv-halo)" />}
+
       {/* the Pewe masjid on the far shore, drawn from the photographs */}
       <Masjid body={masjid} trim={trim} roof={roof} lit={sky.night ? glow : trim} />
 
@@ -182,6 +190,13 @@ export function Creek({ sky, className, title }: { sky: SkyNow; className?: stri
       <g stroke="#fff" strokeOpacity={sky.night ? 0.25 : 0.4} strokeWidth="2" strokeLinecap="round">
         <path d="M60 372 h 60 M180 392 h 40 M300 368 h 70 M420 400 h 50 M520 380 h 40 M110 430 h 50 M250 446 h 80 M400 460 h 60" />
       </g>
+      {sky.night && (
+        <g stroke="#ffcf6e" strokeLinecap="round" strokeWidth="2.6">
+          {[262, 279, 296, 313, 330].map((x, i) => (
+            <path key={x} d={`M${x - 4} ${H + 16 + (i % 2) * 5} h 8 M${x - 2} ${H + 30 + (i % 3) * 4} h 5 M${x - 1} ${H + 44 + (i % 2) * 4} h 3`} strokeOpacity={0.6 - (i % 2) * 0.15} />
+          ))}
+        </g>
+      )}
       {sun && <path d={`M${sun.cx - 30} ${H + 30} h 60 M${sun.cx - 20} ${H + 48} h 40 M${sun.cx - 12} ${H + 64} h 24`} stroke="#fff4cf" strokeOpacity="0.7" strokeWidth="3" strokeLinecap="round" />}
 
       {/* a boat, as Pewe was reached until the 1970s */}

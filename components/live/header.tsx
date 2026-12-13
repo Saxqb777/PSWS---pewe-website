@@ -152,6 +152,15 @@ export function LiveHeader({
           <NoticeBell items={notices} lang={lang} />
         </span>
 
+        {/* members sign in, up here on every screen (it was only in the menu and at the foot) */}
+        <a className={`${l.iconBtn} ${l.memberTop}`} href="/members" aria-label={w.membersIn} title={w.membersIn}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="8.5" r="3.6" />
+            <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
+          </svg>
+          <span className={l.memberWord}>{w.membersIn}</span>
+        </a>
+
         <button type="button" className={l.iconBtn} onClick={() => sheet.current?.showModal()} aria-label={w.settings} title={w.settings}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
