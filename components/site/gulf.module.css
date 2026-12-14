@@ -1,4 +1,5 @@
-/* Gulf watch: one bar for the strait against normal, then the seas, the news, the live map on a tap */
+/* Gulf & Shipping: one bar for the strait against normal, then the seas, the news, the live map on a tap
+   (the shipping desk under them keeps its own styles: rates-more.module.css, ship-tools.module.css) */
 
 .status {
   margin-top: 18px;
@@ -329,4 +330,42 @@
 .h2.h2 {
   margin-top: 0;
   font-size: clamp(28px, 3vw, 40px);
+}
+
+/* the jump buttons under the strait's card: the seas, the map, and the shipping desk further down */
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+@media (min-width: 820px) {
+  .jumps {
+    grid-column: 1 / -1;
+  }
+}
+
+.jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.jumps a:last-child {
+  border-color: var(--gold-ink);
+  border-inline-start: 4px solid var(--gold);
+}
+
+.jumps a:hover {
+  color: var(--on-lead);
+  background: var(--lead);
 }

@@ -3993,3 +3993,49 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) :is(.bTag, .bWhere) {
     animation: none;
   }
 }
+
+/* Village corner, near the top: the villagers' errands as tiles. A shorter part than the others, so its own smaller title. */
+.vc {
+  padding-block: 48px 56px;
+  content-visibility: visible;
+}
+
+.vcEyebrow {
+  margin: 0 0 10px;
+  font-family: var(--l-mono, ui-monospace, monospace);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a561a;
+}
+
+.vcTitle {
+  margin: 0 0 12px;
+  font-family: var(--l-display);
+  font-weight: 600;
+  font-size: clamp(40px, calc(8 * var(--vw)), 88px);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+html:is(:lang(hi), :lang(mr)) .vcTitle {
+  font-size: clamp(34px, calc(6.5 * var(--vw)), 72px);
+  line-height: 1.1;
+}
+
+html:lang(ur) .vcTitle {
+  font-family: var(--l-body);
+  font-size: clamp(32px, calc(5.5 * var(--vw)), 60px);
+  line-height: 1.6;
+  text-transform: none;
+}
+
+.vcGrid {
+  margin-top: 4px;
+}
+
+@media (min-width: 1100px) {
+  .vc {
+    padding-block: 72px 80px;
+  }
+}

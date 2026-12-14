@@ -1,6 +1,6 @@
 import type { Lang } from "@/lib/lang";
 
-/** The live strip at the top of Shipping: oil, freight, shipping shares, and the dollar and dirham. */
+/** The live prices in the shipping desk on Gulf & Shipping: oil, freight, shipping shares, and the dollar and dirham. */
 export interface ShipLiveWords {
   title: string;
   line: string;

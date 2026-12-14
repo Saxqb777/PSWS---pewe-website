@@ -51,9 +51,11 @@ export const PLACES_NAV = {
   transport: { id: "transport", href: "/transport", name: w("Pewe transport", "Pewe ki gaadiyan", "पेवे की गाड़ियाँ", "पेवेची वाहने", "پیوے کی گاڑیاں"), line: "Gaadi, taxi, tempo" },
   yojana: { id: "yojana", href: "/yojana", name: w("Sarkari yojana", "Sarkari yojana", "सरकारी योजनाएँ", "सरकारी योजना", "سرکاری یوجنا"), line: "Pension, kisan, scholarship" },
   panchayat: { id: "panchayat", href: "/panchayat", name: w("Gram Panchayat", "Gram Panchayat", "ग्राम पंचायत", "ग्रामपंचायत", "گرام پنچایت"), line: "Facts, funds, letters" },
+  docs: { id: "docs", href: "/docs", name: w("Document helper", "Document helper", "दस्तावेज़ सहायक", "कागदपत्र मदतनीस", "دستاویز مددگار"), line: "PDF, photo, signature, chhoti file" },
   food: { id: "food", href: "/food", name: w("Kokani khana", "Kokani khana", "कोकणी खाना", "कोकणी जेवण", "کوکنی کھانا"), line: "Aaj kya banayein" },
   walk: { id: "walk", href: "/walk", name: w("Walk", "Walk", "सैर", "चालणे", "سیر"), line: "Kadam giniye" },
-  gulf: { id: "gulf", href: "/gulf", name: w("Gulf and world time", "Gulf aur duniya ka waqt", "खाड़ी और दुनिया का समय", "आखात आणि जगाची वेळ", "خلیج اور دنیا کا وقت"), line: "Dubai ka waqt, Hormuz" },
+  // the door to Gulf & Shipping (Hormuz, then the shipping desk) and its World clock tab
+  gulf: { id: "gulf", href: "/gulf", name: w("Gulf & Shipping", "Gulf aur shipping", "खाड़ी और शिपिंग", "आखात आणि शिपिंग", "خلیج اور شپنگ"), line: "Hormuz, shipping, Dubai ka waqt" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
   work: { id: "work", href: "/board/send?kind=work", name: w("Village work needed", "Gaon ka kaam", "गाँव का काम", "गावाचे काम", "گاؤں کا کام"), line: "Road light, paani, marammat" },
   card: { id: "card", href: "/card", name: w("Pewe card", "Pewe card", "पेवे कार्ड", "पेवे कार्ड", "پیوے کارڈ"), line: "Pewe ke logon ke liye" },
@@ -69,7 +71,7 @@ export const NAV_GROUPS: { id: string; name: Words; line: string; places: PlaceK
   { id: "daily", name: w("Every day", "Roz ka", "रोज़ का", "रोजचे", "روز کا"), line: "Roz ka", places: ["quran", "namaz", "bus", "travel", "weather", "air", "rates", "gulf", "holidays"] },
   { id: "pewe", name: w("Pewe", "Pewe", "पेवे", "पेवे", "پیوے"), line: "Gaon", places: ["board", "business", "transport", "numbers", "news", "chat", "food", "history"] },
   { id: "leisure", name: w("Leisure and tools", "Shauq aur tools", "शौक़ और साधन", "विरंगुळा आणि साधने", "شوق اور اوزار"), line: "Cricket, gaane, seekhiye", places: ["cricket", "music", "learn", "walk", "property"] },
-  { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "yojana", "panchayat", "give", "zakat", "works", "about", "card", "members", "village"] },
+  { id: "society", name: w("The Society", "Society", "सोसाइटी", "संस्था", "سوسائٹی"), line: "Society", places: ["request", "yojana", "panchayat", "docs", "give", "zakat", "works", "about", "card", "members", "village"] },
 ];
 
 /** Each group's colour. Ink and brass gives every group the same navy band (the group is named by its
@@ -101,7 +103,7 @@ export const FAMILIES: { id: string; tabs: { href: string; name: Words }[] }[] =
   {
     id: "gulf",
     tabs: [
-      { href: "/gulf", name: w("Gulf and Hormuz", "Gulf aur Hormuz", "खाड़ी और होर्मुज़", "आखात आणि होर्मुझ", "خلیج اور ہرمز") },
+      { href: "/gulf", name: w("Gulf & Shipping", "Gulf aur shipping", "खाड़ी और शिपिंग", "आखात आणि शिपिंग", "خلیج اور شپنگ") },
       { href: "/world", name: w("World clock", "Duniya ki ghadi", "दुनिया की घड़ी", "जगाचे घड्याळ", "دنیا کی گھڑی") },
     ],
   },

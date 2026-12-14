@@ -1,5 +1,5 @@
 /**
- * More of the Shipping part of the Rates page: the bunker and freight tables'
+ * More of the shipping desk on Gulf & Shipping (it was on the Rates page): the bunker and freight tables'
  * words, and plain explainers (bunker fuel, a freight bill line by line, the
  * papers, India–Gulf routes, Dubai customs clearance, and the short forms).
  * General information only: facts that do not change week to week.

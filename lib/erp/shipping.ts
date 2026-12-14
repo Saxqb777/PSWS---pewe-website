@@ -3,7 +3,8 @@ import { db, logChange } from "./db";
 import type { User } from "./auth";
 
 /**
- * The shipping desk on the Rates page: numbers the office types each week —
+ * The shipping desk on Gulf & Shipping (/gulf#shipping; it was on the Rates
+ * page): numbers the office types each week —
  * ships' fuel (bunker) at the three big fuelling ports, the World Container
  * Index, sea freight from Nhava Sheva to the Gulf ports for a 20 ft and a
  * 40 ft box — and a short note on announced rate rises. Kept as one row in

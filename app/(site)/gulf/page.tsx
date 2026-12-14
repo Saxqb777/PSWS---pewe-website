@@ -3,27 +3,42 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { GULF } from "@/lib/i18n/gulf";
 import { HORMUZ_MONITOR, SEA_LANES, gulfWatch } from "@/lib/erp/sea-lanes";
+import { market } from "@/lib/erp/rates";
+import { shippingDesk } from "@/lib/erp/shipping";
+import { shipQuotes } from "@/lib/markets";
+import { inTime } from "@/lib/in-time";
 import { PageHead } from "@/components/site/page-head";
 import { TapFrame } from "@/components/site/tap-frame";
+import { ShippingDeskPart } from "@/components/site/shipping-desk";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
 import z from "@/components/site/zakat-page.module.css";
 import s from "@/components/site/gulf.module.css";
 
-export const metadata: Metadata = {
-  title: "Gulf and Hormuz",
-  description: "Live shipping through the Strait of Hormuz against normal, ships waiting, the level in each sea around the Gulf, and the latest serious reports.",
-};
+/** The tab's name and the search engines' line, in the reader's language. */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ lang?: string }> }): Promise<Metadata> {
+  const { meta } = GULF[await pageLang((await searchParams).lang)];
+  return { title: meta.title, description: meta.description };
+}
+// as on the Rates page, where the shipping desk was: the office's numbers fresh on every visit
+// (the outside prices keep their own caching: the money rates six hours, oil and shares 15 minutes)
+export const dynamic = "force-dynamic";
 
 const ZONE_ORDER = ["hormuz", "gulf", "redsea", "aden", "somalia"];
 
-/** Gulf watch: Hormuz traffic against normal, then the seas, the news, and the live map on a tap. */
+/** Gulf & Shipping: Hormuz traffic against normal, then the seas, the news, and the live map on a tap; then the shipping desk. */
 export default async function GulfPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = GULF[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const g = await gulfWatch();
+  // the strait first; the shipping desk's prices as on the Rates page: a slow outside price is left out, never waited on
+  const [g, m, desk, shipLive] = await Promise.all([
+    gulfWatch(),
+    inTime(market(), 3000, null),
+    inTime(shippingDesk(), 3000, null),
+    inTime(shipQuotes(), 3000, []),
+  ]);
   const now = Date.now();
   const time = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return (
@@ -59,11 +74,18 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
           ) : (
             <p className={s.down}>{t.down}</p>
           )}
+
+          {/* the parts further down, one tap each: the strait still leads */}
+          <nav className={s.jumps} aria-label={t.jumps.label}>
+            {g && (g.zones.length > 0 || g.news.length > 0) && <a href="#seas">{t.jumps.seas}</a>}
+            <a href="#map">{t.jumps.map}</a>
+            <a href="#shipping">{t.jumps.shipping}</a>
+          </nav>
         </div>
       </section>
 
       {g && (g.zones.length > 0 || g.news.length > 0) && (
-        <section className={`${pewe.section} ${pewe.sectionAlt}`}>
+        <section id="seas" className={`${pewe.section} ${pewe.sectionAlt}`}>
           <div {...say} className={s.pair}>
           {g.zones.length > 0 && (
           <div>
@@ -106,7 +128,7 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
         </section>
       )}
 
-      <section className={pewe.section}>
+      <section id="map" className={pewe.section}>
         <div {...say}>
           <div className={s.links}>
             <a className={s.primary} href={SEA_LANES} target="_blank" rel="noopener noreferrer">
@@ -123,6 +145,9 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
           <p className={s.small}>{t.notAdvice}</p>
         </div>
       </section>
+
+      {/* the shipping desk, moved here from the Rates page (which keeps a card pointing here) */}
+      <ShippingDeskPart lang={lang} desk={desk} live={shipLive} usdInr={m?.inr.USD ?? null} aedInr={m?.inr.AED ?? null} />
     </>
   );
 }

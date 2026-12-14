@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { LETTER_EXTRA, LETTER_KINDS, type LetterKind, type PanchayatText } from "@/lib/i18n/panchayat";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { LETTER_AUTO, LETTER_EXTRA, LETTER_KINDS, type LetterKind, type PanchayatText } from "@/lib/i18n/panchayat";
 import type { PanchayatMore } from "@/lib/i18n/panchayat-more";
 import { PHONE_WORDS } from "@/lib/i18n/phone";
 import { isLang } from "@/lib/lang";
@@ -66,6 +66,12 @@ function today(): string {
   const d = new Date();
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 }
+/** today on this phone; the page drawn on the server leaves it for the phone to fill */
+const noWatch = () => () => {};
+const useToday = () => useSyncExternalStore(noWatch, today, () => "");
+
+/** a list of things wanted starts on a line of its own, under its point */
+const listed = (d: string) => (d.includes("\n") ? `\n${d}` : ` ${d}`);
 
 /** letter-gram-panchayat-2026-12-13.pdf */
 function pdfName(): string {
@@ -136,7 +142,7 @@ function addressOf(l: LetterLang, wadi: string, w: Where, p: Places | null): { l
 }
 
 /** The letter itself, in Marathi or English. Neutral words, so it fits anyone who signs it. */
-function letter(kind: LetterKind, l: LetterLang, v: Filled, addr: { line: string; at: string }, mobile: string | null): string {
+function letter(kind: LetterKind, l: LetterLang, v: Filled, addr: { line: string; at: string }, mobile: string | null, when: { date: string; at: string }): string {
   const name = or(v.name);
   const subject = or(v.subject);
   const detail = v.detail.trim() || BLANK;
@@ -164,13 +170,13 @@ function letter(kind: LetterKind, l: LetterLang, v: Filled, addr: { line: string
     const body = {
       complaint: `आपणास नम्रपणे कळविण्यात येते की,\n${detail}\n\nकृपया या तक्रारीची नोंद घेऊन लवकरात लवकर योग्य ती कार्यवाही करावी, ही विनंती.`,
       request: `आपणास नम्र विनंती आहे की,\n${detail}\n\nकृपया या विनंतीचा विचार करून योग्य ती कार्यवाही करावी.`,
-      rti: `माहितीचा अधिकार अधिनियम, २००५ च्या कलम ६(१) अन्वये खालील माहिती मिळावी, ही विनंती.\n\n१. अर्जदाराचे नाव: ${name}\n२. पत्ता: ${addr.line}\n३. माहितीचा विषय: ${subject}\n४. कालावधी: ${period}\n५. हवी असलेली माहिती: ${detail}\n६. माहिती कशी हवी: कागदपत्रांच्या साक्षांकित प्रती (मी स्वतः घेईन)\n७. अर्ज शुल्क: ₹१० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही; BPL कार्डची प्रत जोडावी.)`,
-      appeal1: `मी दिनांक ${earlier} रोजी ग्रामपंचायत पेवे येथील जन माहिती अधिकारी यांच्याकडे माहितीचा अधिकार अधिनियम, २००५ अंतर्गत अर्ज दिला होता. त्यावर मला समाधानकारक माहिती मिळालेली नाही, म्हणून हे प्रथम अपील करत आहे.\n\n${who}\n४. माहिती अधिकार अर्जाचा दिनांक: ${earlier}\n५. मागितलेली माहिती: ${subject}\n६. अपिलाचे कारण: ${detail}\n७. मागणी: मागितलेली माहिती लवकरात लवकर देण्याचे आदेश जन माहिती अधिकारी यांना द्यावेत, ही विनंती.\n८. अपील शुल्क: ₹२० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही.)\n\nसोबत: माहिती अधिकार अर्जाची प्रत आणि मिळालेल्या उत्तराची प्रत (असल्यास).`,
-      appeal2: `माहितीचा अधिकार अधिनियम, २००५ अंतर्गत मी केलेल्या अर्जावर आणि प्रथम अपिलावर मला माहिती मिळालेली नाही, म्हणून हे द्वितीय अपील करत आहे.\n\n${who}\n४. प्रथम अपिलीय अधिकारी: प्रथम अपिलीय अधिकारी, पंचायत समिती गुहागर\n५. माहिती अधिकार अर्जाचा दिनांक: ${earlier}\n६. प्रथम अपिलाचा दिनांक: ${appealDate}\n७. मागितलेली माहिती: ${subject}\n८. द्वितीय अपिलाचे कारण: ${detail}\n९. मागणी: मागितलेली माहिती देण्याचे आदेश द्यावेत, आणि अधिनियमाच्या कलम २० अन्वये योग्य ती कार्यवाही करावी, ही विनंती.\n१०. अपील शुल्क: ₹२० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही.)\n\nसोबत: माहिती अधिकार अर्ज, प्रथम अपील आणि मिळालेल्या उत्तरांच्या प्रती.`,
+      rti: `माहितीचा अधिकार अधिनियम, २००५ च्या कलम ६(१) अन्वये खालील माहिती मिळावी, ही विनंती.\n\n१. अर्जदाराचे नाव: ${name}\n२. पत्ता: ${addr.line}\n३. माहितीचा विषय: ${subject}\n४. कालावधी: ${period}\n५. हवी असलेली माहिती:${listed(detail)}\n६. माहिती कशी हवी: कागदपत्रांच्या साक्षांकित प्रती (मी स्वतः घेईन)\n७. अर्ज शुल्क: ₹१० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही; BPL कार्डची प्रत जोडावी.)`,
+      appeal1: `मी दिनांक ${earlier} रोजी ग्रामपंचायत पेवे येथील जन माहिती अधिकारी यांच्याकडे माहितीचा अधिकार अधिनियम, २००५ अंतर्गत अर्ज दिला होता. त्यावर मला समाधानकारक माहिती मिळालेली नाही, म्हणून हे प्रथम अपील करत आहे.\n\n${who}\n४. माहिती अधिकार अर्जाचा दिनांक: ${earlier}\n५. मागितलेली माहिती: ${subject}\n६. अपिलाचे कारण:${listed(detail)}\n७. मागणी: मागितलेली माहिती लवकरात लवकर देण्याचे आदेश जन माहिती अधिकारी यांना द्यावेत, ही विनंती.\n८. अपील शुल्क: ₹२० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही.)\n\nसोबत: माहिती अधिकार अर्जाची प्रत आणि मिळालेल्या उत्तराची प्रत (असल्यास).`,
+      appeal2: `माहितीचा अधिकार अधिनियम, २००५ अंतर्गत मी केलेल्या अर्जावर आणि प्रथम अपिलावर मला माहिती मिळालेली नाही, म्हणून हे द्वितीय अपील करत आहे.\n\n${who}\n४. प्रथम अपिलीय अधिकारी: प्रथम अपिलीय अधिकारी, पंचायत समिती गुहागर\n५. माहिती अधिकार अर्जाचा दिनांक: ${earlier}\n६. प्रथम अपिलाचा दिनांक: ${appealDate}\n७. मागितलेली माहिती: ${subject}\n८. द्वितीय अपिलाचे कारण:${listed(detail)}\n९. मागणी: मागितलेली माहिती देण्याचे आदेश द्यावेत, आणि अधिनियमाच्या कलम २० अन्वये योग्य ती कार्यवाही करावी, ही विनंती.\n१०. अपील शुल्क: ₹२० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही.)\n\nसोबत: माहिती अधिकार अर्ज, प्रथम अपील आणि मिळालेल्या उत्तरांच्या प्रती.`,
       follow: `मी दिनांक ${earlier} रोजी "${subject}" या विषयावर अर्ज दिला होता.\n${v.detail.trim() ? `${v.detail.trim()}\n` : ""}अद्याप त्यावर कार्यवाही झालेली नाही किंवा उत्तर मिळालेले नाही. कृपया लवकरात लवकर कार्यवाही करून कळवावे, ही विनंती.`,
     }[kind];
     const from = [name, addr.line, mobile ? `मोबाइल: ${mobile}` : null].filter(Boolean).join("\n");
-    return `${to}\n\n${subj}\n\nमहोदय,\n\n${body}\n\nदिनांक: ${today()}\nठिकाण: ${addr.at}\n\nआपला/आपली विश्वासू,\n\n\n${SIGN_MARK.mr}\n${from}`;
+    return `${to}\n\n${subj}\n\nमहोदय,\n\n${body}\n\nदिनांक: ${or(when.date)}\nठिकाण: ${or(when.at)}\n\nआपला/आपली विश्वासू,\n\n\n${SIGN_MARK.mr}\n${from}`;
   }
   const panchayat = "To,\nThe Sarpanch / Gram Sevak,\nGram Panchayat Peve,\nTaluka Guhagar, District Ratnagiri.";
   const to = {
@@ -193,13 +199,13 @@ function letter(kind: LetterKind, l: LetterLang, v: Filled, addr: { line: string
   const body = {
     complaint: `I wish to bring the following to your notice:\n${detail}\n\nPlease register this complaint and take the right action as soon as possible.`,
     request: `I humbly request the following:\n${detail}\n\nPlease consider this request and take the right action.`,
-    rti: `Under Section 6(1) of the Right to Information Act, 2005, please give me the following information.\n\n1. Name: ${name}\n2. Address: ${addr.line}\n3. Subject: ${subject}\n4. Period: ${period}\n5. Information needed: ${detail}\n6. How I want it: certified copies of the papers (I will collect them)\n7. Fee: a Rs 10 court fee stamp is fixed. (No fee for applicants below the poverty line; a copy of the BPL card is attached.)`,
-    appeal1: `On ${earlier} I applied under the Right to Information Act, 2005 to the Public Information Officer, Gram Panchayat Peve. I have not received the information properly, so I make this first appeal.\n\n${who}\n4. Date of the RTI application: ${earlier}\n5. Information asked for: ${subject}\n6. Why I appeal: ${detail}\n7. What I ask: please direct the Public Information Officer to give the information asked for, without delay.\n8. Appeal fee: a Rs 20 court fee stamp is fixed. (No fee for applicants below the poverty line.)\n\nAttached: a copy of my RTI application and of any reply I received.`,
-    appeal2: `I have not received the information asked for under the Right to Information Act, 2005, after my application and my first appeal, so I make this second appeal.\n\n${who}\n4. First Appellate Authority: First Appellate Authority, Panchayat Samiti Guhagar\n5. Date of the RTI application: ${earlier}\n6. Date of the first appeal: ${appealDate}\n7. Information asked for: ${subject}\n8. Why I appeal: ${detail}\n9. What I ask: please order that the information be given, and take action under Section 20 of the Act.\n10. Appeal fee: a Rs 20 court fee stamp is fixed. (No fee for applicants below the poverty line.)\n\nAttached: copies of the RTI application, the first appeal and any replies received.`,
+    rti: `Under Section 6(1) of the Right to Information Act, 2005, please give me the following information.\n\n1. Name: ${name}\n2. Address: ${addr.line}\n3. Subject: ${subject}\n4. Period: ${period}\n5. Information needed:${listed(detail)}\n6. How I want it: certified copies of the papers (I will collect them)\n7. Fee: a Rs 10 court fee stamp is fixed. (No fee for applicants below the poverty line; a copy of the BPL card is attached.)`,
+    appeal1: `On ${earlier} I applied under the Right to Information Act, 2005 to the Public Information Officer, Gram Panchayat Peve. I have not received the information properly, so I make this first appeal.\n\n${who}\n4. Date of the RTI application: ${earlier}\n5. Information asked for: ${subject}\n6. Why I appeal:${listed(detail)}\n7. What I ask: please direct the Public Information Officer to give the information asked for, without delay.\n8. Appeal fee: a Rs 20 court fee stamp is fixed. (No fee for applicants below the poverty line.)\n\nAttached: a copy of my RTI application and of any reply I received.`,
+    appeal2: `I have not received the information asked for under the Right to Information Act, 2005, after my application and my first appeal, so I make this second appeal.\n\n${who}\n4. First Appellate Authority: First Appellate Authority, Panchayat Samiti Guhagar\n5. Date of the RTI application: ${earlier}\n6. Date of the first appeal: ${appealDate}\n7. Information asked for: ${subject}\n8. Why I appeal:${listed(detail)}\n9. What I ask: please order that the information be given, and take action under Section 20 of the Act.\n10. Appeal fee: a Rs 20 court fee stamp is fixed. (No fee for applicants below the poverty line.)\n\nAttached: copies of the RTI application, the first appeal and any replies received.`,
     follow: `On ${earlier} I gave an application about "${subject}".\n${v.detail.trim() ? `${v.detail.trim()}\n` : ""}I have not yet had a reply or seen any action. Please act on it soon and let me know.`,
   }[kind];
   const from = [name, addr.line, mobile ? `Mobile: ${mobile}` : null].filter(Boolean).join("\n");
-  return `${to}\n\n${subj}\n\nSir/Madam,\n\n${body}\n\nDate: ${today()}\nPlace: ${addr.at}\n\nYours faithfully,\n\n\n${SIGN_MARK.en}\n${from}`;
+  return `${to}\n\n${subj}\n\nSir/Madam,\n\n${body}\n\nDate: ${or(when.date)}\nPlace: ${or(when.at)}\n\nYours faithfully,\n\n\n${SIGN_MARK.en}\n${from}`;
 }
 
 /** The letter cut where a drawn signature goes: the blank lines left for a pen give way to it. */
@@ -294,12 +300,83 @@ export type LetterWords = Pick<PanchayatText, "letterTitle" | "letterLang" | "ki
   more: Pick<PanchayatMore, "kind" | "f" | "tidy" | "privateLine">;
 };
 
-type Tidy = { state: "idle" } | { state: "busy" } | { state: "done"; before: { subject: string; detail: string } } | { state: "error"; text: string };
 type Pdf = "idle" | "busy" | "saved" | "error";
+
+/** the two boxes in the person's own words, the only ones ever sent */
+type Two = { subject: string; detail: string };
+/** what the one-line box fills in, and what its Undo puts back */
+type Snap = Two & { kind: LetterKind; period: string; earlier: string };
+/**
+ * Work on the words, one piece at a time: a letter written from the one-line
+ * box ("draft"), the words put right when a box is left or the button is
+ * pressed ("tidy"), or written again in the other language ("lang").
+ */
+type What = "draft" | "tidy" | "lang";
+type Work =
+  | { state: "idle" }
+  | { state: "busy"; what: What }
+  | { state: "done"; what: What; to: LetterLang; kind: LetterKind; before: Partial<Snap> }
+  | { state: "error"; what: What; text: string };
+
+/** a box whose words still want writing in the letter's language */
+const DIRTY = "\u0000dirty";
+const BOXES = ["subject", "detail"] as const;
+const oneLine = (x: string) => x.replace(/\s+/g, " ").trim();
+/** long enough to write a letter from without being asked: a few words that say something */
+const sayable = (line: string) => line.length >= 12 && line.split(" ").length >= 3;
+
+type Said = { ok: true; out: unknown } | { ok: false; why: "busy" | "off" | "unclear" | "failed" | "stopped" };
+const TIMEOUT = "timeout";
+
+/**
+ * One call to /api/letter. Only the one line, or the subject and details, with
+ * the letter's kind and language, ever go: never the name, address, mobile or
+ * signature.
+ */
+async function askServer(body: { ask: string; to: LetterLang; kind?: LetterKind } | (Two & { to: LetterLang; kind: LetterKind }), ctl: AbortController): Promise<Said> {
+  const timer = setTimeout(() => ctl.abort(TIMEOUT), 60_000);
+  try {
+    const res = await fetch("/api/letter", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctl.signal,
+    });
+    const out: unknown = await res.json().catch(() => null);
+    if (res.ok && out && typeof out === "object") return { ok: true, out };
+    if (res.status === 429) return { ok: false, why: "busy" };
+    if (res.status === 422) return { ok: false, why: "unclear" };
+    const error = out && typeof out === "object" && "error" in out ? out.error : null;
+    return { ok: false, why: error === "off" ? "off" : "failed" };
+  } catch {
+    return { ok: false, why: ctl.signal.aborted && ctl.signal.reason !== TIMEOUT ? "stopped" : "failed" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const str = (o: Record<string, unknown>, k: string, n: number) => (typeof o[k] === "string" ? (o[k] as string).slice(0, n) : "");
+
+/** the one-line box's answer, checked: a kind the site knows, and words that fit the boxes */
+function asDraft(x: unknown): Snap | null {
+  if (!x || typeof x !== "object") return null;
+  const o = x as Record<string, unknown>;
+  if (!LETTER_KINDS.includes(o.kind as LetterKind)) return null;
+  const out: Snap = { kind: o.kind as LetterKind, subject: str(o, "subject", 100), detail: str(o, "detail", 1200), period: str(o, "period", 60), earlier: str(o, "earlier", 20) };
+  return out.subject.trim() || out.detail.trim() ? out : null;
+}
+
+/** the tidied subject and details, checked */
+function asTwo(x: unknown): Two | null {
+  if (!x || typeof x !== "object") return null;
+  const o = x as Record<string, unknown>;
+  return typeof o.subject === "string" ? { subject: str(o, "subject", 100), detail: str(o, "detail", 1200) } : null;
+}
 
 export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const lg = isLang(lang) ? lang : "en";
   const x = LETTER_EXTRA[lg];
+  const a = LETTER_AUTO[lg];
   const pw = PHONE_WORDS[lg];
   const [kind, setKind] = useState<LetterKind>("complaint");
   const [l, setL] = useState<LetterLang>(lang === "mr" || lang === "hi" ? "mr" : "en");
@@ -311,7 +388,11 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const [sign, setSign] = useState<string | null>(null);
   const [signing, setSigning] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [tidy, setTidy] = useState<Tidy>({ state: "idle" });
+  const [ask, setAsk] = useState("");
+  const [work, setWork] = useState<Work>({ state: "idle" });
+  /** the date and the place the letter is written at: null while they are the ones filled in */
+  const [dateAt, setDateAt] = useState<string | null>(null);
+  const [placeAt, setPlaceAt] = useState<string | null>(null);
   const [pdf, setPdf] = useState<Pdf>("idle");
   const [canSend, setCanSend] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -319,12 +400,31 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const focusSign = useRef(false);
   /** the last PDF made, kept in memory only, so a second tap shares it at once */
   const made = useRef<{ key: string; file: File } | null>(null);
+  const subjectBox = useRef<HTMLInputElement>(null);
+  const detailBox = useRef<HTMLTextAreaElement>(null);
+  const actionsBox = useRef<HTMLDivElement>(null);
+  /** what is on the screen now, for work that finishes later */
+  const now = useRef({ v, l, kind });
+  /** the words as last written or put right: a box is put right again only once its words differ from these */
+  const settled = useRef<Two>({ subject: "", detail: "" });
+  /** the one call going on; a newer one stops it */
+  const job = useRef<{ ctl: AbortController; what: What; line?: string } | null>(null);
+  /** letters already written from a line, by language and line, so the same line is never sent twice */
+  const drafts = useRef(new Map<string, Snap>());
+  /** the last line a letter was written from, and what it filled in */
+  const lastDraft = useRef<{ line: string; out: Snap } | null>(null);
+  /** the last line sent on its own, so a pause in typing does not send it again */
+  const lastAuto = useRef("");
+  /** nothing is sent on its own before this time, after a failure (for good when the service is off) */
+  const pauseUntil = useRef(0);
   const uid = useId();
+  const day = useToday();
   const loaded = places && typeof places === "object" ? places : null;
   const mobile = phoneLine(phone);
   const phoneBad = !!phone.number.trim() && !cleanPhone(phone.iso, phone.number);
   const addr = useMemo(() => addressOf(l, v.place, where, loaded), [l, v.place, where, loaded]);
-  const text = useMemo(() => letter(kind, l, v, addr, mobile), [kind, l, v, addr, mobile]);
+  const when = useMemo(() => ({ date: dateAt ?? day, at: placeAt ?? addr.at }), [dateAt, day, placeAt, addr.at]);
+  const text = useMemo(() => letter(kind, l, v, addr, mobile, when), [kind, l, v, addr, mobile, when]);
   const cut = sign ? cutAtSign(text, SIGN_MARK[l]) : null;
   const m = t.more;
   const kindName = (k: LetterKind) => (k === "appeal1" || k === "appeal2" ? m.kind[k] : t.kind[k]);
@@ -335,13 +435,33 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   };
   const set = (k: keyof Filled) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     changed();
-    if (k === "subject" || k === "detail") setTidy((y) => (y.state === "busy" ? y : { state: "idle" }));
+    if (k === "subject" || k === "detail" || k === "period" || k === "earlier") {
+      // a letter being written from the line would write over these: the words typed here win
+      if (job.current?.line) stopJob();
+      setWork((w) => (w.state === "busy" && !job.current?.line ? w : { state: "idle" }));
+    }
     setV((y) => ({ ...y, [k]: e.target.value }));
   };
   const put = (patch: Partial<Where>) => {
     changed();
     setWhere((w) => ({ ...w, ...patch }));
   };
+
+  useEffect(() => {
+    now.current = { v, l, kind };
+  });
+
+  // a pause in typing a long enough line writes the letter, if the boxes hold nothing of the person's own
+  useEffect(() => {
+    const line = oneLine(ask);
+    if (!sayable(line)) return;
+    const timer = setTimeout(() => {
+      if (Date.now() < pauseUntil.current || !boxesFree()) return;
+      void writeLetter({ line, to: now.current.l, how: "auto" });
+    }, 2000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the line starts the wait; the rest is read when it ends
+  }, [ask]);
 
   // the wadi finder and the RTI steps open a letter here
   useEffect(() => {
@@ -388,26 +508,203 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
     );
   }
 
-  /** Only the subject and the details go, to be put right in the letter's language. */
-  async function tidyWords() {
-    const before = { subject: v.subject, detail: v.detail };
-    if (!before.subject.trim() && !before.detail.trim()) return;
-    setTidy({ state: "busy" });
-    try {
-      const res = await fetch("/api/letter", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ subject: before.subject, detail: before.detail, to: l }),
-      });
-      if (res.status === 429) return setTidy({ state: "error", text: m.tidy.busyLimit });
-      const out = (await res.json().catch(() => null)) as { subject?: string; detail?: string } | null;
-      if (!res.ok || !out || typeof out.subject !== "string") return setTidy({ state: "error", text: m.tidy.failed });
-      setV((y) => ({ ...y, subject: out.subject ?? y.subject, detail: typeof out.detail === "string" && before.detail.trim() ? out.detail : y.detail }));
-      changed();
-      setTidy({ state: "done", before });
-    } catch {
-      setTidy({ state: "error", text: m.tidy.failed });
+  /** a new call, stopping the one going on */
+  function startJob(what: What, line?: string): AbortController {
+    job.current?.ctl.abort();
+    const ctl = new AbortController();
+    job.current = { ctl, what, line };
+    return ctl;
+  }
+  /** stop the call going on, leaving every box as it is */
+  function stopJob() {
+    job.current?.ctl.abort();
+    job.current = null;
+    setWork({ state: "idle" });
+  }
+  /** after a failure, nothing more is sent on its own for a while */
+  function pause(why: Exclude<Said, { ok: true }>["why"]) {
+    const t = Date.now();
+    if (why === "off") pauseUntil.current = Infinity;
+    else if (why === "busy") pauseUntil.current = t + 5 * 60_000;
+    else if (why === "failed") pauseUntil.current = t + 60_000;
+  }
+  /** the subject and details hold nothing typed by the person: empty, or just as the last letter written filled them */
+  function boxesFree(): boolean {
+    const c = now.current.v;
+    const last = lastDraft.current?.out;
+    return (!c.subject.trim() && !c.detail.trim()) || (!!last && c.subject === last.subject && c.detail === last.detail);
+  }
+  const snapOf = (c: Filled, k: LetterKind): Snap => ({ kind: k, subject: c.subject, detail: c.detail, period: c.period, earlier: c.earlier });
+  const sameWords = (p: Snap, q: Snap) => p.subject === q.subject && p.detail === q.detail && p.period === q.period && p.earlier === q.earlier;
+  const sameSnap = (p: Snap, q: Snap) => p.kind === q.kind && sameWords(p, q);
+
+  /** fill the boxes from a letter written from a line; Undo puts `before` back */
+  function putLetter(line: string, out: Snap, before: Snap, what: What, to: LetterLang) {
+    const next: Snap = { ...out, period: out.period || before.period, earlier: out.earlier || before.earlier };
+    lastDraft.current = { line, out: next };
+    settled.current = { subject: next.subject, detail: next.detail };
+    setKind(next.kind);
+    setV((y) => ({ ...y, subject: next.subject, detail: next.detail, period: next.period, earlier: next.earlier }));
+    setWork({ state: "done", what, to, kind: next.kind, before });
+    changed();
+  }
+
+  /**
+   * The letter written from the one line: its kind, subject and details, and
+   * for an RTI the period, in the letter's language. Only the line goes.
+   * "auto" is a pause in typing, "press" is Enter or the button, "lang" is the
+   * same letter written again in the other language.
+   */
+  async function writeLetter(p: { line: string; to: LetterLang; how: "auto" | "press" | "lang"; kind?: LetterKind }) {
+    const line = oneLine(p.line).slice(0, 300);
+    const key = line.toLowerCase();
+    const what: What = p.how === "lang" ? "lang" : "draft";
+    if (line.length < 4) {
+      if (p.how === "press") setWork({ state: "error", what, text: a.short });
+      return;
     }
+    // a pause in typing never sends, or puts back, the line last written from (not even after an Undo)
+    if (p.how === "auto" && lastAuto.current === key) return;
+    const c = now.current;
+    const before = snapOf(c.v, c.kind);
+    // the same line in the same language was written before: no need to send it again
+    const known = drafts.current.get(`${p.to}|${key}`);
+    if (known && (!p.kind || known.kind === p.kind)) {
+      lastAuto.current = key;
+      if (sameSnap(before, { ...known, period: known.period || before.period, earlier: known.earlier || before.earlier })) {
+        if (job.current) stopJob();
+        return;
+      }
+      job.current?.ctl.abort();
+      job.current = null;
+      putLetter(line, known, before, what, p.to);
+      return;
+    }
+    lastAuto.current = key;
+    const ctl = startJob(what, line);
+    setWork({ state: "busy", what });
+    const said = await askServer({ ask: line, to: p.to, ...(p.kind ? { kind: p.kind } : {}) }, ctl);
+    if (job.current?.ctl !== ctl) return; // stopped, or a newer call took over
+    job.current = null;
+    if (!said.ok) {
+      pause(said.why);
+      setWork({ state: "error", what, text: said.why === "unclear" ? a.short : said.why === "busy" ? a.busyLimit : a.failed });
+      return;
+    }
+    const out = asDraft(said.out);
+    if (!out) {
+      pause("failed");
+      setWork({ state: "error", what, text: a.failed });
+      return;
+    }
+    drafts.current.set(`${p.to}|${key}`, out);
+    // typed over while it was being written: the person's own words stay
+    if (!sameWords(before, snapOf(now.current.v, now.current.kind))) {
+      setWork({ state: "idle" });
+      return;
+    }
+    putLetter(line, out, before, what, p.to);
+  }
+
+  /**
+   * The subject and details put right, in the letter's language. Both go, so
+   * each reads with the other, but only the boxes that need it are changed:
+   * not one typed in since, nor the one being typed in now.
+   * "tidy" is a box left after a change, "press" the button, "lang" a change of the letter's language.
+   */
+  async function fixWords(how: "tidy" | "press" | "lang", to: LetterLang) {
+    const c = now.current;
+    const fields = BOXES.filter((k) => c.v[k].trim() && (how === "press" || c.v[k] !== settled.current[k]));
+    if (!fields.length) return;
+    const what: What = how === "lang" ? "lang" : "tidy";
+    const sent: Two = { subject: c.v.subject, detail: c.v.detail };
+    const ctl = startJob(what);
+    setWork({ state: "busy", what });
+    const said = await askServer({ subject: sent.subject, detail: sent.detail, to, kind: c.kind }, ctl);
+    if (job.current?.ctl !== ctl) return;
+    job.current = null;
+    const out = said.ok ? asTwo(said.out) : null;
+    if (!out) {
+      const why = said.ok ? "failed" : said.why;
+      pause(why);
+      // not tried again on its own for the same words; a change, or the button, tries again
+      for (const k of fields) settled.current[k] = sent[k];
+      setWork({ state: "error", what, text: why === "busy" ? a.busyLimit : how === "press" ? m.tidy.failed : a.fixFailed });
+      return;
+    }
+    const cur = now.current.v;
+    const typing = document.activeElement;
+    const after: Partial<Two> = {};
+    const before: Partial<Two> = {};
+    for (const k of fields) {
+      if (cur[k] !== sent[k]) continue;
+      if (typing && typing === (k === "subject" ? subjectBox.current : detailBox.current)) continue;
+      const next = out[k].trim() ? out[k] : sent[k];
+      settled.current[k] = next;
+      if (next !== sent[k]) {
+        after[k] = next;
+        before[k] = sent[k];
+      }
+    }
+    if (Object.keys(after).length) {
+      setV((y) => ({ ...y, ...after }));
+      changed();
+    }
+    setWork(Object.keys(after).length || how === "press" ? { state: "done", what, to, kind: now.current.kind, before } : { state: "idle" });
+  }
+
+  /**
+   * The subject or details box left after its words changed: put right. Not
+   * when going on to the other of the two (both are done once that is left),
+   * nor straight to copy or print, nor to another app.
+   */
+  function leftBox(e: React.FocusEvent) {
+    const next = e.relatedTarget as Node | null;
+    if (next && (next === subjectBox.current || next === detailBox.current || actionsBox.current?.contains(next))) return;
+    if (!document.hasFocus() || Date.now() < pauseUntil.current) return;
+    if (job.current?.line) return; // a letter being written from the line covers it
+    const due = BOXES.some((k) => {
+      const words = v[k];
+      if (words === settled.current[k] || !words.trim()) return false;
+      return settled.current[k] === DIRTY || words.replace(/\s/g, "").length >= 3;
+    });
+    if (due) void fixWords("tidy", l);
+  }
+
+  /** the letter's language changed: the words already there are written again in it */
+  function pickLang(y: LetterLang) {
+    if (y === l) return;
+    setL(y);
+    changed();
+    for (const k of BOXES) if (v[k].trim()) settled.current[k] = DIRTY;
+    const going = job.current;
+    if (going?.line) {
+      // a letter being written from the line: write it in this language instead
+      void writeLetter({ line: going.line, to: y, how: going.what === "lang" ? "lang" : "press", kind: going.what === "lang" ? kind : undefined });
+      return;
+    }
+    if (Date.now() < pauseUntil.current) {
+      setWork({ state: "idle" });
+      return;
+    }
+    const last = lastDraft.current;
+    if (last && sameSnap(snapOf(v, kind), last.out)) {
+      // untouched since it was written from the line: write it again from the line, period and all
+      void writeLetter({ line: last.line, to: y, how: "lang", kind });
+      return;
+    }
+    if (v.subject.trim() || v.detail.trim()) void fixWords("lang", y);
+    else setWork({ state: "idle" });
+  }
+
+  /** Undo: the boxes as they were before */
+  function undo(before: Partial<Snap>) {
+    stopJob();
+    const { kind: k, ...words } = before;
+    if (k) setKind(k);
+    setV((y) => ({ ...y, ...words }));
+    for (const k of BOXES) if (before[k] !== undefined) settled.current[k] = before[k];
+    changed();
   }
 
   /** The letter as an A4 PDF, made on this phone: saved to its downloads, or handed to WhatsApp or email. */
@@ -445,8 +742,95 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const talukas = loaded ? loaded.subdistrictsOf(districtRow) : [];
   const withMr = (name: string) => (loaded && (lg === "mr" || lg === "hi") && where.state === "Maharashtra" && loaded.MR_NAMES[name] ? `${name} · ${loaded.MR_NAMES[name]}` : name);
 
+  /** what a piece of work says, under the place it was started from, with its Undo */
+  function says(what: What) {
+    if (work.state === "idle" || work.what !== what) return null;
+    if (work.state === "busy") {
+      return (
+        <>
+          <span className={s.spin} aria-hidden="true" />
+          {what === "draft" ? a.writing : what === "lang" ? a.changing : a.correcting}
+        </>
+      );
+    }
+    if (work.state === "error") return <span className={s.noteBad}>{work.text}</span>;
+    const before = work.before;
+    const back = Object.keys(before).length > 0;
+    const label = what === "draft" ? a.filled(kindName(work.kind)) : what === "lang" ? (work.to === "mr" ? a.inMr : a.inEn) : back ? a.corrected : m.tidy.done;
+    return (
+      <>
+        <span className={s.noteOk}>
+          <span aria-hidden="true">✓ </span>
+          {label}
+        </span>
+        {back && (
+          <>
+            {" "}
+            <span className={s.noteBack}>
+              {what !== "draft" && <span aria-hidden="true">· </span>}
+              <button type="button" className={s.noteUndo} onClick={() => undo(before)}>
+                {a.undo}
+              </button>
+            </span>
+          </>
+        )}
+      </>
+    );
+  }
+  const drafting = work.state === "busy" && work.what === "draft";
+
   return (
     <div className={s.maker} ref={box}>
+      <form
+        className={s.ask}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void writeLetter({ line: ask, to: l, how: "press" });
+        }}
+        aria-busy={drafting}
+      >
+        <label htmlFor={`${uid}-ask`} className={s.askLabel}>
+          {a.askLabel}
+        </label>
+        <textarea
+          id={`${uid}-ask`}
+          className={s.askBox}
+          value={ask}
+          rows={2}
+          maxLength={300}
+          dir="auto"
+          enterKeyHint="go"
+          autoComplete="off"
+          placeholder={a.askPh}
+          aria-describedby={`${uid}-ask-says ${uid}-ask-sends`}
+          onChange={(e) => {
+            const next = e.target.value.replace(/[\r\n]+/g, " ");
+            setAsk(next);
+            // a letter being written from the line as it was: no longer wanted
+            const going = job.current;
+            if (going?.what === "draft" && going.line && oneLine(next).toLowerCase() !== going.line.toLowerCase()) stopJob();
+            setWork((w) => (w.state === "error" && w.what === "draft" ? { state: "idle" } : w));
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            if (!drafting) void writeLetter({ line: ask, to: l, how: "press" });
+          }}
+        />
+        <div className={s.askRow}>
+          <button type="submit" className={s.primary} disabled={drafting || oneLine(ask).length < 4}>
+            {a.write}
+          </button>
+          <p id={`${uid}-ask-says`} className={s.note} role="status" aria-live="polite">
+            {says("draft")}
+          </p>
+        </div>
+        <p id={`${uid}-ask-sends`} className={s.askSends}>
+          {a.sends}
+        </p>
+      </form>
+      <p className={s.orPick}>{a.orPick}</p>
+
       <div className={s.kinds} role="radiogroup" aria-label={t.letterTitle}>
         {LETTER_KINDS.map((k) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} className={s.kindBtn} onClick={() => setKind(k)}>
@@ -463,15 +847,15 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
             role="radio"
             aria-checked={l === y}
             className={s.langBtn}
-            onClick={() => {
-              setL(y);
-              setTidy((z) => (z.state === "busy" ? z : { state: "idle" }));
-            }}
+            onClick={() => pickLang(y)}
           >
             {y === "mr" ? "मराठी" : "English"}
           </button>
         ))}
       </div>
+      <p className={s.note} role="status" aria-live="polite">
+        {says("lang")}
+      </p>
 
       <div className={s.fields}>
         <label className={s.field}>
@@ -636,7 +1020,7 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
 
         <label className={s.field}>
           <span>{appeal ? m.f.asked : t.f.subject}</span>
-          <input value={v.subject} onChange={set("subject")} maxLength={100} placeholder={t.f.subjectPh} />
+          <input ref={subjectBox} value={v.subject} onChange={set("subject")} onBlur={leftBox} maxLength={100} placeholder={t.f.subjectPh} />
         </label>
         {kind === "rti" && (
           <label className={s.field}>
@@ -663,38 +1047,67 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
             {appeal ? m.f.why : t.f.detail}
             {kind === "follow" ? <small> · {t.optional}</small> : null}
           </span>
-          <textarea value={v.detail} onChange={set("detail")} maxLength={1200} rows={4} placeholder={appeal ? m.f.whyPh : t.f.detailPh} />
+          <textarea
+            ref={detailBox}
+            value={v.detail}
+            onChange={set("detail")}
+            onBlur={leftBox}
+            maxLength={1200}
+            rows={kind === "rti" ? 6 : 4}
+            placeholder={appeal ? m.f.whyPh : t.f.detailPh}
+          />
         </label>
       </div>
 
       <div className={s.tidy}>
+        <p className={s.tidySays} role="status" aria-live="polite">
+          {says("tidy")}
+        </p>
         <button
           type="button"
           className={s.tidyBtn}
-          onClick={tidyWords}
-          disabled={tidy.state === "busy" || (!v.subject.trim() && !v.detail.trim())}
+          onClick={() => void fixWords("press", l)}
+          disabled={work.state === "busy" || (!v.subject.trim() && !v.detail.trim())}
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M4 20h4L19 9l-4-4L4 16v4ZM14 6l4 4" />
           </svg>
-          {tidy.state === "busy" ? m.tidy.busy : l === "mr" ? m.tidy.mr : m.tidy.en}
+          {l === "mr" ? m.tidy.mr : m.tidy.en}
         </button>
-        {tidy.state === "done" && (
-          <button
-            type="button"
-            className={s.undo}
-            onClick={() => {
-              const b = tidy.before;
-              setV((y) => ({ ...y, subject: b.subject, detail: b.detail }));
-              setTidy({ state: "idle" });
+      </div>
+
+      <div className={s.fields}>
+        <label className={s.field}>
+          <span>
+            {a.date}
+            {dateAt === null && day ? <small> · {a.auto}</small> : null}
+          </span>
+          <input
+            value={dateAt ?? day}
+            onChange={(e) => {
+              changed();
+              setDateAt(e.target.value === day ? null : e.target.value);
             }}
-          >
-            {m.tidy.undo}
-          </button>
-        )}
-        <p className={s.tidySays} role="status" aria-live="polite">
-          {tidy.state === "done" ? m.tidy.done : tidy.state === "error" ? tidy.text : m.tidy.sends}
-        </p>
+            maxLength={20}
+            placeholder="dd/mm/yyyy"
+            autoComplete="off"
+          />
+        </label>
+        <label className={s.field}>
+          <span>
+            {a.place}
+            {placeAt === null && addr.at !== BLANK ? <small> · {a.auto}</small> : null}
+          </span>
+          <input
+            value={placeAt ?? (addr.at === BLANK ? "" : addr.at)}
+            onChange={(e) => {
+              changed();
+              setPlaceAt(e.target.value === addr.at ? null : e.target.value);
+            }}
+            maxLength={60}
+            autoComplete="off"
+          />
+        </label>
       </div>
 
       <section className={s.sign} aria-labelledby={`${uid}-sign`}>
@@ -753,7 +1166,7 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
           text
         )}
       </div>
-      <div className={s.actions}>
+      <div className={s.actions} ref={actionsBox}>
         <button
           type="button"
           className={s.primary}

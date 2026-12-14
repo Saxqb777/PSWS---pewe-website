@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/lang";
 
 /**
- * The words of the shipping tools on the Rates page (components/site/ship-tools.tsx):
+ * The words of the shipping tools in the shipping desk on Gulf & Shipping (components/site/ship-tools.tsx):
  * how many boxes fit in a container, Dubai duty and VAT, sea freight for a load,
  * and the route map with the three containers drawn to scale. The port names
  * come from SHIPPING_MORE[lang].routeTable.port, and the days at sea follow the

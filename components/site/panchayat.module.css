@@ -196,6 +196,159 @@
   margin: 18px 0 0;
 }
 
+/* ------------------------------------------------- one line in, the letter filled in */
+
+.ask {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 14px 12px;
+  background: var(--gold-soft, var(--card));
+  border: 1.5px solid var(--gold-line, var(--rule));
+  border-radius: 14px;
+}
+
+.askLabel {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.askBox {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--gold-line, var(--rule-2, var(--rule)));
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+/* wide screens fit the example on two lines */
+@media (min-width: 640px) {
+  .askBox {
+    min-height: 74px;
+  }
+}
+
+.askBox::placeholder {
+  color: var(--ink-2);
+  opacity: 0.85;
+}
+
+.askBox:focus-visible,
+.noteUndo:focus-visible {
+  outline: 3px solid var(--focus, var(--gold));
+  outline-offset: 2px;
+}
+
+.askRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.askRow .note {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.askSends {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.orPick {
+  margin: 16px 0 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+/* a short line that says what was done, with its Undo at the end */
+.note {
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.note:not(:empty) {
+  margin-top: 8px;
+}
+
+.askRow .note:not(:empty),
+.tidy .note:not(:empty) {
+  margin-top: 0;
+}
+
+.noteOk {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.noteBad {
+  color: var(--color-rust, var(--ink));
+  font-weight: 600;
+}
+
+/* "· Undo" stays together when the line wraps */
+.noteBack {
+  white-space: nowrap;
+}
+
+.noteUndo {
+  display: inline-block;
+  min-height: 36px;
+  padding: 0 4px;
+  vertical-align: middle;
+  border: 0;
+  background: none;
+  color: var(--lead);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* a small turning ring while the words are on their way */
+.spin {
+  display: inline-block;
+  vertical-align: -2px;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 4px;
+  border: 2px solid var(--gold-line, var(--rule));
+  border-top-color: var(--gold-ink, var(--lead));
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
 .kinds {
   display: flex;
   flex-wrap: wrap;
@@ -491,29 +644,29 @@
   color: var(--ink-2);
 }
 
-/* ------------------------------------------------- tidy the words: one button under the boxes */
+/* ------------------------------------------------- the words put right on their own; a quiet button for doing it by hand */
 
 .tidy {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin: 12px 0 0;
+  gap: 6px 12px;
+  margin: 10px 0 0;
 }
 
 .tidyBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 0 18px;
-  border: 1.5px solid var(--gold-line, var(--rule-2));
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--gold-line, var(--rule-2));
   border-radius: 99px;
-  background: var(--gold-soft, var(--card));
-  color: var(--ink);
+  background: transparent;
+  color: var(--ink-2);
   font: inherit;
-  font-size: 15.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -546,12 +699,13 @@
 }
 
 .tidySays {
-  flex: 1 1 240px;
+  flex: 1 1 100%;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--ink-2);
 }
+
 
 /* ------------------------------------------------- find your wadi */
 

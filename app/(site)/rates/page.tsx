@@ -19,8 +19,7 @@ import { PageHead } from "@/components/site/page-head";
 import { ShareWA } from "@/components/site/share-wa";
 import { RatesCalculator } from "@/components/site/rates-calculator";
 import { MarketsPart, ShippingPart } from "@/components/site/rates-more";
-import { coinQuotes, indexQuotes, shipQuotes } from "@/lib/markets";
-import { shippingDesk } from "@/lib/erp/shipping";
+import { coinQuotes, indexQuotes } from "@/lib/markets";
 import { MARKETS } from "@/lib/i18n/markets";
 import { SHIPPING } from "@/lib/i18n/shipping";
 import dl from "@/components/site/daily.module.css";
@@ -37,6 +36,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /** "2026-12-05" → "Sat 5 Dec 2026"; anything else as it is. */
+/** GST on gold and silver bought in India: 3% of the price, on top of the rate (which already holds the import duty). */
+const GST = 1.03;
 const day = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? holidayDate(iso) : iso);
 
 /** Rates: today's dirham, riyal and gold first; the calculator; then every rate. */
@@ -65,15 +66,13 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   const sv = SILVER[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   // an outside price page that is slow is left out this time, never waited on
-  const [m, fuel, saved, veg, indices, coins, desk, shipLive] = await Promise.all([
+  const [m, fuel, saved, veg, indices, coins] = await Promise.all([
     inTime(market(), 3000, null),
     inTime(fuelPrices(), 3000, null),
     inTime(marketRates(), 3000, null),
     inTime(vegPrices(), 3000, null),
     inTime(indexQuotes(), 3000, []),
     inTime(coinQuotes(), 3000, null),
-    inTime(shippingDesk(), 3000, null),
-    inTime(shipQuotes(), 3000, []),
   ]);
   // vegetables from today's page, fish and meat from the weekly check, groceries from the daily one
   const mk = saved || veg ? { ...(saved ?? { checked_on: veg!.date, by: "ai" as const, sources: [] }), rows: { ...(saved?.rows ?? {}), ...(veg?.rows ?? {}) } } : null;
@@ -218,12 +217,22 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                 <p className={r.metalUnit}>
                   {t.per10} · {rupees(m.gold24)} {t.perGram}
                 </p>
+                <p className={r.withGst}>
+                  <span className={r.withGstLabel}>{t.withGst}</span>
+                  <span className={r.withGstPrice}>{rupees(m.gold24 * 10 * GST)}</span>
+                  <span className={r.withGstUnit}>{rupees(m.gold24 * GST)} {t.perGram}</span>
+                </p>
               </div>
               <div className={r.metal}>
                 <p className={r.metalName}>{t.k22}</p>
                 <p className={r.metalPrice}>{rupees(m.gold24 * 0.916 * 10)}</p>
                 <p className={r.metalUnit}>
                   {t.per10} · {rupees(m.gold24 * 0.916)} {t.perGram}
+                </p>
+                <p className={r.withGst}>
+                  <span className={r.withGstLabel}>{t.withGst}</span>
+                  <span className={r.withGstPrice}>{rupees(m.gold24 * 0.916 * 10 * GST)}</span>
+                  <span className={r.withGstUnit}>{rupees(m.gold24 * 0.916 * GST)} {t.perGram}</span>
                 </p>
               </div>
               {m.silverKg && (
@@ -234,12 +243,22 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
                     <p className={r.metalUnit}>
                       {t.perKg} · {rupees(m.silverKg / 100)} {t.per10} · {rupees(m.silverKg / 1000, true)} {t.perGram}
                     </p>
+                    <p className={r.withGst}>
+                      <span className={r.withGstLabel}>{t.withGst}</span>
+                      <span className={r.withGstPrice}>{rupees(m.silverKg * GST)}</span>
+                      <span className={r.withGstUnit}>{t.perKg} · {rupees((m.silverKg * GST) / 1000, true)} {t.perGram}</span>
+                    </p>
                   </div>
                   <div className={r.metal}>
                     <p className={r.metalName}>{sv.s925}</p>
                     <p className={r.metalPrice}>{rupees((m.silverKg * 0.925) / 100)}</p>
                     <p className={r.metalUnit}>
                       {t.per10} · {rupees((m.silverKg * 0.925) / 1000, true)} {t.perGram}
+                    </p>
+                    <p className={r.withGst}>
+                      <span className={r.withGstLabel}>{t.withGst}</span>
+                      <span className={r.withGstPrice}>{rupees(((m.silverKg * 0.925) / 100) * GST)}</span>
+                      <span className={r.withGstUnit}>{t.per10} · {rupees(((m.silverKg * 0.925) / 1000) * GST, true)} {t.perGram}</span>
                     </p>
                   </div>
                 </>
@@ -304,6 +323,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
             </div>
           ) : null}
           </div>
+          {m?.gold24 ? <p className={r.taxLine}>{t.taxLine}</p> : null}
           <p className={r.note}>{sv.note}</p>
           <p className={r.note}>
             {t.goldNote}{" "}
@@ -417,7 +437,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
         </section>
 
         <MarketsPart lang={lang} indices={indices} coins={coins} />
-        <ShippingPart lang={lang} desk={desk} live={shipLive} usdInr={rate("USD")} aedInr={rate("AED")} />
+        <ShippingPart lang={lang} />
       </div>
     </>
   );

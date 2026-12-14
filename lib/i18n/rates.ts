@@ -44,6 +44,10 @@ export interface RatesText {
   perKg: string;
   dubai: string;
   goldNote: string;
+  /** the price with GST added, beside each metal's rate */
+  withGst: string;
+  /** under the metals: what the rate holds and what is added at the shop */
+  taxLine: string;
   fuel: (place: string) => string;
   fuelSeen: (d: string) => string;
   nearUs: string;
@@ -96,6 +100,8 @@ export const RATES: Record<Lang, RatesText> = {
     perKg: "for 1 kilo",
     dubai: "Dubai and India · 24 carat, 10 grams",
     goldNote: "Approximate, from today's world gold price, checked each month against the IBJA rate. GST (3%) and making charges are extra. Bringing gold into India has customs limits and duty.",
+    withGst: "With 3% GST",
+    taxLine: "The rate already includes India's import duty. Buying gold or silver adds 3% GST: that is the price in gold above. Jewellery also has making charges, with GST on them too.",
     fuel: (p) => `Fuel prices in ${p}`,
     fuelSeen: (d) => `Checked ${d}. The price at the pump is final.`,
     nearUs: "Guhagar side",
@@ -155,6 +161,8 @@ export const RATES: Record<Lang, RatesText> = {
     perKg: "1 kilo ka",
     dubai: "Dubai aur India · 24 carat, 10 gram",
     goldNote: "Andaaza, aaj ke duniya ke sone ke bhaav se, har mahine IBJA se milaya. GST (3%) aur making charge alag. India mein sona laane par customs ki had aur duty hai.",
+    withGst: "3% GST ke saath",
+    taxLine: "Bhaav mein India ki import duty pehle se shaamil hai. Sona ya chaandi kharidne par 3% GST judta hai: upar sunehre mein wahi daam hai. Zevar par making charge alag, us par bhi GST.",
     fuel: (p) => `${p} mein petrol-diesel ka bhaav`,
     fuelSeen: (d) => `${d} ko dekha. Pump ka bhaav hi pakka hai.`,
     nearUs: "Guhagar taraf",
@@ -214,6 +222,8 @@ export const RATES: Record<Lang, RatesText> = {
     perKg: "1 किलो का",
     dubai: "दुबई और भारत · 24 कैरेट, 10 ग्राम",
     goldNote: "अंदाज़ा, आज के दुनिया के सोने के भाव से, हर महीने IBJA से मिलाया। GST (3%) और मेकिंग चार्ज अलग। भारत में सोना लाने पर कस्टम की सीमा और ड्यूटी है।",
+    withGst: "3% GST के साथ",
+    taxLine: "भाव में भारत की आयात ड्यूटी पहले से शामिल है। सोना या चाँदी ख़रीदने पर 3% GST जुड़ता है: ऊपर सुनहरे में वही दाम है। ज़ेवर पर बनवाई (मेकिंग चार्ज) अलग, उस पर भी GST।",
     fuel: (p) => `${p} में ईंधन के भाव`,
     fuelSeen: (d) => `${d} को देखा। पंप का भाव ही पक्का है।`,
     nearUs: "गुहागर की ओर",
@@ -273,6 +283,8 @@ export const RATES: Record<Lang, RatesText> = {
     perKg: "1 किलोचे",
     dubai: "दुबई आणि भारत · 24 कॅरेट, 10 ग्रॅम",
     goldNote: "अंदाजे, आजच्या जागतिक सोन्याच्या भावावरून, दर महिन्याला IBJA शी जुळवलेले. GST (3%) आणि घडणावळ वेगळी. भारतात सोने आणताना सीमाशुल्काच्या मर्यादा आणि शुल्क आहे.",
+    withGst: "3% GST सह",
+    taxLine: "भावात भारताचे आयात शुल्क आधीच धरलेले आहे. सोने किंवा चांदी घेताना 3% GST लागतो: वर सोनेरी रंगात तीच किंमत आहे. दागिन्यांची घडणावळ (मेकिंग चार्ज) वेगळी, त्यावरही GST.",
     fuel: (p) => `${p} मधील इंधनाचे भाव`,
     fuelSeen: (d) => `${d} रोजी पाहिले. पंपावरचा भावच अंतिम.`,
     nearUs: "गुहागर भाग",
@@ -332,6 +344,8 @@ export const RATES: Record<Lang, RatesText> = {
     perKg: "1 کلو کا",
     dubai: "دبئی اور بھارت · 24 قیراط، 10 گرام",
     goldNote: "اندازہ، آج کے عالمی سونے کے بھاؤ سے، ہر مہینے IBJA سے ملایا۔ GST (3%) اور میکنگ چارج الگ۔ بھارت میں سونا لانے پر کسٹم کی حد اور ڈیوٹی ہے۔",
+    withGst: "3% GST کے ساتھ",
+    taxLine: "بھاؤ میں بھارت کی امپورٹ ڈیوٹی پہلے سے شامل ہے۔ سونا یا چاندی خریدنے پر 3% GST لگتا ہے: اوپر سنہرے رنگ میں وہی قیمت ہے۔ زیور پر میکنگ چارج الگ، اس پر بھی GST۔",
     fuel: (p) => `${p} میں ایندھن کے بھاؤ`,
     fuelSeen: (d) => `${d} کو دیکھا۔ پمپ کا بھاؤ ہی پکا ہے۔`,
     nearUs: "گوہاگر کی طرف",

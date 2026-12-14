@@ -103,7 +103,7 @@ export async function coinQuotes(): Promise<{ coins: CoinQuote[]; at: number } |
 }
 
 /**
- * For the Shipping part: what moves a ship's costs, from the same free chart
+ * For the shipping desk on Gulf & Shipping: what moves a ship's costs, from the same free chart
  * feed. Oil (it sets the fuel price for ships), a dry bulk freight fund that
  * follows the Baltic freight market, and the shares of Indian shipping and
  * port companies and the big world container lines. Prices only, never advice.

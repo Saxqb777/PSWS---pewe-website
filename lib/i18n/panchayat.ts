@@ -574,3 +574,146 @@ export const LETTER_EXTRA: Record<Lang, LetterExtra> = {
     },
   },
 };
+
+/** The letter maker's one-line box, the words put right on their own, and the date and place filled in. */
+export interface LetterAuto {
+  /** over the one-line box at the top */
+  askLabel: string;
+  askPh: string;
+  write: string;
+  writing: string;
+  /** `kind` is the letter's name, as on its button */
+  filled: (kind: string) => string;
+  /** the line says too little to write a letter from */
+  short: string;
+  failed: string;
+  busyLimit: string;
+  /** what is sent, and what never is */
+  sends: string;
+  /** between the one-line box and the letter buttons */
+  orPick: string;
+  undo: string;
+  correcting: string;
+  corrected: string;
+  changing: string;
+  inMr: string;
+  inEn: string;
+  fixFailed: string;
+  date: string;
+  place: string;
+  /** beside the date and the place */
+  auto: string;
+}
+
+export const LETTER_AUTO: Record<Lang, LetterAuto> = {
+  en: {
+    askLabel: "Tell us in one line what you want",
+    askPh: "For example: the road near our wadi has had potholes for two months, please repair it",
+    write: "Write my letter",
+    writing: "Writing your letter…",
+    filled: (k) => `Filled in below as “${k}”. Read it, and change anything you like.`,
+    short: "Please write a little more: what is wrong or what you want, and where.",
+    failed: "The letter could not be written just now. Your line is kept. Fill in the boxes below yourself, or try again in a minute.",
+    busyLimit: "Too many tries for now. Please wait a few minutes, or fill in the boxes below yourself.",
+    sends: "Only this line, the subject and the details are sent, to write and correct the letter. Your name, address, mobile and signature stay on your phone. Nothing is saved.",
+    orPick: "Or pick the letter and fill it in yourself:",
+    undo: "Undo",
+    correcting: "Correcting…",
+    corrected: "Corrected",
+    changing: "Changing the language…",
+    inMr: "Written in Marathi",
+    inEn: "Written in English",
+    fixFailed: "Could not correct it just now. Your words are kept as you wrote them.",
+    date: "Date",
+    place: "Place",
+    auto: "filled in for you",
+  },
+  hn: {
+    askLabel: "Ek line mein bataiye aap kya chahte hain",
+    askPh: "Jaise: hamari wadi ke paas ki sadak mein do mahine se gaddhe hain, theek karwani hai",
+    write: "Mera letter likho",
+    writing: "Aapka letter likh rahe hain…",
+    filled: (k) => `Neeche “${k}” ke roop mein bhar diya. Padh lijiye, kuch bhi badal sakte hain.`,
+    short: "Thoda aur likhiye: kya kharab hai ya aap kya chahte hain, aur kahan.",
+    failed: "Abhi letter nahi likh paye. Aapki line rakhi hai. Neeche ke box khud bhariye, ya ek minute baad phir try kijiye.",
+    busyLimit: "Abhi bahut baar try hua. Kuch minute rukiye, ya neeche ke box khud bhariye.",
+    sends: "Sirf yeh line, vishay aur baat bheje jaate hain, letter likhne aur theek karne ke liye. Aapka naam, pata, mobile aur sign phone par hi rehte hain. Kuch save nahi hota.",
+    orPick: "Ya letter khud chuniye aur bhariye:",
+    undo: "Wapas",
+    correcting: "Theek ho raha hai…",
+    corrected: "Theek kar diya",
+    changing: "Bhasha badal rahe hain…",
+    inMr: "Marathi mein likh diya",
+    inEn: "English mein likh diya",
+    fixFailed: "Abhi theek nahi ho paya. Aapke shabd waise hi rakhe hain.",
+    date: "Tareekh",
+    place: "Jagah",
+    auto: "apne aap bhara",
+  },
+  hi: {
+    askLabel: "एक लाइन में बताइए आप क्या चाहते हैं",
+    askPh: "जैसे: हमारी वाड़ी के पास की सड़क में दो महीने से गड्ढे हैं, ठीक करवानी है",
+    write: "मेरा पत्र लिखो",
+    writing: "आपका पत्र लिख रहे हैं…",
+    filled: (k) => `नीचे “${k}” के रूप में भर दिया। पढ़ लीजिए, कुछ भी बदल सकते हैं।`,
+    short: "थोड़ा और लिखिए: क्या खराब है या आप क्या चाहते हैं, और कहाँ।",
+    failed: "अभी पत्र नहीं लिख पाए। आपकी लाइन रखी है। नीचे के बॉक्स खुद भरिए, या एक मिनट बाद फिर कोशिश कीजिए।",
+    busyLimit: "अभी बहुत बार कोशिश हुई। कुछ मिनट रुकिए, या नीचे के बॉक्स खुद भरिए।",
+    sends: "सिर्फ़ यह लाइन, विषय और बात भेजे जाते हैं, पत्र लिखने और ठीक करने के लिए। आपका नाम, पता, मोबाइल और साइन फ़ोन पर ही रहते हैं। कुछ सेव नहीं होता।",
+    orPick: "या पत्र खुद चुनिए और भरिए:",
+    undo: "वापस",
+    correcting: "ठीक हो रहा है…",
+    corrected: "ठीक कर दिया",
+    changing: "भाषा बदल रहे हैं…",
+    inMr: "मराठी में लिख दिया",
+    inEn: "अंग्रेज़ी में लिख दिया",
+    fixFailed: "अभी ठीक नहीं हो पाया। आपके शब्द वैसे ही रखे हैं।",
+    date: "तारीख़",
+    place: "स्थान",
+    auto: "अपने आप भरा",
+  },
+  mr: {
+    askLabel: "तुम्हाला काय हवे ते एका ओळीत सांगा",
+    askPh: "उदा.: आमच्या वाडीजवळच्या रस्त्यावर दोन महिन्यांपासून खड्डे आहेत, दुरुस्ती हवी आहे",
+    write: "माझे पत्र लिहा",
+    writing: "तुमचे पत्र लिहीत आहोत…",
+    filled: (k) => `खाली “${k}” म्हणून भरले आहे. वाचा, आणि हवे ते बदला.`,
+    short: "थोडे अजून लिहा: काय बिघडले आहे किंवा काय हवे आहे, आणि कुठे.",
+    failed: "आत्ता पत्र लिहिता आले नाही. तुमची ओळ तशीच ठेवली आहे. खालच्या जागा स्वतः भरा, किंवा एका मिनिटाने पुन्हा प्रयत्न करा.",
+    busyLimit: "आत्ता खूप वेळा प्रयत्न झाला. काही मिनिटे थांबा, किंवा खालच्या जागा स्वतः भरा.",
+    sends: "फक्त ही ओळ, विषय आणि तपशील पाठवले जातात, पत्र लिहिण्यासाठी आणि दुरुस्त करण्यासाठी. तुमचे नाव, पत्ता, मोबाइल आणि सही फोनवरच राहतात. काहीही जतन केले जात नाही.",
+    orPick: "किंवा पत्र स्वतः निवडा आणि भरा:",
+    undo: "पूर्ववत",
+    correcting: "दुरुस्त होत आहे…",
+    corrected: "दुरुस्त केले",
+    changing: "भाषा बदलत आहोत…",
+    inMr: "मराठीत लिहिले",
+    inEn: "इंग्रजीत लिहिले",
+    fixFailed: "आत्ता दुरुस्त करता आले नाही. तुमचे शब्द जसे लिहिले तसेच ठेवले आहेत.",
+    date: "दिनांक",
+    place: "ठिकाण",
+    auto: "आपोआप भरले",
+  },
+  ur: {
+    askLabel: "ایک لائن میں بتائیے آپ کیا چاہتے ہیں",
+    askPh: "جیسے: ہماری واڑی کے پاس کی سڑک میں دو مہینے سے گڑھے ہیں، ٹھیک کروانی ہے",
+    write: "میرا خط لکھیں",
+    writing: "آپ کا خط لکھ رہے ہیں…",
+    filled: (k) => `نیچے “${k}” کے طور پر بھر دیا۔ پڑھ لیں، اور جو چاہیں بدل لیں۔`,
+    short: "تھوڑا اور لکھیے: کیا خراب ہے یا آپ کیا چاہتے ہیں، اور کہاں۔",
+    failed: "ابھی خط نہیں لکھ سکے۔ آپ کی لائن رکھی ہے۔ نیچے کے خانے خود بھریں، یا ایک منٹ بعد پھر کوشش کریں۔",
+    busyLimit: "ابھی بہت بار کوشش ہوئی۔ چند منٹ رکیں، یا نیچے کے خانے خود بھریں۔",
+    sends: "صرف یہ لائن، موضوع اور تفصیل بھیجی جاتی ہے، خط لکھنے اور درست کرنے کے لیے۔ آپ کا نام، پتہ، موبائل اور دستخط فون پر ہی رہتے ہیں۔ کچھ محفوظ نہیں ہوتا۔",
+    orPick: "یا خط خود چنیں اور بھریں:",
+    undo: "واپس",
+    correcting: "درست ہو رہا ہے…",
+    corrected: "درست کر دیا",
+    changing: "زبان بدل رہے ہیں…",
+    inMr: "مراٹھی میں لکھ دیا",
+    inEn: "انگریزی میں لکھ دیا",
+    fixFailed: "ابھی درست نہیں ہو سکا۔ آپ کے الفاظ ویسے ہی رکھے ہیں۔",
+    date: "تاریخ",
+    place: "جگہ",
+    auto: "خود بخود بھرا",
+  },
+};

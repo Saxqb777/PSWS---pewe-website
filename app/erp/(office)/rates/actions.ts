@@ -152,5 +152,7 @@ export async function saveShippingAction(_: FormState, data: FormData): Promise<
   const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   await saveShippingDesk(u, { bunker, wci, lanes, gri, week: week || today });
   fresh();
-  return { done: "Saved. The Rates page shows these now." };
+  // the desk is on Gulf & Shipping now
+  revalidatePath("/gulf");
+  return { done: "Saved. The Gulf & Shipping page shows these now." };
 }

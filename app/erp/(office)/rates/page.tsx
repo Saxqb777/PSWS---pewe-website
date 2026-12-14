@@ -160,7 +160,7 @@ export default async function OfficeRatesPage() {
           Shipping desk
         </h2>
         <p className={styles.muted} style={{ marginTop: 0 }}>
-          The &ldquo;This week&rdquo; numbers in the Shipping part of the Rates page. Type them once a week, in US dollars, from the prices your shipping line, agent or a trade report gives. Leave a box empty to show nothing.
+          The &ldquo;This week&rdquo; numbers in the shipping desk on the Gulf &amp; Shipping page (it was on the Rates page). Type them once a week, in US dollars, from the prices your shipping line, agent or a trade report gives. Leave a box empty to show nothing.
           {ship?.week ? ` Last typed for the week of ${ship.week}.` : " Nothing typed yet."}
         </p>
         <ErpForm action={saveShippingAction} className={styles.form}>

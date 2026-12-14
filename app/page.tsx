@@ -35,6 +35,7 @@ import { JoinBand } from "@/components/site/join-band";
 import { PlaceRedirect } from "@/components/site/place-redirect";
 import { IdleVillage } from "@/components/site/idle-village";
 import { VillageBand } from "@/components/live/village-band";
+import { VillageCorner } from "@/components/live/village-corner";
 import { OfflineReady } from "@/components/site/offline-ready";
 import { monthText } from "@/components/site/islamic-words";
 import { deathOnBoard, janazaNotes } from "@/components/site/flash-strip";
@@ -254,6 +255,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <Gate lang={lang} nowMs={nowMs} jamaat={f.jamaat} />
         <Ticker lang={lang} items={items} news={news.slice(0, 12)} urgent={urgent} />
         <RamadanBand lang={lang} nowMs={nowMs} shift={f.hijriShift} />
+        <VillageCorner lang={lang} />
         <MyCards lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />
         <VillageBand lang={lang} />
         <QuranPart lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />
