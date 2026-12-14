@@ -45,6 +45,8 @@ export interface Market {
   /** fine silver (999) in Dubai: dirhams per kilo, the world price with no import duty */
   dubaiSilverKgAed: number | null;
   factor: number;
+  /** silver's own factor: its market premium differs from gold's */
+  silverFactor: number;
 }
 
 async function setting(key: string): Promise<string | null> {
@@ -69,6 +71,12 @@ export async function goldFactor(): Promise<number> {
   return f >= 1 && f <= 1.25 ? f : DEFAULT_FACTOR;
 }
 
+/** Silver's factor, set each month from IBJA's silver rate; gold's until the first check sets it. */
+export async function silverFactor(): Promise<number> {
+  const f = Number(await setting("rates_silver_factor"));
+  return f >= 1 && f <= 1.3 ? f : goldFactor();
+}
+
 /** World prices in rupees: one feed, the other if it is down. Null when neither answers. */
 async function worldPrices(): Promise<{ date: string; perInr: Record<string, number> } | null> {
   for (const url of FEEDS) {
@@ -86,7 +94,12 @@ async function worldPrices(): Promise<{ date: string; perInr: Record<string, num
 
 /** Today's money and metal rates. Never throws: null when the feed cannot be reached. */
 export async function market(): Promise<Market | null> {
-  const [w, factor, dubai] = await Promise.all([worldPrices(), goldFactor().catch(() => DEFAULT_FACTOR), dubaiFactor().catch(() => 1.01)]);
+  const [w, factor, silver, dubai] = await Promise.all([
+    worldPrices(),
+    goldFactor().catch(() => DEFAULT_FACTOR),
+    silverFactor().catch(() => null),
+    dubaiFactor().catch(() => 1.01),
+  ]);
   if (!w) return null;
   const inr: Record<string, number> = {};
   for (const [code, perInr] of Object.entries(w.perInr)) if (perInr > 0) inr[code.toUpperCase()] = 1 / perInr;
@@ -96,10 +109,11 @@ export async function market(): Promise<Market | null> {
     date: w.date,
     inr,
     gold24: goldOunce ? (goldOunce / GRAMS_PER_OUNCE) * factor : null,
-    silverKg: silverOunce ? (silverOunce / GRAMS_PER_OUNCE) * 1000 * factor : null,
+    silverKg: silverOunce ? (silverOunce / GRAMS_PER_OUNCE) * 1000 * (silver ?? factor) : null,
     dubaiGold24Aed: goldOunce && inr.AED ? (goldOunce / GRAMS_PER_OUNCE / inr.AED) * dubai : null,
     dubaiSilverKgAed: silverOunce && inr.AED ? ((silverOunce / GRAMS_PER_OUNCE) * 1000 / inr.AED) * dubai : null,
     factor,
+    silverFactor: silver ?? factor,
   };
 }
 
@@ -250,6 +264,7 @@ const Found = z.object({
   mumbai: z.object(PRICES).describe("the same six prices in Mumbai, in the same units; null for any not found"),
   mumbai_dates: DATES,
   gold_24k_10g_mumbai: z.number().nullable().describe("IBJA's latest 999 (24 carat) gold rate, rupees per 10 grams, before GST; if IBJA cannot be reached, a major Indian source's Mumbai 24 carat rate"),
+  silver_999_kg: z.number().nullable().describe("IBJA's latest 999 silver rate, rupees per kilo, before GST; null if IBJA cannot be reached"),
   dubai_24k_gram_aed: z.number().nullable().describe("today's 24 carat gold rate in Dubai, dirhams (AED) per gram (Dubai Gold and Jewellery Group, or a major UAE source)"),
   note: z.string().describe("one or two short sentences for the office: how old the prices are, and any sources that disagree"),
   sources: z.array(z.object({ title: z.string(), url: z.string() })).describe("the pages the numbers came from"),
@@ -261,6 +276,7 @@ const ASK = () => `Find today's retail fuel prices for Ratnagiri, Maharashtra, I
 - The domestic LPG cylinder (14.2 kg, non-subsidised) and the commercial LPG cylinder (19 kg), in rupees.
 Give Ratnagiri's in "ratnagiri" and Mumbai's in "mumbai"; never use one city's price for the other, use null instead. For each price, give the date its page gives for the price itself (many pages print today's date at the top whatever the price's age).
 Also find IBJA's latest 999 (24 carat) gold rate in rupees per 10 grams, before GST: fetch https://ibjarates.com/ and read the 999 gold rate. Only if IBJA cannot be reached, use a major Indian source's Mumbai 24 carat rate before GST and say which in the note.
+From the same IBJA page, also read the 999 silver rate in rupees per kilo, before GST. Use null if IBJA cannot be reached; never another source's silver.
 Also find today's 24 carat gold rate in Dubai, in dirhams (AED) per gram (Dubai Gold and Jewellery Group, or a major UAE source).
 Prefer the oil companies' own pages (Indian Oil, HPCL, BPCL) and IBJA; otherwise well-known Indian news or price sites. Use the newest prices you find.
 Give each as a plain rupee number. Use null for anything you could not find. Never guess. Put anything the office should know in "note". List the pages you used.`;
@@ -312,6 +328,12 @@ export async function checkRatesWithAI(u: User | null): Promise<{ ok: true; fuel
       factor = Math.round(ratio * 10000) / 10000;
       await setSetting("rates_gold_factor", String(factor), u?.id ?? null);
     }
+  }
+  // silver: IBJA's rate against the world price today gives silver's own factor
+  const silverOunce = w?.perInr.xag ? 1 / w.perInr.xag : null;
+  if (f.silver_999_kg && silverOunce) {
+    const ratio = f.silver_999_kg / ((silverOunce / GRAMS_PER_OUNCE) * 1000);
+    if (ratio >= 1 && ratio <= 1.3) await setSetting("rates_silver_factor", String(Math.round(ratio * 10000) / 10000), u?.id ?? null);
   }
   // Dubai: its rate against the world price in dirhams
   const aed = w?.perInr.aed ? 1 / w.perInr.aed : null;

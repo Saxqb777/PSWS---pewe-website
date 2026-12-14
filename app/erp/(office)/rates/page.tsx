@@ -276,6 +276,8 @@ export default async function OfficeRatesPage() {
       <p className={styles.muted} style={{ marginTop: 16 }}>
         Gold: the world price × {factor.toFixed(4)} (India&rsquo;s duty and market premium, set each month from Mumbai&rsquo;s rate).
         {m?.gold24 ? ` Today 24 carat: ${rupees(m.gold24 * 10)} for 10 grams.` : ""}
+        {m ? ` Silver: the world price × ${m.silverFactor.toFixed(4)}, set each month from IBJA's silver rate.` : ""}
+        {m?.silverKg ? ` Today: ${rupees(m.silverKg)} a kilo.` : ""}
       </p>
     </>
   );
