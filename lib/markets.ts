@@ -158,3 +158,9 @@ export async function shipQuotes(): Promise<ShipQuote[]> {
   const got = await Promise.all(SHIP_SYMBOLS.map(oneShip));
   return got.filter((x): x is ShipQuote => !!x);
 }
+
+/** Brent crude alone, for the Rates page: the shipping desk's own quote (same feed, range and money check, same 15-minute cache). */
+export async function brentQuote(): Promise<ShipQuote | null> {
+  const x = SHIP_SYMBOLS.find((s) => s.id === "brent");
+  return x ? oneShip(x) : null;
+}

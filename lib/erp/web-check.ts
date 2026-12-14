@@ -11,7 +11,12 @@ import { db } from "./db";
  * with the pages it used. Each caller checks the numbers against sane ranges
  * before saving any. Returns the answer, or why there is none.
  */
-export async function searchTheWeb<S extends z.ZodType>(ask: string, schema: S, searches = 10): Promise<{ ok: true; found: z.infer<S> } | { ok: false; why: string }> {
+export async function searchTheWeb<S extends z.ZodType>(
+  ask: string,
+  schema: S,
+  searches = 10,
+  { fetches = 4, effort = "medium" }: { fetches?: number; effort?: "low" | "medium" | "high" } = {},
+): Promise<{ ok: true; found: z.infer<S> } | { ok: false; why: string }> {
   if (!process.env.ANTHROPIC_API_KEY) return { ok: false, why: "The price check is not set up yet." };
   const client = new Anthropic({ timeout: 240_000, maxRetries: 1 });
   try {
@@ -25,9 +30,9 @@ export async function searchTheWeb<S extends z.ZodType>(ask: string, schema: S, 
         fallbacks: "default",
         tools: [
           { type: "web_search_20260318", name: "web_search", max_uses: searches },
-          { type: "web_fetch_20260318", name: "web_fetch", max_uses: 4 },
+          { type: "web_fetch_20260318", name: "web_fetch", max_uses: fetches },
         ],
-        output_config: { effort: "medium", format: zodOutputFormat(schema) },
+        output_config: { effort, format: zodOutputFormat(schema) },
         messages,
       });
       // a long search can pause; send it back so it carries on
@@ -56,17 +61,23 @@ export async function setSetting(key: string, value: string, by: number | null) 
 }
 
 /**
- * Run a check when what is saved is older than `days`, at most once every six
- * hours (so a failed check mends itself on a later visit, but never floods).
+ * Is a check due? Yes when what is saved is older than `days` and the last
+ * try was more than six hours ago (so a failed check mends itself on a later
+ * visit, but never floods). A yes notes the try, so a second visitor waits.
  */
+export async function dueNow(triedKey: string, checkedOn: string | null | undefined, days: number): Promise<boolean> {
+  const old = !checkedOn || Date.parse(`${checkedOn}T00:00:00Z`) < Date.now() - days * 86400000;
+  if (!old) return false;
+  const tried = Number((await setting(triedKey)) ?? 0);
+  if (Date.now() - tried < 6 * 3600 * 1000) return false;
+  await setSetting(triedKey, String(Date.now()), null);
+  return true;
+}
+
+/** Run a check when what is saved is older than `days`, at most once every six hours. Never throws. */
 export async function whenOld(triedKey: string, checkedOn: string | null | undefined, days: number, check: () => Promise<unknown>): Promise<void> {
   try {
-    const old = !checkedOn || Date.parse(`${checkedOn}T00:00:00Z`) < Date.now() - days * 86400000;
-    if (!old) return;
-    const tried = Number((await setting(triedKey)) ?? 0);
-    if (Date.now() - tried < 6 * 3600 * 1000) return;
-    await setSetting(triedKey, String(Date.now()), null);
-    await check();
+    if (await dueNow(triedKey, checkedOn, days)) await check();
   } catch {
     // the next visit tries again after six hours
   }
@@ -74,5 +85,17 @@ export async function whenOld(triedKey: string, checkedOn: string | null | undef
 
 export const todayIST = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 
-/** Pages a check used: real links only, a few. */
-export const cleanSources = (s: { title: string; url: string }[]) => s.filter((x) => /^https?:\/\//.test(x.url)).slice(0, 8);
+/** Words that are never shown anywhere on the site, even to the office. */
+const NEVER = /beef|buffalo[\s_-]?meat|cow[\s_-]?meat/i;
+
+/** Pages a check used: real links only, a few, and none about meat the site never shows. */
+export const cleanSources = (s: { title: string; url: string }[]) =>
+  s.filter((x) => /^https?:\/\//.test(x.url) && !NEVER.test(x.url) && !NEVER.test(x.title)).slice(0, 8);
+
+/** A check's note for the office, without any sentence about meat the site never shows. */
+export const cleanNote = (note: string, most = 900) =>
+  note
+    .split(/(?<=[.!?])\s+/)
+    .filter((x) => !NEVER.test(x))
+    .join(" ")
+    .slice(0, most);

@@ -3479,6 +3479,29 @@ html:lang(ur) .qQuick a {
   justify-self: start;
 }
 
+/* his visiting card, under his name: opens it to save or send */
+.bLeadCard {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+  background: #fcfbf7;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(42, 31, 23, 0.12), 0 14px 30px -20px rgba(42, 31, 23, 0.55);
+}
+
+.bLeadCard img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1050 / 600;
+}
+
+.bLeadCard:focus-visible {
+  outline: 3px solid var(--l-acc);
+  outline-offset: 3px;
+}
+
 .bTag {
   justify-self: start;
   display: inline-flex;

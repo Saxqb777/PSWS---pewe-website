@@ -9,7 +9,8 @@ import { clean } from "@/lib/erp/labels";
 import type { FormState } from "@/lib/erp/form-state";
 import { checkMarketRates, saveMarketByOffice } from "@/lib/erp/market";
 import { checkPropertyRates, savePropertyByOffice } from "@/lib/erp/property";
-import { MARKET_ITEMS, MARKET_PLACES, cleanBand, type Band, type MarketId, type MarketPlace } from "@/lib/market";
+import { CHECK_PLACE_EN, LOCAL_MEAT, MARKET_ITEMS, MARKET_PLACES, cleanBand, daysFrom, isCheckPlace, type Band, type MarketId, type MarketPlace } from "@/lib/market";
+import { todayIST } from "@/lib/erp/web-check";
 import { RATE_ROWS } from "@/lib/property";
 import { BUNKER_FUELS, BUNKER_PORTS, ROUTES, SHIPPING_RANGE, emptyBunker, emptyLanes, saveShippingDesk } from "@/lib/erp/shipping";
 import { SHIP_FORM } from "@/lib/erp/shipping-form";
@@ -19,7 +20,7 @@ const fresh = () => {
   revalidatePath("/rates");
 };
 
-/** Ask the AI now, instead of waiting for the 2nd of the month. */
+/** The full check now (all fuel and gas, both places, and gold), instead of waiting for the 2nd of the month. */
 export async function checkNowAction(): Promise<FormState> {
   const u = await requireUser("admin");
   const r = await checkRatesWithAI(u);
@@ -85,9 +86,22 @@ export async function checkPropertyNowAction(): Promise<FormState> {
   return r.ok ? { done: `Checked: property rates for ${r.rates.checked_on}.` } : { error: r.why };
 }
 
+/** Where the office asked, from the form; the Guhagar side's places only. */
+function askedAt(raw: FormDataEntryValue | null) {
+  const at = String(raw ?? "");
+  return isCheckPlace(at) && at !== "mumbai" ? at : null;
+}
+
+/**
+ * The office corrects any market rate. Only the boxes it changed become the
+ * office's (dated today, the Guhagar side's at the place picked); the rest
+ * keep who set them. An emptied box takes the price away.
+ */
 export async function saveMarketAction(_: FormState, data: FormData): Promise<FormState> {
   const u = await requireUser("admin");
   const errors: Record<string, string> = {};
+  const at = askedAt(data.get("at"));
+  if (!at) errors.at = "Pick where the Guhagar side's prices were asked.";
   const rows: Partial<Record<MarketId, Partial<Record<MarketPlace, Band | null>>>> = {};
   for (const item of MARKET_ITEMS.filter((x) => x.group !== "veg")) {
     for (const place of MARKET_PLACES) {
@@ -97,10 +111,38 @@ export async function saveMarketAction(_: FormState, data: FormData): Promise<Fo
       else (rows[item.id] ??= {})[place] = b;
     }
   }
-  if (Object.keys(errors).length) return { errors };
-  await saveMarketByOffice(u, rows);
+  if (Object.keys(errors).length || !at) return { errors };
+  const changed = await saveMarketByOffice(u, rows, { at });
   fresh();
-  return { done: "Saved. The Rates page shows these now." };
+  return { done: changed ? `Saved ${changed} change${changed === 1 ? "" : "s"}. The Rates page shows them now.` : "Nothing was changed." };
+}
+
+/**
+ * This week's chicken, boneless chicken, mutton and eggs on the Guhagar side,
+ * as the office asked them at the shop. Each price typed is dated the day
+ * asked, even when it did not change; an empty box keeps what is shown now.
+ * A check on the web never replaces these with an older price.
+ */
+export async function saveLocalMeatAction(_: FormState, data: FormData): Promise<FormState> {
+  const u = await requireUser("admin");
+  const errors: Record<string, string> = {};
+  const today = todayIST();
+  const at = askedAt(data.get("at"));
+  if (!at) errors.at = "Pick where you asked.";
+  const on = String(data.get("on") ?? "").trim() || today;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(Date.parse(on)) || on > today || daysFrom(on, today) > 14) errors.on = "Pick the day you asked: today, or up to two weeks back.";
+  const rows: Partial<Record<MarketId, Partial<Record<MarketPlace, Band>>>> = {};
+  for (const id of LOCAL_MEAT) {
+    const item = MARKET_ITEMS.find((x) => x.id === id)!;
+    const b = band(data.get(id), item.range);
+    if (b === false) errors[id] = `${item.en}: like ${id === "eggs" ? "84" : "220-240"}, between ₹${item.range[0]} and ₹${item.range[1]}.`;
+    else if (b) rows[id] = { konkan: b };
+  }
+  if (Object.keys(errors).length || !at) return { errors };
+  if (!Object.keys(rows).length) return { error: "Type at least one price." };
+  await saveMarketByOffice(u, rows, { on, at, confirm: true });
+  fresh();
+  return { done: `Saved. The Rates page now says these were checked at ${CHECK_PLACE_EN[at]} on ${on}.` };
 }
 
 export async function savePropertyAction(_: FormState, data: FormData): Promise<FormState> {

@@ -8,6 +8,7 @@ import { canSeePreview } from "@/lib/front-gate";
 import { SOCIETY } from "@/lib/site";
 import { officeContacts } from "@/lib/erp/contacts";
 import { todayFacts } from "@/lib/erp/today";
+import { vanCards } from "@/lib/erp/van-card";
 import { ensureGuhagarNews } from "@/lib/erp/guhagar-news";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -165,12 +166,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   preload("/fonts/live/display-latin-600.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   preload("/fonts/live/display-deva-600.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
-  const [f, ownReminder, counts, flash, notices] = await Promise.all([
+  const [f, ownReminder, counts, flash, notices, vans] = await Promise.all([
     todayFacts(),
     inTime(officeReminder(), 2500, null),
     joinCounts(),
     inTime(flashNow(), 2500, [] as FlashItem[]),
     inTime(siteHighlights(), 2500, [] as Highlight[]),
+    inTime(vanCards(), 2500, {} as Awaited<ReturnType<typeof vanCards>>),
   ]);
   const nowMs = Date.now();
   const at = minutesNowIST();
@@ -261,7 +263,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <QuranPart lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />
         <Today lang={lang} f={f} nowMs={nowMs} notes={notes} office={ownReminder} />
         <OneByOne lang={lang} f={f} flash={flash} notices={notices} />
-        <BusinessPart lang={lang} f={f} />
+        <BusinessPart lang={lang} f={f} cards={Object.keys(vans).map(Number)} />
         <Board lang={lang} posts={f.boardNow} urgent={urgent} />
         <Society lang={lang} />
         <Story lang={lang} />

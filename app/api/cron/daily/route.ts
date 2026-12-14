@@ -6,9 +6,11 @@ import { ensurePropertyFresh } from "@/lib/erp/property";
 
 /**
  * Called by Vercel once each morning, about 9 am in India (vercel.json).
- * Every day: the committee's reminders, and today's cricket. On the 2nd of
- * each month, after LPG prices change on the 1st: fuel prices and the gold
- * check. Market rates when a week old, property rates when a month old.
+ * Every day: the committee's reminders, today's cricket, and petrol and
+ * diesel (after the 6 am change; a short search). On the 2nd of each month,
+ * after LPG prices change on the 1st: all fuel and gas prices and the gold
+ * check instead. Market rates when due (fish, meat and groceries weekly,
+ * Mumbai's cooking oil every three days), property rates when a month old.
  * Vercel sends the project's CRON_SECRET; anything else is turned away.
  */
 export const dynamic = "force-dynamic";
@@ -21,10 +23,10 @@ export async function GET(req: Request) {
   const reminders = await sendReminders().catch(() => null);
   const [cricket, rates] = await Promise.all([
     checkCricketWithAI(null),
-    // on the 2nd, always; any other day only when the prices are missing or old
+    // on the 2nd, the full check; any other day petrol and diesel (the full one too when missing or old)
     dayOfMonth === 2 ? checkRatesWithAI(null) : ensureRatesFresh().then(() => null),
     ensureMarketFresh(),
     ensurePropertyFresh(),
   ]);
-  return Response.json({ ok: true, reminders, cricket: cricket.ok, rates: rates === null ? "not today" : rates.ok });
+  return Response.json({ ok: true, reminders, cricket: cricket.ok, rates: rates === null ? "daily" : rates.ok });
 }

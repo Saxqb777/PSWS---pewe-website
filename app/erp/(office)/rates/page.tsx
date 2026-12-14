@@ -1,13 +1,14 @@
 import { requireUser } from "@/lib/erp/auth";
-import { fuelPrices, goldFactor, market } from "@/lib/erp/rates";
+import { fuelPrices, fuelSet, goldFactor, market } from "@/lib/erp/rates";
 import { FUELS, rupees } from "@/lib/rates";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { checkCricketNowAction, checkMarketNowAction, checkNowAction, checkPropertyNowAction, saveFuelAction, saveMarketAction, savePropertyAction, saveShippingAction } from "./actions";
+import { checkCricketNowAction, checkMarketNowAction, checkNowAction, checkPropertyNowAction, saveFuelAction, saveLocalMeatAction, saveMarketAction, savePropertyAction, saveShippingAction } from "./actions";
 import { marketRates } from "@/lib/erp/market";
 import { propertyRates } from "@/lib/erp/property";
-import { MARKET_ITEMS } from "@/lib/market";
+import { todayIST } from "@/lib/erp/web-check";
+import { CHECK_PLACES, CHECK_PLACE_EN, LOCAL_MEAT, MARKET_ITEMS, whoOf, type MarketId, type MarketPlace } from "@/lib/market";
 import { RATE_ROWS, rateText } from "@/lib/property";
 import { cricket } from "@/lib/erp/cricket";
 import { BUNKER_FUELS, BUNKER_PORTS, ROUTES, shippingDesk } from "@/lib/erp/shipping";
@@ -17,32 +18,89 @@ export const metadata = { title: "Rates" };
 // "Ask the AI to check now" searches the web: give it the time it needs
 export const maxDuration = 300;
 
-/** The office's side of the Rates page: the fuel prices the AI found each month, and a box to correct them. */
+/** The office's side of the Rates page: this week's meat prices on the Guhagar side, the fuel prices the checks found, and boxes to correct them. */
 export default async function OfficeRatesPage() {
   await requireUser("admin");
   const [fuel, factor, m, day, mk, pr, ship] = await Promise.all([fuelPrices(), goldFactor(), market(), cricket(), marketRates(), propertyRates(), shippingDesk()]);
   const range = (b: [number, number] | undefined) => (b ? (b[0] === b[1] ? String(b[0]) : `${b[0]}-${b[1]}`) : "");
+  const today = todayIST();
+  /** "now ₹220-240, typed by the office at Guhagar market on 2026-12-07" or "now ₹460, found by the check (2026-11-29)" */
+  const nowText = (id: MarketId, place: MarketPlace) => {
+    const b = mk?.rows[id]?.[place];
+    const who = mk ? whoOf(mk, id, place) : null;
+    if (!b || !who) return "nothing shown now";
+    const how = who.by === "office" ? `typed by the office${who.at ? ` at ${CHECK_PLACE_EN[who.at]}` : ""} on ${who.on}` : `found by the check, from ${who.on}`;
+    return `now ₹${range(b)}, ${how}`;
+  };
+  const fuelWho = (side: "here" | "mumbai", key: (typeof FUELS)[number]["key"]) => {
+    const set = fuel ? fuelSet(fuel, side, key) : null;
+    return set ? (set.by === "office" ? `typed by the office on ${set.on}` : `found by the check, for ${set.on}`) : "";
+  };
   return (
     <>
       <PageHead
         title="Rates"
-        sub="Money and gold rates update by themselves each day. Fuel prices are checked by themselves on the 2nd of every month, market rates every week, property rates every month, and cricket every morning. You can correct any of them here."
+        sub="Money and gold rates update by themselves each day. Petrol and diesel are checked by themselves every morning, and all fuel and gas prices with the gold check on the 2nd of every month. Market rates are checked every week (Mumbai's cooking oil every three days), property rates every month, and cricket every morning. Type the Guhagar side's meat prices once a week just below. You can correct any of them here."
       />
+
+      {/* the one job each week: quick, at the top */}
       <section className={styles.card}>
+        <h2 className={styles.h2} style={{ marginTop: 0 }}>
+          This week&rsquo;s meat prices, Guhagar side
+        </h2>
+        <p className={styles.muted} style={{ marginTop: 0 }}>
+          Once a week, ask at the shop and type the price: for 1 kg, and eggs for 12. A range like 220-240 is fine. Leave a box empty to keep what is shown now. The Rates page then says where and when each price was checked, and the weekly check on the web never puts an older price over yours.
+        </p>
+        <ErpForm action={saveLocalMeatAction} className={styles.form}>
+          <div className={styles.grid}>
+            <Field label="Where you asked" name="at">
+              <select name="at" defaultValue="guhagar">
+                {CHECK_PLACES.filter((x) => x !== "mumbai").map((x) => (
+                  <option key={x} value={x}>
+                    {CHECK_PLACE_EN[x]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="The day you asked" name="on">
+              <input type="date" name="on" defaultValue={today} max={today} />
+            </Field>
+            {LOCAL_MEAT.map((id) => {
+              const item = MARKET_ITEMS.find((x) => x.id === id)!;
+              return (
+                <Field key={id} label={item.en} hint={`₹ ${id === "eggs" ? "for 12 eggs" : "a kg"} · ${nowText(id, "konkan")}`} name={id}>
+                  <input name={id} inputMode="decimal" placeholder={id === "eggs" ? "84" : "220-240"} autoComplete="off" />
+                </Field>
+              );
+            })}
+          </div>
+          <Submit>Save this week&rsquo;s prices</Submit>
+        </ErpForm>
+      </section>
+
+      <section className={styles.card} style={{ marginTop: 16 }}>
         <h2 className={styles.h2} style={{ marginTop: 0 }}>
           Fuel now
         </h2>
         {fuel ? (
           <>
             <p className={styles.muted} style={{ marginTop: 0 }}>
-              For {fuel.place}, checked {fuel.checked_on} {fuel.by === "ai" ? "by itself" : "by the office"}
-              {fuel.as_of ? `; the newest price found was from ${fuel.as_of}` : ""}.
+              For {fuel.place} and Mumbai. Last change {fuel.checked_on} {fuel.by === "ai" ? "by a check" : "by the office"}; petrol and diesel last checked{" "}
+              {fuel.daily_at ? new Date(fuel.daily_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : fuel.checked_on}; the full check last on {fuel.monthly_on ?? fuel.checked_on}. A price you type stays until a check finds one for a later day.
             </p>
-            {fuel.note && <p className={`${styles.banner} ${styles.note}`}>Note from the check: {fuel.note}</p>}
+            {fuel.daily_note && <p className={`${styles.banner} ${styles.note}`}>Note from this morning&rsquo;s check: {fuel.daily_note}</p>}
+            {fuel.note && <p className={`${styles.banner} ${styles.note}`}>Note from the monthly check: {fuel.note}</p>}
             <ul>
               {FUELS.map((f) => (
                 <li key={f.key}>
                   {f.name}: <b>{fuel.prices[f.key] != null ? `${rupees(fuel.prices[f.key]!, true)} a ${f.unit}` : "not found"}</b>
+                  {fuel.prices[f.key] != null && <span className={styles.muted}> ({fuelWho("here", f.key)})</span>}
+                  {fuel.mumbai?.[f.key] != null && (
+                    <span className={styles.muted}>
+                      {" "}
+                      · Mumbai {rupees(fuel.mumbai[f.key]!, true)} ({fuelWho("mumbai", f.key)})
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -64,7 +122,7 @@ export default async function OfficeRatesPage() {
           <p>No fuel prices yet. Check now, or type them below.</p>
         )}
         <ErpForm action={checkNowAction} className={styles.form}>
-          <Submit busy="Searching… (up to a minute)">Check now</Submit>
+          <Submit busy="Searching… (up to a minute)">Check all fuel and gold now</Submit>
         </ErpForm>
       </section>
 
@@ -103,8 +161,10 @@ export default async function OfficeRatesPage() {
           Market rates
         </h2>
         <p className={styles.muted} style={{ marginTop: 0 }}>
-          On the Rates page, for the Ratnagiri side and Mumbai. Vegetables come by themselves every day from vegetablemarketprice.com. Fish, chicken, mutton and eggs are checked by themselves every week.
-          {mk ? ` Last checked ${mk.checked_on} ${mk.by === "ai" ? "by itself" : "by the office"}.` : " Not checked yet."}
+          On the Rates page, for the Ratnagiri side and Mumbai. Vegetables come by themselves every day from vegetablemarketprice.com. Fish, chicken, mutton and eggs are checked by themselves every week, other groceries every week, and Mumbai&rsquo;s cooking oil every three days. A price the office typed is never replaced by an older one from the web.
+          {mk
+            ? ` Fish and meat last checked ${mk.checked_on || "not yet"}; groceries ${mk.grocery_on ?? "not yet"}; Mumbai's oil ${mk.oil_on ?? "not yet"}.`
+            : " Not checked yet."}
         </p>
         {mk?.note && <p className={`${styles.banner} ${styles.note}`}>Note from the check: {mk.note}</p>}
         <ErpForm action={checkMarketNowAction} className={styles.form}>
@@ -113,13 +173,24 @@ export default async function OfficeRatesPage() {
         <details style={{ marginTop: 14 }}>
           <summary>Correct the market rates</summary>
           <ErpForm action={saveMarketAction} className={styles.form}>
-            <p className={styles.muted}>Type a range like 30-40, or one price like 35. Leave a box empty to show nothing.</p>
+            <p className={styles.muted}>
+              Type a range like 30-40, or one price like 35. Leave a box empty to show nothing. Only the boxes you change are marked as the office&rsquo;s, dated today; the rest keep where they came from.
+            </p>
+            <Field label="Where the Ratnagiri side's prices you change were asked" name="at">
+              <select name="at" defaultValue="guhagar">
+                {CHECK_PLACES.filter((x) => x !== "mumbai").map((x) => (
+                  <option key={x} value={x}>
+                    {CHECK_PLACE_EN[x]}
+                  </option>
+                ))}
+              </select>
+            </Field>
             {MARKET_ITEMS.filter((x) => x.group !== "veg").map((x) => (
-              <div key={x.id} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <Field label={`${x.en}, Ratnagiri side`} hint={`₹ a ${x.unit}`} name={`${x.id}_konkan`}>
+              <div key={x.id} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 10 }}>
+                <Field label={`${x.en}, Ratnagiri side`} hint={`₹ a ${x.unit} · ${nowText(x.id, "konkan")}`} name={`${x.id}_konkan`}>
                   <input name={`${x.id}_konkan`} defaultValue={range(mk?.rows[x.id]?.konkan)} />
                 </Field>
-                <Field label={`${x.en}, Mumbai`} hint={`₹ a ${x.unit}`} name={`${x.id}_mumbai`}>
+                <Field label={`${x.en}, Mumbai`} hint={`₹ a ${x.unit} · ${nowText(x.id, "mumbai")}`} name={`${x.id}_mumbai`}>
                   <input name={`${x.id}_mumbai`} defaultValue={range(mk?.rows[x.id]?.mumbai)} />
                 </Field>
               </div>

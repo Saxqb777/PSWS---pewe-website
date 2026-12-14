@@ -450,3 +450,72 @@
   font-weight: 500;
   color: var(--ink-3);
 }
+
+/* an office price on the market table: where and when it was asked, under the price.
+   It wraps inside a narrow column, so a phone never scrolls sideways. */
+.fuelRow .checked {
+  display: block;
+  max-width: 10.5em;
+  margin-top: 3px;
+  margin-inline-start: auto;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  color: var(--gold-ink);
+}
+
+/* under today's rates, when the money feed is a few days behind */
+.late {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--gold-soft, #f1e3c2);
+  border-inline-start: 3px solid var(--gold, #cfa24b);
+}
+
+/* world crude oil, under the fuel table: one card, like a metal's */
+.crude {
+  max-width: 720px;
+  margin-top: 22px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+.crudePrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 8px 0 0;
+}
+
+.crudePrice b {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.crudeUnit {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.crudeUsd {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.crudeNote {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}

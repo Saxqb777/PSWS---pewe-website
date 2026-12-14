@@ -7,14 +7,18 @@ import type { Lang } from "@/lib/lang";
 import c from "./rates-calculator.module.css";
 
 const TOLA = 11.6638;
+/**
+ * Each carat's price against the 999 rate, the way IBJA and the Rates page's
+ * cards work it out (22 carat is 999 × 0.916, not × 0.916 / 0.999).
+ */
 const CARATS = [
-  { id: "24", label: "24K · 999", purity: 0.999 },
-  { id: "22", label: "22K · 916", purity: 0.916 },
-  { id: "18", label: "18K · 750", purity: 0.75 },
+  { id: "24", label: "24K · 999", of999: 1 },
+  { id: "22", label: "22K · 916", of999: 0.916 },
+  { id: "18", label: "18K · 750", of999: 0.75 },
 ];
 const SILVERS = [
-  { id: "999", label: "999 · fine", purity: 0.999 },
-  { id: "925", label: "925 · sterling", purity: 0.925 },
+  { id: "999", label: "999 · fine", of999: 1 },
+  { id: "925", label: "925 · sterling", of999: 0.925 },
 ];
 const GULF = ["AED", "SAR", "QAR", "OMR", "KWD", "BHD"];
 
@@ -78,18 +82,18 @@ export function RatesCalculator({
   const [gst, setGst] = useState(false);
   const [making, setMaking] = useState("");
   const grams = num(weight) * (unit === "tola" ? TOLA : 1);
-  const purity = CARATS.find((x) => x.id === carat)!.purity;
+  const purity = CARATS.find((x) => x.id === carat)!.of999;
   const plusExtras = (v: number) => v * (1 + num(making) / 100) * (gst ? 1.03 : 1);
-  const goldIndia = gold24 ? plusExtras(gold24 * (purity / 0.999) * grams) : null;
-  const goldDubaiAed = dubaiGold24Aed ? dubaiGold24Aed * (purity / 0.999) * grams : null;
+  const goldIndia = gold24 ? plusExtras(gold24 * purity * grams) : null;
+  const goldDubaiAed = dubaiGold24Aed ? dubaiGold24Aed * purity * grams : null;
   const goldDubai = goldDubaiAed && rate.AED ? goldDubaiAed * rate.AED : null;
   const [fine, setFine] = useState("999");
-  const silverPurity = SILVERS.find((x) => x.id === fine)!.purity / 0.999;
+  const silverPurity = SILVERS.find((x) => x.id === fine)!.of999;
   const pureSilver = silverKg ? (silverKg / 1000) * grams * silverPurity : null;
   const silver = pureSilver ? plusExtras(pureSilver) : null;
   const silverDubaiAed = dubaiSilverKgAed ? (dubaiSilverKgAed / 1000) * grams * silverPurity : null;
   const silverDubai = silverDubaiAed && rate.AED ? silverDubaiAed * rate.AED : null;
-  const pureIndia = gold24 ? gold24 * (purity / 0.999) * grams : null;
+  const pureIndia = gold24 ? gold24 * purity * grams : null;
 
   const weightBoxes = (
     <div className={c.line}>

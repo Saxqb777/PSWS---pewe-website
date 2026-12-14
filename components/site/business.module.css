@@ -156,12 +156,28 @@
   color: var(--gold-hi);
 }
 
+/* his visiting card on a cream panel inside the brown board, with Save and Send */
+.leadCard {
+  min-width: 0;
+  padding: 16px 16px 0;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 18px;
+}
+
 @media (min-width: 900px) {
   .lead {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     align-items: center;
     gap: 28px;
     padding: 32px 34px;
+  }
+
+  .leadCard {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: min(100%, 620px);
+    padding: 20px 22px 2px;
   }
 }
 

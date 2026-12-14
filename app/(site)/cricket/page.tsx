@@ -22,14 +22,17 @@ import { officeWhatsApp } from "@/lib/erp/bank";
 import { GREETING, waLink } from "@/components/site/contact-links";
 import { PICK } from "@/lib/i18n/cricket-pick";
 import { CricketPickForm } from "@/components/site/cricket-pick-form";
+import { footballNews } from "@/lib/football";
+import { FOOTBALL } from "@/lib/i18n/football";
+import { inTime } from "@/lib/in-time";
 
 /** The ICC's own YouTube channel: its newest videos, highlights first among them. */
 const ICC_UPLOADS = "https://www.youtube-nocookie.com/embed/videoseries?list=UUt2JXOLNxqry7B_4rRZME3Q&rel=0&playsinline=1";
 const HOTSTAR = "https://www.hotstar.com/in/sports/cricket";
 
 export const metadata: Metadata = {
-  title: "Cricket",
-  description: "International cricket being played today, India's next match, and tournaments in Pewe. Live scores on ESPNcricinfo.",
+  title: "Cricket & Football",
+  description: "International cricket being played today, India's next match, tournaments in Pewe, and the big football news. Live cricket scores on ESPNcricinfo.",
 };
 export const dynamic = "force-dynamic";
 
@@ -48,7 +51,9 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
   const lang = await pageLang((await searchParams).lang);
   const tx = CRICKET[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const [day, tournaments, live] = await Promise.all([cricket(), latestPosts(["tournament"], 12), liveCricket()]);
+  const [day, tournaments, live, football] = await Promise.all([cricket(), latestPosts(["tournament"], 12), liveCricket(), inTime(footballNews(), 9000, [])]);
+  const fw = FOOTBALL[lang];
+  const nowMs = Date.now();
   // only real matches: two sides named "A v B"; a line where the morning check could not name the sides is left out
   const todayList = (day?.today ?? []).filter((m) => /^\s*[^\s].{0,60}\s+(v|vs\.?)\s+[^\s].{0,60}$/i.test(m.teams) && !/not confirmed|unknown|tbc|tba|sources/i.test(m.teams));
   const lv = LIVE[lang];
@@ -112,6 +117,9 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
               </a>
               <a className={pewe.secondary} href="/board/send?kind=tournament">
                 {tx.h2.add}
+              </a>
+              <a className={pewe.secondary} href="#football">
+                ⚽ {fw.jump} {RTL[lang] ? "↙" : "↓"}
               </a>
             </div>
           </div>
@@ -304,7 +312,41 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
         </section>
       </div>
 
-      <section id="pewe" className={pewe.section}>
+      {/* football: news only, no scores; national teams first, then the big clubs */}
+      <section id="football" className={pewe.section}>
+        <div>
+          <p className={pewe.eyebrow} {...say}>
+            ⚽ {fw.eyebrow}
+          </p>
+          <h2 className={pewe.sectionTitle} {...say}>
+            {fw.title}
+          </h2>
+          <p className={pewe.text} {...say}>
+            {fw.line}
+          </p>
+          {football.length ? (
+            <ol className={k.fbList} lang="en" dir="ltr">
+              {football.map((x) => (
+                <li key={x.url}>
+                  <a className={k.fbLink} href={x.url} target="_blank" rel="noopener noreferrer">
+                    <b>{x.title}</b>
+                    <small {...say}>{fw.ago(Math.max(0, Math.floor((nowMs - x.at) / 3600000)))} ↗</small>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className={r.note} {...say}>
+              {fw.none}
+            </p>
+          )}
+          <p className={r.note} {...say}>
+            {fw.every}
+          </p>
+        </div>
+      </section>
+
+      <section id="pewe" className={`${pewe.section} ${pewe.sectionAlt}`}>
         <div>
           <h2 className={pewe.sectionTitle} {...say}>
             {tx.h2.pewe}

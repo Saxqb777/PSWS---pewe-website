@@ -9,6 +9,7 @@ import { LIVE } from "@/lib/i18n/live";
 import { BUSINESS_PART } from "@/lib/i18n/live-more";
 import { BUSINESS_PAGE } from "@/lib/i18n/business-page";
 import { initials, splitTitle } from "@/components/site/shop-card";
+import { VAN_WORDS } from "@/lib/i18n/van-card";
 import { LabelRow } from "./label-row";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
@@ -41,7 +42,7 @@ function Reach({ p, lang, text }: { p: Post; lang: Lang; text: string }) {
  * card, whose it is, and Call and WhatsApp; a tile to put up your own fills
  * the row when there are fewer than six; then every business.
  */
-export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
+export function BusinessPart({ lang, f, cards = [] }: { lang: Lang; f: TodayFacts; cards?: number[] }) {
   const w = LIVE[lang];
   const b = BUSINESS_PART[lang];
   const rtl = RTL[lang];
@@ -52,6 +53,8 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
   const list = turns.slice(1, 7);
   const topName = top && top !== lead ? splitTitle(top.title) : null;
   const count = f.business.length + (lead ? 1 : 0);
+  // Khalid's own visiting card (the one he chose), when the office has made it: its picture, which opens it to save or send
+  const leadCard = lead && lead.contact && cards.includes(lead.id) ? `/transport/card/${lead.id}` : null;
   return (
     <section className={s.section} id="business" data-section="8" data-name={w.sections[11]} data-tone="brown" aria-labelledby="business-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <div className={l.wrap}>
@@ -71,6 +74,12 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
             <h3 dir="auto">{topName ? topName.name : top.title}</h3>
             {topName?.owner && <p dir="auto">{topName.owner}</p>}
             {top === lead ? top.body && <p dir="auto">{top.body}</p> : top.field && <p dir="auto">{top.field}</p>}
+            {top === lead && leadCard && (
+              <a className={s.bLeadCard} href={leadCard} aria-label={`${VAN_WORDS[lang].open}: ${top.title}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- his visiting card, drawn by the site */}
+                <img src={`${leadCard}/image`} alt={VAN_WORDS[lang].alt(top.title)} width={1050} height={600} loading="lazy" decoding="async" />
+              </a>
+            )}
             <Reach p={top} lang={lang} text={b.hello} />
             {top === lead && (
               <a className={s.more} href={`/transport${q}`}>
@@ -85,10 +94,16 @@ export function BusinessPart({ lang, f }: { lang: Lang; f: TodayFacts }) {
             {list.map((x, i) => {
               const { name, owner } = splitTitle(x.title);
               const photo = x.file && !x.file.pdf ? x.file.id : null;
+              const card = x === lead ? leadCard : null;
               return (
                 <li key={x.id} data-reveal style={{ ["--i" as string]: i % 3 }}>
                   <article className={s.bCard}>
-                    {photo ? (
+                    {card ? (
+                      <a className={s.bSign} href={card} aria-label={`${VAN_WORDS[lang].open}: ${x.title}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- his visiting card, drawn by the site */}
+                        <img src={`${card}/image`} alt={VAN_WORDS[lang].alt(x.title)} loading="lazy" />
+                      </a>
+                    ) : photo ? (
                       <span className={s.bSign}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- the visiting card, as sent */}
                         <img src={`/board/file/${photo}`} alt={`${BUSINESS_PAGE[lang].card} ${name}`} loading="lazy" />

@@ -3,8 +3,9 @@
  * fish, chicken, mutton and eggs, and for groceries and cooking oil, in
  * Mumbai and on our side of the Konkan (Ratnagiri, Chiplun). Vegetables
  * come daily from their own page; fish, meat and groceries are checked on
- * the web each week; the office can correct any. Each item has a sane
- * range: a number outside it is not saved.
+ * the web each week, and Mumbai's cooking oil every three days; the office
+ * types the Guhagar side's chicken, mutton and eggs each week, and can
+ * correct any. Each item has a sane range: a number outside it is not saved.
  */
 
 export type MarketGroup = "veg" | "fish" | "meat" | "grocery";
@@ -57,18 +58,68 @@ export type MarketId = (typeof MARKET_ITEMS)[number]["id"];
 /** low and high, rupees */
 export type Band = [number, number];
 
-export interface MarketRates {
-  checked_on: string;
+/** Where the office checked a price it typed in: a short list, so the Rates page can say it in every language. */
+export const CHECK_PLACES = ["guhagar", "pewe", "chiplun", "ratnagiri", "mumbai"] as const;
+export type CheckPlace = (typeof CHECK_PLACES)[number];
+export const CHECK_PLACE_EN: Record<CheckPlace, string> = {
+  guhagar: "Guhagar market",
+  pewe: "Pewe",
+  chiplun: "Chiplun market",
+  ratnagiri: "Ratnagiri market",
+  mumbai: "Mumbai",
+};
+export const isCheckPlace = (x: unknown): x is CheckPlace => typeof x === "string" && (CHECK_PLACES as readonly string[]).includes(x);
+
+/** The Guhagar side's meat, which the office types in each week. */
+export const LOCAL_MEAT = ["chicken", "chicken_boneless", "mutton", "eggs"] as const satisfies readonly MarketId[];
+
+/** Who set one price, and the day it is for. */
+export interface PriceWho {
+  /** the weekly web check, or the office */
   by: "ai" | "office";
-  /** 2: each price says whether it is a shop or a wholesale price, and when it was seen */
+  /** the day the price was published (a check) or asked at the shop (the office), YYYY-MM-DD */
+  on: string;
+  /** the office's prices: where it was asked */
+  at?: CheckPlace;
+}
+
+export interface MarketRates {
+  /** the day fish and meat were last checked on the web */
+  checked_on: string;
+  /** who wrote last */
+  by: "ai" | "office";
+  /** 2: each price says whether it is a shop or a wholesale price, and when it was seen; 3: and who set it (`who`) */
   v?: number;
   rows: Partial<Record<MarketId, Partial<Record<MarketPlace, Band>>>>;
   kinds?: Partial<Record<MarketId, Partial<Record<MarketPlace, "shop" | "wholesale">>>>;
   seen?: Partial<Record<MarketId, Partial<Record<MarketPlace, string>>>>;
+  /** who set each price and when; saved rates from before it have none, and read as the check's */
+  who?: Partial<Record<MarketId, Partial<Record<MarketPlace, PriceWho>>>>;
   sources: { title: string; url: string }[];
   note?: string;
   /** the day groceries were last checked */
   grocery_on?: string;
+  /** the day Mumbai's cooking oil was last checked (every three days) */
+  oil_on?: string;
+}
+
+/** A price that came from the web and is older than this many days is marked with its date on the Rates page. */
+export const OLD_AFTER_DAYS = 7;
+
+/** Whole days from one YYYY-MM-DD to another (later minus earlier). */
+export const daysFrom = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
+
+/**
+ * Who set a saved price. Rates saved before `who` read as the check's, dated
+ * the day the price was seen, else the day of the check that found it.
+ */
+export function whoOf(m: MarketRates, id: MarketId, place: MarketPlace): PriceWho | null {
+  if (!m.rows[id]?.[place]) return null;
+  const w = m.who?.[id]?.[place];
+  if (w && (w.by === "ai" || w.by === "office") && /^\d{4}-\d{2}-\d{2}$/.test(w.on)) return w;
+  const grocery = MARKET_ITEMS.find((x) => x.id === id)?.group === "grocery";
+  const on = m.seen?.[id]?.[place] ?? (grocery ? (m.grocery_on ?? m.checked_on) : m.checked_on);
+  return { by: "ai", on };
 }
 
 /** A band inside the item's range, low first; else null. */

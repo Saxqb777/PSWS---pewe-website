@@ -1,5 +1,7 @@
 import type { Lang } from "@/lib/lang";
 import type { Guide } from "@/components/site/page-tools";
+import type { FuelKey } from "@/lib/rates";
+import type { CheckPlace } from "@/lib/market";
 
 /** The Rates page and its calculator in five languages. Currency names stay in English, as they are on the notes. */
 export interface RatesText {
@@ -54,6 +56,22 @@ export interface RatesText {
   mumbai: string;
   fuelBoth: string;
   fuelWait: string;
+  /** each fuel's name and unit, in the page's language */
+  fuelNames: Record<FuelKey, string>;
+  fuelUnit: { litre: string; kg: string; cylinder: string };
+  /** under the fuel table: petrol and diesel each morning, the rest each month */
+  fuelDaily: (d: string) => string;
+  fuelMonthly: (d: string) => string;
+  /** small, under a price from an older day */
+  priceFrom: (d: string) => string;
+  /** beside "Today" when the money feed's day is a few days old */
+  oldRates: (d: string) => string;
+  noGold: string;
+  dubaiName: string;
+  indiaName: string;
+  goldDearer: (amount: string, pct: string) => string;
+  goldCheaper: (amount: string, pct: string) => string;
+  goldCustoms: string;
   guide: Guide;
 }
 
@@ -107,7 +125,26 @@ export const RATES: Record<Lang, RatesText> = {
     nearUs: "Guhagar side",
     mumbai: "Mumbai",
     fuelBoth: "Fuel and gas prices",
-    fuelWait: "Fuel prices are checked on the 2nd of each month. The first check is on its way.",
+    fuelWait: "Fuel prices are checked every morning. The first check is on its way.",
+    fuelNames: {
+      petrol: "Petrol",
+      power_petrol: "Premium petrol (Power, Speed, XP95)",
+      diesel: "Diesel",
+      cng: "CNG",
+      lpg_domestic: "LPG cylinder for the home (14.2 kg)",
+      lpg_commercial: "LPG cylinder for shops (19 kg)",
+    },
+    fuelUnit: { litre: "a litre", kg: "a kg", cylinder: "a cylinder" },
+    fuelDaily: (d) => `Petrol and diesel: checked every morning, last on ${d}.`,
+    fuelMonthly: (d) => `CNG and gas: checked each month, last on ${d}. The price at the pump is final.`,
+    priceFrom: (d) => `from ${d}`,
+    oldRates: (d) => `Not updated since ${d}: these may be out of date.`,
+    noGold: "The gold rate could not be reached just now.",
+    dubaiName: "Dubai",
+    indiaName: "India",
+    goldDearer: (a, p) => `Gold in India is ${a} (${p}%) dearer than in Dubai for 10 grams, before GST, VAT and making charges.`,
+    goldCheaper: (a, p) => `Gold in India is ${a} (${p}%) cheaper than in Dubai for 10 grams, before GST, VAT and making charges.`,
+    goldCustoms: "Bringing gold into India has customs limits and duty: check the rules before you buy.",
     guide: {
       title: "How to use Rates",
       steps: [
@@ -168,7 +205,26 @@ export const RATES: Record<Lang, RatesText> = {
     nearUs: "Guhagar taraf",
     mumbai: "Mumbai",
     fuelBoth: "Petrol, diesel aur gas ka bhaav",
-    fuelWait: "Petrol-diesel ka bhaav har mahine ki 2 tareekh ko dekha jaata hai. Pehli baar jald aayega.",
+    fuelWait: "Petrol-diesel ka bhaav roz subah dekha jaata hai. Pehli baar jald aayega.",
+    fuelNames: {
+      petrol: "Petrol",
+      power_petrol: "Premium petrol (Power, Speed, XP95)",
+      diesel: "Diesel",
+      cng: "CNG",
+      lpg_domestic: "Ghar ka LPG cylinder (14.2 kg)",
+      lpg_commercial: "Dukaan ka LPG cylinder (19 kg)",
+    },
+    fuelUnit: { litre: "ek litre", kg: "ek kilo", cylinder: "ek cylinder" },
+    fuelDaily: (d) => `Petrol aur diesel: roz subah dekha jaata hai, aakhri baar ${d}.`,
+    fuelMonthly: (d) => `CNG aur gas: har mahine dekha jaata hai, aakhri baar ${d}. Pump ka bhaav hi pakka hai.`,
+    priceFrom: (d) => `${d} ka bhaav`,
+    oldRates: (d) => `${d} se naya bhaav nahin aaya: yeh purana ho sakta hai.`,
+    noGold: "Abhi sone ka bhaav nahin mil paaya.",
+    dubaiName: "Dubai",
+    indiaName: "India",
+    goldDearer: (a, p) => `India mein sona Dubai se ${a} (${p}%) mehenga hai 10 gram par, GST, VAT aur making charge se pehle.`,
+    goldCheaper: (a, p) => `India mein sona Dubai se ${a} (${p}%) sasta hai 10 gram par, GST, VAT aur making charge se pehle.`,
+    goldCustoms: "India mein sona laane par customs ki had aur duty hai: kharidne se pehle niyam dekh lijiye.",
     guide: {
       title: "Bhaav kaise dekhein",
       steps: [
@@ -229,7 +285,26 @@ export const RATES: Record<Lang, RatesText> = {
     nearUs: "गुहागर की ओर",
     mumbai: "मुंबई",
     fuelBoth: "पेट्रोल, डीज़ल और गैस के भाव",
-    fuelWait: "ईंधन के भाव हर महीने की 2 तारीख़ को देखे जाते हैं। पहली बार जल्द आएगा।",
+    fuelWait: "ईंधन के भाव रोज़ सुबह देखे जाते हैं। पहली बार जल्द आएगा।",
+    fuelNames: {
+      petrol: "पेट्रोल",
+      power_petrol: "प्रीमियम पेट्रोल (Power, Speed, XP95)",
+      diesel: "डीज़ल",
+      cng: "CNG",
+      lpg_domestic: "घर का LPG सिलेंडर (14.2 किलो)",
+      lpg_commercial: "दुकान का LPG सिलेंडर (19 किलो)",
+    },
+    fuelUnit: { litre: "प्रति लीटर", kg: "प्रति किलो", cylinder: "प्रति सिलेंडर" },
+    fuelDaily: (d) => `पेट्रोल और डीज़ल: रोज़ सुबह देखा जाता है, आख़िरी बार ${d}।`,
+    fuelMonthly: (d) => `CNG और गैस: हर महीने देखा जाता है, आख़िरी बार ${d}। पंप का भाव ही पक्का है।`,
+    priceFrom: (d) => `${d} का भाव`,
+    oldRates: (d) => `${d} के बाद नया भाव नहीं आया: यह पुराना हो सकता है।`,
+    noGold: "अभी सोने का भाव नहीं मिल पाया।",
+    dubaiName: "दुबई",
+    indiaName: "भारत",
+    goldDearer: (a, p) => `भारत में सोना दुबई से ${a} (${p}%) महँगा है 10 ग्राम पर, GST, VAT और मेकिंग चार्ज से पहले।`,
+    goldCheaper: (a, p) => `भारत में सोना दुबई से ${a} (${p}%) सस्ता है 10 ग्राम पर, GST, VAT और मेकिंग चार्ज से पहले।`,
+    goldCustoms: "भारत में सोना लाने पर कस्टम की सीमा और ड्यूटी है: ख़रीदने से पहले नियम देख लीजिए।",
     guide: {
       title: "भाव कैसे देखें",
       steps: [
@@ -290,7 +365,26 @@ export const RATES: Record<Lang, RatesText> = {
     nearUs: "गुहागर भाग",
     mumbai: "मुंबई",
     fuelBoth: "पेट्रोल, डिझेल व गॅसचे भाव",
-    fuelWait: "इंधनाचे भाव दर महिन्याच्या 2 तारखेला पाहिले जातात. पहिली तपासणी लवकरच.",
+    fuelWait: "इंधनाचे भाव रोज सकाळी तपासले जातात. पहिली तपासणी लवकरच.",
+    fuelNames: {
+      petrol: "पेट्रोल",
+      power_petrol: "प्रीमियम पेट्रोल (Power, Speed, XP95)",
+      diesel: "डिझेल",
+      cng: "CNG",
+      lpg_domestic: "घरगुती LPG सिलिंडर (14.2 किलो)",
+      lpg_commercial: "व्यावसायिक LPG सिलिंडर (19 किलो)",
+    },
+    fuelUnit: { litre: "प्रति लिटर", kg: "प्रति किलो", cylinder: "प्रति सिलिंडर" },
+    fuelDaily: (d) => `पेट्रोल आणि डिझेल: रोज सकाळी तपासले जाते, शेवटचे ${d} रोजी.`,
+    fuelMonthly: (d) => `CNG आणि गॅस: दर महिन्याला तपासले जाते, शेवटचे ${d} रोजी. पंपावरचा भावच अंतिम.`,
+    priceFrom: (d) => `${d} चा भाव`,
+    oldRates: (d) => `${d} नंतर नवा भाव आलेला नाही: तो जुना असू शकतो.`,
+    noGold: "आत्ता सोन्याचा भाव मिळाला नाही.",
+    dubaiName: "दुबई",
+    indiaName: "भारत",
+    goldDearer: (a, p) => `भारतात सोने दुबईपेक्षा ${a} (${p}%) महाग आहे 10 ग्रॅमसाठी, GST, VAT आणि घडणावळीपूर्वी.`,
+    goldCheaper: (a, p) => `भारतात सोने दुबईपेक्षा ${a} (${p}%) स्वस्त आहे 10 ग्रॅमसाठी, GST, VAT आणि घडणावळीपूर्वी.`,
+    goldCustoms: "भारतात सोने आणताना सीमाशुल्काच्या मर्यादा आणि शुल्क आहे: घेण्यापूर्वी नियम पाहा.",
     guide: {
       title: "भाव कसे पाहावे",
       steps: [
@@ -351,7 +445,26 @@ export const RATES: Record<Lang, RatesText> = {
     nearUs: "گوہاگر کی طرف",
     mumbai: "ممبئی",
     fuelBoth: "پیٹرول، ڈیزل اور گیس کے بھاؤ",
-    fuelWait: "ایندھن کے بھاؤ ہر مہینے کی 2 تاریخ کو دیکھے جاتے ہیں۔ پہلی بار جلد آئے گا۔",
+    fuelWait: "ایندھن کے بھاؤ روز صبح دیکھے جاتے ہیں۔ پہلی بار جلد آئے گا۔",
+    fuelNames: {
+      petrol: "پیٹرول",
+      power_petrol: "پریمیم پیٹرول (Power, Speed, XP95)",
+      diesel: "ڈیزل",
+      cng: "CNG",
+      lpg_domestic: "گھر کا LPG سلنڈر (14.2 کلو)",
+      lpg_commercial: "دکان کا LPG سلنڈر (19 کلو)",
+    },
+    fuelUnit: { litre: "فی لیٹر", kg: "فی کلو", cylinder: "فی سلنڈر" },
+    fuelDaily: (d) => `پیٹرول اور ڈیزل: روز صبح دیکھا جاتا ہے، آخری بار ${d}۔`,
+    fuelMonthly: (d) => `CNG اور گیس: ہر مہینے دیکھا جاتا ہے، آخری بار ${d}۔ پمپ کا بھاؤ ہی پکا ہے۔`,
+    priceFrom: (d) => `${d} کا بھاؤ`,
+    oldRates: (d) => `${d} کے بعد نیا بھاؤ نہیں آیا: یہ پرانا ہو سکتا ہے۔`,
+    noGold: "ابھی سونے کا بھاؤ نہیں مل سکا۔",
+    dubaiName: "دبئی",
+    indiaName: "بھارت",
+    goldDearer: (a, p) => `بھارت میں سونا دبئی سے ${a} (${p}%) مہنگا ہے 10 گرام پر، GST، VAT اور میکنگ چارج سے پہلے۔`,
+    goldCheaper: (a, p) => `بھارت میں سونا دبئی سے ${a} (${p}%) سستا ہے 10 گرام پر، GST، VAT اور میکنگ چارج سے پہلے۔`,
+    goldCustoms: "بھارت میں سونا لانے پر کسٹم کی حد اور ڈیوٹی ہے: خریدنے سے پہلے قوانین دیکھ لیں۔",
     guide: {
       title: "بھاؤ کیسے دیکھیں",
       steps: [
@@ -411,5 +524,89 @@ export const SILVER: Record<Lang, { plate: string; s999: string; s925: string; d
     dearer: (a, p) => `بھارت میں چاندی دبئی سے ${a} (${p}%) مہنگی ہے 1 کلو پر، GST اور میکنگ چارج سے پہلے۔`,
     cheaper: (a, p) => `بھارت میں چاندی دبئی سے ${a} (${p}%) سستی ہے 1 کلو پر، GST اور میکنگ چارج سے پہلے۔`,
     note: "اندازہ، آج کے عالمی چاندی کے بھاؤ اور بھارت کی امپورٹ ڈیوٹی سے۔ GST (3%) اور میکنگ چارج الگ۔ سنار کا بھاؤ ہی پکا۔",
+  },
+};
+
+/** The market rates' extra words: where and when the office asked a price, an older price's day, and Mumbai's oil. */
+export const MARKET_MORE: Record<
+  Lang,
+  { checkedAt: (place: string, d: string) => string; from: (d: string) => string; places: Record<CheckPlace, string>; oilSeen: (d: string) => string }
+> = {
+  en: {
+    checkedAt: (p, d) => `Checked at ${p} on ${d}`,
+    from: (d) => `from ${d}`,
+    places: { guhagar: "Guhagar market", pewe: "Pewe", chiplun: "Chiplun market", ratnagiri: "Ratnagiri market", mumbai: "Mumbai" },
+    oilSeen: (d) => `Cooking oil in Mumbai: a common brand's shop price for a litre, checked ${d}, again every three days.`,
+  },
+  hn: {
+    checkedAt: (p, d) => `${p} mein ${d} ko dekha`,
+    from: (d) => `${d} ka bhaav`,
+    places: { guhagar: "Guhagar bazaar", pewe: "Pewe", chiplun: "Chiplun bazaar", ratnagiri: "Ratnagiri bazaar", mumbai: "Mumbai" },
+    oilSeen: (d) => `Mumbai mein khaane ka tel: aam brand ka dukaan ka bhaav, ek litre ka; ${d} ko dekha, har teen din phir.`,
+  },
+  hi: {
+    checkedAt: (p, d) => `${p} में ${d} को देखा`,
+    from: (d) => `${d} का भाव`,
+    places: { guhagar: "गुहागर बाज़ार", pewe: "पेवे", chiplun: "चिपळूण बाज़ार", ratnagiri: "रत्नागिरी बाज़ार", mumbai: "मुंबई" },
+    oilSeen: (d) => `मुंबई में खाने का तेल: आम ब्रांड का दुकान का भाव, एक लीटर का; ${d} को देखा, हर तीन दिन फिर।`,
+  },
+  mr: {
+    checkedAt: (p, d) => `${p} येथे ${d} रोजी तपासले`,
+    from: (d) => `${d} चा भाव`,
+    places: { guhagar: "गुहागर बाजार", pewe: "पेवे", chiplun: "चिपळूण बाजार", ratnagiri: "रत्नागिरी बाजार", mumbai: "मुंबई" },
+    oilSeen: (d) => `मुंबईतील खाद्यतेल: नेहमीच्या ब्रँडचा दुकानातील भाव, एका लिटरचा; ${d} रोजी तपासले, दर तीन दिवसांनी पुन्हा.`,
+  },
+  ur: {
+    checkedAt: (p, d) => `${p} میں ${d} کو دیکھا`,
+    from: (d) => `${d} کا بھاؤ`,
+    places: { guhagar: "گوہاگر بازار", pewe: "پیوے", chiplun: "چپلون بازار", ratnagiri: "رتناگیری بازار", mumbai: "ممبئی" },
+    oilSeen: (d) => `ممبئی میں کھانے کا تیل: عام برانڈ کا دکان کا بھاؤ، ایک لیٹر کا؛ ${d} کو دیکھا، ہر تین دن پھر۔`,
+  },
+};
+
+/** The world crude oil card beside fuel: Brent in dollars, and roughly in rupees. */
+export const CRUDE: Record<
+  Lang,
+  { title: string; barrel: string; inRupees: (barrel: string, litre: string) => string; usd: (r: string) => string; note: string; at: (t: string) => string }
+> = {
+  en: {
+    title: "World crude oil",
+    barrel: "a barrel (159 litres)",
+    inRupees: (b, l) => `About ${b} a barrel, ${l} a litre`,
+    usd: (r) => `at 1 US dollar = ${r}`,
+    note: "Raw oil, before refining, freight and taxes. It moves petrol and diesel prices over months, not each day.",
+    at: (t) => `Last price ${t} India time. It can be 15 minutes or more behind.`,
+  },
+  hn: {
+    title: "Duniya ka kachcha tel",
+    barrel: "ek barrel (159 litre)",
+    inRupees: (b, l) => `Lagbhag ${b} ek barrel, ${l} ek litre`,
+    usd: (r) => `1 US dollar = ${r} ke hisaab se`,
+    note: "Kachcha tel, refinery, bhaade aur tax se pehle. Isse petrol-diesel ka bhaav mahinon mein badalta hai, roz nahin.",
+    at: (t) => `Aakhri bhaav ${t}, India ke time se. Yeh 15 minute ya zyada peeche ho sakta hai.`,
+  },
+  hi: {
+    title: "दुनिया का कच्चा तेल",
+    barrel: "प्रति बैरल (159 लीटर)",
+    inRupees: (b, l) => `लगभग ${b} प्रति बैरल, ${l} प्रति लीटर`,
+    usd: (r) => `1 अमेरिकी डॉलर = ${r} के हिसाब से`,
+    note: "कच्चा तेल, रिफ़ाइनरी, भाड़े और टैक्स से पहले। इससे पेट्रोल-डीज़ल के भाव महीनों में बदलते हैं, रोज़ नहीं।",
+    at: (t) => `आख़िरी भाव ${t}, भारत के समय से। यह 15 मिनट या ज़्यादा पीछे हो सकता है।`,
+  },
+  mr: {
+    title: "जागतिक कच्चे तेल",
+    barrel: "प्रति बॅरल (159 लिटर)",
+    inRupees: (b, l) => `सुमारे ${b} प्रति बॅरल, ${l} प्रति लिटर`,
+    usd: (r) => `1 अमेरिकन डॉलर = ${r} या दराने`,
+    note: "कच्चे तेल, शुद्धीकरण, वाहतूक आणि करांपूर्वी. यामुळे पेट्रोल-डिझेलचे भाव महिन्यांत बदलतात, रोज नाही.",
+    at: (t) => `शेवटचा भाव ${t}, भारतीय वेळ. तो 15 मिनिटे किंवा जास्त मागे असू शकतो.`,
+  },
+  ur: {
+    title: "عالمی خام تیل",
+    barrel: "فی بیرل (159 لیٹر)",
+    inRupees: (b, l) => `تقریباً ${b} فی بیرل، ${l} فی لیٹر`,
+    usd: (r) => `1 امریکی ڈالر = ${r} کے حساب سے`,
+    note: "خام تیل، ریفائنری، کرائے اور ٹیکس سے پہلے۔ اس سے پیٹرول ڈیزل کے بھاؤ مہینوں میں بدلتے ہیں، روز نہیں۔",
+    at: (t) => `آخری بھاؤ ${t}، بھارت کے وقت سے۔ یہ 15 منٹ یا زیادہ پیچھے ہو سکتا ہے۔`,
   },
 };

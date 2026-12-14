@@ -14,6 +14,8 @@ import { PageHead } from "@/components/site/page-head";
 import { PlaceIcon } from "@/components/site/place-icon";
 import { ShopCard } from "@/components/site/shop-card";
 import { ThingIcon } from "@/components/site/thing-icon";
+import { VanCardBlock } from "@/components/site/van-card";
+import { vanCards } from "@/lib/erp/van-card";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -118,10 +120,12 @@ export default async function BusinessPage({
     lang: HTML_LANG[lang],
     dir: RTL[lang] ? ("rtl" as const) : undefined,
   };
-  const live = await livePosts();
+  const [live, cards] = await Promise.all([livePosts(), vanCards()]);
   const posts = live.filter((x) => x.kind === "business");
   // on top now: every business and Khalid's transport (from the Pewe numbers list) take turns, 2 hours each
   const lead = live.find(isLeadBusiness) ?? null;
+  // his visiting card (the one he chose), with Save and Send, when the office has made it
+  const leadCard = lead && lead.contact && cards[lead.id] ? lead : null;
   const top = takeTurns(lead ? [lead, ...posts] : posts)[0] ?? null;
   const transport = live.filter(
     (x) => x.kind === "directory" && x.field === "transport",
@@ -175,6 +179,11 @@ export default async function BusinessPage({
                 {bw.allTransport(transport)} {RTL[lang] ? "←" : "→"}
               </a>
             </div>
+            {leadCard && (
+              <div className={s.leadCard}>
+                <VanCardBlock lang={lang} id={leadCard.id} name={leadCard.title} />
+              </div>
+            )}
           </article>
         </div>
       </section>
