@@ -1,5 +1,5 @@
 import { SOCIETY } from "@/lib/site";
-import { showIndian } from "@/lib/board";
+import { showMobile } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
 import { socialOf, type Social } from "@/lib/socials";
 import c from "./biz-card.module.css";
@@ -79,10 +79,10 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
       </div>
       <footer className={c.foot}>
         <p className={c.phone}>
-          <span aria-hidden="true">☎</span> {showIndian(card.phone)}
+          <span aria-hidden="true">☎</span> {showMobile(card.phone)}
           {card.whatsapp && card.whatsapp !== card.phone && (
             <>
-              {"  ·  "}WA {showIndian(card.whatsapp)}
+              {"  ·  "}WA {showMobile(card.whatsapp)}
             </>
           )}
         </p>

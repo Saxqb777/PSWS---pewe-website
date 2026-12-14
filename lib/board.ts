@@ -245,3 +245,28 @@ export function showIndian(d: string | null | undefined): string {
 
 /** The same number without the direction marks, for drawing on a picture (a canvas). */
 export const showIndianPlain = (d: string | null | undefined): string => showIndian(d).replace(/[\u2066\u2069]/g, "");
+
+/**
+ * A mobile from any country, digits with the code, grouped the way that
+ * country writes it: "+91 98765 43210", "+971 50 123 4567", "+968 9909 1455".
+ * For a Pewe card, where the person chose to show their own number.
+ */
+export function showMobile(d: string | null | undefined): string {
+  if (!d) return "";
+  if (/^91\d{10}$/.test(d)) return showIndian(d);
+  if (!/^\d{8,15}$/.test(d)) return "";
+  return `\u2066${groupAbroad(d)}\u2069`;
+}
+
+/** The same without the direction marks, for drawing on a picture (a canvas). */
+export const showMobilePlain = (d: string | null | undefined): string => showMobile(d).replace(/[\u2066\u2069]/g, "");
+
+/** A number from outside India, digits with the code: the Gulf, the UK and the USA grouped their own way, the rest after the code. */
+export function groupAbroad(d: string): string {
+  // the Gulf: nine digits after the code in the UAE and Saudi (2-3-4), eight in Oman, Qatar, Kuwait and Bahrain (4-4)
+  if (/^(971|966)\d{9}$/.test(d)) return `+${d.slice(0, 3)} ${d.slice(3, 5)} ${d.slice(5, 8)} ${d.slice(8)}`;
+  if (/^(968|974|965|973)\d{8}$/.test(d)) return `+${d.slice(0, 3)} ${d.slice(3, 7)} ${d.slice(7)}`;
+  if (d.startsWith("44") && d.length === 12) return `+44 ${d.slice(2, 6)} ${d.slice(6)}`;
+  if (d.startsWith("1") && d.length === 11) return `+1 ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
+  return `+${d}`;
+}

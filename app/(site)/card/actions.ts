@@ -8,6 +8,7 @@ import { readHandle, socialOf, type Social, type SocialKind } from "@/lib/social
 import { clean } from "@/lib/erp/labels";
 import { readEmail } from "@/lib/erp/board-read";
 import { indianMobile } from "@/lib/board";
+import { formPhone } from "@/lib/dial-codes";
 import { WADIS } from "@/lib/wadis";
 import { CARD } from "@/lib/i18n/card";
 import { isLang } from "@/lib/lang";
@@ -26,10 +27,11 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
   // what you do, where, and the wadi are all optional; a box that is filled must make sense
   const title = clean(data.get("title"), 60);
   if (title && title.length < 2) errors.title = t.e.title;
-  const phone = indianMobile(data.get("phone"));
+  // any country's mobile, read for the country picked beside the box (India first)
+  const phone = formPhone(data, indianMobile);
   if (!phone) errors.phone = t.e.phone;
   const waRaw = String(data.get("whatsapp") ?? "").trim();
-  const whatsapp = waRaw ? indianMobile(waRaw) : null;
+  const whatsapp = waRaw ? formPhone(data, indianMobile, "whatsapp", "wa_cc") : null;
   if (waRaw && !whatsapp) errors.whatsapp = t.e.phone;
   const email = readEmail(data.get("email"));
   if (email === false) errors.email = t.e.email;

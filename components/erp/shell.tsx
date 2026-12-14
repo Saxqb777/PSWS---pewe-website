@@ -29,7 +29,7 @@ const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boole
     { href: "/erp/requests", label: "Requests" },
     { href: "/erp/board", label: "Pewe board" },
     { href: "/erp/social", label: "Social media" },
-    { href: "/erp/cards", label: "Business cards" },
+    { href: "/erp/cards", label: "Pewe cards" },
     { href: "/erp/message", label: "Website message" },
     { href: "/erp/flash", label: "Front page flash" },
     { href: "/erp/chat", label: "Pewe chat" },

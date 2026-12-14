@@ -4,7 +4,7 @@ import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CARD } from "@/lib/i18n/card";
 import { LIVE_URL } from "@/lib/site";
-import { showIndianPlain } from "@/lib/board";
+import { showMobilePlain } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
 import { cardByCode } from "@/lib/erp/cards";
 import { qrRows, qrSvg } from "@/lib/qr";
@@ -55,8 +55,8 @@ export default async function OneCard({ params, searchParams }: Props) {
           company: card.business,
           companyMr: card.business_mr ?? card.business,
           socials: card.socials.length ? socialLine(card.socials) : null,
-          phone: showIndianPlain(card.phone),
-          whatsapp: card.whatsapp ? showIndianPlain(card.whatsapp) : null,
+          phone: showMobilePlain(card.phone),
+          whatsapp: card.whatsapp ? showMobilePlain(card.whatsapp) : null,
           email: card.email,
           where: place("en"),
           whereMr: place("mr"),

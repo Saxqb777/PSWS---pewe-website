@@ -2,14 +2,14 @@ import { requireUser } from "@/lib/erp/auth";
 import { cardsForOffice, type Card } from "@/lib/erp/cards";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
-import { showIndian } from "@/lib/board";
+import { showMobile } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
 import { socialOf } from "@/lib/socials";
 import { GREETING, LIVE_URL } from "@/lib/site";
 import { decideCardAction } from "./actions";
 import styles from "@/components/erp/erp.module.css";
 
-export const metadata = { title: "Business cards" };
+export const metadata = { title: "Pewe cards" };
 export const dynamic = "force-dynamic";
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
@@ -29,8 +29,8 @@ function Waiting({ c }: { c: Card }) {
             <br />
           </>
         )}
-        <a href={`tel:+${c.phone}`}>{showIndian(c.phone)}</a>
-        {c.whatsapp ? ` · WhatsApp ${showIndian(c.whatsapp)}` : ""}
+        <a href={`tel:+${c.phone}`}>{showMobile(c.phone)}</a>
+        {c.whatsapp ? ` · WhatsApp ${showMobile(c.whatsapp)}` : ""}
         {c.email ? ` · ${c.email}` : ""}
         <br />
         {wadiName(c.wadi, "en")}
@@ -80,7 +80,7 @@ export default async function CardsOfficePage() {
   return (
     <>
       <PageHead
-        title="Business cards"
+        title="Pewe cards"
         sub="People of Pewe ask for a PSWS business card on the website. Check they are from Pewe (the family they name), then make the card: it gets its own link, and a button sends it to them on WhatsApp. Only made cards open."
       />
       <section style={{ marginTop: 20 }}>

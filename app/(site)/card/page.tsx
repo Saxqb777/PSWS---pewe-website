@@ -9,6 +9,8 @@ import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/site/page-head";
 import { BizCard, type CardFace } from "@/components/site/biz-card";
 import { SocialRows } from "@/components/site/social-rows";
+import { CountryPhone } from "@/components/erp/country-phone";
+import { PHONE_WORDS } from "@/lib/i18n/phone";
 import { askCard } from "./actions";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -80,10 +82,10 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
               words={{ label: t.f.socials, hint: t.f.socialsHint, add: t.f.socialAdd, remove: t.f.socialRemove, ph: t.f.socialPh, optional: t.f.optional }}
             />
             <Field label={t.f.phone} hint={t.f.phoneHint} name="phone">
-              <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" />
+              <CountryPhone name="phone" ccName="cc" words={PHONE_WORDS[lang]} autoComplete="tel-national" />
             </Field>
             <Field label={opt(t.f.whatsapp)} name="whatsapp">
-              <input name="whatsapp" type="tel" inputMode="numeric" autoComplete="off" />
+              <CountryPhone name="whatsapp" ccName="wa_cc" words={PHONE_WORDS[lang]} autoComplete="off" />
             </Field>
             <Field label={opt(t.f.email)} name="email">
               <input name="email" type="email" autoComplete="email" maxLength={120} />
