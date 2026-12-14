@@ -77,6 +77,7 @@ async function instant(intent: Intent, q: string, lang: Lang, local: { place: Fi
     open,
     kind: a.kind,
     lang: al,
+    ...(a.namazTimes && a.answer ? { namazTimes: true } : {}),
   };
 }
 

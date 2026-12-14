@@ -102,6 +102,98 @@
   font-weight: 600;
 }
 
+/* today's calories under the ring, marked as an estimate */
+.burn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 10px 0 0;
+  font-size: 16px;
+  text-align: center;
+}
+
+.burn svg {
+  flex: none;
+  color: var(--gold-ink);
+}
+
+.est {
+  display: inline-block;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  border: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+/* the weight, optional, for the calorie estimate */
+.weight {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.weightName {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.weightName small {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.kgRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kgRow input {
+  width: 110px;
+  min-height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  direction: ltr;
+}
+
+.kgRow input[aria-invalid="true"] {
+  border-color: var(--alert);
+  outline: 1px solid var(--alert);
+}
+
+.kgRow input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.kgRow span {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.weekSum {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.kcalNote {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
 .start,
 .stop {
   width: 100%;

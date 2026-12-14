@@ -80,8 +80,8 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next's own assets, the image and map-data folders, the site icons and the share picture.
+  // Everything except Next's own assets, the image, map-data and village-list folders, the site icons and the share picture.
   matcher: [
-    "/((?!_next/static|_next/image|images/|map/|fonts/|favicon|icon|apple-icon|og.jpg|robots.txt|sitemap.xml).*)",
+    "/((?!_next/static|_next/image|images/|map/|villages/|fonts/|favicon|icon|apple-icon|og.jpg|robots.txt|sitemap.xml).*)",
   ],
 };

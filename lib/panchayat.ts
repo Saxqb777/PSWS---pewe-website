@@ -22,10 +22,14 @@ export const PANCHAYAT = {
 } as const;
 
 /** Government pages a villager can use without anyone's help. */
+// "india": the site refuses connections from outside India (checked 14 Dec 2026: the
+// connection is cut, so a phone abroad shows a blank page); the rest open from anywhere
 export const PANCHAYAT_LINKS = [
-  { id: "egram", href: "https://egramswaraj.gov.in/", host: "egramswaraj.gov.in" },
-  { id: "aaple", href: "https://aaplesarkar.mahaonline.gov.in/", host: "aaplesarkar.mahaonline.gov.in" },
-  { id: "zp", href: "https://zpratnagiri.gov.in/", host: "zpratnagiri.gov.in" },
-  { id: "lgd", href: "https://lgdirectory.gov.in/", host: "lgdirectory.gov.in" },
+  { id: "meri", href: "https://meripanchayat.gov.in/", host: "meripanchayat.gov.in", india: false },
+  { id: "egram", href: "https://egramswaraj.gov.in/", host: "egramswaraj.gov.in", india: true },
+  { id: "aaple", href: "https://aaplesarkar.mahaonline.gov.in/", host: "aaplesarkar.mahaonline.gov.in", india: true },
+  { id: "rti", href: "https://rtionline.maharashtra.gov.in/", host: "rtionline.maharashtra.gov.in", india: false },
+  { id: "zp", href: "https://zpratnagiri.gov.in/", host: "zpratnagiri.gov.in", india: false },
+  { id: "lgd", href: "https://lgdirectory.gov.in/", host: "lgdirectory.gov.in", india: false },
 ] as const;
 export type PanchayatLink = (typeof PANCHAYAT_LINKS)[number]["id"];

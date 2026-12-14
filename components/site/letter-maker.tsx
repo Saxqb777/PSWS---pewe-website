@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { LETTER_AUTO, LETTER_EXTRA, LETTER_KINDS, type LetterKind, type PanchayatText } from "@/lib/i18n/panchayat";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { LETTER_AUTO, LETTER_EXTRA, LETTER_KINDS, type LetterExtra, type LetterKind, type PanchayatText } from "@/lib/i18n/panchayat";
 import type { PanchayatMore } from "@/lib/i18n/panchayat-more";
 import { PHONE_WORDS } from "@/lib/i18n/phone";
 import { isLang } from "@/lib/lang";
@@ -39,9 +39,118 @@ interface Where {
   city: string;
   /** house, street and area */
   area: string;
+  /** in India: a village from the list (its English name), OTHER, or typed where there is no list */
+  village: string;
+  villageText: string;
 }
 const OTHER = "\u0000other";
-const START: Where = { home: true, country: "IN", state: "Maharashtra", district: "", taluka: "", talukaText: "", region: "", city: "", area: "" };
+const START: Where = { home: true, country: "IN", state: "Maharashtra", district: "", taluka: "", talukaText: "", region: "", city: "", area: "", village: "", villageText: "" };
+
+/** Which Gram Panchayat the letter goes to: Pewe's, or another village's anywhere in India. */
+interface ToGp {
+  pewe: boolean;
+  state: string;
+  district: string;
+  /** a taluka from the list, OTHER, or typed where the list has none */
+  taluka: string;
+  talukaText: string;
+  /** a village from the list (its English name), OTHER, or typed where there is no list */
+  village: string;
+  villageText: string;
+}
+const TO_START: ToGp = { pewe: true, state: "Maharashtra", district: "", taluka: "", talukaText: "", village: "", villageText: "" };
+
+/** a village: its English name, and its Marathi name when the list has one */
+type Village = readonly [en: string, mr?: string];
+type VillageFile = { v: string; t: Record<string, Village[]> };
+/**
+ * Maharashtra's villages, one small file a district (public/villages/mh, from
+ * the Local Government Directory's list of 8 December 2026), fetched only when
+ * a district is picked. Other states have no list: the village is typed.
+ */
+const villageFiles = new Map<string, Promise<VillageFile | null>>();
+const fileName = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function villageFile(state: string, district: string): Promise<VillageFile | null> | null {
+  if (state !== "Maharashtra" || !district) return null;
+  const key = fileName(district);
+  let got = villageFiles.get(key);
+  if (!got) {
+    got = fetch(`/villages/mh/${key}.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<VillageFile>) : null))
+      .catch(() => null);
+    villageFiles.set(key, got);
+  }
+  return got;
+}
+/** a district's villages by taluka; "loading" while on the way; null when there is no list */
+function useVillages(state: string, district: string): Record<string, Village[]> | "loading" | null {
+  const key = `${state}|${district}`;
+  const [got, setGot] = useState<{ key: string; t: Record<string, Village[]> | null } | null>(null);
+  useEffect(() => {
+    const p = villageFile(state, district);
+    if (!p) return;
+    let live = true;
+    void p.then((f) => {
+      if (live) setGot({ key, t: f?.t ?? null });
+    });
+    return () => {
+      live = false;
+    };
+  }, [key, state, district]);
+  if (state !== "Maharashtra" || !district) return null;
+  return got?.key === key ? got.t : "loading";
+}
+/** the village picked or typed, in English and in Marathi (the typed name is the same in both) */
+function villageOf(pick: string, typed: string, list: readonly Village[] | undefined): { en: string; mr: string } {
+  if (pick && pick !== OTHER) return { en: pick, mr: list?.find((x) => x[0] === pick)?.[1] || pick };
+  const t = typed.trim();
+  return { en: t, mr: t };
+}
+
+/** The Gram Panchayat a letter is to, with the places around it in both languages. */
+interface Gp {
+  mh: boolean;
+  /** the State Information Commission's Konkan bench hears second appeals from these districts */
+  konkan: boolean;
+  name: { en: string; mr: string };
+  taluka: { en: string; mr: string };
+  district: { en: string; mr: string };
+  state: { en: string; mr: string };
+  /** taluka, tehsil, mandal...: the state's own word */
+  word: string;
+}
+const PEWE_GP: Gp = {
+  mh: true,
+  konkan: true,
+  name: { en: "Peve", mr: "पेवे" },
+  taluka: { en: "Guhagar", mr: "गुहागर" },
+  district: { en: "Ratnagiri", mr: "रत्नागिरी" },
+  state: { en: "Maharashtra", mr: "महाराष्ट्र" },
+  word: "Taluka",
+};
+const KONKAN = new Set(["Thane", "Palghar", "Raigad", "Ratnagiri", "Sindhudurg"]);
+function gpOf(to: ToGp, list: readonly Village[] | undefined, p: Places | null): Gp {
+  if (to.pewe) return PEWE_GP;
+  const mh = to.state === "Maharashtra";
+  const mr = (x: string) => (mh && p?.MR_NAMES[x]) || x;
+  const vil = villageOf(to.village, to.villageText, list);
+  const taluka = (to.taluka && to.taluka !== OTHER ? to.taluka : to.talukaText).trim();
+  const district = to.district.trim();
+  return {
+    mh,
+    konkan: mh && KONKAN.has(district),
+    name: { en: vil.en || BLANK, mr: vil.mr || BLANK },
+    taluka: { en: taluka || BLANK, mr: mr(taluka) || BLANK },
+    district: { en: district || BLANK, mr: mr(district) || BLANK },
+    state: { en: to.state.trim() || BLANK, mr: mr(to.state.trim()) || BLANK },
+    word: p ? p.subdistrictWord(to.state) : "Taluka",
+  };
+}
+/** "ता. गुहागर, जि. रत्नागिरी" / "Taluka Guhagar, District Ratnagiri", with the state outside Maharashtra */
+const gpPlace = (g: Gp, l: LetterLang) =>
+  l === "mr"
+    ? `ता. ${g.taluka.mr}, जि. ${g.district.mr}${g.mh ? "" : `, ${g.state.mr}`}`
+    : `${g.word} ${g.taluka.en}, District ${g.district.en}${g.mh ? "" : `, ${g.state.en}`}`;
 
 /** India's states, districts and talukas: fetched only when "Somewhere else" is picked. */
 type Places = typeof import("@/lib/india-places");
@@ -114,7 +223,7 @@ const joinParts = (parts: (string | false)[]) =>
     .join(", ");
 
 /** The sender's address as one line, and the place the letter is written at. */
-function addressOf(l: LetterLang, wadi: string, w: Where, p: Places | null): { line: string; at: string } {
+function addressOf(l: LetterLang, wadi: string, w: Where, p: Places | null, vil: { en: string; mr: string }): { line: string; at: string } {
   if (w.home) {
     return l === "mr"
       ? { line: `${or(wadi)}, पेवे, ता. गुहागर, जि. रत्नागिरी`, at: "पेवे" }
@@ -128,13 +237,15 @@ function addressOf(l: LetterLang, wadi: string, w: Where, p: Places | null): { l
     const district = w.district.trim();
     const state = w.state.trim();
     const word = p ? p.subdistrictWord(state) : "Taluka";
+    const village = l === "mr" ? vil.mr : vil.en;
     const parts = [
       area,
+      village,
       taluka && (l === "mr" ? `ता. ${nm(taluka)}` : `${word} ${taluka}`),
       district && (l === "mr" ? `जि. ${nm(district)}` : `District ${district}`),
       state && nm(state),
     ];
-    return { line: joinParts(parts), at: nm(taluka || district) || BLANK };
+    return { line: joinParts(parts), at: village || nm(taluka || district) || BLANK };
   }
   const city = w.city.trim();
   const country = countryName(w.country);
@@ -142,21 +253,30 @@ function addressOf(l: LetterLang, wadi: string, w: Where, p: Places | null): { l
 }
 
 /** The letter itself, in Marathi or English. Neutral words, so it fits anyone who signs it. */
-function letter(kind: LetterKind, l: LetterLang, v: Filled, addr: { line: string; at: string }, mobile: string | null, when: { date: string; at: string }): string {
+function letter(kind: LetterKind, l: LetterLang, v: Filled, addr: { line: string; at: string }, mobile: string | null, when: { date: string; at: string }, g: Gp): string {
   const name = or(v.name);
   const subject = or(v.subject);
   const detail = v.detail.trim() || BLANK;
   const earlier = or(v.earlier);
   const appealDate = or(v.appealDate);
   const period = or(v.period);
+  // the officer above the information officer: the Panchayat Samiti in Maharashtra, the block office elsewhere
+  const above = { mr: g.mh ? `पंचायत समिती ${g.taluka.mr}` : `गट विकास अधिकारी कार्यालय, ${g.taluka.mr}`, en: g.mh ? `Panchayat Samiti ${g.taluka.en}` : `Block Development Office, ${g.taluka.en}` };
   if (l === "mr") {
+    const gp = `ग्रामपंचायत ${g.name.mr},\n${gpPlace(g, "mr")}.`;
+    // as in English: the Gram Sevak in Maharashtra, the Panchayat Secretary elsewhere
+    const head = `प्रति,\nमा. सरपंच / ${g.mh ? "ग्रामसेवक" : "पंचायत सचिव"},\n${gp}`;
     const to = {
-      complaint: "प्रति,\nमा. सरपंच / ग्रामसेवक,\nग्रामपंचायत पेवे,\nता. गुहागर, जि. रत्नागिरी.",
-      request: "प्रति,\nमा. सरपंच / ग्रामसेवक,\nग्रामपंचायत पेवे,\nता. गुहागर, जि. रत्नागिरी.",
-      follow: "प्रति,\nमा. सरपंच / ग्रामसेवक,\nग्रामपंचायत पेवे,\nता. गुहागर, जि. रत्नागिरी.",
-      rti: "प्रति,\nजन माहिती अधिकारी,\nग्रामपंचायत पेवे,\nता. गुहागर, जि. रत्नागिरी.",
-      appeal1: "प्रति,\nप्रथम अपिलीय अधिकारी,\n(माहितीचा अधिकार अधिनियम, २००५),\nपंचायत समिती गुहागर,\nता. गुहागर, जि. रत्नागिरी.",
-      appeal2: "प्रति,\nमा. राज्य माहिती आयुक्त,\nराज्य माहिती आयोग, कोकण खंडपीठ,\n५ वा मजला, कोकण भवन, सी.बी.डी. बेलापूर,\nनवी मुंबई ४००६१४.",
+      complaint: head,
+      request: head,
+      follow: head,
+      rti: `प्रति,\nजन माहिती अधिकारी,\n${gp}`,
+      appeal1: `प्रति,\nप्रथम अपिलीय अधिकारी,\n(माहितीचा अधिकार अधिनियम, २००५),\n${above.mr},\n${gpPlace(g, "mr")}.`,
+      appeal2: g.konkan
+        ? "प्रति,\nमा. राज्य माहिती आयुक्त,\nराज्य माहिती आयोग, कोकण खंडपीठ,\n५ वा मजला, कोकण भवन, सी.बी.डी. बेलापूर,\nनवी मुंबई ४००६१४."
+        : g.mh
+          ? `प्रति,\nमा. राज्य माहिती आयुक्त,\nराज्य माहिती आयोग, महाराष्ट्र,\n(${g.district.mr} जिल्ह्याचे खंडपीठ).`
+          : `प्रति,\nमा. राज्य माहिती आयुक्त,\n${g.state.mr} राज्य माहिती आयोग.`,
     }[kind];
     const subj = {
       complaint: `विषय: ${subject} बाबत तक्रार.`,
@@ -166,26 +286,34 @@ function letter(kind: LetterKind, l: LetterLang, v: Filled, addr: { line: string
       appeal2: "विषय: माहितीचा अधिकार अधिनियम, २००५ च्या कलम १९(३) अन्वये द्वितीय अपील.",
       follow: `विषय: दिनांक ${earlier} रोजीच्या अर्जाबाबत स्मरणपत्र.`,
     }[kind];
-    const who = `१. अपीलकर्त्याचे नाव: ${name}\n२. पत्ता: ${addr.line}\n३. जन माहिती अधिकारी: जन माहिती अधिकारी, ग्रामपंचायत पेवे, ता. गुहागर`;
+    const who = `१. अपीलकर्त्याचे नाव: ${name}\n२. पत्ता: ${addr.line}\n३. जन माहिती अधिकारी: जन माहिती अधिकारी, ग्रामपंचायत ${g.name.mr}, ता. ${g.taluka.mr}`;
+    const fee = g.mh ? "₹१० चा कोर्ट फी स्टॅम्प लावला आहे." : "राज्याच्या नियमानुसार ₹१० भरले आहेत.";
+    const appealFee = (n: string) => (g.mh ? `${n}. अपील शुल्क: ₹२० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही.)` : `${n}. अपील शुल्क: राज्याच्या नियमानुसार. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही.)`);
     const body = {
       complaint: `आपणास नम्रपणे कळविण्यात येते की,\n${detail}\n\nकृपया या तक्रारीची नोंद घेऊन लवकरात लवकर योग्य ती कार्यवाही करावी, ही विनंती.`,
       request: `आपणास नम्र विनंती आहे की,\n${detail}\n\nकृपया या विनंतीचा विचार करून योग्य ती कार्यवाही करावी.`,
-      rti: `माहितीचा अधिकार अधिनियम, २००५ च्या कलम ६(१) अन्वये खालील माहिती मिळावी, ही विनंती.\n\n१. अर्जदाराचे नाव: ${name}\n२. पत्ता: ${addr.line}\n३. माहितीचा विषय: ${subject}\n४. कालावधी: ${period}\n५. हवी असलेली माहिती:${listed(detail)}\n६. माहिती कशी हवी: कागदपत्रांच्या साक्षांकित प्रती (मी स्वतः घेईन)\n७. अर्ज शुल्क: ₹१० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही; BPL कार्डची प्रत जोडावी.)`,
-      appeal1: `मी दिनांक ${earlier} रोजी ग्रामपंचायत पेवे येथील जन माहिती अधिकारी यांच्याकडे माहितीचा अधिकार अधिनियम, २००५ अंतर्गत अर्ज दिला होता. त्यावर मला समाधानकारक माहिती मिळालेली नाही, म्हणून हे प्रथम अपील करत आहे.\n\n${who}\n४. माहिती अधिकार अर्जाचा दिनांक: ${earlier}\n५. मागितलेली माहिती: ${subject}\n६. अपिलाचे कारण:${listed(detail)}\n७. मागणी: मागितलेली माहिती लवकरात लवकर देण्याचे आदेश जन माहिती अधिकारी यांना द्यावेत, ही विनंती.\n८. अपील शुल्क: ₹२० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही.)\n\nसोबत: माहिती अधिकार अर्जाची प्रत आणि मिळालेल्या उत्तराची प्रत (असल्यास).`,
-      appeal2: `माहितीचा अधिकार अधिनियम, २००५ अंतर्गत मी केलेल्या अर्जावर आणि प्रथम अपिलावर मला माहिती मिळालेली नाही, म्हणून हे द्वितीय अपील करत आहे.\n\n${who}\n४. प्रथम अपिलीय अधिकारी: प्रथम अपिलीय अधिकारी, पंचायत समिती गुहागर\n५. माहिती अधिकार अर्जाचा दिनांक: ${earlier}\n६. प्रथम अपिलाचा दिनांक: ${appealDate}\n७. मागितलेली माहिती: ${subject}\n८. द्वितीय अपिलाचे कारण:${listed(detail)}\n९. मागणी: मागितलेली माहिती देण्याचे आदेश द्यावेत, आणि अधिनियमाच्या कलम २० अन्वये योग्य ती कार्यवाही करावी, ही विनंती.\n१०. अपील शुल्क: ₹२० चा कोर्ट फी स्टॅम्प लावला आहे. (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही.)\n\nसोबत: माहिती अधिकार अर्ज, प्रथम अपील आणि मिळालेल्या उत्तरांच्या प्रती.`,
+      rti: `माहितीचा अधिकार अधिनियम, २००५ च्या कलम ६(१) अन्वये खालील माहिती मिळावी, ही विनंती.\n\n१. अर्जदाराचे नाव: ${name}\n२. पत्ता: ${addr.line}\n३. माहितीचा विषय: ${subject}\n४. कालावधी: ${period}\n५. हवी असलेली माहिती:${listed(detail)}\n६. माहिती कशी हवी: कागदपत्रांच्या साक्षांकित प्रती (मी स्वतः घेईन)\n७. अर्ज शुल्क: ${fee} (दारिद्र्यरेषेखालील अर्जदारांना शुल्क नाही; BPL कार्डची प्रत जोडावी.)`,
+      appeal1: `मी दिनांक ${earlier} रोजी ग्रामपंचायत ${g.name.mr} येथील जन माहिती अधिकारी यांच्याकडे माहितीचा अधिकार अधिनियम, २००५ अंतर्गत अर्ज दिला होता. त्यावर मला समाधानकारक माहिती मिळालेली नाही, म्हणून हे प्रथम अपील करत आहे.\n\n${who}\n४. माहिती अधिकार अर्जाचा दिनांक: ${earlier}\n५. मागितलेली माहिती: ${subject}\n६. अपिलाचे कारण:${listed(detail)}\n७. मागणी: मागितलेली माहिती लवकरात लवकर देण्याचे आदेश जन माहिती अधिकारी यांना द्यावेत, ही विनंती.\n${appealFee("८")}\n\nसोबत: माहिती अधिकार अर्जाची प्रत आणि मिळालेल्या उत्तराची प्रत (असल्यास).`,
+      appeal2: `माहितीचा अधिकार अधिनियम, २००५ अंतर्गत मी केलेल्या अर्जावर आणि प्रथम अपिलावर मला माहिती मिळालेली नाही, म्हणून हे द्वितीय अपील करत आहे.\n\n${who}\n४. प्रथम अपिलीय अधिकारी: प्रथम अपिलीय अधिकारी, ${above.mr}\n५. माहिती अधिकार अर्जाचा दिनांक: ${earlier}\n६. प्रथम अपिलाचा दिनांक: ${appealDate}\n७. मागितलेली माहिती: ${subject}\n८. द्वितीय अपिलाचे कारण:${listed(detail)}\n९. मागणी: मागितलेली माहिती देण्याचे आदेश द्यावेत, आणि अधिनियमाच्या कलम २० अन्वये योग्य ती कार्यवाही करावी, ही विनंती.\n${appealFee("१०")}\n\nसोबत: माहिती अधिकार अर्ज, प्रथम अपील आणि मिळालेल्या उत्तरांच्या प्रती.`,
       follow: `मी दिनांक ${earlier} रोजी "${subject}" या विषयावर अर्ज दिला होता.\n${v.detail.trim() ? `${v.detail.trim()}\n` : ""}अद्याप त्यावर कार्यवाही झालेली नाही किंवा उत्तर मिळालेले नाही. कृपया लवकरात लवकर कार्यवाही करून कळवावे, ही विनंती.`,
     }[kind];
     const from = [name, addr.line, mobile ? `मोबाइल: ${mobile}` : null].filter(Boolean).join("\n");
     return `${to}\n\n${subj}\n\nमहोदय,\n\n${body}\n\nदिनांक: ${or(when.date)}\nठिकाण: ${or(when.at)}\n\nआपला/आपली विश्वासू,\n\n\n${SIGN_MARK.mr}\n${from}`;
   }
-  const panchayat = "To,\nThe Sarpanch / Gram Sevak,\nGram Panchayat Peve,\nTaluka Guhagar, District Ratnagiri.";
+  const gp = `Gram Panchayat ${g.name.en},\n${gpPlace(g, "en")}.`;
+  // the Gram Sevak is Maharashtra's word; elsewhere the Panchayat Secretary
+  const panchayat = `To,\nThe Sarpanch / ${g.mh ? "Gram Sevak" : "Panchayat Secretary"},\n${gp}`;
   const to = {
     complaint: panchayat,
     request: panchayat,
     follow: panchayat,
-    rti: "To,\nThe Public Information Officer,\nGram Panchayat Peve,\nTaluka Guhagar, District Ratnagiri.",
-    appeal1: "To,\nThe First Appellate Authority,\n(Right to Information Act, 2005),\nPanchayat Samiti Guhagar,\nTaluka Guhagar, District Ratnagiri.",
-    appeal2: "To,\nThe State Information Commissioner,\nMaharashtra State Information Commission, Konkan Bench,\n5th Floor, Konkan Bhavan, CBD Belapur,\nNavi Mumbai 400614.",
+    rti: `To,\nThe Public Information Officer,\n${gp}`,
+    appeal1: `To,\nThe First Appellate Authority,\n(Right to Information Act, 2005),\n${above.en},\n${gpPlace(g, "en")}.`,
+    appeal2: g.konkan
+      ? "To,\nThe State Information Commissioner,\nMaharashtra State Information Commission, Konkan Bench,\n5th Floor, Konkan Bhavan, CBD Belapur,\nNavi Mumbai 400614."
+      : g.mh
+        ? `To,\nThe State Information Commissioner,\nMaharashtra State Information Commission\n(the bench for ${g.district.en} district).`
+        : `To,\nThe State Information Commissioner,\n${g.state.en} State Information Commission.`,
   }[kind];
   const subj = {
     complaint: `Subject: Complaint about ${subject}.`,
@@ -195,13 +323,15 @@ function letter(kind: LetterKind, l: LetterLang, v: Filled, addr: { line: string
     appeal2: "Subject: Second appeal under Section 19(3) of the Right to Information Act, 2005.",
     follow: `Subject: Reminder about my application of ${earlier}.`,
   }[kind];
-  const who = `1. Appellant: ${name}\n2. Address: ${addr.line}\n3. Public Information Officer: Public Information Officer, Gram Panchayat Peve, Taluka Guhagar`;
+  const who = `1. Appellant: ${name}\n2. Address: ${addr.line}\n3. Public Information Officer: Public Information Officer, Gram Panchayat ${g.name.en}, ${g.word} ${g.taluka.en}`;
+  const fee = g.mh ? "a Rs 10 court fee stamp is fixed." : "Rs 10, paid as the state's rules say.";
+  const appealFee = (n: string) => (g.mh ? `${n}. Appeal fee: a Rs 20 court fee stamp is fixed. (No fee for applicants below the poverty line.)` : `${n}. Appeal fee: as the state's rules say. (No fee for applicants below the poverty line.)`);
   const body = {
     complaint: `I wish to bring the following to your notice:\n${detail}\n\nPlease register this complaint and take the right action as soon as possible.`,
     request: `I humbly request the following:\n${detail}\n\nPlease consider this request and take the right action.`,
-    rti: `Under Section 6(1) of the Right to Information Act, 2005, please give me the following information.\n\n1. Name: ${name}\n2. Address: ${addr.line}\n3. Subject: ${subject}\n4. Period: ${period}\n5. Information needed:${listed(detail)}\n6. How I want it: certified copies of the papers (I will collect them)\n7. Fee: a Rs 10 court fee stamp is fixed. (No fee for applicants below the poverty line; a copy of the BPL card is attached.)`,
-    appeal1: `On ${earlier} I applied under the Right to Information Act, 2005 to the Public Information Officer, Gram Panchayat Peve. I have not received the information properly, so I make this first appeal.\n\n${who}\n4. Date of the RTI application: ${earlier}\n5. Information asked for: ${subject}\n6. Why I appeal:${listed(detail)}\n7. What I ask: please direct the Public Information Officer to give the information asked for, without delay.\n8. Appeal fee: a Rs 20 court fee stamp is fixed. (No fee for applicants below the poverty line.)\n\nAttached: a copy of my RTI application and of any reply I received.`,
-    appeal2: `I have not received the information asked for under the Right to Information Act, 2005, after my application and my first appeal, so I make this second appeal.\n\n${who}\n4. First Appellate Authority: First Appellate Authority, Panchayat Samiti Guhagar\n5. Date of the RTI application: ${earlier}\n6. Date of the first appeal: ${appealDate}\n7. Information asked for: ${subject}\n8. Why I appeal:${listed(detail)}\n9. What I ask: please order that the information be given, and take action under Section 20 of the Act.\n10. Appeal fee: a Rs 20 court fee stamp is fixed. (No fee for applicants below the poverty line.)\n\nAttached: copies of the RTI application, the first appeal and any replies received.`,
+    rti: `Under Section 6(1) of the Right to Information Act, 2005, please give me the following information.\n\n1. Name: ${name}\n2. Address: ${addr.line}\n3. Subject: ${subject}\n4. Period: ${period}\n5. Information needed:${listed(detail)}\n6. How I want it: certified copies of the papers (I will collect them)\n7. Fee: ${fee} (No fee for applicants below the poverty line; a copy of the BPL card is attached.)`,
+    appeal1: `On ${earlier} I applied under the Right to Information Act, 2005 to the Public Information Officer, Gram Panchayat ${g.name.en}. I have not received the information properly, so I make this first appeal.\n\n${who}\n4. Date of the RTI application: ${earlier}\n5. Information asked for: ${subject}\n6. Why I appeal:${listed(detail)}\n7. What I ask: please direct the Public Information Officer to give the information asked for, without delay.\n${appealFee("8")}\n\nAttached: a copy of my RTI application and of any reply I received.`,
+    appeal2: `I have not received the information asked for under the Right to Information Act, 2005, after my application and my first appeal, so I make this second appeal.\n\n${who}\n4. First Appellate Authority: First Appellate Authority, ${above.en}\n5. Date of the RTI application: ${earlier}\n6. Date of the first appeal: ${appealDate}\n7. Information asked for: ${subject}\n8. Why I appeal:${listed(detail)}\n9. What I ask: please order that the information be given, and take action under Section 20 of the Act.\n${appealFee("10")}\n\nAttached: copies of the RTI application, the first appeal and any replies received.`,
     follow: `On ${earlier} I gave an application about "${subject}".\n${v.detail.trim() ? `${v.detail.trim()}\n` : ""}I have not yet had a reply or seen any action. Please act on it soon and let me know.`,
   }[kind];
   const from = [name, addr.line, mobile ? `Mobile: ${mobile}` : null].filter(Boolean).join("\n");
@@ -373,6 +503,64 @@ function asTwo(x: unknown): Two | null {
   return typeof o.subject === "string" ? { subject: str(o, "subject", 100), detail: str(o, "detail", 1200) } : null;
 }
 
+/** A village: picked from the district's list (scrolled), or typed when it is not there or there is no list. */
+function VillageField({
+  label,
+  hint,
+  list,
+  pick,
+  typed,
+  both,
+  x,
+  onPick,
+  onType,
+}: {
+  label: ReactNode;
+  hint?: string;
+  list: readonly Village[] | undefined | "loading";
+  pick: string;
+  typed: string;
+  /** show the Marathi name beside the English one */
+  both: boolean;
+  x: LetterExtra;
+  onPick: (v: string) => void;
+  onType: (v: string) => void;
+}) {
+  if (list === "loading") {
+    return (
+      <p className={s.placesWait} role="status">
+        {x.loading}
+      </p>
+    );
+  }
+  const listed = !!list && list.length > 0;
+  return (
+    <>
+      {listed && (
+        <label className={s.field}>
+          <span>{label}</span>
+          <select value={pick} onChange={(e) => onPick(e.target.value)}>
+            <option value="">{x.choose}</option>
+            {list.map((v, i) => (
+              <option key={`${v[0]}-${i}`} value={v[0]}>
+                {both && v[1] ? `${v[0]} · ${v[1]}` : v[0]}
+              </option>
+            ))}
+            <option value={OTHER}>{x.notInList}</option>
+          </select>
+          {hint && <small className={s.fieldHint}>{hint}</small>}
+        </label>
+      )}
+      {(!listed || pick === OTHER) && (
+        <label className={s.field}>
+          <span>{label}</span>
+          <input value={typed} onChange={(e) => onType(e.target.value)} maxLength={60} placeholder={x.typeIt} />
+        </label>
+      )}
+    </>
+  );
+}
+
 export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const lg = isLang(lang) ? lang : "en";
   const x = LETTER_EXTRA[lg];
@@ -384,6 +572,7 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const [phone, setPhone] = useState({ iso: "IN", number: "" });
   const [phoneSeen, setPhoneSeen] = useState(false);
   const [where, setWhere] = useState<Where>(START);
+  const [to, setTo] = useState<ToGp>(TO_START);
   const [places, setPlaces] = useState<Places | "loading" | "failed" | null>(null);
   const [sign, setSign] = useState<string | null>(null);
   const [signing, setSigning] = useState(false);
@@ -422,9 +611,17 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const loaded = places && typeof places === "object" ? places : null;
   const mobile = phoneLine(phone);
   const phoneBad = !!phone.number.trim() && !cleanPhone(phone.iso, phone.number);
-  const addr = useMemo(() => addressOf(l, v.place, where, loaded), [l, v.place, where, loaded]);
+  // the villages of the district picked, for the Gram Panchayat the letter is to and for the sender's address
+  const toVillages = useVillages(to.pewe ? "" : to.state, to.district);
+  const fromVillages = useVillages(where.home || where.country !== "IN" ? "" : where.state, where.district);
+  const listOf = (all: typeof toVillages, taluka: string) => (all && all !== "loading" && taluka && taluka !== OTHER ? all[taluka] : undefined);
+  const toList = listOf(toVillages, to.taluka);
+  const fromList = listOf(fromVillages, where.taluka);
+  const gp = useMemo(() => gpOf(to, toList, loaded), [to, toList, loaded]);
+  const fromVillage = useMemo(() => villageOf(where.village, where.villageText, fromList), [where.village, where.villageText, fromList]);
+  const addr = useMemo(() => addressOf(l, v.place, where, loaded, fromVillage), [l, v.place, where, loaded, fromVillage]);
   const when = useMemo(() => ({ date: dateAt ?? day, at: placeAt ?? addr.at }), [dateAt, day, placeAt, addr.at]);
-  const text = useMemo(() => letter(kind, l, v, addr, mobile, when), [kind, l, v, addr, mobile, when]);
+  const text = useMemo(() => letter(kind, l, v, addr, mobile, when, gp), [kind, l, v, addr, mobile, when, gp]);
   const cut = sign ? cutAtSign(text, SIGN_MARK[l]) : null;
   const m = t.more;
   const kindName = (k: LetterKind) => (k === "appeal1" || k === "appeal2" ? m.kind[k] : t.kind[k]);
@@ -445,6 +642,10 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const put = (patch: Partial<Where>) => {
     changed();
     setWhere((w) => ({ ...w, ...patch }));
+  };
+  const putTo = (patch: Partial<ToGp>) => {
+    changed();
+    setTo((w) => ({ ...w, ...patch }));
   };
 
   useEffect(() => {
@@ -740,6 +941,11 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
   const stateRow = loaded?.INDIA_STATES.find((r) => r[0] === where.state);
   const districtRow = stateRow?.[2].find((r) => r[0] === where.district);
   const talukas = loaded ? loaded.subdistrictsOf(districtRow) : [];
+  const toStateRow = loaded?.INDIA_STATES.find((r) => r[0] === to.state);
+  const toDistrictRow = toStateRow?.[2].find((r) => r[0] === to.district);
+  const toTalukas = loaded ? loaded.subdistrictsOf(toDistrictRow) : [];
+  const mrBeside = (name: string, state: string) =>
+    loaded && (lg === "mr" || lg === "hi") && state === "Maharashtra" && loaded.MR_NAMES[name] ? `${name} · ${loaded.MR_NAMES[name]}` : name;
   const withMr = (name: string) => (loaded && (lg === "mr" || lg === "hi") && where.state === "Maharashtra" && loaded.MR_NAMES[name] ? `${name} · ${loaded.MR_NAMES[name]}` : name);
 
   /** what a piece of work says, under the place it was started from, with its Undo */
@@ -858,6 +1064,122 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
       </p>
 
       <div className={s.fields}>
+        <fieldset className={`${s.where} ${s.wide}`}>
+          <legend>{x.toGp}</legend>
+          <div className={s.whereBtns} role="radiogroup" aria-label={x.toGp}>
+            <button type="button" role="radio" aria-checked={to.pewe} className={s.langBtn} onClick={() => putTo({ pewe: true })}>
+              {x.toPewe}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={!to.pewe}
+              className={s.langBtn}
+              onPointerEnter={getPlaces}
+              onFocus={getPlaces}
+              onClick={() => {
+                getPlaces();
+                putTo({ pewe: false });
+              }}
+            >
+              {x.toOther}
+            </button>
+          </div>
+          {!to.pewe && (
+            <div className={s.places}>
+              {places === "loading" && (
+                <p className={s.placesWait} role="status">
+                  {x.loading}
+                </p>
+              )}
+              {loaded && (
+                <>
+                  <label className={s.field}>
+                    <span>{x.state}</span>
+                    <select value={to.state} onChange={(e) => putTo({ state: e.target.value, district: "", taluka: "", talukaText: "", village: "", villageText: "" })}>
+                      {loaded.INDIA_STATES.map((r) => (
+                        <option key={r[0]} value={r[0]}>
+                          {r[0] === "Maharashtra" && (lg === "mr" || lg === "hi") ? `${r[0]} · ${loaded.MR_NAMES[r[0]]}` : r[0]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={s.field}>
+                    <span>{x.district}</span>
+                    <select value={to.district} onChange={(e) => putTo({ district: e.target.value, taluka: "", talukaText: "", village: "", villageText: "" })}>
+                      <option value="">{x.choose}</option>
+                      {toStateRow?.[2].map((r) => (
+                        <option key={r[0]} value={r[0]}>
+                          {mrBeside(r[0], to.state)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {toDistrictRow && toTalukas.length > 0 && (
+                    <label className={s.field}>
+                      <span>{x.taluka}</span>
+                      <select
+                        value={to.taluka}
+                        onChange={(e) => putTo({ taluka: e.target.value, talukaText: e.target.value === OTHER ? to.talukaText : "", village: "", villageText: "" })}
+                      >
+                        <option value="">{x.choose}</option>
+                        {toTalukas.map((n) => (
+                          <option key={n} value={n}>
+                            {mrBeside(n, to.state)}
+                          </option>
+                        ))}
+                        <option value={OTHER}>{x.notListed}</option>
+                      </select>
+                    </label>
+                  )}
+                  {toDistrictRow && (toTalukas.length === 0 || to.taluka === OTHER) && (
+                    <label className={s.field}>
+                      <span>{x.taluka}</span>
+                      <input value={to.talukaText} onChange={(e) => putTo({ talukaText: e.target.value })} maxLength={60} />
+                    </label>
+                  )}
+                  {toDistrictRow && (to.taluka || toTalukas.length === 0) && (
+                    <VillageField
+                      label={x.village}
+                      hint={to.state === "Maharashtra" ? x.listFrom : undefined}
+                      list={toVillages === "loading" ? "loading" : toList}
+                      pick={to.village}
+                      typed={to.villageText}
+                      both={lg === "mr" || lg === "hi"}
+                      x={x}
+                      onPick={(v) => putTo({ village: v, villageText: v === OTHER ? to.villageText : "" })}
+                      onType={(v) => putTo({ villageText: v })}
+                    />
+                  )}
+                </>
+              )}
+              {places === "failed" && (
+                <>
+                  <label className={s.field}>
+                    <span>{x.state}</span>
+                    <input value={to.state} onChange={(e) => putTo({ state: e.target.value })} maxLength={60} />
+                  </label>
+                  <label className={s.field}>
+                    <span>{x.district}</span>
+                    <input value={to.district} onChange={(e) => putTo({ district: e.target.value })} maxLength={60} />
+                  </label>
+                  <label className={s.field}>
+                    <span>{x.taluka}</span>
+                    <input value={to.talukaText} onChange={(e) => putTo({ talukaText: e.target.value })} maxLength={60} />
+                  </label>
+                  <label className={s.field}>
+                    <span>{x.village}</span>
+                    <input value={to.villageText} onChange={(e) => putTo({ villageText: e.target.value })} maxLength={60} placeholder={x.typeIt} />
+                  </label>
+                </>
+              )}
+              <p className={`${s.toNote} ${s.wide}`} role="status">
+                {x.toNote(lg === "mr" || lg === "hi" ? `${gp.name.mr}, ${gpPlace(gp, "mr")}` : `${gp.name.en}, ${gpPlace(gp, "en")}`)}
+              </p>
+            </div>
+          )}
+        </fieldset>
+
         <label className={s.field}>
           <span>{t.f.name}</span>
           <input value={v.name} onChange={set("name")} maxLength={60} autoComplete="name" />
@@ -939,7 +1261,7 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
                 <>
                   <label className={s.field}>
                     <span>{x.state}</span>
-                    <select value={where.state} onChange={(e) => put({ state: e.target.value, district: "", taluka: "", talukaText: "" })}>
+                    <select value={where.state} onChange={(e) => put({ state: e.target.value, district: "", taluka: "", talukaText: "", village: "", villageText: "" })}>
                       {loaded.INDIA_STATES.map((r) => (
                         <option key={r[0]} value={r[0]}>
                           {r[0] === "Maharashtra" && (lg === "mr" || lg === "hi") ? `${r[0]} · ${loaded.MR_NAMES[r[0]]}` : r[0]}
@@ -949,7 +1271,7 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
                   </label>
                   <label className={s.field}>
                     <span>{x.district}</span>
-                    <select value={where.district} onChange={(e) => put({ district: e.target.value, taluka: "", talukaText: "" })}>
+                    <select value={where.district} onChange={(e) => put({ district: e.target.value, taluka: "", talukaText: "", village: "", villageText: "" })}>
                       <option value="">{x.choose}</option>
                       {stateRow?.[2].map((r) => (
                         <option key={r[0]} value={r[0]}>
@@ -961,7 +1283,7 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
                   {districtRow && talukas.length > 0 && (
                     <label className={s.field}>
                       <span>{x.taluka}</span>
-                      <select value={where.taluka} onChange={(e) => put({ taluka: e.target.value, talukaText: e.target.value === OTHER ? where.talukaText : "" })}>
+                      <select value={where.taluka} onChange={(e) => put({ taluka: e.target.value, talukaText: e.target.value === OTHER ? where.talukaText : "", village: "", villageText: "" })}>
                         <option value="">{x.choose}</option>
                         {talukas.map((n) => (
                           <option key={n} value={n}>
@@ -980,6 +1302,22 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
                       <input value={where.talukaText} onChange={(e) => put({ talukaText: e.target.value })} maxLength={60} />
                     </label>
                   )}
+                  {districtRow && (where.taluka || talukas.length === 0) && (
+                    <VillageField
+                      label={
+                        <>
+                          {x.villageOrTown} <small>· {t.optional}</small>
+                        </>
+                      }
+                      list={fromVillages === "loading" ? "loading" : fromList}
+                      pick={where.village}
+                      typed={where.villageText}
+                      both={lg === "mr" || lg === "hi"}
+                      x={x}
+                      onPick={(v) => put({ village: v, villageText: v === OTHER ? where.villageText : "" })}
+                      onType={(v) => put({ villageText: v })}
+                    />
+                  )}
                 </>
               )}
               {india && places === "failed" && (
@@ -995,6 +1333,12 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
                   <label className={s.field}>
                     <span>{x.taluka}</span>
                     <input value={where.talukaText} onChange={(e) => put({ talukaText: e.target.value })} maxLength={60} />
+                  </label>
+                  <label className={s.field}>
+                    <span>
+                      {x.villageOrTown} <small>· {t.optional}</small>
+                    </span>
+                    <input value={where.villageText} onChange={(e) => put({ villageText: e.target.value })} maxLength={60} placeholder={x.typeIt} />
                   </label>
                 </>
               )}

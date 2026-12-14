@@ -1,0 +1,26 @@
+/* The quiet line under namaz times (namaz-where.tsx): "Times for Pewe, India (IST)". */
+
+/* its own line, in plain letters, whatever the words around it are dressed in (mono, capitals, bold) */
+.where {
+  display: block;
+  max-width: 100%;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: start;
+  overflow-wrap: break-word;
+}
+
+/* where the part has no small, muted words of its own: small, in the colour around it, a little faded */
+.quiet {
+  font-size: 12.5px;
+  line-height: 1.4;
+  opacity: 0.72;
+}
+
+/* Urdu's letters need a little more size and room to be read */
+.quiet:lang(ur) {
+  font-size: 14px;
+  line-height: 1.7;
+}

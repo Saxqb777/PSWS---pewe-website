@@ -53,7 +53,7 @@ export const PLACES_NAV = {
   panchayat: { id: "panchayat", href: "/panchayat", name: w("Gram Panchayat", "Gram Panchayat", "ग्राम पंचायत", "ग्रामपंचायत", "گرام پنچایت"), line: "Facts, funds, letters" },
   docs: { id: "docs", href: "/docs", name: w("Document helper", "Document helper", "दस्तावेज़ सहायक", "कागदपत्र मदतनीस", "دستاویز مددگار"), line: "PDF, photo, signature, chhoti file" },
   food: { id: "food", href: "/food", name: w("Kokani khana", "Kokani khana", "कोकणी खाना", "कोकणी जेवण", "کوکنی کھانا"), line: "Aaj kya banayein" },
-  walk: { id: "walk", href: "/walk", name: w("Walk", "Walk", "सैर", "चालणे", "سیر"), line: "Kadam giniye" },
+  walk: { id: "walk", href: "/walk", name: w("Walk & Fitness", "Walk aur Fitness", "सैर और फ़िटनेस", "चालणे आणि व्यायाम", "سیر اور فٹنس"), line: "Kadam, kasrat, sehat" },
   // the door to Gulf & Shipping (Hormuz, then the shipping desk) and its World clock tab
   gulf: { id: "gulf", href: "/gulf", name: w("Gulf & Shipping", "Gulf aur shipping", "खाड़ी और शिपिंग", "आखात आणि शिपिंग", "خلیج اور شپنگ"), line: "Hormuz, shipping, Dubai ka waqt" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },

@@ -14,6 +14,7 @@ import { todayIST } from "@/lib/erp/web-check";
 import { RATE_ROWS } from "@/lib/property";
 import { BUNKER_FUELS, BUNKER_PORTS, ROUTES, SHIPPING_RANGE, emptyBunker, emptyLanes, saveShippingDesk } from "@/lib/erp/shipping";
 import { SHIP_FORM } from "@/lib/erp/shipping-form";
+import { checkShippingWeb } from "@/lib/erp/shipping-check";
 
 const fresh = () => {
   revalidatePath("/erp/rates");
@@ -84,6 +85,15 @@ export async function checkPropertyNowAction(): Promise<FormState> {
   revalidatePath("/erp/rates");
   revalidatePath("/property");
   return r.ok ? { done: `Checked: property rates for ${r.rates.checked_on}.` } : { error: r.why };
+}
+
+/** The shipping desk's weekly check now: published fuel and freight prices, rate rises, and berthing delays at Nhava Sheva and Mundra. */
+export async function checkShippingNowAction(): Promise<FormState> {
+  const u = await requireUser("admin");
+  const r = await checkShippingWeb(u);
+  revalidatePath("/erp/rates");
+  revalidatePath("/gulf");
+  return r.ok ? { done: `Checked: shipping prices for ${r.auto.checked_on}.` } : { error: r.why };
 }
 
 /** Where the office asked, from the form; the Guhagar side's places only. */

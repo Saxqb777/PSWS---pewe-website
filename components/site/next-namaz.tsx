@@ -6,6 +6,7 @@ import { todayInPewe } from "@/lib/holidays";
 import { dateIn, durationIn, type Lang } from "@/lib/lang";
 import { namazName } from "@/lib/i18n/namaz-words";
 import { DAILY } from "@/lib/i18n/daily";
+import { NamazWhere } from "./namaz-where";
 import dl from "./daily.module.css";
 
 type Shown = { date: string; hijri: string; name: string; at: string; left: string | null };
@@ -47,6 +48,8 @@ export function NextNamaz({ lang, jamaat, first, hijriShift = 0 }: { lang: Lang;
         <b>
           {namazName(lang, s.name)} <bdi>{s.at}</bdi>
         </b>
+        {/* right under the time: whose clock it is, for those reading from the Gulf */}
+        <NamazWhere lang={lang} />
         {s.left && <span>{t.in(s.left)}</span>}
       </div>
     </>

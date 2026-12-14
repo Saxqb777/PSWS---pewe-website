@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { COUNTDOWN } from "@/lib/i18n/live-more";
 import { RAMADAN_BAND } from "@/lib/i18n/ramadan-band";
+import { NAMAZ_WORDS } from "@/lib/i18n/namaz-words";
+import { NamazWhere } from "@/components/site/namaz-where";
 import { moonPath, ramadanNow } from "@/lib/ramadan-now";
 import { Digits } from "./digits";
 import l from "./shell.module.css";
@@ -89,7 +91,9 @@ export function RamadanBand({ lang, nowMs, shift }: { lang: Lang; nowMs: number;
   const done = s.k === "fast" || s.k === "night" || s.k === "eve" ? s.n - 1 : s.k === "eid" || s.k === "eidDay" ? 30 : 0;
   const keeping = s.k === "fast" || s.k === "night" || s.k === "eve" ? s.n - 1 : -1;
   const counting = "at" in s;
-  const said = counting ? `${head}. ${units.map(([n, u]) => `${Number(n)} ${u}`).join(", ")} ${until}. ${line}` : `${head}. ${line}`;
+  // a line with an Iftar or Sehri time says, small under it, whose clock that is (for those reading from the Gulf)
+  const timed = s.k === "eve" || s.k === "fast" || s.k === "night";
+  const said = (counting ? `${head}. ${units.map(([n, u]) => `${Number(n)} ${u}`).join(", ")} ${until}. ${line}` : `${head}. ${line}`) + (timed ? `. ${NAMAZ_WORDS[lang].where}` : "");
 
   return (
     <section ref={ref} className={r.band} id="ramadan" aria-labelledby="ramadan-h" lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
@@ -124,6 +128,7 @@ export function RamadanBand({ lang, nowMs, shift }: { lang: Lang; nowMs: number;
         {line && (
           <p className={r.line} aria-hidden="true">
             {line}
+            {timed && <NamazWhere lang={lang} style={{ marginTop: 4 }} />}
           </p>
         )}
 

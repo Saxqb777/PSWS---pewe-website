@@ -5,6 +5,7 @@ import { NO_JAMAAT, minutesNowIST, minutesOf, namazTimes, ramadan, todaysFive, t
 import pewe from "@/components/pewe/pewe.module.css";
 import { dateIn, durationIn, type Lang } from "@/lib/lang";
 import { NAMAZ_WORDS, namazName } from "@/lib/i18n/namaz-words";
+import { NamazWhere } from "./namaz-where";
 
 /**
  * Today's namaz times in Pewe, the Hijri date, and Ramadan: how many days
@@ -113,6 +114,8 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat =
           </div>
         ) : null}
       </dl>
+      {/* under the times: whose clock they are, for those reading from the Gulf */}
+      <NamazWhere lang={lang} style={{ marginTop: 10 }} />
     </>
   );
 }

@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { GULF } from "@/lib/i18n/gulf";
-import { HORMUZ_MONITOR, SEA_LANES, gulfWatch } from "@/lib/erp/sea-lanes";
+import { HORMUZ_MONITOR, SEA_LANES, gulfWatch, portDelays } from "@/lib/erp/sea-lanes";
 import { market } from "@/lib/erp/rates";
-import { shippingDesk } from "@/lib/erp/shipping";
+import { shippingView } from "@/lib/erp/shipping-check";
+import { PORT_DELAYS } from "@/lib/i18n/port-delays";
 import { shipQuotes } from "@/lib/markets";
 import { inTime } from "@/lib/in-time";
 import { PageHead } from "@/components/site/page-head";
 import { TapFrame } from "@/components/site/tap-frame";
 import { ShippingDeskPart } from "@/components/site/shipping-desk";
+import { PortDelaysPart } from "@/components/site/port-delays";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -33,12 +35,16 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
   const t = GULF[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   // the strait first; the shipping desk's prices as on the Rates page: a slow outside price is left out, never waited on
-  const [g, m, desk, shipLive] = await Promise.all([
+  // the port delays come from the same feed as the strait (one fetch, kept half an hour)
+  const [g, ports, m, view, shipLive] = await Promise.all([
     gulfWatch(),
+    portDelays(),
     inTime(market(), 3000, null),
-    inTime(shippingDesk(), 3000, null),
+    inTime(shippingView(), 3000, { desk: null, autoOn: null, india: null }),
     inTime(shipQuotes(), 3000, []),
   ]);
+  const showPorts = !!ports || !!view.india;
+  const showSeas = !!g && (g.zones.length > 0 || g.news.length > 0);
   const now = Date.now();
   const time = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return (
@@ -77,15 +83,17 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
 
           {/* the parts further down, one tap each: the strait still leads */}
           <nav className={s.jumps} aria-label={t.jumps.label}>
-            {g && (g.zones.length > 0 || g.news.length > 0) && <a href="#seas">{t.jumps.seas}</a>}
+            {showSeas && <a href="#seas">{t.jumps.seas}</a>}
+            {showPorts && <a href="#ports">{PORT_DELAYS[lang].jump}</a>}
             <a href="#map">{t.jumps.map}</a>
             <a href="#shipping">{t.jumps.shipping}</a>
           </nav>
         </div>
       </section>
 
-      {g && (g.zones.length > 0 || g.news.length > 0) && (
+      {(showSeas || showPorts) && (
         <section id="seas" className={`${pewe.section} ${pewe.sectionAlt}`}>
+          {g && showSeas && (
           <div {...say} className={s.pair}>
           {g.zones.length > 0 && (
           <div>
@@ -125,6 +133,11 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
           </div>
           )}
           </div>
+          )}
+          {/* the Gulf's container ports: ships waiting for a berth, and Nhava Sheva and Mundra from the weekly check */}
+          <div {...say}>
+            <PortDelaysPart lang={lang} ports={ports} india={view.india} first={!showSeas} />
+          </div>
         </section>
       )}
 
@@ -147,7 +160,7 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
       </section>
 
       {/* the shipping desk, moved here from the Rates page (which keeps a card pointing here) */}
-      <ShippingDeskPart lang={lang} desk={desk} live={shipLive} usdInr={m?.inr.USD ?? null} aedInr={m?.inr.AED ?? null} />
+      <ShippingDeskPart lang={lang} desk={view.desk} autoOn={view.autoOn} live={shipLive} usdInr={m?.inr.USD ?? null} aedInr={m?.inr.AED ?? null} />
     </>
   );
 }

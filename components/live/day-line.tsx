@@ -7,6 +7,7 @@ import { RTL, type Lang } from "@/lib/lang";
 import { namazName } from "@/lib/i18n/namaz-words";
 import { LIVE } from "@/lib/i18n/live";
 import { COUNTDOWN } from "@/lib/i18n/live-more";
+import { NamazWhere } from "@/components/site/namaz-where";
 import { nextJamaat } from "./gate";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
@@ -100,6 +101,8 @@ export function DayLine({ lang, nowMs, jamaat, notes }: { lang: Lang; nowMs: num
             {c.hr} : {c.min} : {c.sec} · {j.jamaat ? c.untilJamaat : c.untilNamaz}
           </span>
         )}
+        {/* whose clock the times in this tile are, for those reading from the Gulf */}
+        <NamazWhere lang={lang} />
       </div>
 
       <div className={s.skyBar} style={{ background: BAR, direction: "ltr", scale: rtl ? "-1 1" : undefined }} aria-hidden="true">

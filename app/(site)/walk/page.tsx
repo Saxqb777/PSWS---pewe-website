@@ -4,6 +4,7 @@ import { pageLang } from "@/lib/lang-server";
 import { WALK } from "@/lib/i18n/walk";
 import { PageHead } from "@/components/site/page-head";
 import { WalkTracker } from "@/components/site/walk-tracker";
+import { FitnessRoutine } from "@/components/site/fitness-routine";
 import { WalkGroups } from "@/components/site/walk-groups";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -11,11 +12,12 @@ import dl from "@/components/site/daily.module.css";
 import z from "@/components/site/zakat-page.module.css";
 
 export const metadata: Metadata = {
-  title: "Walk",
-  description: "Count your steps and distance on a walk, set a daily goal and keep a streak. Kept on your phone.",
+  title: "Walk & Fitness",
+  description:
+    "Count your steps, distance and calories on a walk, set a daily goal and keep a streak. Gentle daily exercises with no equipment and a timer, kind to knees and fine for elders. Kept on your phone.",
 };
 
-/** Walk: a step counter for a walk, a daily goal and the week. */
+/** Walk & Fitness: a step counter with calories, a daily goal and the week; then gentle daily exercises with a timer. */
 export default async function WalkPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = WALK[lang];
@@ -33,7 +35,12 @@ export default async function WalkPage({ searchParams }: { searchParams: Promise
           <WalkTracker lang={lang} />
         </div>
       </section>
-      <section className={pewe.section} id="together">
+      <section className={pewe.section} id="exercises">
+        <div {...say}>
+          <FitnessRoutine lang={lang} />
+        </div>
+      </section>
+      <section className={`${pewe.section} ${pewe.sectionAlt}`} id="together">
         <div {...say}>
           <WalkGroups lang={lang} />
         </div>

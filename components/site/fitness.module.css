@@ -1,0 +1,452 @@
+/* Daily exercises: the safety line, today's count, the timer, then the eight cards */
+
+.loading {
+  min-height: 420px;
+}
+
+.fit {
+  display: grid;
+  gap: 14px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.line {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 760px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-inline-start: 4px solid var(--gold);
+}
+
+.safety svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--gold-ink);
+}
+
+.safety p {
+  margin: 0;
+  min-width: 0;
+}
+
+/* today: how many of the eight, and the streak */
+.today {
+  display: grid;
+  gap: 6px;
+  max-width: 520px;
+}
+
+.today p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.streak {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.meter {
+  display: block;
+  height: 8px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--lead);
+  transition: width 0.3s ease;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.big {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  max-width: 420px;
+  min-height: 64px;
+  padding: 8px 18px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--on-lead);
+  background: var(--lead);
+  border: 0;
+  cursor: pointer;
+}
+
+.big small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.big:hover {
+  background: var(--lead-2);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.toggle b {
+  padding: 2px 8px;
+  font-size: 13px;
+  border: 1px solid currentColor;
+}
+
+.toggle[aria-checked="true"] b {
+  color: var(--on-lead);
+  background: var(--lead);
+  border-color: var(--lead);
+}
+
+.finished {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 17px;
+  font-weight: 600;
+  background: var(--paper-2);
+  border-inline-start: 4px solid var(--lead);
+}
+
+.finished svg {
+  flex: none;
+  color: var(--lead);
+}
+
+/* the timer: what to do, a big countdown, and three buttons */
+.panel {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 560px;
+  padding: 18px 16px 20px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-top: 5px solid var(--lead);
+  /* clear of the sticky bar at the top */
+  scroll-margin-top: 72px;
+  scroll-margin-bottom: 80px;
+}
+
+.panelTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  width: 100%;
+}
+
+.phase {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--serif);
+  font-size: clamp(24px, 6vw, 30px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.stepOf {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.clock {
+  position: relative;
+  width: min(220px, 60vw);
+  aspect-ratio: 1;
+}
+
+.clock svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.track {
+  fill: none;
+  stroke: var(--paper-2);
+  stroke-width: 10;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--lead);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.arcRest {
+  stroke: var(--gold);
+}
+
+.num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.num b {
+  font-family: var(--serif);
+  font-size: clamp(56px, 18vw, 76px);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.num small {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.paused .num b {
+  opacity: 0.5;
+}
+
+.nextUp {
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+}
+
+.now {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.controls button {
+  min-height: 56px;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.primary {
+  color: var(--on-lead);
+  background: var(--lead);
+  border: 1.5px solid var(--lead);
+}
+
+.primary:hover {
+  background: var(--lead-2);
+  border-color: var(--lead-2);
+}
+
+.quiet {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+/* the eight exercises */
+.h3 {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.card[aria-current="step"] {
+  background: var(--paper-2);
+  border-color: var(--lead);
+  box-shadow: inset 0 0 0 1px var(--lead);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--lead);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+}
+
+.icon svg {
+  width: 34px;
+  height: 34px;
+}
+
+.iconBig {
+  width: 56px;
+  height: 56px;
+}
+
+.iconBig svg {
+  width: 44px;
+  height: 44px;
+}
+
+.body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lead);
+}
+
+.how {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.meta {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.go {
+  justify-self: start;
+  min-width: 96px;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--lead);
+  background: var(--paper);
+  border: 1.5px solid var(--lead);
+  cursor: pointer;
+}
+
+.go:hover {
+  color: var(--on-lead);
+  background: var(--lead);
+}
+
+.small {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.big:focus-visible,
+.toggle:focus-visible,
+.controls button:focus-visible,
+.go:focus-visible,
+.finished:focus-visible,
+.phase:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc,
+  .meter i {
+    transition: none;
+  }
+}

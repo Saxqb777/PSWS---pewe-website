@@ -13,6 +13,7 @@ import { AIR } from "@/lib/i18n/air";
 import { LIVE } from "@/lib/i18n/live";
 import { ARABIC_MONTHS, ISLAMIC_W, monthName, noteWords } from "@/components/site/islamic-words";
 import { WaIcon } from "@/components/site/contact-buttons";
+import { NamazWhere } from "@/components/site/namaz-where";
 import { DayLine } from "./day-line";
 import { LabelRow } from "./label-row";
 import l from "./shell.module.css";
@@ -193,6 +194,8 @@ export function Today({
                 <span>
                   <b>{note.b}</b>
                   {note.s}
+                  {/* every note but "Ramadan in n days" gives a Maghrib, Iftar or Sehri time: whose clock it is */}
+                  {dayNote?.kind !== "ramadanIn" && <NamazWhere lang={lang} style={{ marginTop: 4 }} />}
                 </span>
               </p>
             )}

@@ -106,14 +106,16 @@ export async function coinQuotes(): Promise<{ coins: CoinQuote[]; at: number } |
  * For the shipping desk on Gulf & Shipping: what moves a ship's costs, from the same free chart
  * feed. Oil (it sets the fuel price for ships), a dry bulk freight fund that
  * follows the Baltic freight market, and the shares of Indian shipping and
- * port companies and the big world container lines. Prices only, never advice.
+ * port companies, the big world and Asian container lines, and the Gulf's
+ * shipping and port companies. MSC and CMA CGM are family-owned, so have none.
+ * Prices only, never advice.
  */
 export interface ShipQuote {
   id: string;
-  group: "oil" | "freight" | "in" | "world";
+  group: "oil" | "freight" | "in" | "world" | "asia" | "gulf";
   name: string;
   price: number;
-  currency: "USD" | "INR" | "DKK" | "EUR";
+  currency: "USD" | "INR" | "DKK" | "EUR" | "HKD" | "TWD" | "KRW" | "JPY" | "SAR" | "AED";
   change: number | null;
   at: number;
 }
@@ -130,6 +132,19 @@ const SHIP_SYMBOLS: { id: string; group: ShipQuote["group"]; name: string; symbo
   { id: "maersk", group: "world", name: "Maersk", symbol: "MAERSK-B.CO", currency: "DKK", range: [1000, 100000] },
   { id: "hlag", group: "world", name: "Hapag-Lloyd", symbol: "HLAG.DE", currency: "EUR", range: [10, 2000] },
   { id: "zim", group: "world", name: "ZIM", symbol: "ZIM", currency: "USD", range: [1, 500] },
+  { id: "matson", group: "world", name: "Matson", symbol: "MATX", currency: "USD", range: [20, 500] },
+  { id: "cosco", group: "asia", name: "COSCO Shipping", symbol: "1919.HK", currency: "HKD", range: [2, 100] },
+  { id: "evergreen", group: "asia", name: "Evergreen", symbol: "2603.TW", currency: "TWD", range: [50, 1000] },
+  { id: "yangming", group: "asia", name: "Yang Ming", symbol: "2609.TW", currency: "TWD", range: [20, 500] },
+  { id: "wanhai", group: "asia", name: "Wan Hai", symbol: "2615.TW", currency: "TWD", range: [20, 500] },
+  { id: "hmm", group: "asia", name: "HMM", symbol: "011200.KS", currency: "KRW", range: [5000, 100000] },
+  { id: "nyk", group: "asia", name: "NYK Line", symbol: "9101.T", currency: "JPY", range: [500, 20000] },
+  { id: "mol", group: "asia", name: "MOL", symbol: "9104.T", currency: "JPY", range: [500, 20000] },
+  { id: "kline", group: "asia", name: "K Line", symbol: "9107.T", currency: "JPY", range: [500, 10000] },
+  { id: "bahri", group: "gulf", name: "Bahri", symbol: "4030.SR", currency: "SAR", range: [5, 200] },
+  { id: "adports", group: "gulf", name: "AD Ports", symbol: "ADPORTS.AE", currency: "AED", range: [1, 50] },
+  { id: "adnocls", group: "gulf", name: "ADNOC Logistics & Services", symbol: "ADNOCLS.AE", currency: "AED", range: [1, 50] },
+  { id: "gulfnav", group: "gulf", name: "Gulf Navigation", symbol: "GULFNAV.AE", currency: "AED", range: [0.1, 50] },
 ];
 
 async function oneShip(x: (typeof SHIP_SYMBOLS)[number]): Promise<ShipQuote | null> {

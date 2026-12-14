@@ -7,6 +7,7 @@ import { todayInPewe } from "@/lib/holidays";
 import { HTML_LANG, RTL, dateIn, durationIn } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { DAILY, SHARE } from "@/lib/i18n/daily";
+import { NAMAZ_WORDS } from "@/lib/i18n/namaz-words";
 import { LIVE_URL } from "@/lib/site";
 import { NamazToday } from "@/components/site/namaz";
 import { NextNamaz } from "@/components/site/next-namaz";
@@ -32,7 +33,14 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
   const d = minutesOf(next.at) - minute;
   const left = d > 0 ? durationIn(lang, d) : null;
   const five = todaysFive(times, jamaat);
-  const share = [`*Namaz in Pewe · ${dateIn("en", todayInPewe())}*`, ...five.map((x) => (x.azaan && x.starts !== x.at ? `${x.name}: azaan ${x.starts} · namaz ${x.at}` : `${x.name}: ${x.at}`)), "", `${LIVE_URL}/namaz`].join("\n");
+  // the times, then once in small (italic) whose clock they are: many it is sent to are in the Gulf
+  const share = [
+    `*Namaz in Pewe · ${dateIn("en", todayInPewe())}*`,
+    ...five.map((x) => (x.azaan && x.starts !== x.at ? `${x.name}: azaan ${x.starts} · namaz ${x.at}` : `${x.name}: ${x.at}`)),
+    `_${NAMAZ_WORDS.en.where}_`,
+    "",
+    `${LIVE_URL}/namaz`,
+  ].join("\n");
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>

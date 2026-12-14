@@ -4,7 +4,7 @@ import { FUELS, rupees } from "@/lib/rates";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { checkCricketNowAction, checkMarketNowAction, checkNowAction, checkPropertyNowAction, saveFuelAction, saveLocalMeatAction, saveMarketAction, savePropertyAction, saveShippingAction } from "./actions";
+import { checkCricketNowAction, checkMarketNowAction, checkNowAction, checkPropertyNowAction, checkShippingNowAction, saveFuelAction, saveLocalMeatAction, saveMarketAction, savePropertyAction, saveShippingAction } from "./actions";
 import { marketRates } from "@/lib/erp/market";
 import { propertyRates } from "@/lib/erp/property";
 import { todayIST } from "@/lib/erp/web-check";
@@ -12,6 +12,7 @@ import { CHECK_PLACES, CHECK_PLACE_EN, LOCAL_MEAT, MARKET_ITEMS, whoOf, type Mar
 import { RATE_ROWS, rateText } from "@/lib/property";
 import { cricket } from "@/lib/erp/cricket";
 import { BUNKER_FUELS, BUNKER_PORTS, ROUTES, shippingDesk } from "@/lib/erp/shipping";
+import { shippingAuto } from "@/lib/erp/shipping-check";
 import { SHIP_FORM } from "@/lib/erp/shipping-form";
 
 export const metadata = { title: "Rates" };
@@ -21,7 +22,16 @@ export const maxDuration = 300;
 /** The office's side of the Rates page: this week's meat prices on the Guhagar side, the fuel prices the checks found, and boxes to correct them. */
 export default async function OfficeRatesPage() {
   await requireUser("admin");
-  const [fuel, factor, m, day, mk, pr, ship] = await Promise.all([fuelPrices(), goldFactor(), market(), cricket(), marketRates(), propertyRates(), shippingDesk()]);
+  const [fuel, factor, m, day, mk, pr, ship, shipAuto] = await Promise.all([
+    fuelPrices(),
+    goldFactor(),
+    market(),
+    cricket(),
+    marketRates(),
+    propertyRates(),
+    shippingDesk(),
+    shippingAuto(),
+  ]);
   const range = (b: [number, number] | undefined) => (b ? (b[0] === b[1] ? String(b[0]) : `${b[0]}-${b[1]}`) : "");
   const today = todayIST();
   /** "now ₹220-240, typed by the office at Guhagar market on 2026-12-07" or "now ₹460, found by the check (2026-11-29)" */
@@ -234,6 +244,28 @@ export default async function OfficeRatesPage() {
           The &ldquo;This week&rdquo; numbers in the shipping desk on the Gulf &amp; Shipping page (it was on the Rates page). Type them once a week, in US dollars, from the prices your shipping line, agent or a trade report gives. Leave a box empty to show nothing.
           {ship?.week ? ` Last typed for the week of ${ship.week}.` : " Nothing typed yet."}
         </p>
+        <p className={styles.muted}>
+          It also fills itself once a week from published prices (fuel, the container index, freight, rate rises, and berthing delays at Nhava Sheva and Mundra). The page shows, number by number, whichever is newer: what you typed or what the check found.{" "}
+          {shipAuto ? `Last checked ${shipAuto.checked_on}.` : "Not checked yet."}
+        </p>
+        {shipAuto?.note && <p className={`${styles.banner} ${styles.note}`}>Note from the check: {shipAuto.note}</p>}
+        {shipAuto && shipAuto.sources.length > 0 && (
+          <details>
+            <summary>Where the check found them ({shipAuto.sources.length})</summary>
+            <ul className={styles.muted}>
+              {shipAuto.sources.slice(0, 8).map((x) => (
+                <li key={x.url}>
+                  <a href={x.url} target="_blank" rel="noopener noreferrer">
+                    {x.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <ErpForm action={checkShippingNowAction} className={styles.form}>
+          <Submit busy="Searching… (up to three minutes)">Check shipping prices now</Submit>
+        </ErpForm>
         <ErpForm action={saveShippingAction} className={styles.form}>
           <Field label="For the week of" name="week">
             <input type="date" name="week" defaultValue={ship?.week ?? ""} />

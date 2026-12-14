@@ -7,6 +7,7 @@ import { RTL, durationIn, type Lang } from "@/lib/lang";
 import { namazName } from "@/lib/i18n/namaz-words";
 import { LIVE } from "@/lib/i18n/live";
 import { COUNTDOWN } from "@/lib/i18n/live-more";
+import { NamazWhere } from "@/components/site/namaz-where";
 import { Creek } from "./creek";
 import { skyNow } from "./sky";
 import l from "./shell.module.css";
@@ -149,6 +150,8 @@ export function Gate({ lang, nowMs, jamaat }: { lang: Lang; nowMs: number; jamaa
                   {j.jamaat ? c.untilJamaat : c.untilNamaz}
                 </span>
               )}
+              {/* whose clock the time is, for those reading from the Gulf: small, under the count */}
+              {!j.go && <NamazWhere lang={lang} className={s.countLeft} style={{ fontSize: `max(${rtl ? 13 : 11}px, 2.9cqw)`, opacity: 0.85 }} />}
             </div>
           )}
         </div>

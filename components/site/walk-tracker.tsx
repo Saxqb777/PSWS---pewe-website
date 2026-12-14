@@ -8,6 +8,35 @@ import w from "./walk.module.css";
 const KEY = "psws-walk-1";
 const GOALS = [4000, 6000, 8000, 10000];
 const STRIDE_M = 0.75;
+/** the weight, under its own key: the steps store is what walking groups read, the weight never leaves the phone */
+const KG_KEY = "psws-walk-kg";
+/** about 0.04 kcal a step for a 70 kg person, scaled by the walker's weight */
+const KCAL_PER_STEP = 0.04;
+const BASE_KG = 70;
+
+/** A weight that makes sense (25 to 250 kg), or null. */
+const kgOf = (s: string): number | null => {
+  const n = Number(s.replace(",", "."));
+  return s.trim() && Number.isFinite(n) && n >= 25 && n <= 250 ? n : null;
+};
+
+function loadKg(): string {
+  try {
+    const v = localStorage.getItem(KG_KEY);
+    return v && kgOf(v) ? v : "";
+  } catch {
+    return "";
+  }
+}
+
+function saveKg(v: string) {
+  try {
+    if (kgOf(v)) localStorage.setItem(KG_KEY, v.trim());
+    else if (!v.trim()) localStorage.removeItem(KG_KEY);
+  } catch {
+    // used for this visit only
+  }
+}
 
 interface Store {
   goal: number;
@@ -66,6 +95,7 @@ export function WalkTracker({ lang }: { lang: Lang }) {
   const [secs, setSecs] = useState(0);
   const [mode, setMode] = useState<"sensor" | "distance" | null>(null);
   const [noGps, setNoGps] = useState(false);
+  const [kg, setKg] = useState("");
 
   const stepsRef = useRef(0);
   const distRef = useRef(0);
@@ -83,8 +113,12 @@ export function WalkTracker({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     setStore(load());
+    setKg(loadKg());
     setReady(true);
   }, []);
+
+  /** Calories for some steps: a plain estimate, by the weight if one is typed. */
+  const kcalOf = (n: number) => Math.round(n * KCAL_PER_STEP * ((kgOf(kg) ?? BASE_KG) / BASE_KG));
 
   const today = dayKey();
   const todaySteps = (store.days[today] ?? 0) + (walking ? steps - savedRef.current : 0);
@@ -235,6 +269,7 @@ export function WalkTracker({ lang }: { lang: Lang }) {
     return { d, n: d === today ? todaySteps : (store.days[d] ?? 0), wd: new Date(`${d}T00:00:00Z`).getUTCDay() };
   });
   const weekMax = Math.max(store.goal, ...week.map((x) => x.n), 1);
+  const weekSteps = week.reduce((a, x) => a + x.n, 0);
 
   const pct = Math.min(1, todaySteps / store.goal);
   const R = 92;
@@ -259,6 +294,13 @@ export function WalkTracker({ lang }: { lang: Lang }) {
             </small>
           </div>
         </div>
+        <p className={w.burn}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 21c-3.9 0-6.5-2.6-6.5-6.1 0-3.3 2.4-5.4 3.6-8.4.4 2 1.4 3.2 2.6 3.9.3-2.8 1.6-5.3 3.8-7.4-.2 3.4 3 6.1 3 10.6 0 4.2-2.8 7.4-6.5 7.4Z" />
+          </svg>
+          <span>{t.burnt(kcalOf(todaySteps).toLocaleString("en-IN"))}</span>
+          <small className={w.est}>{t.estimate}</small>
+        </p>
         {pct >= 1 && <p className={w.hurray}>{t.done}</p>}
         {streak > 0 && <p className={w.streak}>🔥 {t.streak(streak)}</p>}
 
@@ -282,7 +324,7 @@ export function WalkTracker({ lang }: { lang: Lang }) {
               </div>
               <div>
                 <dt>{t.kcal}</dt>
-                <dd>{Math.round(steps * 0.04)}</dd>
+                <dd>{kcalOf(steps)}</dd>
               </div>
             </dl>
             {mode === "distance" && <p className={w.small}>{t.noSensor}</p>}
@@ -308,6 +350,29 @@ export function WalkTracker({ lang }: { lang: Lang }) {
           ))}
         </div>
 
+        <label className={w.weight}>
+          <span className={w.weightName}>
+            {t.weight} <small>{t.weightHint}</small>
+          </span>
+          <span className={w.kgRow}>
+            <input
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              maxLength={5}
+              placeholder={String(BASE_KG)}
+              value={kg}
+              aria-invalid={kg.trim() !== "" && !kgOf(kg)}
+              onChange={(e) => {
+                const v = e.target.value.replace(/[^\d.,]/g, "");
+                setKg(v);
+                saveKg(v);
+              }}
+            />
+            <span>{t.kg}</span>
+          </span>
+        </label>
+
         <h2 className={w.h2} style={{ marginTop: 22 }}>
           {t.week}
         </h2>
@@ -328,7 +393,11 @@ export function WalkTracker({ lang }: { lang: Lang }) {
             ))}
           </div>
         </div>
+        <p className={w.weekSum}>
+          {t.weekTotal(weekSteps.toLocaleString("en-IN"), kcalOf(weekSteps).toLocaleString("en-IN"))} <small className={w.est}>{t.estimate}</small>
+        </p>
         <p className={w.note}>{t.note}</p>
+        <p className={w.kcalNote}>{t.kcalNote}</p>
       </section>
     </div>
   );

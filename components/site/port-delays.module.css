@@ -1,0 +1,156 @@
+/* Port and berthing delays on Gulf & Shipping: one card a port with ships
+   waiting, the left edge coloured by how long the wait is; the wait now
+   against the usual one in three small figures. */
+.part {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1.5px solid var(--ink);
+  scroll-margin-top: 80px;
+}
+
+.title.title {
+  margin-bottom: 0;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 760px) {
+  .list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.list li {
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-inline-start: 6px solid var(--gold);
+}
+
+.list li.long {
+  border-inline-start-color: var(--alert);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.head b {
+  min-width: 0;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.head small {
+  display: block;
+  font-family: var(--sans, inherit);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.pill {
+  flex: none;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--gold-ink);
+}
+
+.long .pill {
+  background: var(--alert);
+}
+
+.nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.nums div {
+  min-width: 0;
+}
+
+.nums dt {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.nums dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.calls {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.clear {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.india {
+  margin-top: 22px;
+}
+
+.h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.indiaList {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indiaList li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-inline-start: 6px solid var(--lead);
+}
+
+.indiaList b {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.indiaList small {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.first {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

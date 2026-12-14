@@ -37,6 +37,8 @@ export interface FindResult {
   kind?: "live" | "local" | "guide";
   /** the language the answer and its facts are in (the script the question was typed in), when it is not the site's */
   lang?: Lang;
+  /** the facts are namaz, Sehri or Iftar times: the card says, small under them, that they are Pewe's (India, IST) */
+  namazTimes?: boolean;
 }
 
 export const CURRENCIES = ["AED", "SAR", "QAR", "KWD", "OMR", "BHD", "USD", "EUR", "GBP"] as const;
@@ -1309,6 +1311,8 @@ export interface IntentAnswer {
   /** the main page: a FIND_PLACES id, and a more exact address when there is one */
   open: { id: string; href?: string };
   kind: "live" | "local";
+  /** the facts are namaz, Sehri or Iftar times: the card says, small under them, that they are Pewe's (India, IST) */
+  namazTimes?: boolean;
 }
 
 const mins = (t: string) => {
@@ -1430,7 +1434,7 @@ export function answerIntent(i: Intent, f: FindFacts | null, lang: Lang): Intent
         return out;
       };
       if (i.which === "sunrise") {
-        return { answer: s.sunrise(t.sunrise), facts: [{ label: name("sunrise"), value: t.sunrise }, { label: `${name("fajr")} · ${s.starts}`, value: t.fajr }], open: { id: "namaz" }, kind: "live" };
+        return { answer: s.sunrise(t.sunrise), facts: [{ label: name("sunrise"), value: t.sunrise }, { label: `${name("fajr")} · ${s.starts}`, value: t.fajr }], open: { id: "namaz" }, kind: "live", namazTimes: true };
       }
       if (i.which === "jumuah") {
         const fd = dateIn(lang, nextFriday(f.date), { year: false });
@@ -1439,22 +1443,22 @@ export function answerIntent(i: Intent, f: FindFacts | null, lang: Lang): Intent
         const facts: FactRow[] = [];
         if (jj) facts.push({ label: `${name("jumuah")} · ${s.jamaat}`, value: jj });
         facts.push({ label: `${name("zuhr")} · ${s.starts}`, value: t.zuhr });
-        return { answer, facts, open: { id: "namaz" }, kind: "live" };
+        return { answer, facts, open: { id: "namaz" }, kind: "live", namazTimes: true };
       }
       if (i.which === "next" || i.which === "all") {
         const n = f.namaz.next;
         const answer = s.next(name(n.key), n.at, n.jamaat, n.tomorrow) + (i.jamaat && !j ? s.jamaatOnPage : "");
-        if (i.which === "next") return { answer, facts: row(n.key), open: { id: "namaz" }, kind: "live" };
+        if (i.which === "next") return { answer, facts: row(n.key), open: { id: "namaz" }, kind: "live", namazTimes: true };
         // the rest of the day, from the next one: the jamaat where the masjid gives one, else the start
         const from = SALAH.indexOf(n.key);
         const order = n.tomorrow ? [...SALAH] : SALAH.slice(from);
         const facts = order.slice(0, 4).map((k) => (j?.[k] ? { label: `${name(k)} · ${s.jamaat}`, value: j[k]! } : { label: `${name(k)} · ${s.starts}`, value: t[k] }));
-        return { answer, facts, open: { id: "namaz" }, kind: "live" };
+        return { answer, facts, open: { id: "namaz" }, kind: "live", namazTimes: true };
       }
       const k = i.which;
       const jt = j?.[k] ?? null;
       const answer = jt ? s.salahBoth(name(k), t[k], jt) : s.salahStart(name(k), t[k]) + (i.jamaat ? (j ? s.noJamaat : s.jamaatOnPage) : "");
-      return { answer, facts: row(k), open: { id: "namaz" }, kind: "live" };
+      return { answer, facts: row(k), open: { id: "namaz" }, kind: "live", namazTimes: true };
     }
     case "ramadan": {
       if (!f) return none("namaz");
@@ -1467,12 +1471,13 @@ export function answerIntent(i: Intent, f: FindFacts | null, lang: Lang): Intent
           facts: [{ label: s.ramDayLabel, value: String(r.day) }, { label: s.sehri, value: t.fajr }, { label: s.iftar, value: t.maghrib }],
           open: { id: "namaz" },
           kind: "live",
+          namazTimes: true,
         };
       }
       if (i.which) {
         const facts = [{ label: s.sehri, value: t.fajr }, { label: s.iftar, value: t.maghrib }];
         if (r.daysToGo) facts.push({ label: s.daysToGo, value: String(r.daysToGo) });
-        return { answer: s.sehriIftar(t.fajr, t.maghrib), facts, open: { id: "namaz" }, kind: "live" };
+        return { answer: s.sehriIftar(t.fajr, t.maghrib), facts, open: { id: "namaz" }, kind: "live", namazTimes: true };
       }
       if (r.daysToGo && r.startsOn) {
         const when = dateIn(lang, r.startsOn, { year: true });

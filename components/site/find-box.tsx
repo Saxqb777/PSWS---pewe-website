@@ -5,6 +5,7 @@ import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { findLocally } from "@/lib/find-places";
 import type { FindResult } from "@/lib/find-intents";
 import { PlaceIcon } from "./place-icon";
+import { NamazWhere } from "./namaz-where";
 import s from "./find-box.module.css";
 
 type Result = FindResult;
@@ -404,6 +405,8 @@ export function FindBox({ lang, onGo, autoFocus = false, band = false, skin }: {
                 ))}
               </dl>
             )}
+            {/* namaz, Sehri or Iftar times: small, whose clock they are (for those asking from the Gulf) */}
+            {shown.namazTimes && <NamazWhere lang={said} className={s.note} />}
             {open && (
               <a className={s.open} href={open.href} onClick={onGo}>
                 {w.open(open.name)} <span aria-hidden="true">{arrow}</span>

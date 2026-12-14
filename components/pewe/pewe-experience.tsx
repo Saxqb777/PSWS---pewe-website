@@ -3,6 +3,7 @@
 import { PeweMap } from "@/components/site/pewe-map";
 import { NO_JAMAAT, minutesNowIST, namazTimes, nextOfFive, ramadan, type Jamaat } from "@/lib/namaz";
 import { NamazToday } from "@/components/site/namaz";
+import { NAMAZ_WORDS } from "@/lib/i18n/namaz-words";
 import { ContactLines, WA_HELLO, smsLink, waLink, type Contact } from "@/components/site/contact-links";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EMERGENCY, SOCIETY } from "@/lib/site";
@@ -157,7 +158,7 @@ export function PeweExperience({
   const [clock, setClock] = useState<ClockInfo | null>(null);
   const [timeOpen, setTimeOpen] = useState(false);
   // today in Pewe, for the strip under the village and the clock card: worked out here, refreshed each minute
-  const [today, setToday] = useState<{ date: string; short: string; hijri: string; namaz: string; bus: string[]; ramadan: string; holiday: { when: string; what: string } | null } | null>(null);
+  const [today, setToday] = useState<{ date: string; short: string; hijri: string; namaz: string; bus: string[]; ramadan: string; iftar: boolean; holiday: { when: string; what: string } | null } | null>(null);
   useEffect(() => {
     const tick = () => {
       const t = namazTimes();
@@ -172,6 +173,7 @@ export function PeweExperience({
         namaz: `${next.name} ${next.at}`,
         bus: buses.map((b) => `${b.to} ${b.time}${b.tomorrow ? ", tomorrow" : ""}`),
         ramadan: r.day ? `Day ${r.day} · Iftar ${t.maghrib}` : r.daysToGo !== null ? `In ${r.daysToGo} days` : "",
+        iftar: !!r.day,
         holiday: holidayPill(),
       });
     };
@@ -703,6 +705,8 @@ export function PeweExperience({
               <a className={styles.todayPill} href="#today">
                 <b>{today?.namaz ?? "Namaz"}</b>
                 <span>next namaz</span>
+                {/* whose clock the time is, for those reading from the Gulf */}
+                {today && <span>{NAMAZ_WORDS.en.where}</span>}
               </a>
               <a className={styles.todayPill} href="#today">
                 {(today?.bus ?? ["Lal Pari"]).map((line) => (
@@ -720,6 +724,7 @@ export function PeweExperience({
                 <a className={styles.todayPill} href="#today">
                   <b>Ramadan</b>
                   <span>{today.ramadan}</span>
+                  {today.iftar && <span>{NAMAZ_WORDS.en.where}</span>}
                 </a>
               )}
               <a className={styles.todayPill} href="#today">

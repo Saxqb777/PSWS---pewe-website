@@ -34,7 +34,7 @@ const STYLE = `- Marathi: plain, polite, formal Marathi in Devanagari, the way a
 - English: clear, simple, polite English.
 - The subject is a short noun phrase naming the matter, with no full stop and no verb ending. The letter puts it before the word "बाबत" in Marathi (for example "शाळेजवळील बंद पथदिवा", "मशिदीजवळील रस्त्यावरील खड्डे") and after the word "about" in English (for example "the broken street light near the school").`;
 
-const TIDY_PROMPT = `You tidy the words of a letter that a villager of Pewe (Guhagar taluka, Ratnagiri district, Maharashtra) is writing to the Gram Panchayat, or for a Right to Information application or appeal.
+const TIDY_PROMPT = `You tidy the words of a letter that a villager (most often of Pewe, Guhagar taluka, Ratnagiri district, Maharashtra) is writing to a Gram Panchayat, or for a Right to Information application or appeal.
 You get two parts the person typed: the subject (a few words) and the details (in their own words). They may be in English, Hinglish, Marathi, Hindi, Urdu or a mix, often with spelling mistakes, and need not be in the language the letter is written in.
 Rewrite both parts in the language asked for, translating faithfully where they were typed in another language or script:
 ${STYLE}
@@ -44,7 +44,7 @@ Rules:
 - The details stay short: the same points, in at most about 8 sentences. Where the details list several things wanted (as in a Right to Information application), keep them as a list. ${LIST}
 - If a part is "(none)", return an empty string for it.`;
 
-const DRAFT_PROMPT = `You help a villager of Pewe (Guhagar taluka, Ratnagiri district, Maharashtra) write a letter to the Gram Panchayat. In one line, in any language (English, Hinglish, Hindi, Marathi, Urdu or a mix, often with spelling mistakes), they say what they want. You choose the kind of letter and write the parts of it they would otherwise type, in the language asked for. The site writes the rest itself: the office's address, the fixed subject line of the Right to Information letters, the greeting, the date, the place, the sign-off, and the person's name and address.
+const DRAFT_PROMPT = `You help a villager (most often of Pewe, Guhagar taluka, Ratnagiri district, Maharashtra) write a letter to a Gram Panchayat. In one line, in any language (English, Hinglish, Hindi, Marathi, Urdu or a mix, often with spelling mistakes), they say what they want. You choose the kind of letter and write the parts of it they would otherwise type, in the language asked for. The site writes the rest itself: the office's address, the fixed subject line of the Right to Information letters, the greeting, the date, the place, the sign-off, and the person's name and address.
 
 The kinds of letter:
 - complaint: something is wrong, broken, dirty, unsafe or not done, and they want it put right (potholes, a street light out, no water, garbage, a blocked drain).

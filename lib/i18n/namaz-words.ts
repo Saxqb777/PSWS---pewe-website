@@ -38,6 +38,12 @@ export const NAMAZ_WORDS: Record<
     tomorrow: string;
     inDays: (n: number) => string;
     byMoon: (date: string) => string;
+    /**
+     * The small line under namaz times, so a reader in the Gulf (or anywhere)
+     * knows whose clock they are: Pewe's, in India. The times are never
+     * turned into another country's: a namaz time belongs to its place.
+     */
+    where: string;
   }
 > = {
   en: {
@@ -55,6 +61,7 @@ export const NAMAZ_WORDS: Record<
     tomorrow: "Tomorrow",
     inDays: (n) => `In ${n} days`,
     byMoon: (d) => `about ${d}, by the moon`,
+    where: "Times for Pewe, India (IST)",
   },
   hn: {
     today: "Pewe mein aaj ki namaz",
@@ -71,6 +78,7 @@ export const NAMAZ_WORDS: Record<
     tomorrow: "Kal",
     inDays: (n) => `${n} din mein`,
     byMoon: (d) => `takreeban ${d}, chaand ke hisaab se`,
+    where: "Pewe, India ka waqt (IST)",
   },
   hi: {
     today: "पेवे में आज की नमाज़",
@@ -87,6 +95,7 @@ export const NAMAZ_WORDS: Record<
     tomorrow: "कल",
     inDays: (n) => `${n} दिन में`,
     byMoon: (d) => `लगभग ${d}, चाँद के अनुसार`,
+    where: "पेवे, भारत का समय (IST)",
   },
   mr: {
     today: "पेवेमधील आजची नमाज",
@@ -103,6 +112,7 @@ export const NAMAZ_WORDS: Record<
     tomorrow: "उद्या",
     inDays: (n) => `${n} दिवसांत`,
     byMoon: (d) => `सुमारे ${d}, चंद्रानुसार`,
+    where: "पेवे, भारत येथील वेळ (IST)",
   },
   ur: {
     today: "پیوے میں آج کی نماز",
@@ -119,5 +129,6 @@ export const NAMAZ_WORDS: Record<
     tomorrow: "کل",
     inDays: (n) => `${n} دن میں`,
     byMoon: (d) => `تقریباً ${d}، چاند کے مطابق`,
+    where: "پیوے، بھارت کا وقت (IST)",
   },
 };

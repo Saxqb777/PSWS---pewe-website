@@ -3,6 +3,7 @@ import { checkCricketWithAI } from "@/lib/erp/cricket";
 import { checkRatesWithAI, ensureRatesFresh } from "@/lib/erp/rates";
 import { ensureMarketFresh } from "@/lib/erp/market";
 import { ensurePropertyFresh } from "@/lib/erp/property";
+import { ensureShippingFresh } from "@/lib/erp/shipping-check";
 
 /**
  * Called by Vercel once each morning, about 9 am in India (vercel.json).
@@ -10,7 +11,8 @@ import { ensurePropertyFresh } from "@/lib/erp/property";
  * diesel (after the 6 am change; a short search). On the 2nd of each month,
  * after LPG prices change on the 1st: all fuel and gas prices and the gold
  * check instead. Market rates when due (fish, meat and groceries weekly,
- * Mumbai's cooking oil every three days), property rates when a month old.
+ * Mumbai's cooking oil every three days), property rates when a month old,
+ * and the shipping desk's published prices and berthing delays once a week.
  * Vercel sends the project's CRON_SECRET; anything else is turned away.
  */
 export const dynamic = "force-dynamic";
@@ -27,6 +29,7 @@ export async function GET(req: Request) {
     dayOfMonth === 2 ? checkRatesWithAI(null) : ensureRatesFresh().then(() => null),
     ensureMarketFresh(),
     ensurePropertyFresh(),
+    ensureShippingFresh(),
   ]);
   return Response.json({ ok: true, reminders, cricket: cricket.ok, rates: rates === null ? "daily" : rates.ok });
 }

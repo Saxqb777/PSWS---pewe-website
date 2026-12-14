@@ -13,6 +13,7 @@ import { monthText } from "@/components/site/islamic-words";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
 import { ALL_CARDS, DEFAULT_CARDS, LIVE_CARDS, LIVE_CARD_AT, type CardKey, type LiveCard } from "@/lib/my-cards";
 import { FindBox } from "@/components/site/find-box";
+import { NamazWhere } from "@/components/site/namaz-where";
 import { LabelRow } from "./label-row";
 import { MyCardsChoose, type ChoiceItem } from "./my-cards-choose";
 import { PeweCardStrip } from "./pewe-card-strip";
@@ -119,6 +120,8 @@ export function MyCards({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFa
                         <bdi>{fc.value ?? m.noneYet}</bdi>
                       </b>
                       {fc.sub && <span className={s.mcSub}>{fc.sub}</span>}
+                      {/* the namaz card's time is Pewe's: said small, for those reading from the Gulf */}
+                      {k === "namaz" && fc.value && <NamazWhere lang={lang} />}
                     </>
                   ) : (
                     <>

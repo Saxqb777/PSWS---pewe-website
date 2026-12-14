@@ -138,9 +138,14 @@ export default async function PanchayatPage({ searchParams }: { searchParams: Pr
             ))}
           </ol>
           <p className={y.checked}>{t.fundsTip}</p>
-          <a className={y.apply} href="https://egramswaraj.gov.in/" target="_blank" rel="noopener noreferrer">
-            eGramSwaraj ↗
-          </a>
+          <div className={s.fundsLinks}>
+            <a className={y.apply} href="https://meripanchayat.gov.in/" target="_blank" rel="noopener noreferrer">
+              Meri Panchayat ↗
+            </a>
+            <a className={s.fundsAlt} href="https://egramswaraj.gov.in/" target="_blank" rel="noopener noreferrer">
+              eGramSwaraj ↗ <em>{t.indiaOnly}</em>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -200,10 +205,12 @@ export default async function PanchayatPage({ searchParams }: { searchParams: Pr
                   <b>{t.links[l.id].name} ↗</b>
                   <span>{t.links[l.id].line}</span>
                   <small dir="ltr">{l.host}</small>
+                  {l.india && <em className={s.indiaOnly}>{t.indiaOnly}</em>}
                 </a>
               </li>
             ))}
           </ul>
+          <p className={s.abroad}>{t.abroadNote}</p>
         </div>
       </section>
     </>

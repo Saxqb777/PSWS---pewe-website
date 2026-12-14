@@ -4,7 +4,7 @@ import type { Lang } from "@/lib/lang";
 export interface ShipLiveWords {
   title: string;
   line: string;
-  groups: { fx: string; oil: string; freight: string; in: string; world: string };
+  groups: { fx: string; oil: string; freight: string; in: string; world: string; asia: string; gulf: string };
   usd: string;
   aed: string;
   barrel: string;
@@ -17,7 +17,7 @@ export const SHIP_LIVE: Record<Lang, ShipLiveWords> = {
   en: {
     title: "Live: what moves shipping costs",
     line: "Prices only, never advice. Share prices can be 15 minutes or more behind.",
-    groups: { fx: "Dollar and dirham", oil: "Oil: it sets ships' fuel price", freight: "Freight market", in: "Indian shipping and port shares", world: "World container lines" },
+    groups: { fx: "Dollar and dirham", oil: "Oil: it sets ships' fuel price", freight: "Freight market", in: "Indian shipping and port shares", world: "World container lines", asia: "Asian container lines", gulf: "Gulf shipping and ports" },
     usd: "1 US dollar",
     aed: "1 UAE dirham",
     barrel: "a barrel",
@@ -28,7 +28,7 @@ export const SHIP_LIVE: Record<Lang, ShipLiveWords> = {
   hn: {
     title: "Live: shipping ka kharcha kis se badalta hai",
     line: "Sirf daam, koi salah nahin. Shares ke daam 15 minute ya zyada peeche ho sakte hain.",
-    groups: { fx: "Dollar aur dirham", oil: "Tel: isi se jahaz ke fuel ka daam tay hota hai", freight: "Freight market", in: "Bharat ki shipping aur port companies ke shares", world: "Duniya ki container lines" },
+    groups: { fx: "Dollar aur dirham", oil: "Tel: isi se jahaz ke fuel ka daam tay hota hai", freight: "Freight market", in: "Bharat ki shipping aur port companies ke shares", world: "Duniya ki container lines", asia: "Asia ki container lines", gulf: "Gulf ki shipping aur ports" },
     usd: "1 US dollar",
     aed: "1 UAE dirham",
     barrel: "ek barrel",
@@ -39,7 +39,7 @@ export const SHIP_LIVE: Record<Lang, ShipLiveWords> = {
   hi: {
     title: "लाइव: शिपिंग का ख़र्च किससे बदलता है",
     line: "सिर्फ़ दाम, कोई सलाह नहीं। शेयरों के दाम 15 मिनट या ज़्यादा पीछे हो सकते हैं।",
-    groups: { fx: "डॉलर और दिरहम", oil: "तेल: इसी से जहाज़ के ईंधन का दाम तय होता है", freight: "फ़्रेट बाज़ार", in: "भारत की शिपिंग और बंदरगाह कंपनियों के शेयर", world: "दुनिया की कंटेनर लाइनें" },
+    groups: { fx: "डॉलर और दिरहम", oil: "तेल: इसी से जहाज़ के ईंधन का दाम तय होता है", freight: "फ़्रेट बाज़ार", in: "भारत की शिपिंग और बंदरगाह कंपनियों के शेयर", world: "दुनिया की कंटेनर लाइनें", asia: "एशिया की कंटेनर लाइनें", gulf: "खाड़ी की शिपिंग और बंदरगाह" },
     usd: "1 अमेरिकी डॉलर",
     aed: "1 यूएई दिरहम",
     barrel: "एक बैरल",
@@ -50,7 +50,7 @@ export const SHIP_LIVE: Record<Lang, ShipLiveWords> = {
   mr: {
     title: "लाइव्ह: शिपिंगचा खर्च कशाने बदलतो",
     line: "फक्त भाव, कोणताही सल्ला नाही. शेअरचे भाव 15 मिनिटे किंवा जास्त मागे असू शकतात.",
-    groups: { fx: "डॉलर आणि दिरहम", oil: "तेल: यावरून जहाजाच्या इंधनाचा भाव ठरतो", freight: "फ्रेट बाजार", in: "भारतातील शिपिंग आणि बंदर कंपन्यांचे शेअर", world: "जगातील कंटेनर लाइन्स" },
+    groups: { fx: "डॉलर आणि दिरहम", oil: "तेल: यावरून जहाजाच्या इंधनाचा भाव ठरतो", freight: "फ्रेट बाजार", in: "भारतातील शिपिंग आणि बंदर कंपन्यांचे शेअर", world: "जगातील कंटेनर लाइन्स", asia: "आशियातील कंटेनर लाइन्स", gulf: "आखाती शिपिंग आणि बंदरे" },
     usd: "1 अमेरिकन डॉलर",
     aed: "1 यूएई दिरहम",
     barrel: "एक बॅरल",
@@ -61,7 +61,7 @@ export const SHIP_LIVE: Record<Lang, ShipLiveWords> = {
   ur: {
     title: "لائیو: شپنگ کا خرچ کس سے بدلتا ہے",
     line: "صرف دام، کوئی مشورہ نہیں۔ شیئرز کے دام 15 منٹ یا زیادہ پیچھے ہو سکتے ہیں۔",
-    groups: { fx: "ڈالر اور درہم", oil: "تیل: اسی سے جہاز کے ایندھن کا دام طے ہوتا ہے", freight: "فریٹ بازار", in: "بھارت کی شپنگ اور بندرگاہ کمپنیوں کے شیئرز", world: "دنیا کی کنٹینر لائنیں" },
+    groups: { fx: "ڈالر اور درہم", oil: "تیل: اسی سے جہاز کے ایندھن کا دام طے ہوتا ہے", freight: "فریٹ بازار", in: "بھارت کی شپنگ اور بندرگاہ کمپنیوں کے شیئرز", world: "دنیا کی کنٹینر لائنیں", asia: "ایشیا کی کنٹینر لائنیں", gulf: "خلیج کی شپنگ اور بندرگاہیں" },
     usd: "1 امریکی ڈالر",
     aed: "1 یو اے ای درہم",
     barrel: "ایک بیرل",

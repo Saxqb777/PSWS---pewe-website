@@ -4,6 +4,7 @@ import { SHIPPING } from "@/lib/i18n/shipping";
 import { GLOSSARY, SHIPPING_MORE, type GlossaryGroup } from "@/lib/i18n/shipping-more";
 import type { ShipQuote } from "@/lib/markets";
 import { SHIP_LIVE } from "@/lib/i18n/ship-live";
+import { PORT_DELAYS } from "@/lib/i18n/port-delays";
 import { ShareWA } from "./share-wa";
 import { ShipTools } from "./ship-tools";
 import { Change, when } from "./rates-more";
@@ -27,13 +28,19 @@ const PRICE: Record<ShipQuote["currency"], (n: number) => string> = {
   INR: (n) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
   DKK: (n) => `DKK ${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`,
   EUR: (n) => `€${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+  HKD: (n) => `HK$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+  TWD: (n) => `NT$${n.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 2 })}`,
+  KRW: (n) => `₩${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`,
+  JPY: (n) => `¥${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`,
+  SAR: (n) => `SAR ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+  AED: (n) => `AED ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
 };
 
 /** Live in Shipping: the dollar and dirham in rupees, oil, the freight market, and shipping shares. Prices only, never advice. */
 function ShipLive({ lang, live, usdInr, aedInr }: { lang: Lang; live: ShipQuote[]; usdInr: number | null; aedInr: number | null }) {
   const L = SHIP_LIVE[lang];
   if (!live.length && !usdInr && !aedInr) return null;
-  const groups = (["oil", "freight", "in", "world"] as const).map((g) => ({ g, list: live.filter((q) => q.group === g) })).filter((q) => q.list.length);
+  const groups = (["oil", "freight", "in", "world", "asia", "gulf"] as const).map((g) => ({ g, list: live.filter((q) => q.group === g) })).filter((q) => q.list.length);
   return (
     <div className={m.live}>
       <h3 className={m.h3}>{L.title}</h3>
@@ -80,6 +87,7 @@ function ShipLive({ lang, live, usdInr, aedInr }: { lang: Lang; live: ShipQuote[
               ))}
             </ul>
             {g === "freight" && <p className={m.liveNote}>{L.bdryNote}</p>}
+            {g === "world" && <p className={m.liveNote}>{PORT_DELAYS[lang].privateLines}</p>}
           </div>
         ))}
       </div>
@@ -92,12 +100,15 @@ function ShipLive({ lang, live, usdInr, aedInr }: { lang: Lang; live: ShipQuote[
 export function ShippingDeskPart({
   lang,
   desk,
+  autoOn = null,
   live = [],
   usdInr = null,
   aedInr = null,
 }: {
   lang: Lang;
   desk: ShippingDesk | null;
+  /** some of the desk's numbers came from the weekly check of published prices, on this day */
+  autoOn?: string | null;
   live?: ShipQuote[];
   usdInr?: number | null;
   aedInr?: number | null;
@@ -123,7 +134,7 @@ export function ShippingDeskPart({
       .join(" · ");
   const deskText = desk
     ? [
-        `${SHIP_LIVE[lang].share}${desk.week ? ` · ${dateIn(lang, desk.week)}` : ""} · Pewe`,
+        `${SHIP_LIVE[lang].share}${desk.week || autoOn ? ` · ${dateIn(lang, (desk.week || autoOn) as string)}` : ""} · Pewe`,
         ...ports.flatMap((p) => fuels.map((f) => (desk.bunker[p][f] != null ? `${x.bunkerTable.port[p]} ${f.toUpperCase()}: ${usd(desk.bunker[p][f] as number)}` : null))),
         desk.wci != null ? `${x.wci.name}: ${usd(desk.wci)}` : null,
         ...routes.map((rt) => `${x.routeTable.port[rt]}: ${both(rt)}`),
@@ -220,6 +231,7 @@ export function ShippingDeskPart({
                   </div>
                 )}
                 {desk.week && <p className={r.note}>{w.desk.asOf(dateIn(lang, desk.week))}</p>}
+                {autoOn && <p className={r.note}>{PORT_DELAYS[lang].deskAuto(dateIn(lang, autoOn))}</p>}
                 {has && <ShareWA lang={lang} big text={deskText} path="/gulf#shipping" label={SHIP_LIVE[lang].share} />}
               </div>
             )}
@@ -232,7 +244,8 @@ export function ShippingDeskPart({
       {/* the calculators, the route map and the containers to scale */}
       <section id="ship-tools" className={pewe.section}>
         <div {...say}>
-          <ShipTools lang={lang} desk={desk} usdInr={usdInr} aedInr={aedInr} />
+          {/* the calculator's "rates for the week of": the check's day when the office typed nothing shown */}
+          <ShipTools lang={lang} desk={desk && !desk.week && autoOn ? { ...desk, week: autoOn } : desk} usdInr={usdInr} aedInr={aedInr} />
         </div>
       </section>
 

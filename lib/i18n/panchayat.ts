@@ -33,7 +33,11 @@ export interface PanchayatText {
   fundsSteps: string[];
   fundsTip: string;
   linksTitle: string;
-  links: Record<"egram" | "aaple" | "zp" | "lgd", { name: string; line: string }>;
+  links: Record<"meri" | "egram" | "aaple" | "rti" | "zp" | "lgd", { name: string; line: string }>;
+  /** on a link that refuses connections from outside India */
+  indiaOnly: string;
+  /** under the links: why a page can open blank abroad */
+  abroadNote: string;
   letterTitle: string;
   letterLine: string;
   privateLine: string;
@@ -48,8 +52,10 @@ export interface PanchayatText {
 }
 
 const LINKS_EN = {
+  meri: { name: "Meri Panchayat", line: "The Panchayat's profile, plan and money. Opens from anywhere" },
   egram: { name: "eGramSwaraj", line: "The Panchayat's plan, the money it got and what it spent" },
   aaple: { name: "Aaple Sarkar", line: "Certificates and other Maharashtra government services online" },
+  rti: { name: "RTI Online Maharashtra", line: "RTI to Maharashtra government departments. For the Gram Panchayat, use the RTI letter below" },
   zp: { name: "Zilla Parishad Ratnagiri", line: "The district body above the Gram Panchayat, and Guhagar Panchayat Samiti" },
   lgd: { name: "Local Government Directory", line: "Official names and codes of every Panchayat and village" },
 };
@@ -80,13 +86,15 @@ export const PANCHAYAT_T: Record<Lang, PanchayatText> = {
     waiting: "Waiting for official info",
     fundsTitle: "Check the Panchayat's money yourself",
     fundsSteps: [
-      "Open egramswaraj.gov.in, or the Meri Panchayat app from the Play Store.",
+      "Open meripanchayat.gov.in or the Meri Panchayat app. From an Indian connection, egramswaraj.gov.in works too.",
       "Choose Maharashtra, then Ratnagiri, then Guhagar, then Peve.",
       "Look at the plan for the year and the money received and spent.",
     ],
     fundsTip: "The amounts come only from these official pages. This site does not copy or change them.",
     linksTitle: "Government pages",
     links: LINKS_EN,
+    indiaOnly: "Opens only from India",
+    abroadNote: "Outside India? Some government sites refuse connections from abroad and show a blank page. Open them on an Indian SIM or Wi-Fi, or use Meri Panchayat, which opens from anywhere.",
     letterTitle: "Write to the Panchayat",
     letterLine: "Pick a letter, fill in a few lines, then print it or copy it. Sign it and give it at the Panchayat office, and keep a copy with the date stamped.",
     privateLine: "Nothing you type here leaves your phone. The site does not send or save the letter.",
@@ -137,15 +145,19 @@ export const PANCHAYAT_T: Record<Lang, PanchayatText> = {
     waiting: "Sarkari jaankari ka intezaar",
     fundsTitle: "Panchayat ka paisa khud dekhiye",
     fundsSteps: [
-      "egramswaraj.gov.in kholiye, ya Play Store se Meri Panchayat app.",
+      "meripanchayat.gov.in ya Meri Panchayat app kholiye. India ke connection se egramswaraj.gov.in bhi chalta hai.",
       "Maharashtra, phir Ratnagiri, phir Guhagar, phir Peve chuniye.",
       "Saal ka plan aur aaya hua aur kharch hua paisa dekhiye.",
     ],
     fundsTip: "Rakam sirf in sarkari pages se aati hai. Yeh site unhe copy ya badalti nahi.",
     linksTitle: "Sarkari pages",
+    indiaOnly: "Sirf India se khulta hai",
+    abroadNote: "India ke bahar hain? Kuch sarkari sites bahar se nahi khulti aur khaali page dikhati hain. Indian SIM ya Wi-Fi par kholiye, ya Meri Panchayat dekhiye, jo kahin se bhi khulta hai.",
     links: {
+      meri: { name: "Meri Panchayat", line: "Panchayat ki jaankari, plan aur paisa. Kahin se bhi khulta hai" },
       egram: { name: "eGramSwaraj", line: "Panchayat ka plan, mila hua paisa aur kharch" },
       aaple: { name: "Aaple Sarkar", line: "Dakhle aur Maharashtra sarkar ki doosri sevayein online" },
+      rti: { name: "RTI Online Maharashtra", line: "Maharashtra sarkari vibhagon ko RTI. Gram Panchayat ke liye neeche ka RTI letter" },
       zp: { name: "Zilla Parishad Ratnagiri", line: "Gram Panchayat ke upar ki zilla sanstha, aur Guhagar Panchayat Samiti" },
       lgd: { name: "Local Government Directory", line: "Har Panchayat aur gaon ke sarkari naam aur code" },
     },
@@ -199,15 +211,19 @@ export const PANCHAYAT_T: Record<Lang, PanchayatText> = {
     waiting: "सरकारी जानकारी का इंतज़ार",
     fundsTitle: "पंचायत का पैसा खुद देखिए",
     fundsSteps: [
-      "egramswaraj.gov.in खोलिए, या Play Store से Meri Panchayat ऐप।",
+      "meripanchayat.gov.in या Meri Panchayat ऐप खोलिए। भारत के कनेक्शन से egramswaraj.gov.in भी चलता है।",
       "महाराष्ट्र, फिर रत्नागिरी, फिर गुहागर, फिर पेवे चुनिए।",
       "साल का प्लान और आया हुआ और खर्च हुआ पैसा देखिए।",
     ],
     fundsTip: "रकम सिर्फ़ इन सरकारी पेजों से आती है। यह साइट उन्हें कॉपी या बदलती नहीं।",
     linksTitle: "सरकारी पेज",
+    indiaOnly: "सिर्फ़ भारत से खुलता है",
+    abroadNote: "भारत के बाहर हैं? कुछ सरकारी साइटें बाहर से नहीं खुलतीं और खाली पेज दिखाती हैं। भारतीय SIM या Wi-Fi पर खोलिए, या Meri Panchayat देखिए, जो कहीं से भी खुलता है।",
     links: {
+      meri: { name: "Meri Panchayat", line: "पंचायत की जानकारी, प्लान और पैसा। कहीं से भी खुलता है" },
       egram: { name: "eGramSwaraj", line: "पंचायत का प्लान, मिला हुआ पैसा और खर्च" },
       aaple: { name: "आपले सरकार", line: "दाखले और महाराष्ट्र सरकार की दूसरी सेवाएँ ऑनलाइन" },
+      rti: { name: "RTI ऑनलाइन महाराष्ट्र", line: "महाराष्ट्र के सरकारी विभागों को RTI। ग्राम पंचायत के लिए नीचे का RTI पत्र" },
       zp: { name: "ज़िला परिषद रत्नागिरी", line: "ग्राम पंचायत के ऊपर की ज़िला संस्था, और गुहागर पंचायत समिति" },
       lgd: { name: "Local Government Directory", line: "हर पंचायत और गाँव के सरकारी नाम और कोड" },
     },
@@ -261,15 +277,19 @@ export const PANCHAYAT_T: Record<Lang, PanchayatText> = {
     waiting: "अधिकृत माहितीची प्रतीक्षा",
     fundsTitle: "ग्रामपंचायतीचा निधी स्वतः पाहा",
     fundsSteps: [
-      "egramswaraj.gov.in उघडा, किंवा Play Store मधून Meri Panchayat ॲप.",
+      "meripanchayat.gov.in किंवा Meri Panchayat ॲप उघडा. भारतातील कनेक्शनवरून egramswaraj.gov.in सुद्धा चालते.",
       "महाराष्ट्र, मग रत्नागिरी, मग गुहागर, मग पेवे निवडा.",
       "वर्षाचा आराखडा आणि मिळालेला व खर्च झालेला निधी पाहा.",
     ],
     fundsTip: "रकमा फक्त या सरकारी पानांवरून येतात. ही साइट त्या कॉपी करत नाही किंवा बदलत नाही.",
     linksTitle: "सरकारी पाने",
+    indiaOnly: "फक्त भारतातून उघडते",
+    abroadNote: "भारताबाहेर आहात? काही सरकारी साइट्स परदेशातून उघडत नाहीत आणि रिकामे पान दाखवतात. भारतीय SIM किंवा Wi-Fi वर उघडा, किंवा कुठूनही उघडणारे Meri Panchayat वापरा.",
     links: {
+      meri: { name: "Meri Panchayat", line: "ग्रामपंचायतीची माहिती, आराखडा आणि निधी. कुठूनही उघडते" },
       egram: { name: "eGramSwaraj", line: "ग्रामपंचायतीचा आराखडा, मिळालेला निधी आणि खर्च" },
       aaple: { name: "आपले सरकार", line: "दाखले आणि महाराष्ट्र शासनाच्या इतर सेवा ऑनलाइन" },
+      rti: { name: "माहितीचा अधिकार ऑनलाइन", line: "महाराष्ट्र शासनाच्या विभागांना RTI. ग्रामपंचायतीसाठी खालील RTI अर्ज वापरा" },
       zp: { name: "जिल्हा परिषद रत्नागिरी", line: "ग्रामपंचायतीवरील जिल्हा संस्था, आणि गुहागर पंचायत समिती" },
       lgd: { name: "Local Government Directory", line: "प्रत्येक ग्रामपंचायत आणि गावाची अधिकृत नावे व कोड" },
     },
@@ -323,15 +343,19 @@ export const PANCHAYAT_T: Record<Lang, PanchayatText> = {
     waiting: "سرکاری معلومات کا انتظار",
     fundsTitle: "پنچایت کا پیسہ خود دیکھیے",
     fundsSteps: [
-      "egramswaraj.gov.in کھولیے، یا Play Store سے Meri Panchayat ایپ۔",
+      "meripanchayat.gov.in یا Meri Panchayat ایپ کھولیے۔ بھارت کے کنکشن سے egramswaraj.gov.in بھی چلتا ہے۔",
       "مہاراشٹر، پھر رتناگیری، پھر گوہاگر، پھر پیوے چنیے۔",
       "سال کا پلان اور آیا ہوا اور خرچ ہوا پیسہ دیکھیے۔",
     ],
     fundsTip: "رقم صرف ان سرکاری صفحوں سے آتی ہے۔ یہ سائٹ انہیں کاپی یا تبدیل نہیں کرتی۔",
     linksTitle: "سرکاری صفحے",
+    indiaOnly: "صرف بھارت سے کھلتا ہے",
+    abroadNote: "بھارت سے باہر ہیں؟ کچھ سرکاری سائٹیں باہر سے نہیں کھلتیں اور خالی صفحہ دکھاتی ہیں۔ بھارتی SIM یا Wi-Fi پر کھولیے، یا Meri Panchayat دیکھیے جو کہیں سے بھی کھلتا ہے۔",
     links: {
+      meri: { name: "Meri Panchayat", line: "پنچایت کی معلومات، پلان اور پیسہ۔ کہیں سے بھی کھلتا ہے" },
       egram: { name: "eGramSwaraj", line: "پنچایت کا پلان، ملا ہوا پیسہ اور خرچ" },
       aaple: { name: "Aaple Sarkar", line: "داخلے اور مہاراشٹر سرکار کی دوسری خدمات آن لائن" },
+      rti: { name: "RTI Online Maharashtra", line: "مہاراشٹر کے سرکاری محکموں کو RTI۔ گرام پنچایت کے لیے نیچے کا RTI خط" },
       zp: { name: "Zilla Parishad Ratnagiri", line: "گرام پنچایت کے اوپر کا ضلعی ادارہ، اور گوہاگر پنچایت سمیتی" },
       lgd: { name: "Local Government Directory", line: "ہر پنچایت اور گاؤں کے سرکاری نام اور کوڈ" },
     },
@@ -380,6 +404,20 @@ export interface LetterExtra {
   city: string;
   area: string;
   areaPh: string;
+  /** which Gram Panchayat the letter is to: Pewe's, or another village's */
+  toGp: string;
+  toPewe: string;
+  toOther: string;
+  village: string;
+  /** the sender's own village, or town */
+  villageOrTown: string;
+  /** the last line of a village list: not there, so type it */
+  notInList: string;
+  typeIt: string;
+  /** under the village list: where it comes from */
+  listFrom: string;
+  /** under the places picked: the Gram Panchayat the letter will be to */
+  toNote: (gp: string) => string;
   loading: string;
   savePdf: string;
   sendPdf: string;
@@ -417,6 +455,15 @@ export const LETTER_EXTRA: Record<Lang, LetterExtra> = {
     city: "City or town",
     area: "House, street and area",
     areaPh: "For example: Flat 4, Sai Nagar",
+    toGp: "Which Gram Panchayat is the letter to?",
+    toPewe: "Pewe",
+    toOther: "Other village",
+    village: "Village",
+    villageOrTown: "Village or town",
+    notInList: "Not in the list: type it",
+    typeIt: "Type the village name",
+    listFrom: "Villages from the government's official list. Not there? Pick the last line and type it.",
+    toNote: (gp) => `The letter goes to: Gram Panchayat ${gp}`,
     loading: "Getting the list…",
     savePdf: "Save PDF",
     sendPdf: "Send PDF",
@@ -451,6 +498,15 @@ export const LETTER_EXTRA: Record<Lang, LetterExtra> = {
     city: "Shehar ya gaon",
     area: "Ghar, gali aur ilaka",
     areaPh: "Jaise: Flat 4, Sai Nagar",
+    toGp: "Letter kis Gram Panchayat ko hai?",
+    toPewe: "Pewe",
+    toOther: "Doosra gaon",
+    village: "Gaon",
+    villageOrTown: "Gaon ya shahar",
+    notInList: "List mein nahi: khud likhiye",
+    typeIt: "Gaon ka naam likhiye",
+    listFrom: "Gaon sarkari list se. Nahi mila? Aakhri line chuniye aur likhiye.",
+    toNote: (gp) => `Letter jayega: Gram Panchayat ${gp}`,
     loading: "List aa rahi hai…",
     savePdf: "PDF save karo",
     sendPdf: "PDF bhejo",
@@ -485,6 +541,15 @@ export const LETTER_EXTRA: Record<Lang, LetterExtra> = {
     city: "शहर या गाँव",
     area: "घर, गली और इलाका",
     areaPh: "जैसे: फ़्लैट 4, साई नगर",
+    toGp: "पत्र किस ग्राम पंचायत को है?",
+    toPewe: "पेवे",
+    toOther: "दूसरा गाँव",
+    village: "गाँव",
+    villageOrTown: "गाँव या शहर",
+    notInList: "सूची में नहीं: खुद लिखिए",
+    typeIt: "गाँव का नाम लिखिए",
+    listFrom: "गाँव सरकारी सूची से। नहीं मिला? आख़िरी पंक्ति चुनिए और लिखिए।",
+    toNote: (gp) => `पत्र जाएगा: ग्राम पंचायत ${gp}`,
     loading: "सूची आ रही है…",
     savePdf: "PDF सेव करें",
     sendPdf: "PDF भेजें",
@@ -519,6 +584,15 @@ export const LETTER_EXTRA: Record<Lang, LetterExtra> = {
     city: "शहर किंवा गाव",
     area: "घर, रस्ता आणि परिसर",
     areaPh: "उदा.: फ्लॅट 4, साई नगर",
+    toGp: "पत्र कोणत्या ग्रामपंचायतीला?",
+    toPewe: "पेवे",
+    toOther: "दुसरे गाव",
+    village: "गाव",
+    villageOrTown: "गाव किंवा शहर",
+    notInList: "यादीत नाही: स्वतः लिहा",
+    typeIt: "गावाचे नाव लिहा",
+    listFrom: "गावे शासनाच्या अधिकृत यादीतून. सापडले नाही? शेवटची ओळ निवडा आणि लिहा.",
+    toNote: (gp) => `पत्र जाईल: ग्रामपंचायत ${gp}`,
     loading: "यादी येत आहे…",
     savePdf: "PDF सेव्ह करा",
     sendPdf: "PDF पाठवा",
@@ -553,6 +627,15 @@ export const LETTER_EXTRA: Record<Lang, LetterExtra> = {
     city: "شہر یا گاؤں",
     area: "گھر، گلی اور علاقہ",
     areaPh: "جیسے: فلیٹ 4، سائی نگر",
+    toGp: "خط کس گرام پنچایت کو ہے؟",
+    toPewe: "پیوے",
+    toOther: "دوسرا گاؤں",
+    village: "گاؤں",
+    villageOrTown: "گاؤں یا شہر",
+    notInList: "فہرست میں نہیں: خود لکھیے",
+    typeIt: "گاؤں کا نام لکھیے",
+    listFrom: "گاؤں سرکاری فہرست سے۔ نہیں ملا؟ آخری سطر چنیے اور لکھیے۔",
+    toNote: (gp) => `خط جائے گا: گرام پنچایت ${gp}`,
     loading: "فہرست آ رہی ہے…",
     savePdf: "PDF محفوظ کریں",
     sendPdf: "PDF بھیجیں",

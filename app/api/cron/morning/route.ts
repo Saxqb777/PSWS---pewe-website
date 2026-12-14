@@ -3,6 +3,7 @@ import { sendPewe } from "@/lib/erp/push";
 import { todayFacts } from "@/lib/erp/today";
 import { HOME } from "@/lib/i18n/home";
 import { HOME2 } from "@/lib/i18n/home2";
+import { NAMAZ_WORDS } from "@/lib/i18n/namaz-words";
 import { LANGS, dateIn, type Lang } from "@/lib/lang";
 
 /**
@@ -38,6 +39,8 @@ export async function GET(req: Request) {
     const lines = [
       day ? `${t2.sky[day.sky]} · ${day.max}° / ${day.min}°${day.rain >= 40 ? ` · ${t.rain(day.rain)}` : ""}` : null,
       `${HOME[lang].tiles.namaz}: ${f.namaz.name} ${f.namaz.at}`,
+      // whose clock the namaz time is: many who get this note are in the Gulf
+      NAMAZ_WORDS[lang].where,
       f.gold10 ? `${t2.gold}: ${f.gold10}` : null,
       newOnBoard ? t.board(newOnBoard) : null,
     ].filter(Boolean);
