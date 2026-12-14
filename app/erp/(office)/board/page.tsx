@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
-import { decidedPosts, marriageDates, marriageOn, postPhotosForOffice, waitingPosts, type Post } from "@/lib/erp/board";
+import { BUSINESS_PHOTOS, decidedPosts, marriageDates, marriageOn, postPhotosForOffice, waitingPosts, type Post } from "@/lib/erp/board";
 import { POST_KINDS, boardDate, showIndian } from "@/lib/board";
 import { canDo, showWhen } from "@/lib/erp/labels";
 import { smsLink, waLink, GREETING } from "@/components/site/contact-links";
@@ -9,7 +9,7 @@ import { BoardForm } from "@/components/site/board-form";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { Empty, PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
-import { addPostInOffice, decidePostAction, takeDownAction } from "./actions";
+import { addPostInOffice, changeBusinessAction, decidePostAction, takeDownAction } from "./actions";
 
 export const metadata = { title: "Pewe board" };
 
@@ -101,6 +101,72 @@ async function PostBody({ p }: { p: Post }) {
         )}
       </p>
     </>
+  );
+}
+
+/**
+ * A business that is up, changed in the office: its words, which photos stay,
+ * and new photos. The first photo is its sign on the list. Nobody is told.
+ */
+async function ChangeBusiness({ p }: { p: Post }) {
+  const photos = await postPhotosForOffice(p.id);
+  return (
+    <details style={{ marginTop: 10 }}>
+      <summary className={styles.link} style={{ cursor: "pointer" }}>
+        Change the words or photos
+      </summary>
+      <ErpForm action={changeBusinessAction.bind(null, p.id)} className={styles.form}>
+        <Field label="The business" hint="The shop or service, and whose it is" name="title" wide>
+          <input name="title" defaultValue={p.title} maxLength={140} autoComplete="off" />
+        </Field>
+        <Field label="What it does, and where" name="field" wide>
+          <input name="field" defaultValue={p.field ?? ""} maxLength={120} autoComplete="off" />
+        </Field>
+        <Field label="Place" name="place" wide>
+          <input name="place" defaultValue={p.place ?? ""} maxLength={80} autoComplete="off" />
+        </Field>
+        <Field label="Details" hint="Rates, timings, what they make" name="body" wide>
+          <textarea name="body" defaultValue={p.body ?? ""} maxLength={1500} rows={4} />
+        </Field>
+        {photos.length > 0 && (
+          <fieldset style={{ gridColumn: "1 / -1", border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+            <legend style={{ fontWeight: 600, marginBottom: 6 }}>Photos now (untick to take one off)</legend>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              {photos.map((f, i) => (
+                <label key={f.id} style={{ display: "grid", gap: 4, justifyItems: "center", fontSize: 14 }}>
+                  {f.pdf ? (
+                    <a href={`/erp/file/${f.id}`} target="_blank" rel="noopener noreferrer">
+                      PDF
+                    </a>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element -- the photo as kept
+                    <img src={`/erp/file/${f.id}`} alt={`Photo ${i + 1}`} width={84} height={84} style={{ objectFit: "cover", borderRadius: 8, border: "1px solid #ddd" }} />
+                  )}
+                  <span>
+                    <input type="checkbox" name="keep" value={f.id} defaultChecked /> Keep{i === 0 ? " (first)" : ""}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <Field label="Add photos" hint={`Up to ${BUSINESS_PHOTOS} in all. A poster or a visiting card is fine`} name="photos" wide>
+          <input type="file" name="photos" accept="image/jpeg,image/png,image/webp,application/pdf" multiple />
+        </Field>
+        <fieldset style={{ gridColumn: "1 / -1", border: 0, padding: 0, margin: 0 }}>
+          <legend style={{ fontWeight: 600, marginBottom: 6 }}>New photos go</legend>
+          <label style={{ marginRight: 16 }}>
+            <input type="radio" name="where" value="first" defaultChecked /> First (the sign on the list)
+          </label>
+          <label>
+            <input type="radio" name="where" value="last" /> After the others
+          </label>
+        </fieldset>
+        <div>
+          <Submit>Save the changes</Submit>
+        </div>
+      </ErpForm>
+    </details>
   );
 }
 
@@ -213,6 +279,7 @@ export default async function OfficeBoardPage({ searchParams }: { searchParams: 
                     </a>
                     <span className={styles.muted}> · WhatsApp opens with the post written; pick the PSWS group and send</span>
                   </p>
+                  {editor && p.kind === "business" && <ChangeBusiness p={p} />}
                   {editor && (
                     <ErpForm action={takeDownAction.bind(null, p.id)} className={styles.form} confirm="Take this post down from the board?">
                       <Submit quiet>Take it down</Submit>

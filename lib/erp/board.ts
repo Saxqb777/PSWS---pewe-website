@@ -293,6 +293,53 @@ export async function takeDownPost(u: User, id: number): Promise<void> {
   await logChange(u.id, "cancelled", "post", id, `Took down from the Pewe board: "${p.title}"`);
 }
 
+/** The most photos a business shows. */
+export const BUSINESS_PHOTOS = 4;
+
+/**
+ * A business that is up, changed by the office: its words, which photos stay,
+ * and new photos (first or last). The first photo is its sign on the list.
+ * Nobody is told on the phones: it is the same post, at the same address.
+ */
+export async function changeBusiness(
+  u: User,
+  id: number,
+  words: { title: string; field: string | null; place: string | null; body: string | null },
+  photos: { keep: number[]; add: { bytes: Buffer; mime: string }[]; addFirst: boolean },
+): Promise<string | null> {
+  const p = await getPost(id);
+  if (!p || p.kind !== "business" || p.status !== "live") return "This business is not up on the board.";
+  const had = (await db()`SELECT id FROM erp_file WHERE post_id = ${id} AND kind = 'post' AND removed_at IS NULL ORDER BY id`).map((r) => num(r.id));
+  const keep = had.filter((f) => photos.keep.includes(f));
+  if (keep.length + photos.add.length > BUSINESS_PHOTOS) return `At most ${BUSINESS_PHOTOS} photos. Untick one to make room.`;
+  const sql = db();
+  const steps = [
+    sql`UPDATE erp_post SET title = ${words.title}, field = ${words.field}, place = ${words.place}, body = ${words.body} WHERE id = ${id}`,
+  ];
+  const addOne = (f: { bytes: Buffer; mime: string }) =>
+    sql`INSERT INTO erp_file (kind, mime, bytes, post_id, uploaded_by) VALUES ('post', ${f.mime}, ${f.bytes}, ${id}, ${u.id})`;
+  // photos show in the order they were kept, so new ones go first by keeping
+  // the old ones again after them, and the earlier copies are taken off
+  const rebuild = photos.addFirst && photos.add.length > 0 && keep.length > 0;
+  const off = rebuild ? had : had.filter((f) => !keep.includes(f));
+  if (off.length) steps.push(sql`UPDATE erp_file SET removed_at = now(), removed_by = ${u.id} WHERE post_id = ${id} AND id = ANY(${off}::bigint[])`);
+  for (const f of photos.add) steps.push(addOne(f));
+  if (rebuild)
+    for (const f of keep)
+      steps.push(sql`
+        INSERT INTO erp_file (kind, mime, bytes, caption, post_id, uploaded_by)
+        SELECT kind, mime, bytes, caption, post_id, uploaded_by FROM erp_file WHERE id = ${f} AND post_id = ${id}`);
+  await sql.transaction(steps);
+  const gone = had.length - keep.length;
+  const what = [
+    p.title !== words.title || p.field !== words.field || p.place !== words.place || p.body !== words.body ? "the words" : null,
+    gone ? `${gone} photo${gone === 1 ? "" : "s"} taken off` : null,
+    photos.add.length ? `${photos.add.length} new photo${photos.add.length === 1 ? "" : "s"} put ${photos.addFirst ? "first" : "last"}` : null,
+  ].filter(Boolean);
+  await logChange(u.id, "changed", "post", id, `Changed the business "${words.title}"${what.length ? `: ${what.join(", ")}` : ""}`);
+  return null;
+}
+
 /** For the front page: how many posts are up, and the newest two. Never fails the page. */
 export async function boardForFront(): Promise<{ up: number; latest: { id: number; kind: string; when: string; title: string }[] } | null> {
   try {
