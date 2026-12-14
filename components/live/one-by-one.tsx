@@ -144,7 +144,7 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
           )}
         </div>
       ),
-      acts: [{ href: "/gulf", label: PLACES_NAV.gulf.name[lang] }],
+      acts: [{ href: "/logistics/live", label: PLACES_NAV.gulf.name[lang] }],
     },
     board: {
       live: f.boardUp > 0,

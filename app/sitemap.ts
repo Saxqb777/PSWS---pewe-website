@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SECTIONS, COUNTRY_LIST } from "@/lib/i18n/logistics";
 
 /**
  * The public pages Google may list, at pewe-psws.com/sitemap.xml.
@@ -43,7 +44,14 @@ const PAGES: [path: string, priority: number, often: F][] = [
   ["/world", 0.4, "monthly"],
   ["/walk", 0.4, "monthly"],
   ["/privacy", 0.3, "yearly"],
-  ["/gulf", 0.4, "daily"],
+  ["/logistics", 0.6, "weekly"],
+  ["/logistics/live", 0.4, "daily"],
+  ["/logistics/countries", 0.5, "monthly"],
+  ["/logistics/tools", 0.4, "weekly"],
+  ["/logistics/glossary", 0.5, "monthly"],
+  ["/logistics/links", 0.4, "monthly"],
+  ...SECTIONS.map((k): [string, number, "monthly"] => [`/logistics/${k}`, 0.5, "monthly"]),
+  ...COUNTRY_LIST.map((c): [string, number, "monthly"] => [`/logistics/countries/${c}`, 0.5, "monthly"]),
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

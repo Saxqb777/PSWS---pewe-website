@@ -8,6 +8,7 @@ import { shippingView } from "@/lib/erp/shipping-check";
 import { PORT_DELAYS } from "@/lib/i18n/port-delays";
 import { shipQuotes } from "@/lib/markets";
 import { inTime } from "@/lib/in-time";
+import { LOGISTICS } from "@/lib/i18n/logistics";
 import { PageHead } from "@/components/site/page-head";
 import { TapFrame } from "@/components/site/tap-frame";
 import { ShippingDeskPart } from "@/components/site/shipping-desk";
@@ -17,6 +18,7 @@ import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
 import z from "@/components/site/zakat-page.module.css";
 import s from "@/components/site/gulf.module.css";
+import x from "@/components/site/logistics.module.css";
 
 /** The tab's name and the search engines' line, in the reader's language. */
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ lang?: string }> }): Promise<Metadata> {
@@ -29,8 +31,13 @@ export const dynamic = "force-dynamic";
 
 const ZONE_ORDER = ["hormuz", "gulf", "redsea", "aden", "somalia"];
 
-/** Gulf & Shipping: Hormuz traffic against normal, then the seas, the news, and the live map on a tap; then the shipping desk. */
-export default async function GulfPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+/**
+ * Live, in Shipping & Clearance (it was /gulf, which now comes here): Hormuz
+ * traffic against normal, then the seas, the news and the Gulf's ports, the
+ * live map on a tap, then the shipping desk. The calculators are on Tools and
+ * the explainers under the guide's topics.
+ */
+export default async function LivePage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = GULF[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
@@ -49,7 +56,7 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
   const time = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return (
     <>
-      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} />
+      <PageHead lang={lang} title={t.title} em={t.titleEm} guide={t.guide} kicker={LOGISTICS[lang].nav.label} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
         <div {...say} className={s.top}>
           <div>
@@ -159,8 +166,36 @@ export default async function GulfPage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      {/* the shipping desk, moved here from the Rates page (which keeps a card pointing here) */}
+      {/* the shipping desk (the Rates page keeps a card pointing here) */}
       <ShippingDeskPart lang={lang} desk={view.desk} autoOn={view.autoOn} live={shipLive} usdInr={m?.inr.USD ?? null} aedInr={m?.inr.AED ?? null} />
+
+      {/* where the calculators and the explainers went */}
+      <section className={pewe.section}>
+        <div {...say}>
+          <ul className={x.chips}>
+            <li>
+              <a className={x.chip} href="/logistics/tools">
+                {LOGISTICS[lang].nav.tools}
+              </a>
+            </li>
+            <li>
+              <a className={x.chip} href="/logistics#learn">
+                {LOGISTICS[lang].w.learn}
+              </a>
+            </li>
+            <li>
+              <a className={x.chip} href="/logistics/countries">
+                {LOGISTICS[lang].nav.countries}
+              </a>
+            </li>
+            <li>
+              <a className={x.chip} href="/logistics/glossary">
+                {LOGISTICS[lang].nav.glossary}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
     </>
   );
 }

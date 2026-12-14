@@ -55,7 +55,7 @@ export const PLACES_NAV = {
   food: { id: "food", href: "/food", name: w("Kokani khana", "Kokani khana", "कोकणी खाना", "कोकणी जेवण", "کوکنی کھانا"), line: "Aaj kya banayein" },
   walk: { id: "walk", href: "/walk", name: w("Walk & Fitness", "Walk aur Fitness", "सैर और फ़िटनेस", "चालणे आणि व्यायाम", "سیر اور فٹنس"), line: "Kadam, kasrat, sehat" },
   // the door to Gulf & Shipping (Hormuz, then the shipping desk) and its World clock tab
-  gulf: { id: "gulf", href: "/gulf", name: w("Gulf & Shipping", "Gulf aur shipping", "खाड़ी और शिपिंग", "आखात आणि शिपिंग", "خلیج اور شپنگ"), line: "Hormuz, shipping, Dubai ka waqt" },
+  gulf: { id: "gulf", href: "/logistics", name: w("Shipping & Clearance", "Shipping aur clearance", "शिपिंग और क्लीयरेंस", "शिपिंग आणि क्लिअरन्स", "شپنگ اور کلیئرنس"), line: "Hormuz, shipping, customs" },
   learn: { id: "learn", href: "/learn", name: w("Learn", "Seekhiye", "सीखिए", "शिका", "سیکھیے"), line: "English, Arabi, bachchon ke khel" },
   work: { id: "work", href: "/board/send?kind=work", name: w("Village work needed", "Gaon ka kaam", "गाँव का काम", "गावाचे काम", "گاؤں کا کام"), line: "Road light, paani, marammat" },
   card: { id: "card", href: "/card", name: w("Pewe card", "Pewe card", "पेवे कार्ड", "पेवे कार्ड", "پیوے کارڈ"), line: "Pewe ke logon ke liye" },
@@ -83,7 +83,7 @@ export const GROUP_COLOUR: Record<string, string> = { daily: LIVE.brown, pewe: L
  * names one door, the tabs open the rooms. The addresses stay the same, so
  * old links and shared links keep working.
  */
-export const FAMILIES: { id: string; tabs: { href: string; name: Words }[] }[] = [
+export const FAMILIES: { id: string; /** every page under this address is one of the family's rooms */ under?: string; tabs: { href: string; name: Words }[] }[] = [
   {
     id: "board",
     tabs: [
@@ -101,9 +101,16 @@ export const FAMILIES: { id: string; tabs: { href: string; name: Words }[] }[] =
     ],
   },
   {
+    // Shipping & Clearance: every page under /logistics is one of its rooms (a section, a country, a search)
     id: "gulf",
+    under: "/logistics",
     tabs: [
-      { href: "/gulf", name: w("Gulf & Shipping", "Gulf aur shipping", "खाड़ी और शिपिंग", "आखात आणि शिपिंग", "خلیج اور شپنگ") },
+      { href: "/logistics", name: w("Overview", "Sab kuchh", "सब कुछ", "सर्व काही", "سب کچھ") },
+      { href: "/logistics/live", name: w("Live", "Live", "लाइव", "लाइव्ह", "لائیو") },
+      { href: "/logistics/countries", name: w("Countries", "Desh", "देश", "देश", "ممالک") },
+      { href: "/logistics/tools", name: w("Tools", "Tools", "टूल", "साधने", "ٹولز") },
+      { href: "/logistics/glossary", name: w("Glossary", "Short forms", "शॉर्ट फ़ॉर्म", "शॉर्ट फॉर्म", "مختصر نام") },
+      { href: "/logistics/links", name: w("Official links", "Sarkari links", "सरकारी लिंक", "सरकारी लिंक", "سرکاری لنک") },
       { href: "/world", name: w("World clock", "Duniya ki ghadi", "दुनिया की घड़ी", "जगाचे घड्याळ", "دنیا کی گھڑی") },
     ],
   },
@@ -131,7 +138,16 @@ export const FAMILIES: { id: string; tabs: { href: string; name: Words }[] }[] =
 ];
 
 /** The family this page is a tab of, if any: only on a tab's own address. */
-export const familyOf = (pathname: string) => FAMILIES.find((f) => f.tabs.some((t) => t.href === pathname)) ?? null;
+export const familyOf = (pathname: string) =>
+  FAMILIES.find((f) => f.tabs.some((t) => t.href === pathname) || (!!f.under && pathname.startsWith(`${f.under}/`))) ?? null;
+
+/** The tab a page is in: its own, or the deepest tab whose address it is under (a country under Countries, a section under Overview). */
+export const tabOf = (pathname: string, tabs: { href: string }[]): string | null =>
+  tabs.find((t) => t.href === pathname)?.href ??
+  tabs
+    .filter((t) => pathname.startsWith(`${t.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href ??
+  null;
 
 /** The top bar on a wide screen, between the name and the two buttons; the narrower bar keeps the first ones. */
 export const DESKTOP_BAR: PlaceKey[] = ["board", "numbers", "namaz", "bus", "rates", "gulf", "news"];

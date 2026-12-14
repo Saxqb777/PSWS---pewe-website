@@ -46,6 +46,8 @@ export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
   // the public website
   if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/business", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/transport", "/walk", "/food", "/yojana", "/yojana/poster", "/panchayat", "/docs", "/gulf", "/card", "/weather", "/air", "/privacy"].includes(pathname)) return true;
+  // Shipping & Clearance: the hub, its rooms, a section or a country, a topic's short link; each page checks its own address
+  if (pathname === "/logistics" || /^\/logistics\/[a-z]{1,12}(\/[a-z0-9]{1,12})?$/.test(pathname)) return true;
   // one business's own page; the page checks it is up
   if (/^\/business\/[0-9]{1,9}$/.test(pathname)) return true;
   // a driver's visiting card on Transport, and its picture; the page and the route check the listing is up

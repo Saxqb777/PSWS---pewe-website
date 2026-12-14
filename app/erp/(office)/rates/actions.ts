@@ -92,7 +92,8 @@ export async function checkShippingNowAction(): Promise<FormState> {
   const u = await requireUser("admin");
   const r = await checkShippingWeb(u);
   revalidatePath("/erp/rates");
-  revalidatePath("/gulf");
+  revalidatePath("/logistics/live");
+  revalidatePath("/logistics/tools");
   return r.ok ? { done: `Checked: shipping prices for ${r.auto.checked_on}.` } : { error: r.why };
 }
 
@@ -205,6 +206,7 @@ export async function saveShippingAction(_: FormState, data: FormData): Promise<
   await saveShippingDesk(u, { bunker, wci, lanes, gri, week: week || today });
   fresh();
   // the desk is on Gulf & Shipping now
-  revalidatePath("/gulf");
+  revalidatePath("/logistics/live");
+  revalidatePath("/logistics/tools");
   return { done: "Saved. The Gulf & Shipping page shows these now." };
 }

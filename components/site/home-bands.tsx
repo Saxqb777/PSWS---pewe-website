@@ -30,7 +30,7 @@ export function QuickBand({ lang }: { lang: Lang }) {
     { href: "/numbers", label: n("numbers"), icon: "numbers" },
     { href: "/zakat", label: n("zakat"), icon: "zakat" },
     { href: "/property", label: n("property"), icon: "property" },
-    { href: "/gulf", label: n("gulf"), icon: "gulf" },
+    { href: "/logistics", label: n("gulf"), icon: "gulf" },
     { href: "/walk", label: n("walk"), icon: "walk" },
     { href: "/card", label: n("card"), icon: "card" },
     { href: "/learn", label: n("learn"), icon: "learn" },

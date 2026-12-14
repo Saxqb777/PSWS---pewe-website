@@ -94,7 +94,7 @@ export function MarketsPart({ lang, indices, coins }: { lang: Lang; indices: Ind
 
 /**
  * Where Shipping was on the Rates page: a short card to the shipping desk, which
- * now sits under the Hormuz watch on Gulf & Shipping (/gulf#shipping). It keeps
+ * now sits on Live in Shipping & Clearance (/logistics/live#shipping). It keeps
  * id="shipping", so old links to /rates#shipping still land on something that
  * says where to go. The desk's numbers are not needed here; the props the Rates
  * page used to pass are still taken, and left unused.
@@ -110,7 +110,7 @@ export function ShippingPart({
 }) {
   const w = SHIPPING[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const href = lang === "en" ? "/gulf#shipping" : `/gulf?lang=${lang}#shipping`;
+  const href = lang === "en" ? "/logistics/live#shipping" : `/logistics/live?lang=${lang}#shipping`;
   return (
     <section id="shipping" className={`${pewe.section} ${pewe.sectionAlt}`}>
       <div {...say}>

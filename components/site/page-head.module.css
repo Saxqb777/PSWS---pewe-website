@@ -438,13 +438,13 @@
   border-color: currentColor;
 }
 
-.ftab[aria-current="page"] {
+.ftab[aria-current] {
   color: #2a1f17;
   background: var(--l-acc, #cfa24b);
   border-color: var(--l-acc, #cfa24b);
 }
 
-.ftab[aria-current="page"] svg {
+.ftab[aria-current] svg {
   color: #2a1f17;
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { BAR_WORDS, familyOf } from "@/lib/nav";
+import { BAR_WORDS, familyOf, tabOf } from "@/lib/nav";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import t from "./family-tabs.module.css";
 
@@ -15,11 +15,12 @@ export function FamilyTabs({ lang }: { lang: Lang }) {
   const pathname = usePathname() ?? "/";
   const family = familyOf(pathname);
   if (!family) return null;
+  const current = tabOf(pathname, family.tabs);
   return (
     <nav className={t.band} aria-label={BAR_WORDS[lang].pages} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <div className={t.row}>
         {family.tabs.map((x) => (
-          <a key={x.href} href={x.href} className={t.tab} aria-current={x.href === pathname ? "page" : undefined}>
+          <a key={x.href} href={x.href} className={t.tab} aria-current={x.href === current ? (x.href === pathname ? "page" : "true") : undefined}>
             {x.name[lang]}
           </a>
         ))}

@@ -42,7 +42,7 @@
 }
 
 /* the room you are in: ink on paper, with the laterite line */
-.tab[aria-current="page"] {
+.tab[aria-current] {
   color: var(--ink);
   background: var(--paper);
   box-shadow: inset 0 -4px 0 var(--laterite);

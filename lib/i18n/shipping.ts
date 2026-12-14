@@ -43,7 +43,7 @@ export const SHIPPING: Record<Lang, ShippingWords> = {
   en: {
     title: "Shipping",
     jump: "Shipping",
-    moved: { title: "Now on the Gulf & Shipping page", line: "Bunker fuel by port, freight to the Gulf, Dubai clearance, live oil prices and the calculators, with the Hormuz watch.", open: "Open Gulf & Shipping" },
+    moved: { title: "Now in Shipping & Clearance", line: "Bunker fuel by port, freight to the Gulf and live oil prices on Live, with the Hormuz watch; the calculators, 250 topics on shipping and customs, and 20 countries.", open: "Open Shipping & Clearance" },
     line: "For families and traders sending goods to and from the Gulf: this week's numbers, how goods travel, and how customs clearance works in India.",
     desk: {
       title: "This week",
@@ -130,7 +130,7 @@ export const SHIPPING: Record<Lang, ShippingWords> = {
   hn: {
     title: "Shipping",
     jump: "Shipping",
-    moved: { title: "Ab Gulf aur shipping page par", line: "Port ke hisaab se bunker fuel, Gulf tak ka bhaada, Dubai clearance, tel ke live daam aur calculator, Hormuz ki khabar ke saath.", open: "Gulf aur shipping kholiye" },
+    moved: { title: "Ab Shipping aur clearance mein", line: "Live par port ke hisaab se bunker fuel, Gulf tak ka bhaada aur tel ke live daam, Hormuz ki khabar ke saath; calculator, shipping aur customs ke 250 topic, aur 20 desh.", open: "Shipping aur clearance kholiye" },
     line: "Gulf se maal bhejne aur mangaane waale gharon aur vyapariyon ke liye: is hafte ke aankde, maal kaise jaata hai, aur India mein customs clearance kaise hota hai.",
     desk: {
       title: "Is hafte",
@@ -217,7 +217,7 @@ export const SHIPPING: Record<Lang, ShippingWords> = {
   hi: {
     title: "शिपिंग",
     jump: "शिपिंग",
-    moved: { title: "अब खाड़ी और शिपिंग पन्ने पर", line: "बंदरगाह के हिसाब से बंकर ईंधन, खाड़ी तक का भाड़ा, दुबई क्लीयरेंस, तेल के लाइव दाम और कैलकुलेटर, होर्मुज़ की ख़बर के साथ।", open: "खाड़ी और शिपिंग खोलिए" },
+    moved: { title: "अब शिपिंग और क्लीयरेंस में", line: "लाइव पर बंदरगाह के हिसाब से बंकर ईंधन, खाड़ी तक का भाड़ा और तेल के लाइव दाम, होर्मुज़ की ख़बर के साथ; कैलकुलेटर, शिपिंग और कस्टम के 250 विषय, और 20 देश।", open: "शिपिंग और क्लीयरेंस खोलिए" },
     line: "खाड़ी से माल भेजने और मँगाने वाले घरों और व्यापारियों के लिए: इस हफ़्ते के आँकड़े, माल कैसे जाता है, और भारत में कस्टम क्लीयरेंस कैसे होता है।",
     desk: {
       title: "इस हफ़्ते",
@@ -304,7 +304,7 @@ export const SHIPPING: Record<Lang, ShippingWords> = {
   mr: {
     title: "शिपिंग",
     jump: "शिपिंग",
-    moved: { title: "आता आखात आणि शिपिंग पानावर", line: "बंदरानुसार बंकर इंधन, आखातापर्यंतचे भाडे, दुबई क्लिअरन्स, तेलाचे थेट भाव आणि कॅल्क्युलेटर, होर्मुझच्या बातमीसोबत.", open: "आखात आणि शिपिंग उघडा" },
+    moved: { title: "आता शिपिंग आणि क्लिअरन्समध्ये", line: "लाइव्हवर बंदरानुसार बंकर इंधन, आखातापर्यंतचे भाडे आणि तेलाचे थेट भाव, होर्मुझच्या बातमीसोबत; कॅल्क्युलेटर, शिपिंग आणि कस्टमचे 250 विषय, आणि 20 देश.", open: "शिपिंग आणि क्लिअरन्स उघडा" },
     line: "आखाती देशांतून माल पाठवणाऱ्या आणि मागवणाऱ्या कुटुंबांसाठी आणि व्यापाऱ्यांसाठी: या आठवड्याचे आकडे, माल कसा जातो, आणि भारतात कस्टम क्लिअरन्स कसा होतो.",
     desk: {
       title: "या आठवड्यात",
@@ -391,7 +391,7 @@ export const SHIPPING: Record<Lang, ShippingWords> = {
   ur: {
     title: "شپنگ",
     jump: "شپنگ",
-    moved: { title: "اب خلیج اور شپنگ صفحے پر", line: "بندرگاہ کے حساب سے بنکر ایندھن، خلیج تک کا کرایہ، دبئی کلیئرنس، تیل کے لائیو دام اور کیلکولیٹر، ہرمز کی خبر کے ساتھ۔", open: "خلیج اور شپنگ کھولیے" },
+    moved: { title: "اب شپنگ اور کلیئرنس میں", line: "لائیو پر بندرگاہ کے حساب سے بنکر ایندھن، خلیج تک کا کرایہ اور تیل کے لائیو دام، ہرمز کی خبر کے ساتھ؛ کیلکولیٹر، شپنگ اور کسٹم کے 250 موضوعات، اور 20 ممالک۔", open: "شپنگ اور کلیئرنس کھولیے" },
     line: "خلیج سے سامان بھیجنے اور منگوانے والے گھرانوں اور تاجروں کے لیے: اس ہفتے کے اعداد، سامان کیسے جاتا ہے، اور بھارت میں کسٹم کلیئرنس کیسے ہوتی ہے۔",
     desk: {
       title: "اس ہفتے",

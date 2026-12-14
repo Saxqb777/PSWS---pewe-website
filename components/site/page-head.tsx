@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { BAR_WORDS, NAV_GROUPS, PLACES_NAV, familyOf, type PlaceKey } from "@/lib/nav";
+import { BAR_WORDS, NAV_GROUPS, PLACES_NAV, familyOf, tabOf, type PlaceKey } from "@/lib/nav";
 import { HTML_LANG, LANGS, LANG_COOKIE, LANG_NAMES, RTL, type Lang } from "@/lib/lang";
 import { PlaceIcon, type IconName } from "./place-icon";
 import { TextSize } from "./text-size";
@@ -17,7 +17,16 @@ export interface Guide {
 }
 
 /** Pages under a page, with their own picture. */
-const SUB_ICON: Record<string, IconName> = { "/board/marriages": "marriages", "/board/send": "send" };
+const SUB_ICON: Record<string, IconName> = {
+  "/board/marriages": "marriages",
+  "/board/send": "send",
+  "/logistics/live": "gulf",
+  "/logistics/countries": "world",
+  "/logistics/tools": "work",
+  "/logistics/glossary": "learn",
+  "/logistics/links": "papers",
+  "/logistics/search": "search",
+};
 
 const placeAt = (href: string): PlaceKey | null =>
   (Object.keys(PLACES_NAV) as PlaceKey[]).find((k) => k !== "home" && PLACES_NAV[k].href === href) ?? null;
@@ -173,6 +182,7 @@ export function PageHead({
   const full = !!title;
   const name = key ? (familyOf(pathname)?.tabs.find((t) => t.href === pathname)?.name[lang] ?? PLACES_NAV[key].name[lang]) : null;
   const hasTabs = !!family && family.tabs.length > 1;
+  const current = family ? tabOf(pathname, family.tabs) : null;
   return (
     <header
       className={`${h.phead} ${full ? h.full : h.slim} ${hasTabs ? h.hasTabs : ""}`}
@@ -237,7 +247,7 @@ export function PageHead({
         {hasTabs && (
           <nav className={h.ftabs} aria-label={BAR_WORDS[lang].pages}>
             {family!.tabs.map((x) => (
-              <a key={x.href} href={x.href} className={h.ftab} aria-current={x.href === pathname ? "page" : undefined}>
+              <a key={x.href} href={x.href} className={h.ftab} aria-current={x.href === current ? (x.href === pathname ? "page" : "true") : undefined}>
                 <PlaceIcon name={iconFor(x.href)} size={20} />
                 <span>{x.name[lang]}</span>
               </a>

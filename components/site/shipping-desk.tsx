@@ -1,12 +1,11 @@
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { rupees } from "@/lib/rates";
 import { SHIPPING } from "@/lib/i18n/shipping";
-import { GLOSSARY, SHIPPING_MORE, type GlossaryGroup } from "@/lib/i18n/shipping-more";
+import { SHIPPING_MORE } from "@/lib/i18n/shipping-more";
 import type { ShipQuote } from "@/lib/markets";
 import { SHIP_LIVE } from "@/lib/i18n/ship-live";
 import { PORT_DELAYS } from "@/lib/i18n/port-delays";
 import { ShareWA } from "./share-wa";
-import { ShipTools } from "./ship-tools";
 import { Change, when } from "./rates-more";
 import { BUNKER_FUELS, BUNKER_PORTS, ROUTES, deskNumbers, type ShippingDesk } from "@/lib/erp/shipping";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -14,11 +13,10 @@ import r from "./rates.module.css";
 import m from "./rates-more.module.css";
 
 /**
- * The shipping desk, under the Hormuz watch on Gulf & Shipping (/gulf#shipping).
- * It was the Shipping part of the Rates page; the Rates page now keeps a short
- * card in its place that points here. Three parts, on alternate backgrounds like
- * the rest of the site: this week's numbers and the live prices; the tools; then
- * how goods travel and how customs clearance works.
+ * The shipping desk, on Live in Shipping & Clearance (/logistics/live#shipping):
+ * this week's bunker fuel and freight numbers when the office has typed them,
+ * and the live prices. The calculators are on /logistics/tools; how goods
+ * travel and how clearance works are "In simple words" under the guide's topics.
  */
 
 const usd = (n: number) => `$${n.toLocaleString("en-IN")}`;
@@ -95,7 +93,7 @@ function ShipLive({ lang, live, usdInr, aedInr }: { lang: Lang; live: ShipQuote[
   );
 }
 
-/** Shipping: this week's fuel and freight numbers when the office has typed them, the live prices, the tools, then how goods travel, what goes into the price, and how customs clearance works in India and Dubai. */
+/** Shipping: this week's fuel and freight numbers when the office has typed them, and the live prices. */
 export function ShippingDeskPart({
   lang,
   desk,
@@ -231,7 +229,7 @@ export function ShippingDeskPart({
                 )}
                 {desk.week && <p className={r.note}>{w.desk.asOf(dateIn(lang, desk.week))}</p>}
                 {autoOn && <p className={r.note}>{PORT_DELAYS[lang].deskAuto(dateIn(lang, autoOn))}</p>}
-                {has && <ShareWA lang={lang} big text={deskText} path="/gulf#shipping" label={SHIP_LIVE[lang].share} />}
+                {has && <ShareWA lang={lang} big text={deskText} path="/logistics/live#shipping" label={SHIP_LIVE[lang].share} />}
               </div>
             )}
 
@@ -240,121 +238,12 @@ export function ShippingDeskPart({
         </div>
       </section>
 
-      {/* the calculators, the route map and the containers to scale */}
-      <section id="ship-tools" className={pewe.section}>
-        <div {...say}>
-          {/* the calculator's "rates for the week of": the check's day when the office typed nothing shown */}
-          <ShipTools lang={lang} desk={desk && !desk.week && autoOn ? { ...desk, week: autoOn } : desk} usdInr={usdInr} aedInr={aedInr} />
-        </div>
-      </section>
-
-      {/* how goods travel, the price, the papers and customs clearance */}
-      <section id="ship-guide" className={`${pewe.section} ${pewe.sectionAlt}`}>
-        <div {...say}>
-          <h3 className={`${m.h3} ${m.h3Top}`}>{w.ways.title}</h3>
-          <div className={m.ways}>
-            {w.ways.items.map((x) => (
-              <article key={x.k} className={m.way}>
-                <h4 className={m.wayName}>
-                  <WayIcon k={x.k} />
-                  {x.name}
-                </h4>
-                <dl>
-                  <dt>{w.waysWords.when}</dt>
-                  <dd>{x.when}</dd>
-                  <dt>{w.waysWords.time}</dt>
-                  <dd>{x.time}</dd>
-                  <dt>{w.waysWords.paper}</dt>
-                  <dd>{x.paper}</dd>
-                </dl>
-              </article>
-            ))}
-          </div>
-
-          <div className={`${m.folds} ${m.foldsWide}`}>
-            <Fold title={w.boxes.title} items={w.boxes.items} />
-            <Fold title={w.price.title} items={w.price.items} />
-            <Fold title={x.bunker.title} line={x.bunker.line} items={x.bunker.items} />
-            <Fold title={x.bill.title} line={x.bill.line} items={x.bill.items} />
-            <Fold title={w.terms.title} line={w.terms.line} items={w.terms.items} />
-            <Fold title={x.papers.title} line={x.papers.line} items={x.papers.items} />
-            <Fold title={x.routes.title} line={x.routes.line} items={x.routes.items} />
-            <Fold title={w.exp.title} items={w.exp.steps} steps />
-            <Fold title={w.imp.title} items={w.imp.steps} steps />
-            <Fold title={x.dubai.title} line={x.dubai.line} items={x.dubai.steps} steps more={{ title: x.dubai.moreTitle, items: x.dubai.more }} />
-            <Fold title={w.watch.title} items={w.watch.items} />
-            <Glossary lang={lang} />
-          </div>
-          <p className={r.note}>{w.note}</p>
-        </div>
-      </section>
     </>
   );
 }
 
-type Facts = { t: string; s: string }[];
-
-function Fold({ title, line, items, steps, more }: { title: string; line?: string; items: Facts; steps?: boolean; more?: { title: string; items: Facts } }) {
-  const List = steps ? "ol" : "ul";
-  return (
-    <details className={m.fold}>
-      <summary>{title}</summary>
-      {line && <p className={m.foldLine}>{line}</p>}
-      <List className={steps ? m.steps : m.facts}>
-        {items.map((x) => (
-          <li key={x.t}>
-            <b>{x.t}</b>
-            <span>{x.s}</span>
-          </li>
-        ))}
-      </List>
-      {more && (
-        <>
-          <h4 className={m.foldSub}>{more.title}</h4>
-          <ul className={m.facts}>
-            {more.items.map((x) => (
-              <li key={x.t}>
-                <b>{x.t}</b>
-                <span>{x.s}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </details>
-  );
-}
-
-const GROUPS: GlossaryGroup[] = ["papers", "charges", "loads", "places", "customs", "fuel", "terms"];
-
-/** The short forms, by group: the letters and their full name as written in English, and the meaning in the reader's language. */
-function Glossary({ lang }: { lang: Lang }) {
-  const g = SHIPPING_MORE[lang].glossary;
-  return (
-    <details className={m.fold}>
-      <summary>{g.title}</summary>
-      <p className={m.foldLine}>{g.line}</p>
-      {GROUPS.map((grp) => (
-        <section key={grp} className={m.glossGroup}>
-          <h4 className={m.foldSub}>{g.groups[grp]}</h4>
-          <dl className={m.gloss}>
-            {GLOSSARY.filter((t) => t.g === grp).map((t) => (
-              <div key={t.k}>
-                <dt>
-                  <bdi className={m.glossKey}>{t.k}</bdi>
-                  {t.full !== t.k && <bdi className={m.glossFull}>{t.full}</bdi>}
-                </dt>
-                <dd>{g.meaning[t.k]}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
-    </details>
-  );
-}
-
-function WayIcon({ k }: { k: "air" | "sea" | "land" }) {
+/** The three ways goods travel, drawn small: used by "In simple words" on topic 5 of Shipping & Clearance. */
+export function WayIcon({ k }: { k: "air" | "sea" | "land" }) {
   const d =
     k === "air"
       ? "M2.5 13.5 21 6l-3.2 9.3-6.3-1.8-2.6 4.3-1.1-5.2-5.3-1.1Z"

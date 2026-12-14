@@ -5,6 +5,10 @@ const nextConfig = {
   outputFileTracingIncludes: {
     "/transport/card/\\[id\\]/image": ["./assets/van-card/**/*"],
   },
+  // Gulf & Shipping became Live in Shipping & Clearance: old links and shared links keep working
+  async redirects() {
+    return [{ source: "/gulf", destination: "/logistics/live", permanent: false }];
+  },
   experimental: {
     // a payment screenshot or a photo comes with the form; the phone makes it small first
     serverActions: { bodySizeLimit: "4mb" },
