@@ -34,8 +34,10 @@ const TRIED = "shipping_auto_tried";
 export const INDIA_PORTS = ["nsa", "mundra"] as const;
 export type IndiaPort = (typeof INDIA_PORTS)[number];
 export interface IndiaDelay {
-  /** days a container ship waits for a berth, about */
+  /** days a container ship waits for a berth, about (the low end when a report gives a range) */
   days: number | null;
+  /** the high end when a report gives a range ("5 to 6 days"), else null */
+  max: number | null;
   /** the date the figure is for, YYYY-MM-DD */
   on: string | null;
   /** one short line from the report, in English */
@@ -58,6 +60,18 @@ export interface ShippingAuto {
 }
 
 const num = (x: unknown, [lo, hi]: readonly [number, number]) => (typeof x === "number" && Number.isFinite(x) && x >= lo && x <= hi ? x : null);
+/** prices in whole dollars, as the office types them (a column of $780.5 is too wide for a phone) */
+const dollars = (x: unknown, range: readonly [number, number]) => {
+  const n = num(x, range);
+  return n == null ? null : Math.round(n);
+};
+/** berth waits to one decimal: 1.88 days reads as 1.9 */
+const waitDays = (x: unknown) => {
+  const n = num(x, [0, 30]);
+  return n == null ? null : Math.round(n * 10) / 10;
+};
+/** a port's figure, when there is one to show: a number of days, or at least the report's line */
+const hasIndia = (d: IndiaDelay) => d.days != null || !!d.line;
 const day = (x: unknown) => (typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : null);
 const ageDays = (on: string | null, today: string) => (on ? (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${on}T00:00:00Z`)) / 86400000 : Infinity);
 /** a figure older than this is not shown */
@@ -70,13 +84,15 @@ export async function shippingAuto(): Promise<ShippingAuto | null> {
     if (!raw) return null;
     const j = JSON.parse(raw) as Partial<ShippingAuto>;
     const bunker = emptyBunker();
-    for (const p of BUNKER_PORTS) for (const f of BUNKER_FUELS) bunker[p][f] = num(j.bunker?.[p]?.[f], SHIPPING_RANGE[f]);
+    for (const p of BUNKER_PORTS) for (const f of BUNKER_FUELS) bunker[p][f] = dollars(j.bunker?.[p]?.[f], SHIPPING_RANGE[f]);
     const lanes = emptyLanes();
-    for (const r of ROUTES) lanes[r] = { c20: num(j.lanes?.[r]?.c20, SHIPPING_RANGE.c20), c40: num(j.lanes?.[r]?.c40, SHIPPING_RANGE.c40) };
+    for (const r of ROUTES) lanes[r] = { c20: dollars(j.lanes?.[r]?.c20, SHIPPING_RANGE.c20), c40: dollars(j.lanes?.[r]?.c40, SHIPPING_RANGE.c40) };
     const india = Object.fromEntries(
       INDIA_PORTS.map((p) => {
         const d = j.india?.[p];
-        return [p, { days: num(d?.days, [0, 30]), on: day(d?.on), line: typeof d?.line === "string" ? d.line.slice(0, 200) : "" }];
+        const days = waitDays(d?.days);
+        const max = waitDays(d?.max);
+        return [p, { days, max: days != null && max != null && max > days ? max : null, on: day(d?.on), line: typeof d?.line === "string" ? d.line.slice(0, 200) : "" }];
       }),
     ) as Record<IndiaPort, IndiaDelay>;
     const checked = day(j.checked_on);
@@ -84,7 +100,7 @@ export async function shippingAuto(): Promise<ShippingAuto | null> {
     return {
       bunker,
       bunker_on: day(j.bunker_on),
-      wci: num(j.wci, SHIPPING_RANGE.wci),
+      wci: dollars(j.wci, SHIPPING_RANGE.wci),
       wci_on: day(j.wci_on),
       lanes,
       lanes_on: day(j.lanes_on),
@@ -140,7 +156,7 @@ export async function shippingView(): Promise<ShippingView> {
   else if (gri) usedOffice = true;
   // the desk's "typed by the office for the week of" line: only when something shown is the office's
   const week = usedOffice && officeOn ? officeOn : "";
-  const india = INDIA_PORTS.some((p) => auto.india[p].days != null && ageDays(auto.india[p].on ?? auto.checked_on, today) <= KEEP_DAYS) ? auto.india : null;
+  const india = INDIA_PORTS.some((p) => hasIndia(auto.india[p]) && ageDays(auto.india[p].on ?? auto.checked_on, today) <= KEEP_DAYS) ? auto.india : null;
   return { desk: { bunker, wci, lanes, gri, week }, autoOn: usedAuto ? auto.checked_on : null, india };
 }
 
@@ -148,7 +164,8 @@ const n = z.number().nullable();
 const fuels = z.object({ vlsfo: n, hsfo: n, mgo: n });
 const box = z.object({ c20: n, c40: n });
 const port = z.object({
-  days: n.describe("about how many days a container ship waits for a berth (anchorage waiting time); null if no recent figure"),
+  days: n.describe("about how many days a container ship waits for a berth (anchorage waiting time); when a report gives a range such as 5 to 6 days, the low end (5); null if no recent figure"),
+  days_max: n.describe("the high end when a report gives a range (6 for 5 to 6 days); null otherwise"),
   date: z.string().nullable().describe("the date the figure is for, YYYY-MM-DD"),
   line: z.string().describe("one short plain sentence on the berthing situation, in English; empty if nothing found"),
 });
@@ -195,20 +212,22 @@ export async function checkShippingWeb(u: User | null): Promise<{ ok: true; auto
   const wciOn = keep(f.wci_date);
   const lanesOn = keep(f.lanes_date);
   const bunker = emptyBunker();
-  if (bunkerOn) for (const p of BUNKER_PORTS) for (const fu of BUNKER_FUELS) bunker[p][fu] = num(f.bunker[p][fu], SHIPPING_RANGE[fu]);
+  if (bunkerOn) for (const p of BUNKER_PORTS) for (const fu of BUNKER_FUELS) bunker[p][fu] = dollars(f.bunker[p][fu], SHIPPING_RANGE[fu]);
   const lanes = emptyLanes();
-  if (lanesOn) for (const rt of ROUTES) lanes[rt] = { c20: num(f.lanes[rt].c20, SHIPPING_RANGE.c20), c40: num(f.lanes[rt].c40, SHIPPING_RANGE.c40) };
+  if (lanesOn) for (const rt of ROUTES) lanes[rt] = { c20: dollars(f.lanes[rt].c20, SHIPPING_RANGE.c20), c40: dollars(f.lanes[rt].c40, SHIPPING_RANGE.c40) };
   const india = Object.fromEntries(
     INDIA_PORTS.map((p) => {
       const d = f.india_ports[p];
       const on = recent(d.date);
-      return [p, { days: on ? num(d.days, [0, 30]) : null, on, line: on ? d.line.trim().slice(0, 200) : "" }];
+      const days = on ? waitDays(d.days) : null;
+      const max = on ? waitDays(d.days_max) : null;
+      return [p, { days, max: days != null && max != null && max > days ? max : null, on, line: on ? d.line.trim().slice(0, 200) : "" }];
     }),
   ) as Record<IndiaPort, IndiaDelay>;
   const auto: ShippingAuto = {
     bunker,
     bunker_on: bunkerOn,
-    wci: wciOn ? num(f.wci, SHIPPING_RANGE.wci) : null,
+    wci: wciOn ? dollars(f.wci, SHIPPING_RANGE.wci) : null,
     wci_on: wciOn,
     lanes,
     lanes_on: lanesOn,

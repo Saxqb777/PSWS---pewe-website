@@ -26,7 +26,8 @@ export function PortDelaysPart({
   const t = PORT_DELAYS[lang];
   const queued = ports?.ports.filter((p) => p.status !== "clear") ?? [];
   const clear = ports?.ports.filter((p) => p.status === "clear") ?? [];
-  const indiaRows = india ? INDIA_PORTS.filter((p) => india[p].days != null) : [];
+  // a port shows with its days when the report gave a number, or with the report's line alone
+  const indiaRows = india ? INDIA_PORTS.filter((p) => india[p].days != null || !!india[p].line) : [];
   if (!ports && !indiaRows.length) return null;
   const time = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return (
@@ -92,8 +93,9 @@ export function PortDelaysPart({
                   {t.indiaPort[p]}
                 </b>
                 <span>
-                  {t.indiaDays(india[p].days as number)}
-                  {india[p].on ? ` · ${t.indiaOn(dateIn(lang, india[p].on as string))}` : ""}
+                  {[india[p].days != null ? t.indiaDays(india[p].days as number, india[p].max) : null, india[p].on ? t.indiaOn(dateIn(lang, india[p].on as string)) : null]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
                 {india[p].line && (
                   <small lang="en" dir="ltr">

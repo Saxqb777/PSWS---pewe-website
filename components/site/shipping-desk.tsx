@@ -33,7 +33,6 @@ const PRICE: Record<ShipQuote["currency"], (n: number) => string> = {
   KRW: (n) => `₩${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`,
   JPY: (n) => `¥${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`,
   SAR: (n) => `SAR ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-  AED: (n) => `AED ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
 };
 
 /** Live in Shipping: the dollar and dirham in rupees, oil, the freight market, and shipping shares. Prices only, never advice. */

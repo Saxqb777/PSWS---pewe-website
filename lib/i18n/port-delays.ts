@@ -19,7 +19,8 @@ export interface PortWords {
   india: string;
   indiaLine: string;
   indiaPort: Record<IndiaPort, string>;
-  indiaDays: (d: number) => string;
+  /** days for a berth; a range when the report gave one */
+  indiaDays: (d: number, max: number | null) => string;
   indiaOn: (d: string) => string;
   /** the shipping desk: some numbers came from the weekly check of published prices */
   deskAuto: (d: string) => string;
@@ -45,7 +46,7 @@ export const PORT_DELAYS: Record<Lang, PortWords> = {
     india: "India: Nhava Sheva and Mundra",
     indiaLine: "From port and shipping news, checked once a week.",
     indiaPort: { nsa: "Nhava Sheva (JNPT)", mundra: "Mundra" },
-    indiaDays: (d) => `about ${d} ${d === 1 ? "day" : "days"} for a berth`,
+    indiaDays: (d, max) => (max ? `about ${d}–${max} days for a berth` : `about ${d} ${d === 1 ? "day" : "days"} for a berth`),
     indiaOn: (d) => `reported for ${d}`,
     deskAuto: (d) => `Numbers not typed by the office are from published prices, checked on ${d}.`,
     privateLines: "MSC and CMA CGM, two of the biggest lines, are family-owned: they have no shares to show.",
@@ -65,7 +66,7 @@ export const PORT_DELAYS: Record<Lang, PortWords> = {
     india: "Bharat: Nhava Sheva aur Mundra",
     indiaLine: "Port aur shipping ki khabron se, hafte mein ek baar dekha jaata hai.",
     indiaPort: { nsa: "Nhava Sheva (JNPT)", mundra: "Mundra" },
-    indiaDays: (d) => `berth ke liye lagbhag ${d} din`,
+    indiaDays: (d, max) => `berth ke liye lagbhag ${max ? `${d}–${max}` : d} din`,
     indiaOn: (d) => `${d} ki khabar`,
     deskAuto: (d) => `Jo number office ne nahin likhe, woh chhape hue daam se hain, ${d} ko dekhe gaye.`,
     privateLines: "MSC aur CMA CGM, sabse badi lines mein se do, family companies hain: inke shares nahin hote.",
@@ -85,7 +86,7 @@ export const PORT_DELAYS: Record<Lang, PortWords> = {
     india: "भारत: न्हावा शेवा और मुंद्रा",
     indiaLine: "बंदरगाह और शिपिंग की ख़बरों से, हफ़्ते में एक बार देखा जाता है।",
     indiaPort: { nsa: "Nhava Sheva (JNPT)", mundra: "Mundra" },
-    indiaDays: (d) => `बर्थ के लिए लगभग ${d} दिन`,
+    indiaDays: (d, max) => `बर्थ के लिए लगभग ${max ? `${d}–${max}` : d} दिन`,
     indiaOn: (d) => `${d} की ख़बर`,
     deskAuto: (d) => `जो आँकड़े ऑफ़िस ने नहीं लिखे, वे छपे हुए दामों से हैं, ${d} को देखे गए।`,
     privateLines: "MSC और CMA CGM, सबसे बड़ी लाइनों में से दो, पारिवारिक कंपनियाँ हैं: इनके शेयर नहीं होते।",
@@ -105,7 +106,7 @@ export const PORT_DELAYS: Record<Lang, PortWords> = {
     india: "भारत: न्हावा शेवा आणि मुंद्रा",
     indiaLine: "बंदर आणि शिपिंगच्या बातम्यांवरून, आठवड्यातून एकदा पाहिले जाते.",
     indiaPort: { nsa: "Nhava Sheva (JNPT)", mundra: "Mundra" },
-    indiaDays: (d) => `बर्थसाठी सुमारे ${d} दिवस`,
+    indiaDays: (d, max) => `बर्थसाठी सुमारे ${max ? `${d}–${max}` : d} दिवस`,
     indiaOn: (d) => `${d} ची बातमी`,
     deskAuto: (d) => `जे आकडे कार्यालयाने लिहिले नाहीत, ते प्रसिद्ध दरांवरून आहेत, ${d} रोजी पाहिले.`,
     privateLines: "MSC आणि CMA CGM, सर्वात मोठ्या लाइन्सपैकी दोन, कौटुंबिक कंपन्या आहेत: त्यांचे शेअर नसतात.",
@@ -125,7 +126,7 @@ export const PORT_DELAYS: Record<Lang, PortWords> = {
     india: "بھارت: نھاوا شیوا اور مندرا",
     indiaLine: "بندرگاہ اور شپنگ کی خبروں سے، ہفتے میں ایک بار دیکھا جاتا ہے۔",
     indiaPort: { nsa: "Nhava Sheva (JNPT)", mundra: "Mundra" },
-    indiaDays: (d) => `برتھ کے لیے تقریباً ${d} دن`,
+    indiaDays: (d, max) => `برتھ کے لیے تقریباً ${max ? `${d}–${max}` : d} دن`,
     indiaOn: (d) => `${d} کی خبر`,
     deskAuto: (d) => `جو اعداد دفتر نے نہیں لکھے، وہ شائع شدہ داموں سے ہیں، ${d} کو دیکھے گئے۔`,
     privateLines: "MSC اور CMA CGM، سب سے بڑی لائنوں میں سے دو، خاندانی کمپنیاں ہیں: ان کے شیئرز نہیں ہوتے۔",
