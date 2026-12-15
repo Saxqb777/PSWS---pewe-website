@@ -56,6 +56,8 @@ export interface CardText {
     marathi: string;
     scan: string;
     shareText: (name: string) => string;
+    /** the line the WhatsApp button starts the message with, after the greeting */
+    waNote: string;
     askYours: string;
     follow: string;
   };
@@ -126,6 +128,7 @@ export const CARD: Record<Lang, CardText> = {
       marathi: "मराठी",
       scan: "Scan to open this card",
       shareText: (n) => `${n}: PSWS business card`,
+      waNote: "I have your PSWS card.",
       askYours: "Ask for your own PSWS card",
       follow: "Follow",
     },
@@ -202,6 +205,7 @@ export const CARD: Record<Lang, CardText> = {
       marathi: "मराठी",
       scan: "Yeh card kholne ke liye scan kariye",
       shareText: (n) => `${n}: PSWS business card`,
+      waNote: "Mere paas aapka PSWS card hai.",
       askYours: "Apna PSWS card maangiye",
       follow: "Follow kijiye",
     },
@@ -278,6 +282,7 @@ export const CARD: Record<Lang, CardText> = {
       marathi: "मराठी",
       scan: "यह कार्ड खोलने के लिए स्कैन कीजिए",
       shareText: (n) => `${n}: PSWS बिज़नेस कार्ड`,
+      waNote: "मेरे पास आपका PSWS कार्ड है।",
       askYours: "अपना PSWS कार्ड माँगिए",
       follow: "फ़ॉलो कीजिए",
     },
@@ -354,6 +359,7 @@ export const CARD: Record<Lang, CardText> = {
       marathi: "मराठी",
       scan: "हे कार्ड उघडण्यासाठी स्कॅन करा",
       shareText: (n) => `${n}: PSWS व्हिजिटिंग कार्ड`,
+      waNote: "माझ्याकडे तुमचे PSWS कार्ड आहे.",
       askYours: "तुमचे स्वतःचे PSWS कार्ड मागा",
       follow: "फॉलो करा",
     },
@@ -430,6 +436,7 @@ export const CARD: Record<Lang, CardText> = {
       marathi: "मराठी",
       scan: "یہ کارڈ کھولنے کے لیے اسکین کیجیے",
       shareText: (n) => `${n}: PSWS بزنس کارڈ`,
+      waNote: "میرے پاس آپ کا PSWS کارڈ ہے۔",
       askYours: "اپنا PSWS کارڈ مانگیے",
       follow: "فالو کریں",
     },

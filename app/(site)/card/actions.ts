@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { headers } from "next/headers";
 import { ipHash } from "@/lib/erp/enquiry";
-import { askForCard, askedTooMuch, fillMarathi } from "@/lib/erp/cards";
+import { askForCard, askedTooMuch, fillMarathi, inMarathi } from "@/lib/erp/cards";
 import { readHandle, socialOf, type Social, type SocialKind } from "@/lib/socials";
 import { clean } from "@/lib/erp/labels";
 import { readEmail } from "@/lib/erp/board-read";
@@ -58,11 +58,11 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
   const id = await askForCard(
     {
       name: name!,
-      name_mr: clean(data.get("name_mr"), 60),
+      name_mr: inMarathi(clean(data.get("name_mr"), 60)),
       title: title || null,
-      title_mr: clean(data.get("title_mr"), 60),
+      title_mr: inMarathi(clean(data.get("title_mr"), 60)),
       business: clean(data.get("business"), 60),
-      business_mr: clean(data.get("business_mr"), 60),
+      business_mr: inMarathi(clean(data.get("business_mr"), 60)),
       socials: socials.slice(0, 6),
       phone: phone!,
       whatsapp: whatsapp && whatsapp !== phone ? whatsapp : null,

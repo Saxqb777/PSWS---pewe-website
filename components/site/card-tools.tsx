@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CARD } from "@/lib/i18n/card";
-import type { Lang } from "@/lib/lang";
+import { LANG_COOKIE, type Lang } from "@/lib/lang";
 import { GREETING, SOCIETY } from "@/lib/site";
 import { waLink } from "./contact-links";
 import { CallIcon, WaIcon } from "./contact-buttons";
@@ -205,11 +205,23 @@ export function CardTools({
   wa: string;
   faces: { en: React.ReactNode; mr: React.ReactNode };
 }) {
-  // the words are looked up here: a server page cannot hand a component a function
-  const t = CARD[lang].page;
-  const [face, setFace] = useState<"en" | "mr">("en");
+  // a Marathi page opens on the Marathi face
+  const [face, setFace] = useState<"en" | "mr">(lang === "mr" ? "mr" : "en");
+  // the words are looked up here: a server page cannot hand a component a function.
+  // They follow the face, so the buttons change with it at once.
+  const t = CARD[face === "mr" ? "mr" : lang === "mr" ? "en" : lang].page;
   const [busy, setBusy] = useState(false);
-  const shareText = t.shareText(data.name);
+
+  /** English or Marathi for the whole page, the bars and the menu too, kept for the next pages like the language list does. */
+  const pick = (to: "en" | "mr") => {
+    if (to === face) return;
+    setFace(to);
+    document.cookie = `${LANG_COOKIE}=${to}; path=/; max-age=31536000; samesite=lax`;
+    const u = new URL(window.location.href);
+    u.searchParams.set("lang", to);
+    window.location.assign(u.toString());
+  };
+  const shareText = t.shareText(face === "mr" ? data.nameMr : data.name);
 
   const share = async () => {
     try {
@@ -247,10 +259,10 @@ export function CardTools({
   return (
     <div className={k.cardTop}>
       <div className={k.toggle} role="group">
-        <button type="button" aria-pressed={face === "en"} onClick={() => setFace("en")}>
+        <button type="button" aria-pressed={face === "en"} onClick={() => pick("en")} lang="en">
           {t.english}
         </button>
-        <button type="button" aria-pressed={face === "mr"} onClick={() => setFace("mr")} lang="mr">
+        <button type="button" aria-pressed={face === "mr"} onClick={() => pick("mr")} lang="mr">
           {t.marathi}
         </button>
       </div>
@@ -267,7 +279,7 @@ export function CardTools({
         <a className={k.call} href={`tel:+${phone}`}>
           <CallIcon /> {t.call}
         </a>
-        <a className={k.wa} href={waLink(wa, `${GREETING}\n\nI have your PSWS card.`)} target="_blank" rel="noopener noreferrer">
+        <a className={k.wa} href={waLink(wa, `${GREETING}\n\n${t.waNote}`)} target="_blank" rel="noopener noreferrer">
           <WaIcon /> {t.wa}
         </a>
         <a href={`/card/${code}/vcf`}>{t.save}</a>
