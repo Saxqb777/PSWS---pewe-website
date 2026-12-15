@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { GREETING, LIVE_URL, SOCIETY } from "@/lib/site";
 
 export { GREETING };
@@ -45,9 +46,9 @@ export function ContactLines({
     <span className={className}>
       {contacts.map((c, i) => (
         <span key={c.tel} style={{ display: "inline-block", marginInlineEnd: i < contacts.length - 1 ? 16 : 0 }}>
-          <a className={linkClass} href={c.tel}>
+          <Go className={linkClass} href={c.tel}>
             {c.shown}
-          </a>
+          </Go>
           {c.wa && (
             <>
               {" · "}
@@ -55,9 +56,9 @@ export function ContactLines({
                 WhatsApp
               </a>
               {" · "}
-              <a className={linkClass} href={smsLink(c.wa, text)}>
+              <Go className={linkClass} href={smsLink(c.wa, text)}>
                 SMS
-              </a>
+              </Go>
             </>
           )}
         </span>

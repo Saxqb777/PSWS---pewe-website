@@ -10,5 +10,10 @@ export const viewport: Viewport = { themeColor: "#eef1ef" };
 
 /** Everything under /erp: the office, and the pages for signing in to it. */
 export default function ErpLayout({ children }: { children: React.ReactNode }) {
-  return <div className={styles.erp}>{children}</div>;
+  // data-office: the site-wide press look (app/globals.css) leaves the office as it is
+  return (
+    <div className={styles.erp} data-office="">
+      {children}
+    </div>
+  );
 }

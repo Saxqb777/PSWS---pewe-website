@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { ReactNode } from "react";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
@@ -218,9 +219,9 @@ export function Today({
           <div className={`${s.tile} ${s.tRates}`} data-reveal style={{ ["--i" as string]: 1 }}>
             {tileHead(
               w.rates,
-              <a className={s.more} href={`/rates${q}`}>
+              <Go className={s.more} href={`/rates${q}`}>
                 {w.allRates} <Arrow rtl={rtl} />
-              </a>,
+              </Go>,
             )}
             <dl className={s.ledger}>
               {rates
@@ -245,9 +246,9 @@ export function Today({
           <div className={`${s.tile} ${s.tWeather}`} data-reveal style={{ ["--i" as string]: 2 }}>
             {tileHead(
               w.weather,
-              <a className={s.more} href={`/weather${q}`}>
+              <Go className={s.more} href={`/weather${q}`}>
                 {w.forecast} <Arrow rtl={rtl} />
-              </a>,
+              </Go>,
             )}
             {wx ? (
               <>
@@ -266,7 +267,7 @@ export function Today({
                   </p>
                 )}
                 {wx.now.air && (
-                  <a className={s.aqi} href={`/air${q}`}>
+                  <Go className={s.aqi} href={`/air${q}`}>
                     <span>
                       <span className={l.mono} style={{ display: "block" }}>
                         AQI
@@ -274,19 +275,19 @@ export function Today({
                       <span className={s.aqiLevel}>{AIR[lang].level[wx.now.air.level]}</span>
                     </span>
                     <b dir="ltr">{wx.now.air.aqi}</b>
-                  </a>
+                  </Go>
                 )}
               </>
             ) : (
-              <a className={s.more} href={`/weather${q}`}>
+              <Go className={s.more} href={`/weather${q}`}>
                 {w.forecast}
-              </a>
+              </Go>
             )}
           </div>
 
           {/* holidays, cricket, music */}
           <div className={s.smalls}>
-            <a className={s.small} href="/calendar" data-reveal style={{ ["--i" as string]: 1 }}>
+            <Go className={s.small} href="/calendar" data-reveal style={{ ["--i" as string]: 1 }}>
               <span className={l.mono}>{w.holidays}</span>
               {f.holiday ? (
                 <>
@@ -301,8 +302,8 @@ export function Today({
                   {w.banksShut}: {day(f.bankShut.date)}
                 </span>
               )}
-            </a>
-            <a className={s.small} href="/cricket" data-reveal style={{ ["--i" as string]: 2 }}>
+            </Go>
+            <Go className={s.small} href="/cricket" data-reveal style={{ ["--i" as string]: 2 }}>
               <span className={l.mono}>
                 {f.cricket?.score ? (
                   <span className={s.liveTag}>
@@ -316,12 +317,12 @@ export function Today({
                 <bdi>{f.cricket ? (f.cricket.score ?? f.cricket.teams) : "—"}</bdi>
               </b>
               <span>{f.guessOpen ? h2.guess : f.cricket ? (f.cricket.score ? f.cricket.teams : f.cricket.today ? h2.today : day(f.cricket.date)) : ""}</span>
-            </a>
-            <a className={s.small} href="/music" data-reveal style={{ ["--i" as string]: 3 }}>
+            </Go>
+            <Go className={s.small} href="/music" data-reveal style={{ ["--i" as string]: 3 }}>
               <span className={l.mono}>{w.music}</span>
               <b>{w.musicLine}</b>
               <span>{h2.radioLine}</span>
-            </a>
+            </Go>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { EMERGENCY, SOCIETY } from "@/lib/site";
@@ -113,7 +114,7 @@ function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; 
               {g.places.map((k) => {
                 const x: Place = PLACES_NAV[k];
                 return (
-                  <a
+                  <Go
                     key={k}
                     href={x.href}
                     className={`${n.tile} ${on(x.href) ? n.tileOn : ""} ${k === "request" ? n.tileHelp : ""} ${k === "give" ? n.tileGive : ""}`}
@@ -125,7 +126,7 @@ function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; 
                       <PlaceIcon name={k as IconName} size={18} />
                       {x.name[lang]}
                     </b>
-                  </a>
+                  </Go>
                 );
               })}
             </div>
@@ -133,9 +134,9 @@ function MenuSheet({ lang, pathname, onClose }: { lang: Lang; pathname: string; 
         );
       })}
       <div className={n.sheetFoot}>
-        <a href="/" onClick={onClose}>
+        <Go href="/" onClick={onClose}>
           {t.home}
-        </a>
+        </Go>
         <a href="/erp/login">{t.signIn}</a>
       </div>
     </div>
@@ -165,6 +166,12 @@ export function SiteBar({
 }) {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
+  // another page (also by the browser's back button): the menu is not left open over it
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
   const t = BAR_WORDS[lang];
   useEffect(() => {
     if (!open) return;
@@ -182,7 +189,7 @@ export function SiteBar({
   return (
     <>
       <header className={n.top} lang={HTML_LANG[lang]}>
-        <a className={n.brand} href="/" onClick={() => setOpen(false)} aria-label={`Pewe · ${t.home}`}>
+        <Go className={n.brand} href="/" onClick={() => setOpen(false)} aria-label={`Pewe · ${t.home}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={n.seal} src="/images/psws-seal.jpg" alt="" width={40} height={40} />
           <span className={n.brandText}>
@@ -193,10 +200,10 @@ export function SiteBar({
             </span>
           </span>
           <span className={n.brandSub}>{SOCIETY.name}</span>
-        </a>
+        </Go>
         <nav className={n.links} aria-label="Pages">
           {DESKTOP_BAR.map((k) => (
-            <a
+            <Go
               key={k}
               href={PLACES_NAV[k].href}
               className={`${n.link} ${DESKTOP_BAR_NARROW.includes(k) ? "" : n.wideOnly} ${here(PLACES_NAV[k].href) ? n.linkOn : ""}`}
@@ -204,24 +211,24 @@ export function SiteBar({
             >
               <PlaceIcon name={k as IconName} size={17} />
               {PLACES_NAV[k].name[lang]}
-            </a>
+            </Go>
           ))}
         </nav>
-        <a className={n.callTop} href="/numbers" aria-label={PLACES_NAV.numbers.name[lang]} aria-current={pathname === "/numbers" ? "page" : undefined}>
+        <Go className={n.callTop} href="/numbers" aria-label={PLACES_NAV.numbers.name[lang]} aria-current={pathname === "/numbers" ? "page" : undefined}>
           <Icon name="numbers" size={22} />
-        </a>
+        </Go>
         <NoticeBell items={notices} lang={lang} />
         <button type="button" className={n.menuButton} onClick={() => setOpen((o) => !o)} aria-expanded={open} data-tour="menu">
           {t.menu}
         </button>
-        <a className={n.help} href="/request" aria-current={pathname === "/request" ? "page" : undefined}>
+        <Go className={n.help} href="/request" aria-current={pathname === "/request" ? "page" : undefined}>
           <Icon name="hand" size={22} />
           <span>{PLACES_NAV.request.name[lang]}</span>
-        </a>
-        <a className={n.donate} href="/give" aria-current={pathname === "/give" ? "page" : undefined}>
+        </Go>
+        <Go className={n.donate} href="/give" aria-current={pathname === "/give" ? "page" : undefined}>
           <Icon name="give" size={22} />
           <span>{PLACES_NAV.give.name[lang]}</span>
-        </a>
+        </Go>
       </header>
       <NoticeFlash items={notices} lang={lang} flash={flash} skip={skip} />
 
@@ -235,22 +242,22 @@ export function SiteBar({
       {bottom && (
         <>
           <nav className={n.bottom} aria-label="Main" lang={HTML_LANG[lang]} data-tour="bar">
-            <a href="/" className={here("/") ? n.bottomOn : ""} aria-current={pathname === "/" ? "page" : undefined}>
+            <Go href="/" className={here("/") ? n.bottomOn : ""} aria-current={pathname === "/" ? "page" : undefined}>
               <Icon name="home" />
               <span>{t.home}</span>
-            </a>
-            <a href="/namaz" className={here("/namaz") ? n.bottomOn : ""} aria-current={pathname === "/namaz" ? "page" : undefined}>
+            </Go>
+            <Go href="/namaz" className={here("/namaz") ? n.bottomOn : ""} aria-current={pathname === "/namaz" ? "page" : undefined}>
               <PlaceIcon name="namaz" size={24} />
               <span>{t.namaz}</span>
-            </a>
-            <a href="/board" className={here("/board") ? n.bottomOn : ""}>
+            </Go>
+            <Go href="/board" className={here("/board") ? n.bottomOn : ""}>
               <Icon name="board" />
               <span>{t.board}</span>
-            </a>
-            <a href="/request" className={`${n.bottomHelp} ${here("/request") ? n.bottomOn : ""}`}>
+            </Go>
+            <Go href="/request" className={`${n.bottomHelp} ${here("/request") ? n.bottomOn : ""}`}>
               <Icon name="hand" size={26} />
               <span>{t.help}</span>
-            </a>
+            </Go>
             <button type="button" className={open ? n.bottomOn : ""} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
               <Icon name="menu" />
               <span>{open ? t.close : t.menu}</span>
@@ -277,14 +284,14 @@ export function PageTurn() {
   return (
     <div className={p.turnWrap}>
       <nav className={p.turn} aria-label="Page before and after">
-        <a href={prev.href}>
+        <Go href={prev.href}>
           <p className={p.turnLabel}>← Before this</p>
           <p className={p.turnTitle}>{prev.label}</p>
-        </a>
-        <a href={next.href}>
+        </Go>
+        <Go href={next.href}>
           <p className={p.turnLabel}>Next →</p>
           <p className={p.turnTitle}>{next.label}</p>
-        </a>
+        </Go>
       </nav>
     </div>
   );

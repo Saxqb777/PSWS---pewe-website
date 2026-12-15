@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { businessPhotos, livePosts } from "@/lib/erp/board";
@@ -74,9 +75,9 @@ export default async function OneBusinessPage({ params, searchParams }: Props) {
       <PageHead lang={lang} title={name} tabs={false} />
       <section className={pewe.section}>
         <div {...say}>
-          <a className={s.back} href={`/business${q}`}>
+          <Go className={s.back} href={`/business${q}`}>
             ← {w.back}
-          </a>
+          </Go>
           <div className={s.layout}>
             <div className={s.gallery}>
               {photos.length ? (
@@ -155,9 +156,9 @@ export default async function OneBusinessPage({ params, searchParams }: Props) {
               </p>
             </div>
           </div>
-          <a className={pewe.primary} href={`/board/send?kind=business${lang === "en" ? "" : `&lang=${lang}`}`}>
+          <Go className={pewe.primary} href={`/board/send?kind=business${lang === "en" ? "" : `&lang=${lang}`}`}>
             {w.put}
-          </a>
+          </Go>
         </div>
       </section>
     </>

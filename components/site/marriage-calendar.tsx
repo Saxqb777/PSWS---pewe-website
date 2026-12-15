@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { dateIn, type Lang } from "@/lib/lang";
 import b from "./board.module.css";
 
@@ -37,9 +38,9 @@ export function MarriageCalendar({ taken, lang = "en", free }: { taken: { date: 
               const who = takenOn.get(iso);
               if (!who && iso >= today)
                 return (
-                  <a key={iso} className={`${b.day} ${b.free}`} href={`/board/send?kind=marriage&date=${iso}`} aria-label={`${dateIn(lang, iso)}: ${free}`}>
+                  <Go key={iso} className={`${b.day} ${b.free}`} href={`/board/send?kind=marriage&date=${iso}`} aria-label={`${dateIn(lang, iso)}: ${free}`}>
                     {i + 1}
-                  </a>
+                  </Go>
                 );
               return (
                 <span

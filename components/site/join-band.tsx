@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { JOIN, type JoinId, type JoinItem } from "@/lib/join";
 import { PlaceIcon, type IconName } from "./place-icon";
@@ -35,7 +36,7 @@ export function JoinBand({ lang, items }: { lang: Lang; items: JoinItem[] }) {
       <ul className={s.cards}>
         {items.map((x) => (
           <li key={x.id}>
-            <a className={s.card} href={x.href} style={{ "--edge": x.colour } as React.CSSProperties} data-join={x.id}>
+            <Go className={s.card} href={x.href} style={{ "--edge": x.colour } as React.CSSProperties} data-join={x.id}>
               <span className={s.icon} aria-hidden="true">
                 <JoinIcon id={x.id} />
               </span>
@@ -44,7 +45,7 @@ export function JoinBand({ lang, items }: { lang: Lang; items: JoinItem[] }) {
               <span className={s.go}>
                 {x.go} <span aria-hidden="true">{arrow}</span>
               </span>
-            </a>
+            </Go>
           </li>
         ))}
       </ul>

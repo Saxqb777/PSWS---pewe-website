@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { INQUILAB_HOME, KOKAN_HOME, TOI_HOME, type Headline } from "@/lib/erp/papers";
 import h from "./home.module.css";
 import { PlaceIcon } from "./place-icon";
@@ -25,7 +26,7 @@ export function PapersBox({
 }) {
   return (
     <div className={`${h.tile} ${h.tileWide} ${p.box}`}>
-      <a className={p.head} href="/news">
+      <Go className={p.head} href="/news">
         <span className={h.tileLabel}>
           <PlaceIcon name="papers" />
           {words.title}
@@ -33,7 +34,7 @@ export function PapersBox({
         <span className={h.tileGo} aria-hidden="true">
           →
         </span>
-      </a>
+      </Go>
       {/* on a phone, one paper at a time: three tabs, no script needed */}
       <div className={p.tabs} role="radiogroup" aria-label={words.title}>
         <label>
@@ -115,9 +116,9 @@ export function PapersBox({
           )}
         </section>
       </div>
-      <a className={p.all} href="/news">
+      <Go className={p.all} href="/news">
         {words.all} →
-      </a>
+      </Go>
     </div>
   );
 }

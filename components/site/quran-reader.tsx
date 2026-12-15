@@ -508,7 +508,12 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
             </div>
           )}
 
-          {state === "loading" && <p className={m.status}>{t.loading}</p>}
+          {/* the room the page of the Mushaf and the listen bar will take, kept while the surah comes, so nothing below jumps */}
+          {state === "loading" && (
+            <p className={m.status} style={{ minHeight: 696 }}>
+              {t.loading}
+            </p>
+          )}
           {state === "failed" && (
             <p className={m.status} role="alert">
               {saved.length ? t.notSaved : t.failed}

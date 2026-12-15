@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/lang";
 import s from "./since-last.module.css";
@@ -46,9 +47,9 @@ export function SinceLast({ lang, aed, gold10, posts }: { lang: Lang; aed: numbe
   const parts: React.ReactNode[] = [];
   if (line.posts)
     parts.push(
-      <a key="p" href="/board">
+      <Go key="p" href="/board">
         {w.posts(line.posts)}
-      </a>,
+      </Go>,
     );
   if (line.gold)
     parts.push(

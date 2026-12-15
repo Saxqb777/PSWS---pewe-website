@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { PLACES_NAV } from "@/lib/nav";
 import { LIVE } from "@/lib/palette";
@@ -21,7 +22,7 @@ export function PeweCardStrip({ lang }: { lang: Lang }) {
   return (
     <ul className={s.cards} style={{ marginTop: 14 }} lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined}>
       <li>
-        <a className={s.card} href="/card" style={{ "--edge": LIVE.brown } as React.CSSProperties} data-join="card">
+        <Go className={s.card} href="/card" style={{ "--edge": LIVE.brown } as React.CSSProperties} data-join="card">
           <span className={s.icon} aria-hidden="true">
             <JoinIcon id="card" />
           </span>
@@ -30,7 +31,7 @@ export function PeweCardStrip({ lang }: { lang: Lang }) {
           <span className={s.go}>
             {w.go} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
           </span>
-        </a>
+        </Go>
       </li>
     </ul>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState } from "react";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { COUNTDOWN } from "@/lib/i18n/live-more";
@@ -150,8 +151,8 @@ export function RamadanBand({ lang, nowMs, shift }: { lang: Lang; nowMs: number;
         <div className={r.foot}>
           {s.k === "before" || s.k === "eid" ? <p className={r.note}>{w.note}</p> : <span />}
           <span className={r.links}>
-            <a href="/namaz">{w.namaz}</a>
-            <a href="/calendar">{w.calendar}</a>
+            <Go href="/namaz">{w.namaz}</Go>
+            <Go href="/calendar">{w.calendar}</Go>
           </span>
         </div>
       </div>

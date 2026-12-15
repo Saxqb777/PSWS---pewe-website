@@ -19,21 +19,7 @@ export function InnerMotion() {
     const root = document.querySelector<HTMLElement>("[data-inner]");
     const main = root?.querySelector("main");
     if (!root || !main || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const fold = window.innerHeight;
     const picked = new Set<HTMLElement>();
-    for (const el of Array.from(main.querySelectorAll<HTMLElement>(BLOCKS))) {
-      if (picked.size > 160) break;
-      // one level only: not inside something already rising, a form, a dialog or the page's head
-      if (el.closest("form, dialog, header, [data-rv]") || Array.from(picked).some((p) => p.contains(el))) continue;
-      const parent = el.parentElement;
-      if (parent) {
-        const o = getComputedStyle(parent).overflowX;
-        if (o === "auto" || o === "scroll" || o === "hidden") continue;
-      }
-      const r = el.getBoundingClientRect();
-      if (r.top < fold - 40 || r.height === 0) continue;
-      picked.add(el);
-    }
     const seen = new IntersectionObserver(
       (es) => {
         let k = 0;
@@ -47,11 +33,35 @@ export function InnerMotion() {
       },
       { rootMargin: "0px 0px -8% 0px" },
     );
-    picked.forEach((el) => {
-      el.setAttribute("data-rv", "");
-      seen.observe(el);
+    const pick = () => {
+      const fold = window.innerHeight;
+      for (const el of Array.from(main.querySelectorAll<HTMLElement>(BLOCKS))) {
+        if (picked.size > 160) break;
+        // one level only: not inside something already rising, a form, a dialog or the page's head
+        if (el.closest("form, dialog, header, [data-rv]") || Array.from(picked).some((p) => p.contains(el))) continue;
+        const parent = el.parentElement;
+        if (parent) {
+          const o = getComputedStyle(parent).overflowX;
+          if (o === "auto" || o === "scroll" || o === "hidden") continue;
+        }
+        const r = el.getBoundingClientRect();
+        if (r.top < fold - 40 || r.height === 0) continue;
+        picked.add(el);
+        el.setAttribute("data-rv", "");
+        seen.observe(el);
+      }
+    };
+    pick();
+    // a page opened in place shows its loading screen first: its own blocks are picked when they arrive
+    let frame = 0;
+    const swapped = new MutationObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(pick);
     });
+    swapped.observe(main, { childList: true });
     return () => {
+      cancelAnimationFrame(frame);
+      swapped.disconnect();
       seen.disconnect();
       picked.forEach((el) => {
         el.removeAttribute("data-rv");

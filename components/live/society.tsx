@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { SOCIETY } from "@/lib/site";
 import { COMPLETED_WORKS, IMPACT } from "@/lib/record";
@@ -72,23 +73,23 @@ export function Society({ lang }: { lang: Lang }) {
               </span>
             ))}
           </p>
-          <a className={`${l.btn} ${l.ghost}`} href="/zakat">
+          <Go className={`${l.btn} ${l.ghost}`} href="/zakat">
             {ONE[lang].zakatHow} <Arrow rtl={rtl} />
-          </a>
+          </Go>
         </div>
 
         <div className={s.care}>
           <div className={s.careBtns}>
-            <a className={`${l.btn} ${l.acc} ${l.big}`} href="/give">
+            <Go className={`${l.btn} ${l.acc} ${l.big}`} href="/give">
               <Roll>{w.donate}</Roll>
-            </a>
-            <a className={`${l.btn} ${l.ink} ${l.big}`} href="/request">
+            </Go>
+            <Go className={`${l.btn} ${l.ink} ${l.big}`} href="/request">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <rect x="5" y="11" width="14" height="10" rx="2" />
                 <path d="M8 11V8a4 4 0 0 1 8 0v3" />
               </svg>
               <Roll>{w.askHelp}</Roll>
-            </a>
+            </Go>
           </div>
           <p>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -108,18 +109,18 @@ export function Society({ lang }: { lang: Lang }) {
           </span>
         </p>
         <nav className={s.linksRow} aria-label={w.societyTitle}>
-          <a className={s.more} href="/about">
+          <Go className={s.more} href="/about">
             {w.links.about} <Arrow rtl={rtl} />
-          </a>
-          <a className={s.more} href="/history">
+          </Go>
+          <Go className={s.more} href="/history">
             {w.links.history} <Arrow rtl={rtl} />
-          </a>
-          <a className={s.more} href="/works">
+          </Go>
+          <Go className={s.more} href="/works">
             {w.links.works} <Arrow rtl={rtl} />
-          </a>
-          <a className={s.more} href="/about#committee">
+          </Go>
+          <Go className={s.more} href="/about#committee">
             {w.links.committee} <Arrow rtl={rtl} />
-          </a>
+          </Go>
         </nav>
       </div>
     </section>

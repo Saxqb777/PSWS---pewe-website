@@ -13,7 +13,6 @@ import pewe from "@/components/pewe/pewe.module.css";
 import s from "@/components/site/collect.module.css";
 import d from "@/components/site/door.module.css";
 
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My PSWS collection", robots: { index: false, follow: false } };
 
 /**

@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { NEW_WORDS } from "@/lib/whats-new";
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/lang";
@@ -124,10 +125,10 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
             <ul>
               {items.map((x) => (
                 <li key={x.id} className={x.kind === "urgent" ? n.itemUrgent : x.kind === "death" ? n.itemDeath : ""}>
-                  <a href={x.href} onClick={() => setOpen(false)}>
+                  <Go href={x.href} onClick={() => setOpen(false)}>
                     <small>{tags[x.kind]}</small>
                     <span dir="auto">{textOf(x, w)}</span>
-                  </a>
+                  </Go>
                 </li>
               ))}
             </ul>
@@ -222,7 +223,7 @@ export function NoticeFlash({ items, lang, flash = false, skip }: { items: Highl
         </div>
       )}
       {toast && (
-        <a
+        <Go
           className={n.toast}
           href={toast.href ?? "#"}
           onClick={(e) => !toast.href && e.preventDefault()}
@@ -233,7 +234,7 @@ export function NoticeFlash({ items, lang, flash = false, skip }: { items: Highl
         >
           <small>{toast.tag}</small>
           {toast.text}
-        </a>
+        </Go>
       )}
     </>
   );

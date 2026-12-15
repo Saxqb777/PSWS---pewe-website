@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { livePosts, type Post } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -21,7 +22,6 @@ export const metadata: Metadata = {
   // the numbers are people's own: kept out of search engines, like the board
   robots: { index: false, follow: false },
 };
-export const dynamic = "force-dynamic";
 
 const isKind = (k: string | null): k is DirectoryKind => !!k && k in DIRECTORY;
 
@@ -120,9 +120,9 @@ export default async function NumbersPage({ searchParams }: { searchParams: Prom
           <h2 className={pewe.sectionTitle}>{t.missingTitle}</h2>
           <p className={pewe.text}>{t.missingLine}</p>
           <div className={p.headActions}>
-            <a className={pewe.primary} href="/board/send?kind=directory">
+            <Go className={pewe.primary} href="/board/send?kind=directory">
               {t.send}
-            </a>
+            </Go>
           </div>
           <p className={pewe.text} style={{ marginTop: 18 }}>
             {t.office} <ContactLines contacts={office} text={`${GREETING}\n\nA number on the Pewe numbers page needs changing:`} />

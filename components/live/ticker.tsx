@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { LIVE } from "@/lib/i18n/live";
@@ -80,9 +81,9 @@ export function Ticker({ lang, items, news, urgent }: { lang: Lang; items: TickI
             const cls = `${s.tItem} ${x.urgent ? s.tUrgent : ""}`;
             // the second copy only carries the loop round; it is hidden from screen readers and from the keyboard
             return x.href ? (
-              <a key={k} className={cls} href={x.href} tabIndex={copy ? -1 : undefined} aria-hidden={copy ? true : undefined}>
+              <Go key={k} className={cls} href={x.href} tabIndex={copy ? -1 : undefined} aria-hidden={copy ? true : undefined}>
                 {inner}
-              </a>
+              </Go>
             ) : (
               <span key={k} className={cls} aria-hidden={copy ? true : undefined}>
                 {inner}
@@ -122,9 +123,9 @@ export function Ticker({ lang, items, news, urgent }: { lang: Lang; items: TickI
         <div className={s.urgentPin} role="alert">
           <b>{w.urgent}</b>
           {urgent.href ? (
-            <a href={urgent.href}>
+            <Go href={urgent.href}>
               <bdi dir="auto">{urgent.text}</bdi>
-            </a>
+            </Go>
           ) : (
             <span>
               <bdi dir="auto">{urgent.text}</bdi>

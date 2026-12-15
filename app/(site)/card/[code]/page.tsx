@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HTML_LANG, RTL } from "@/lib/lang";
@@ -13,8 +14,6 @@ import { socialOf } from "@/lib/socials";
 import { CardTools } from "@/components/site/card-tools";
 import pewe from "@/components/pewe/pewe.module.css";
 import k from "@/components/site/card-page.module.css";
-
-export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ code: string }>; searchParams: Promise<{ lang?: string }> };
 
@@ -77,9 +76,9 @@ export default async function OneCard({ params, searchParams }: Props) {
         </nav>
       )}
       <p style={{ textAlign: "center", marginTop: 24 }}>
-        <a className={k.askYours} href="/card">
+        <Go className={k.askYours} href="/card">
           {t.page.askYours} <span className="fwd" aria-hidden="true">→</span>
-        </a>
+        </Go>
       </p>
     </section>
   );

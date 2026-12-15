@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { ayahOfDay } from "@/lib/ayah-of-day";
 import { inTime } from "@/lib/in-time";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
@@ -14,9 +15,9 @@ export async function CloseLine({ lang }: { lang: Lang }) {
       <p className={r.closeK}>{WORDS[lang]}</p>
       <q className={r.verse}>{a.meaning}</q>
       <p className={r.ref}>
-        <a href={`/quran#${a.surah}`}>
+        <Go href={`/quran#${a.surah}`}>
           {a.surahName} <bdi dir="ltr">{`${a.surah}:${a.ayah}`}</bdi>
-        </a>
+        </Go>
       </p>
     </aside>
   );

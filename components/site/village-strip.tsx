@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState } from "react";
 import type { PeweEngine } from "@/components/pewe/engine/engine";
 import pewe from "@/components/pewe/pewe.module.css";
@@ -88,7 +89,7 @@ export function VillageStrip({ name, alt, go }: { name: string; alt: string; go:
   }, []);
 
   return (
-    <a ref={box} className={`${h.strip} ${live ? h.stripLive : ""}`} href="/village">
+    <Go ref={box} className={`${h.strip} ${live ? h.stripLive : ""}`} href="/village">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/hero/hero.jpg" alt="" className={h.stripImg} />
       <canvas ref={canvas} className={h.stripCanvas} aria-hidden="true" />
@@ -98,6 +99,6 @@ export function VillageStrip({ name, alt, go }: { name: string; alt: string; go:
         <span>{alt}</span>
       </span>
       <span className={h.stripGo}>▶ {go}</span>
-    </a>
+    </Go>
   );
 }

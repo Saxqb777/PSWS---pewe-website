@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Lang } from "@/lib/lang";
 import { PlaceIcon, type IconName } from "./place-icon";
 import s from "./see-also.module.css";
@@ -17,11 +18,11 @@ export function SeeAlso({ lang, items }: { lang: Lang; items: { href: string; la
     <nav className={s.also} aria-label={ALSO[lang]}>
       <span className={s.head}>{ALSO[lang]}</span>
       {items.map((x) => (
-        <a key={x.href} href={x.href}>
+        <Go key={x.href} href={x.href}>
           <PlaceIcon name={x.icon} size={20} />
           {x.label}
           <span className="fwd" aria-hidden="true">→</span>
-        </a>
+        </Go>
       ))}
     </nav>
   );

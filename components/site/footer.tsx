@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { EMERGENCY, FACEBOOK_URL, SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import { ContactLines } from "@/components/site/contact-links";
@@ -63,13 +64,13 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
               {w.facebook}
             </a>
             {/* through the Social media page, so the "only for Pewe" note is read before joining */}
-            <a className={`${f.social} ${f.wa}`} href="/social#psws">
+            <Go className={`${f.social} ${f.wa}`} href="/social#psws">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 20.5 5.3 16A8.5 8.5 0 1 1 8.4 19.2Z" />
                 <path d="M9 8.5c0 3.5 2.8 6.5 6.5 6.5l.8-1.6-2-1-1 1a4 4 0 0 1-2.7-2.7l1-1-1-2Z" />
               </svg>
               {w.whatsapp}
-            </a>
+            </Go>
           </div>
           <p className={f.head}>{w.phone}</p>
           <div className={f.phone}>
@@ -91,18 +92,18 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
               {g.places.map((k) => {
                 const x: Place = PLACES_NAV[k];
                 return (
-                  <a key={k} href={x.href} className={f.iconLink}>
+                  <Go key={k} href={x.href} className={f.iconLink}>
                     <PlaceIcon name={k as IconName} size={17} />
                     {x.name[lang]}
-                  </a>
+                  </Go>
                 );
               })}
             </div>
           ))}
           <div>
             <p className={pewe.footerHead}>{t.signIn}</p>
-            <a href="/">{t.home}</a>
-            <a href="/about#committee">{w.committee}</a>
+            <Go href="/">{t.home}</Go>
+            <Go href="/about#committee">{w.committee}</Go>
             <a href="/erp/login">{t.signIn}</a>
           </div>
         </nav>

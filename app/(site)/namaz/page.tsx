@@ -20,7 +20,6 @@ export const metadata: Metadata = {
   title: "Namaz times in Pewe",
   description: "Today's namaz times in Pewe: the next namaz, all five with sunrise, the jamaat times, Jumu'ah, and Sehri and Iftar in Ramadan.",
 };
-export const dynamic = "force-dynamic";
 
 /** Namaz times: the next one big, then the day's five. */
 export default async function NamazPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {

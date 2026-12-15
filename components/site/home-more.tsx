@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { Noto_Nastaliq_Urdu, UnifrakturMaguntia } from "next/font/google";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { HOME } from "@/lib/i18n/home";
@@ -65,7 +66,7 @@ const WALKER: Record<Lang, string> = {
   ar: "أكثر من مشى هذا الشهر",
 };
 
-const Go = ({ lang }: { lang: Lang }) => (
+const GoArrow = ({ lang }: { lang: Lang }) => (
   <span className={s.go} aria-hidden="true">
     {RTL[lang] ? "←" : "→"}
   </span>
@@ -74,7 +75,7 @@ const Go = ({ lang }: { lang: Lang }) => (
 /** One card: what it is, the answer itself, a line under it, and where it leads. */
 function Tile({ lang, href, icon, label, value, sub, strong = false }: { lang: Lang; href: string; icon: IconName; label: string; value: string; sub?: string | null; strong?: boolean }) {
   return (
-    <a className={`${s.tile} ${strong ? s.strong : ""}`} href={href}>
+    <Go className={`${s.tile} ${strong ? s.strong : ""}`} href={href}>
       <span className={s.label}>
         <span className={s.icon}>
           <PlaceIcon name={icon} size={18} />
@@ -83,8 +84,8 @@ function Tile({ lang, href, icon, label, value, sub, strong = false }: { lang: L
       </span>
       <span className={s.value}>{value}</span>
       {sub && <span className={s.sub}>{sub}</span>}
-      <Go lang={lang} />
-    </a>
+      <GoArrow lang={lang} />
+    </Go>
   );
 }
 
@@ -120,25 +121,25 @@ export async function HomeTiles({ lang, f }: { lang: Lang; f: TodayFacts }) {
           </span>
           <span className={s.toolRow}>
             {(["zakat", "property", "gulf", "walk", "card", "learn"] as const).map((k) => (
-              <a key={k} href={PLACES_NAV[k].href}>
+              <Go key={k} href={PLACES_NAV[k].href}>
                 <PlaceIcon name={k} size={20} />
                 {PLACES_NAV[k].name[lang]}
-              </a>
+              </Go>
             ))}
           </span>
           {walker && (
-            <a className={s.walker} href="/walk#together">
+            <Go className={s.walker} href="/walk#together">
               <span>{WALKER[lang]}</span>
               <b>{walker.name}</b>
               <span className={s.sub}>
                 {walker.steps.toLocaleString("en-IN")} {WALK_GROUPS[lang].steps}
               </span>
-            </a>
+            </Go>
           )}
         </nav>
 
         <div className={s.three}>
-          <a className={`${s.tile} ${s.holidays}`} href="/calendar">
+          <Go className={`${s.tile} ${s.holidays}`} href="/calendar">
             <span className={s.label}>
               <span className={s.icon}>
                 <PlaceIcon name="holidays" size={18} />
@@ -168,8 +169,8 @@ export async function HomeTiles({ lang, f }: { lang: Lang; f: TodayFacts }) {
                 </span>
               )}
             </span>
-            <Go lang={lang} />
-          </a>
+            <GoArrow lang={lang} />
+          </Go>
           <Tile
             lang={lang}
             href="/cricket"
@@ -182,12 +183,12 @@ export async function HomeTiles({ lang, f }: { lang: Lang; f: TodayFacts }) {
         </div>
 
         <div className={`${s.tile} ${s.guhagar}`}>
-          <a className={s.label} href="/news#guhagar">
+          <Go className={s.label} href="/news#guhagar">
             <span className={s.icon}>
               <PlaceIcon name="news" size={18} />
             </span>
             {GN_WORDS[lang].title}
-          </a>
+          </Go>
           <GuhagarNewsList news={gn} lang={lang} max={3} />
         </div>
 
@@ -239,9 +240,9 @@ export function HomeSociety({ lang, f }: { lang: Lang; f: TodayFacts }) {
                 {FACEBOOK[lang].photos} <span aria-hidden="true">↗</span>
               </a>
             </div>
-            <a className={fbs.more} href="/social">
+            <Go className={fbs.more} href="/social">
               {SOCIAL[lang].allSocial} <span className="fwd">→</span>
-            </a>
+            </Go>
           </div>
           <FacebookBox lang={lang} />
         </div>
@@ -288,9 +289,9 @@ export function HomeSociety({ lang, f }: { lang: Lang; f: TodayFacts }) {
           </ul>
           <p className={s.links}>
             {(["about", "history", "works", "accounts", "members", "village"] as const).map((k) => (
-              <a key={k} href={PLACES_NAV[k].href}>
+              <Go key={k} href={PLACES_NAV[k].href}>
                 {PLACES_NAV[k].name[lang]} <span className="fwd">→</span>
-              </a>
+              </Go>
             ))}
           </p>
         </div>

@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { marriageDates } from "@/lib/erp/board";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
@@ -15,7 +16,6 @@ export const metadata: Metadata = {
   description: "Pewe's marriage dates: one marriage a day, so dates do not clash. Tap a free date to put up a marriage.",
   robots: { index: false, follow: false },
 };
-export const dynamic = "force-dynamic";
 
 const GUIDE: Record<Lang, { title: string; steps: string[] }> = {
   en: { title: "How to put up a marriage", steps: ["Red dates are already taken. Only one marriage is put up for each day.", "Tap a free date, or the Put up a marriage button.", "Write the names of the bride and groom, your name and your mobile.", "Tap Send to the committee. A committee member checks it and puts it up."] },
@@ -39,9 +39,9 @@ export default async function MarriagesPage({ searchParams }: { searchParams: Pr
         <div {...say}>
           <p className={pewe.text}>{t.calendarLine}</p>
           <div className={b.actions}>
-            <a className={pewe.primary} href="/board/send?kind=marriage">
+            <Go className={pewe.primary} href="/board/send?kind=marriage">
               {t.putUp}
-            </a>
+            </Go>
           </div>
         </div>
       </section>

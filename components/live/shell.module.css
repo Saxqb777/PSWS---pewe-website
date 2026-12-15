@@ -298,11 +298,11 @@ html:is(:lang(ur), :lang(ar)) .display {
   border-radius: 999px;
   border: 1.5px solid transparent;
   cursor: pointer;
-  transition: transform var(--l-t2) var(--l-spring), background-color var(--l-t1) ease, color var(--l-t1) ease;
+  transition: transform var(--l-t2) var(--l-spring), scale var(--l-t1) ease, background-color var(--l-t1) ease, color var(--l-t1) ease;
 }
 
 .btn:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 
 .btn svg {

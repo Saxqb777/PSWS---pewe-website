@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import { minutesOf, namazTimes, ramadan, todaysFive, type Jamaat } from "@/lib/namaz";
 import { CITIES, PEWE_TZ, wallClock } from "@/lib/world";
@@ -85,7 +86,7 @@ export function TodayHead({ lang, iso, hijri, worldLabel }: { lang: Lang; iso: s
             " "
           )}
         </span>
-        <a className={s.gulf} href={`/world${lang === "en" ? "" : `?lang=${lang}`}`}>
+        <Go className={s.gulf} href={`/world${lang === "en" ? "" : `?lang=${lang}`}`}>
           {gulf.map((c) => {
             const g = now ? hm(wallClock(c.tz, now).minutes) : null;
             return (
@@ -98,7 +99,7 @@ export function TodayHead({ lang, iso, hijri, worldLabel }: { lang: Lang; iso: s
               </span>
             );
           })}
-        </a>
+        </Go>
       </div>
     </div>
   );
@@ -131,7 +132,7 @@ export function NamazCard({ lang, jamaat }: { lang: Lang; jamaat?: Jamaat }) {
   const done = sec === null ? 0 : Math.min(100, Math.max(0, ((minute - prevAt) / Math.max(1, nextAt - prevAt)) * 100));
   const [at, ap] = next.at.split(" ");
   return (
-    <a className={s.namazCard} href={`/namaz${lang === "en" ? "" : `?lang=${lang}`}`}>
+    <Go className={s.namazCard} href={`/namaz${lang === "en" ? "" : `?lang=${lang}`}`}>
       <span className={s.namazIcon} aria-hidden="true">
         <ThingIcon name={next.name.toLowerCase() as ThingName} size={26} />
       </span>
@@ -147,7 +148,7 @@ export function NamazCard({ lang, jamaat }: { lang: Lang; jamaat?: Jamaat }) {
           <span style={{ width: `${done}%` }} />
         </span>
       </span>
-    </a>
+    </Go>
   );
 }
 
@@ -189,7 +190,7 @@ export function DayRow({ lang, iso, hijri, worldLabel, children }: { lang: Lang;
             "\u00a0"
           )}
         </span>
-        <a className={s.gulfLine} href={`/world${lang === "en" ? "" : `?lang=${lang}`}`}>
+        <Go className={s.gulfLine} href={`/world${lang === "en" ? "" : `?lang=${lang}`}`}>
           {gulf.map((c) => {
             const g = now ? hm(wallClock(c.tz, now).minutes) : null;
             return (
@@ -198,7 +199,7 @@ export function DayRow({ lang, iso, hijri, worldLabel, children }: { lang: Lang;
               </span>
             );
           })}
-        </a>
+        </Go>
       </div>
       <div className={s.dayTools}>{children}</div>
     </div>
@@ -309,9 +310,9 @@ export function NamazBoard({ lang, jamaat }: { lang: Lang; jamaat?: Jamaat }) {
         ))}
         {sec !== null && minute >= start && minute <= end && <span className={up ? s.sun : s.moon} style={{ left: `${x(minute)}%` }} />}
       </div>
-      <a className={s.more} href="/namaz">
+      <Go className={s.more} href="/namaz">
         {nw.today} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
-      </a>
+      </Go>
     </section>
   );
 }

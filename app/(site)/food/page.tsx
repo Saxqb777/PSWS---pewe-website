@@ -16,9 +16,6 @@ export const metadata: Metadata = {
     "Four weeks of Kokani home food: breakfast, lunch, evening chai and dinner for every day, and Konkan dishes from ghavan and fish saalan to satpadi and kharvas.",
 };
 
-// today's meals follow the clock in Pewe
-export const dynamic = "force-dynamic";
-
 /** Marathi and Hindi readers also see a dish's Marathi name; Marathi readers its Marathi note too. */
 const showsMr = (lang: Lang) => lang === "mr" || lang === "hi";
 

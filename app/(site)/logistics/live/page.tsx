@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -26,9 +27,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const { meta } = GULF[await pageLang((await searchParams).lang)];
   return { title: meta.title, description: meta.description };
 }
-// as on the Rates page, where the shipping desk was: the office's numbers fresh on every visit
-// (the outside prices keep their own caching: the money rates six hours, oil and shares 15 minutes)
-export const dynamic = "force-dynamic";
 
 const ZONE_ORDER = ["hormuz", "gulf", "redsea", "aden", "somalia"];
 
@@ -175,29 +173,29 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
         <div {...say}>
           <ul className={x.chips}>
             <li>
-              <a className={x.chip} href="/logistics/tools/gulf">
+              <Go className={x.chip} href="/logistics/tools/gulf">
                 {KIT[lang].nav.gulf}
-              </a>
+              </Go>
             </li>
             <li>
-              <a className={x.chip} href="/logistics/tools">
+              <Go className={x.chip} href="/logistics/tools">
                 {LOGISTICS[lang].nav.tools}
-              </a>
+              </Go>
             </li>
             <li>
-              <a className={x.chip} href="/logistics#learn">
+              <Go className={x.chip} href="/logistics#learn">
                 {LOGISTICS[lang].w.learn}
-              </a>
+              </Go>
             </li>
             <li>
-              <a className={x.chip} href="/logistics/countries">
+              <Go className={x.chip} href="/logistics/countries">
                 {LOGISTICS[lang].nav.countries}
-              </a>
+              </Go>
             </li>
             <li>
-              <a className={x.chip} href="/logistics/glossary">
+              <Go className={x.chip} href="/logistics/glossary">
                 {LOGISTICS[lang].nav.glossary}
-              </a>
+              </Go>
             </li>
           </ul>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState } from "react";
 import { QUICK_SURAHS, ayahAudio, quickSurahName } from "@/lib/quran";
 import { LIVE_URL } from "@/lib/site";
@@ -68,22 +69,22 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
     <section className={`${s.hub} ${fontClass}`} aria-label={w.name} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" || lang === "ar" ? "rtl" : undefined}>
       {/* Papa's tabs along the top, in the green */}
       <nav className={s.tabs} aria-label={w.name}>
-        <a className={s.tab} href={href}>
+        <Go className={s.tab} href={href}>
           <ThingIcon name="book" size={17} />
           {w.read}
-        </a>
-        <a className={s.tab} href={href}>
+        </Go>
+        <Go className={s.tab} href={href}>
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
             <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
             <rect x="3" y="14" width="4" height="6" />
             <rect x="17" y="14" width="4" height="6" />
           </svg>
           {w.listen}
-        </a>
-        <a className={s.tab} href="/quran#khatam">
+        </Go>
+        <Go className={s.tab} href="/quran#khatam">
           <ThingIcon name="khatam" size={17} />
           {w.khatam}
-        </a>
+        </Go>
         <span className={`${s.tab} ${s.tabOn}`} aria-current="true">
           <ThingIcon name="paper" size={17} />
           {w.today}
@@ -101,7 +102,7 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
           {ayah ? (
             <figure className={s.ayah}>
               <figcaption className={s.ayahLabel}>
-                {w.today} · <a href={`/quran#${ayah.surah}`}>{ayah.surahName} {ayah.ref}</a>
+                {w.today} · <Go href={`/quran#${ayah.surah}`}>{ayah.surahName} {ayah.ref}</Go>
               </figcaption>
               <blockquote className={s.ayahText} lang="ar" dir="rtl">
                 {ayah.arabic}
@@ -138,19 +139,19 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
 
         {/* the buttons: back to where this phone left the book, the recitation, the 30 juz */}
         <div className={s.actions}>
-          <a className={`${s.act} ${s.actMain}`} href={href}>
+          <Go className={`${s.act} ${s.actMain}`} href={href}>
             {kahf ? w.friday : last ? w.go : w.start} <span aria-hidden="true">{arrow}</span>
-          </a>
-          <a className={s.act} href={href}>
+          </Go>
+          <Go className={s.act} href={href}>
             <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
               <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
             </svg>
             {w.recite}
-          </a>
-          <a className={s.act} href="/quran#khatam">
+          </Go>
+          <Go className={s.act} href="/quran#khatam">
             <ThingIcon name="khatam" size={16} />
             {w.khatam} · 30
-          </a>
+          </Go>
           <p className={s.actNote}>
             {kahf ? `18. ${surahName(lang, 18)}` : lastLine ? `${w.was}: ${lastLine}` : `1. ${surahName(lang, 1)}`}
           </p>
@@ -163,9 +164,9 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
           {w.quick}
         </span>
         {QUICK.map((n) => (
-          <a key={n} href={`/quran#${n}`} className={n === 18 && friday ? s.quickOn : undefined}>
+          <Go key={n} href={`/quran#${n}`} className={n === 18 && friday ? s.quickOn : undefined}>
             {surahName(lang, n)}
-          </a>
+          </Go>
         ))}
       </nav>
     </section>

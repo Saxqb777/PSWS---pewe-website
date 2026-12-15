@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -9,8 +10,6 @@ import { Khatam } from "@/components/site/khatam";
 import { GroupShare } from "@/components/site/khatam-groups";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
-
-export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ code: string }>; searchParams: Promise<{ lang?: string }> };
 
@@ -40,7 +39,7 @@ export default async function GroupKhatam({ params, searchParams }: Props) {
           <div {...say}>
             <p className={pewe.text}>{w.notFound}</p>
             <p>
-              <a href={back}>{w.back}</a>
+              <Go href={back}>{w.back}</Go>
             </p>
           </div>
         </section>
@@ -54,9 +53,9 @@ export default async function GroupKhatam({ params, searchParams }: Props) {
         <div {...say}>
           <Khatam lang={lang} full group={{ code: g.code, name: g.name }} />
           <p style={{ marginTop: 18 }}>
-            <a href={back}>
+            <Go href={back}>
               {w.back} <span aria-hidden="true">{RTL[lang] ? "←" : "→"}</span>
-            </a>
+            </Go>
           </p>
         </div>
       </section>

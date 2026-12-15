@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -480,9 +481,9 @@ export function HostPanel({ lang, slug, title, api }: { lang: MeetLang; slug: st
           </div>
         ))}
       </div>
-      <a className={m.btn} href={`/meet/${slug}${lang === "en" ? "?l=en" : ""}`}>
+      <Go className={m.btn} href={`/meet/${slug}${lang === "en" ? "?l=en" : ""}`}>
         {w.host.open}
-      </a>
+      </Go>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import k from "./logistics-kit.module.css";
 
@@ -136,9 +137,9 @@ export function Quiz({ id, items, words }: { id: string; items: QuizItem[]; word
           <b {...say}>{picked === item.answer ? words.right : `${words.wrong} ${LETTERS[item.answer]}`}</b>
           <p lang="en" dir="ltr">
             {item.why}{" "}
-            <a href={item.topic.href}>
+            <Go href={item.topic.href}>
               {item.topic.n}. {item.topic.title}
-            </a>
+            </Go>
           </p>
         </div>
       )}

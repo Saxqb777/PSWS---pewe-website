@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -64,7 +65,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
           <h2 className={k.ask}>{t.ask}</h2>
           <p className={k.bizNote}>
             {t.bizNote}{" "}
-            <a href="/board/send?kind=business">{t.bizGo} →</a>
+            <Go href="/board/send?kind=business">{t.bizGo} →</Go>
           </p>
           <div className={`${pewe.plate} ${d.plate} ${k.plate}`}>
           <ErpForm action={askCard} className={`${d.form} ${k.form}`} checkText={t.e.check} lockOnDone>

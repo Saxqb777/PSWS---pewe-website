@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useState } from "react";
 import s from "./sections.module.css";
 
@@ -35,9 +36,9 @@ export function NewsTabs({ tabs, label }: { tabs: NewsTab[]; label: string }) {
             </li>
           ))}
         </ul>
-        <a className={s.more} href={tab.more}>
+        <Go className={s.more} href={tab.more}>
           {tab.name} <span aria-hidden="true">→</span>
-        </a>
+        </Go>
       </div>
     </div>
   );

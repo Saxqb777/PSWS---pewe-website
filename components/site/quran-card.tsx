@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import { SURAHS } from "@/lib/quran";
 import type { Lang } from "@/lib/lang";
@@ -38,7 +39,7 @@ export function QuranCard({ lang }: { lang: Lang }) {
   const line = kahf ? w.friday : last ? `${w.go}: ${surah} · ${w.page} ${last.page}` : w.start;
 
   return (
-    <a className={s.card} href={href} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" || lang === "ar" ? "rtl" : undefined}>
+    <Go className={s.card} href={href} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" || lang === "ar" ? "rtl" : undefined}>
       <span className={s.text}>
         <b className={s.ar} lang="ar" dir="rtl">
           القرآن الكريم
@@ -49,6 +50,6 @@ export function QuranCard({ lang }: { lang: Lang }) {
       <span className={s.go}>
         {last && !kahf ? w.go : w.open} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
       </span>
-    </a>
+    </Go>
   );
 }

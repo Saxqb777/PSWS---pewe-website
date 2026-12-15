@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/lang";
 import { GROUP_WORDS } from "@/lib/khatam-groups";
@@ -78,10 +79,10 @@ export function KhatamGroups({ lang }: { lang: Lang }) {
           <ul className={s.groupMine}>
             {mine.map((g) => (
               <li key={g.code}>
-                <a href={`/quran/g/${g.code}${lang === "en" ? "" : `?lang=${lang}`}`}>
+                <Go href={`/quran/g/${g.code}${lang === "en" ? "" : `?lang=${lang}`}`}>
                   <b dir="auto">{g.name}</b>
                   <span dir="ltr">{g.done}/30</span>
-                </a>
+                </Go>
               </li>
             ))}
           </ul>

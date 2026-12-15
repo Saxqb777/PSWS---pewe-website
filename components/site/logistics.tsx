@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { ReactNode } from "react";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { LOGISTICS, SECTIONS, REGIONS, FLAG, type SectionSlug, type Region } from "@/lib/i18n/logistics";
@@ -27,8 +28,8 @@ function linked(text: string): ReactNode {
   for (const m of text.matchAll(SEE_RE)) {
     const [all, pre, a, sep, b] = m;
     const at = m.index ?? 0;
-    out.push(text.slice(last, at), pre, <a key={`${at}a`} href={topicHref(Number(a))}>{a}</a>);
-    if (sep && b) out.push(sep, <a key={`${at}b`} href={topicHref(Number(b))}>{b}</a>);
+    out.push(text.slice(last, at), pre, <Go key={`${at}a`} href={topicHref(Number(a))}>{a}</Go>);
+    if (sep && b) out.push(sep, <Go key={`${at}b`} href={topicHref(Number(b))}>{b}</Go>);
     last = at + all.length;
   }
   if (!out.length) return text;
@@ -114,12 +115,12 @@ export function TopicCard({ t, lang }: { t: Topic; lang: Lang }) {
         <ul className={s.sites} aria-label={KIT[lang].c.calculator}>
           {calcs.map((c) => (
             <li key={c.slug}>
-              <a className={`${s.site} ${s.calcChip}`} href={calcHref(c.slug)}>
+              <Go className={`${s.site} ${s.calcChip}`} href={calcHref(c.slug)}>
                 <span className={s.calcTag} {...say}>
                   {KIT[lang].c.calculator}
                 </span>
                 {c.title}
-              </a>
+              </Go>
             </li>
           ))}
         </ul>

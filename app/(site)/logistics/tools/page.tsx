@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { pageLang } from "@/lib/lang-server";
 import { LOGISTICS } from "@/lib/i18n/logistics";
@@ -77,10 +78,10 @@ export default async function ToolsPage({ searchParams }: { searchParams: Promis
                 <ul className={k.items} lang="en" dir="ltr">
                   {list.map((c) => (
                     <li key={c.slug}>
-                      <a className={`${k.item} ${k.english}`} href={calcHref(c.slug)}>
+                      <Go className={`${k.item} ${k.english}`} href={calcHref(c.slug)}>
                         <span className={k.itemName}>{c.title}</span>
                         <span className={k.itemLine}>{c.line}</span>
-                      </a>
+                      </Go>
                     </li>
                   ))}
                 </ul>

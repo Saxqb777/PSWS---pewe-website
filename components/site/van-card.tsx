@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useState } from "react";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { LIVE_URL } from "@/lib/site";
@@ -40,10 +41,10 @@ export function VanCardBlock({ lang, id, name, link = true }: { lang: Lang; id: 
     <div className={v.block} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <p className={v.title}>{w.title}</p>
       {link ? (
-        <a href={page} className={v.pic} aria-label={`${w.open}: ${name}`}>
+        <Go href={page} className={v.pic} aria-label={`${w.open}: ${name}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img} alt={w.alt(name)} width={1050} height={600} loading="lazy" decoding="async" />
-        </a>
+        </Go>
       ) : (
         <div className={v.pic}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { usePathname } from "next/navigation";
 import { BAR_WORDS, GROUP_COLOUR, NAV_GROUPS, PLACES_NAV, familyOf, type PlaceKey } from "@/lib/nav";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
@@ -31,9 +32,9 @@ export function PageBand({ lang }: { lang: Lang }) {
   return (
     <nav className={b.band} aria-label={BAR_WORDS[lang].pages} lang={HTML_LANG[lang]} dir={rtl ? "rtl" : undefined} style={{ "--g": colour } as React.CSSProperties}>
       <div className={b.inner}>
-        <a className={b.home} href="/">
+        <Go className={b.home} href="/">
           <span aria-hidden="true">{rtl ? "→" : "←"}</span> {BAR_WORDS[lang].home}
-        </a>
+        </Go>
         {key && name && (
           <span className={b.crumb}>
             <span className={b.mark} aria-hidden="true">
@@ -46,10 +47,10 @@ export function PageBand({ lang }: { lang: Lang }) {
         {family && family.tabs.length > 1 && (
           <span className={b.tabs}>
             {family.tabs.map((x) => (
-              <a key={x.href} href={x.href} className={b.tab} aria-current={x.href === pathname ? "page" : undefined}>
+              <Go key={x.href} href={x.href} className={b.tab} aria-current={x.href === pathname ? "page" : undefined}>
                 <PlaceIcon name={iconFor(x.href)} size={16} />
                 {x.name[lang]}
-              </a>
+              </Go>
             ))}
           </span>
         )}

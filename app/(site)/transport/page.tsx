@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import { vanCards } from "@/lib/erp/van-card";
@@ -20,7 +21,6 @@ export const metadata: Metadata = {
   // the numbers are people's own: kept out of search engines, like the numbers page
   robots: { index: false, follow: false },
 };
-export const dynamic = "force-dynamic";
 
 /** Pewe transport: the vehicles Pewe people run (each takes a turn at the top, 2 hours at a time), apart from travel and booking. */
 export default async function TransportPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
@@ -56,12 +56,12 @@ export default async function TransportPage({ searchParams }: { searchParams: Pr
             <p className={p.plateTitle}>{t.travelTitle}</p>
             <p className={pewe.text}>{t.travelLine}</p>
             <div className={p.headActions}>
-              <a className={pewe.primary} href={`/travel${q}`}>
+              <Go className={pewe.primary} href={`/travel${q}`}>
                 {t.travel}
-              </a>
-              <a className={pewe.secondary} href={`/bus${q}`}>
+              </Go>
+              <Go className={pewe.secondary} href={`/bus${q}`}>
                 {t.bus}
-              </a>
+              </Go>
             </div>
           </div>
         </div>
@@ -106,9 +106,9 @@ export default async function TransportPage({ searchParams }: { searchParams: Pr
       <section className={`${pewe.section} ${n.part}`}>
         <div {...say}>
           <div className={p.headActions}>
-            <a className={pewe.primary} href="/board/send?kind=directory">
+            <Go className={pewe.primary} href="/board/send?kind=directory">
               {t.send}
-            </a>
+            </Go>
           </div>
         </div>
       </section>

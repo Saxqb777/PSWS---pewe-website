@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -156,9 +157,9 @@ export default async function AirPage({ searchParams }: { searchParams: Promise<
 
           <p className={s.note}>{t.source}</p>
           <div className={s.links}>
-            <a className={s.link} href={withLang("/weather")}>
+            <Go className={s.link} href={withLang("/weather")}>
               <PlaceIcon name="weather" size={20} /> {t.weatherLink}
-            </a>
+            </Go>
           </div>
         </div>
       </section>

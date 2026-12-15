@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState } from "react";
 import type { Jamaat } from "@/lib/namaz";
 import { ARABIC, PLACE, W, cssOf, dayEvents, skyAt, split, type Ev, type Five } from "@/lib/sky-day";
@@ -167,12 +168,12 @@ export function DayLine({ lang, nowMs, jamaat, notes }: { lang: Lang; nowMs: num
         })}
       </ol>
       <div className={s.tileLinks}>
-        <a className={s.more} href={`/namaz${lang === "en" ? "" : `?lang=${lang}`}`}>
+        <Go className={s.more} href={`/namaz${lang === "en" ? "" : `?lang=${lang}`}`}>
           {w.allNamaz} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
-        </a>
-        <a className={s.more} href="/bus">
+        </Go>
+        <Go className={s.more} href="/bus">
           {w.busTable} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
-        </a>
+        </Go>
       </div>
     </div>
   );

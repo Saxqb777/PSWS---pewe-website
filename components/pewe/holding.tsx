@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { SOCIETY } from "@/lib/site";
 import styles from "./holding.module.css";
 
@@ -12,9 +13,9 @@ export function Holding() {
         <p className={styles.marathi}>{SOCIETY.nameMarathi}</p>
         <p className={styles.line}>Our new website is being made. It will open here soon.</p>
         <div className={styles.links}>
-          <a className={styles.link} href={SOCIETY.phoneHref}>
+          <Go className={styles.link} href={SOCIETY.phoneHref}>
             Call the office
-          </a>
+          </Go>
           <a className={styles.link} href="/erp">
             Members
           </a>

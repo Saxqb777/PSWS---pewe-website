@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { PeweMap } from "@/components/site/pewe-map";
 import { NO_JAMAAT, minutesNowIST, namazTimes, nextOfFive, ramadan, type Jamaat } from "@/lib/namaz";
 import { NamazToday } from "@/components/site/namaz";
@@ -445,20 +446,20 @@ export function PeweExperience({
         <nav className={styles.nav} aria-label="Pages">
           {/* Ask for help and Donate are buttons beside it; the rest of the list stays in the Menu */}
           {NAV.filter((n) => !["/request", "/give", "#latest", "/calendar", "/rates", "/cricket"].includes(n.href)).map((n) => (
-            <a key={n.href} className={styles.navItem} href={n.href}>
+            <Go key={n.href} className={styles.navItem} href={n.href}>
               {n.label}
-            </a>
+            </Go>
           ))}
           <a className={styles.navMembers} href="/erp/login">
             Sign in
           </a>
         </nav>
-        <a className={styles.barHelp} href="/request">
+        <Go className={styles.barHelp} href="/request">
           Ask for help
-        </a>
-        <a className={styles.barDonate} href="/give">
+        </Go>
+        <Go className={styles.barDonate} href="/give">
           Donate
-        </a>
+        </Go>
         <button
           type="button"
           className={styles.menuButton}
@@ -696,10 +697,10 @@ export function PeweExperience({
               </p>
             )}
             {today && (
-              <a className={styles.todayDate} href="/calendar" title="Calendar and holidays">
+              <Go className={styles.todayDate} href="/calendar" title="Calendar and holidays">
                 <b>{today.date}</b>
                 <span className="ltr">{today.hijri}</span>
-              </a>
+              </Go>
             )}
             <nav className={styles.todayStrip} aria-label="Pewe today">
               <a className={styles.todayPill} href="#today">
@@ -732,31 +733,31 @@ export function PeweExperience({
                 <span>find Pewe</span>
               </a>
               {today?.holiday && (
-                <a className={styles.todayPill} href="/calendar">
+                <Go className={styles.todayPill} href="/calendar">
                   <b>{today.holiday.when}</b>
                   <span>{today.holiday.what}</span>
-                </a>
+                </Go>
               )}
               {cricketToday && (
-                <a className={styles.todayPill} href="/cricket">
+                <Go className={styles.todayPill} href="/cricket">
                   <b>{cricketToday}</b>
                   <span>cricket today</span>
-                </a>
+                </Go>
               )}
               {dirham && (
-                <a className={styles.todayPill} href="/rates">
+                <Go className={styles.todayPill} href="/rates">
                   <b>{dirham}</b>
                   <span className="ltr">1 dirham · rates</span>
-                </a>
+                </Go>
               )}
-              <a className={styles.todayPill} href="/board">
+              <Go className={styles.todayPill} href="/board">
                 <b>Pewe board</b>
                 <span>{board?.up ? `${board.up} up now` : "send a post"}</span>
-              </a>
-              <a className={styles.todayPill} href="/news">
+              </Go>
+              <Go className={styles.todayPill} href="/news">
                 <b>News</b>
                 <span>Pewe and the papers</span>
-              </a>
+              </Go>
             </nav>
             {placesOpen && (
               <ul className={styles.placesList}>
@@ -795,11 +796,11 @@ export function PeweExperience({
             <p className={styles.eyebrow}>Pewe today · Aaj Pewe mein</p>
             <h2 className={styles.sectionTitle}>Pewe today</h2>
             <nav className={styles.todayLinks} aria-label="More for today">
-              <a href="/calendar">Calendar and holidays</a>
-              <a href="/rates">Rates: money, gold, fuel</a>
-              <a href="/cricket">Cricket</a>
-              <a href="/news">News</a>
-              <a href="/board">Pewe board</a>
+              <Go href="/calendar">Calendar and holidays</Go>
+              <Go href="/rates">Rates: money, gold, fuel</Go>
+              <Go href="/cricket">Cricket</Go>
+              <Go href="/news">News</Go>
+              <Go href="/board">Pewe board</Go>
             </nav>
             <div className={styles.todayGrid}>
               <div className={styles.todayCard}>
@@ -836,17 +837,17 @@ export function PeweExperience({
                 </h3>
                 {contacts.map((c) => (
                   <div key={c.tel} style={{ margin: "14px 0 0" }}>
-                    <a className={styles.bigPhone} href={c.tel}>
+                    <Go className={styles.bigPhone} href={c.tel}>
                       {c.shown}
-                    </a>
+                    </Go>
                     {c.wa && (
                       <span style={{ display: "flex", gap: 10, marginTop: 10 }}>
                         <a className={styles.secondary} href={waLink(c.wa, WA_HELLO)} target="_blank" rel="noopener noreferrer">
                           WhatsApp
                         </a>
-                        <a className={styles.secondary} href={smsLink(c.wa, WA_HELLO)}>
+                        <Go className={styles.secondary} href={smsLink(c.wa, WA_HELLO)}>
                           SMS
-                        </a>
+                        </Go>
                       </span>
                     )}
                   </div>
@@ -861,7 +862,7 @@ export function PeweExperience({
                   <div>
                     <dt>News</dt>
                     <dd>
-                      <a href="/news">Pewe news and the papers</a> · <a href="/board">The Pewe board</a>
+                      <Go href="/news">Pewe news and the papers</Go> · <Go href="/board">The Pewe board</Go>
                     </dd>
                   </div>
                 </dl>
@@ -898,9 +899,9 @@ export function PeweExperience({
                   For yourself or for someone else: a hospital bill, fees, a monthly stipend, a livelihood, an emergency. The
                   office rings back.
                 </p>
-                <a className={styles.primary} href="/request">
+                <Go className={styles.primary} href="/request">
                   Ask for help
-                </a>
+                </Go>
               </li>
               <li>
                 <p className={styles.threeHeadHinglish}>Dena</p>
@@ -909,12 +910,12 @@ export function PeweExperience({
                   Pay PSWS from your own bank, GPay or PhonePe, send the screenshot, and your numbered receipt comes on
                   WhatsApp.
                 </p>
-                <a className={styles.primary} href="/give">
+                <Go className={styles.primary} href="/give">
                   Zakat &amp; Donation
-                </a>
-                <a className={styles.doorMore} href="/accounts">
+                </Go>
+                <Go className={styles.doorMore} href="/accounts">
                   Where the money goes →
-                </a>
+                </Go>
               </li>
               <li>
                 <p className={styles.threeHeadHinglish}>Members</p>
@@ -926,9 +927,9 @@ export function PeweExperience({
                 <a className={styles.secondary} href="/erp/login">
                   Sign in
                 </a>
-                <a className={styles.doorMore} href="/members">
+                <Go className={styles.doorMore} href="/members">
                   How to join →
-                </a>
+                </Go>
               </li>
             </ul>
           </div>
@@ -944,9 +945,9 @@ export function PeweExperience({
                 Every meeting notice and report goes up here. A member abroad sees it on the same day as a member in the
                 village.
               </p>
-              <a className={styles.more} href="/board">
+              <Go className={styles.more} href="/board">
                 The Pewe board: marriages, jobs, numbers →
-              </a>
+              </Go>
             </div>
             <ol className={styles.notices}>
               {(board?.latest ?? []).map((n) => (
@@ -956,9 +957,9 @@ export function PeweExperience({
                     <span className={styles.noticeKind}>{n.kind}</span>
                   </p>
                   <h3 className={styles.noticeTitle}>{n.title}</h3>
-                  <a className={styles.noticeLink} href="/board">
+                  <Go className={styles.noticeLink} href="/board">
                     On the Pewe board →
-                  </a>
+                  </Go>
                 </li>
               ))}
               {NOTICES.slice(0, 2).map((n) => (
@@ -969,9 +970,9 @@ export function PeweExperience({
                   </p>
                   <h3 className={styles.noticeTitle}>{n.title}</h3>
                   <p className={styles.noticeBody}>{n.body}</p>
-                  <a className={styles.noticeLink} href={n.link.href}>
+                  <Go className={styles.noticeLink} href={n.link.href}>
                     {n.link.label} →
-                  </a>
+                  </Go>
                 </li>
               ))}
             </ol>
@@ -990,13 +991,13 @@ export function PeweExperience({
             <ul className={styles.threeHeads}>
               {THREE_HEADS.map((h) => (
                 <li key={h.key}>
-                  <a className={styles.threeHead} href={h.href}>
+                  <Go className={styles.threeHead} href={h.href}>
                     <p className={styles.threeHeadHinglish}>{h.hinglish}</p>
                     <h3 className={styles.threeHeadTitle}>{h.title}</h3>
                     <p className={styles.threeHeadLine}>{h.line}</p>
                     <p className={styles.threeHeadFigure}>{h.figure}</p>
                     <p className={styles.threeHeadLabel}>{h.figureLabel}</p>
-                  </a>
+                  </Go>
                 </li>
               ))}
             </ul>
@@ -1045,31 +1046,31 @@ export function PeweExperience({
               <a href="#today">Namaz and the bus</a>
               <a href="#today">The map and the office</a>
               <a href="#latest">Notices</a>
-              <a href="/board">The Pewe board</a>
-              <a href="/board/send">Send a post</a>
-              <a href="/news">News and the papers</a>
-              <a href="/calendar">Calendar and holidays</a>
-              <a href="/rates">Rates: money, gold, fuel</a>
-              <a href="/cricket">Cricket</a>
+              <Go href="/board">The Pewe board</Go>
+              <Go href="/board/send">Send a post</Go>
+              <Go href="/news">News and the papers</Go>
+              <Go href="/calendar">Calendar and holidays</Go>
+              <Go href="/rates">Rates: money, gold, fuel</Go>
+              <Go href="/cricket">Cricket</Go>
             </div>
             <div>
               <p className={styles.footerHead}>
                 Take part <span>Saath dijiye</span>
               </p>
-              <a href="/request">Ask for help</a>
-              <a href="/give">Zakat &amp; Donation</a>
-              <a href="/give#how">Bank details and UPI</a>
-              <a href="/members">The members&rsquo; portal</a>
+              <Go href="/request">Ask for help</Go>
+              <Go href="/give">Zakat &amp; Donation</Go>
+              <Go href="/give#how">Bank details and UPI</Go>
+              <Go href="/members">The members&rsquo; portal</Go>
               <a href="/erp/login">Sign in</a>
             </div>
             <div>
               <p className={styles.footerHead}>
                 The Society <span>Society</span>
               </p>
-              <a href="/about">Who we are</a>
-              <a href="/about#committee">The committee</a>
-              <a href="/works">Our work</a>
-              <a href="/accounts">Accounts</a>
+              <Go href="/about">Who we are</Go>
+              <Go href="/about#committee">The committee</Go>
+              <Go href="/works">Our work</Go>
+              <Go href="/accounts">Accounts</Go>
             </div>
           </nav>
         </div>

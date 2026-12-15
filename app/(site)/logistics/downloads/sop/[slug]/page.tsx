@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageLang } from "@/lib/lang-server";
@@ -124,12 +125,12 @@ export default async function SopPage({ params, searchParams }: Props) {
               <ul className={k.items} lang="en" dir="ltr">
                 {topics.map((n) => (
                   <li key={n}>
-                    <a className={`${k.item} ${k.english}`} href={topicHref(n)}>
+                    <Go className={`${k.item} ${k.english}`} href={topicHref(n)}>
                       <span className={k.itemMeta} style={{ marginTop: 0 }}>
                         <span className={k.fileTag}>{n}</span>
                       </span>
                       <span className={k.itemName}>{BY_N.get(n)!.t}</span>
-                    </a>
+                    </Go>
                   </li>
                 ))}
               </ul>

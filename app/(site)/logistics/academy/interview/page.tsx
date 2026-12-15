@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { pageLang } from "@/lib/lang-server";
 import { LOGISTICS } from "@/lib/i18n/logistics";
@@ -46,9 +47,9 @@ export default async function InterviewPage({ searchParams }: { searchParams: Pr
                     .filter((n) => BY_N.has(n))
                     .map((n) => (
                       <li key={n}>
-                        <a href={topicHref(n)}>
+                        <Go href={topicHref(n)}>
                           <b>{n}</b> {BY_N.get(n)!.t}
-                        </a>
+                        </Go>
                       </li>
                     ))}
                 </ul>

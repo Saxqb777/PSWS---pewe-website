@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HISTORY } from "@/lib/i18n/history";
 import { PLACES_NAV } from "@/lib/nav";
 import { RTL, type Lang } from "@/lib/lang";
@@ -11,7 +12,7 @@ export function DidYouKnow({ lang }: { lang: Lang }) {
   const fact = d.facts[dayNumberIST(new Date()) % d.facts.length];
   return (
     <section className={s.band} aria-label={d.label}>
-      <a className={s.card} href="/history">
+      <Go className={s.card} href="/history">
         <span className={s.icon} aria-hidden="true">
           <PlaceIcon name="history" size={26} />
         </span>
@@ -22,7 +23,7 @@ export function DidYouKnow({ lang }: { lang: Lang }) {
             {PLACES_NAV.history.name[lang]} <span aria-hidden="true">{RTL[lang] ? "←" : "→"}</span>
           </span>
         </span>
-      </a>
+      </Go>
     </section>
   );
 }

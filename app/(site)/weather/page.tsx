@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -100,11 +101,11 @@ export default async function WeatherPage({ searchParams }: { searchParams: Prom
                       <div>
                         <dt>{AIR[lang].name}</dt>
                         <dd>
-                          <a href={withLang("/air")}>
+                          <Go href={withLang("/air")}>
                             <i className={s.chip} data-air={air.level}>
                               <bdi>AQI {air.aqi}</bdi> · {AIR[lang].level[air.level]}
                             </i>
-                          </a>
+                          </Go>
                         </dd>
                       </div>
                     )}
@@ -198,12 +199,12 @@ export default async function WeatherPage({ searchParams }: { searchParams: Prom
           </div>
 
           <div className={s.links}>
-            <a className={s.link} href={withLang("/world")}>
+            <Go className={s.link} href={withLang("/world")}>
               <PlaceIcon name="world" size={20} /> {t.times}
-            </a>
-            <a className={s.link} href={withLang("/air")}>
+            </Go>
+            <Go className={s.link} href={withLang("/air")}>
               <PlaceIcon name="air" size={20} /> {t.airLink}
-            </a>
+            </Go>
           </div>
           <p className={s.note}>{t.source}</p>
         </div>

@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { WORKS_TEXT } from "@/lib/i18n/society";
@@ -9,7 +10,6 @@ import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 
 export const metadata = { title: "Our work" };
-export const dynamic = "force-dynamic";
 
 /** The years the timeline shows: from the Society's registration to this year. */
 const FIRST = 2015;
@@ -41,12 +41,12 @@ export default async function WorksPage({ searchParams }: { searchParams: Promis
               Society&rsquo;s books.
             </p>
             <div className={p.headActions}>
-              <a className={pewe.primary} href="/give?for=development#how">
+              <Go className={pewe.primary} href="/give?for=development#how">
                 {t.buttons!.give}
-              </a>
-              <a className={pewe.secondary} href="/village">
+              </Go>
+              <Go className={pewe.secondary} href="/village">
                 {t.buttons!.village}
-              </a>
+              </Go>
             </div>
           </div>
           <div className={`${pewe.plate} ${p.plateBody}`}>

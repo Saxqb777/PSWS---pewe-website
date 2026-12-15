@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { ReactNode } from "react";
 import { DEATH_WORDS, type DeathWords } from "@/lib/board";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
@@ -374,9 +375,9 @@ export function UrgentLine({ lang, items }: { lang: Lang; items: FlashItem[] }) 
         <span className={s.uTag}>{W[lang].urgent}</span>
         <span className={s.uText}>
           {u.href ? (
-            <a className={s.uLink} href={u.href}>
+            <Go className={s.uLink} href={u.href}>
               {text}
-            </a>
+            </Go>
           ) : (
             text
           )}

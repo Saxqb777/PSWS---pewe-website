@@ -1,8 +1,9 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
-import { findLocally } from "@/lib/find-places";
+import type { findLocally as FindLocally } from "@/lib/find-places";
 import type { FindResult } from "@/lib/find-intents";
 import { PlaceIcon } from "./place-icon";
 import { NamazWhere } from "./namaz-where";
@@ -216,8 +217,17 @@ export function FindBox({ lang, onGo, autoFocus = false, band = false, skin }: {
   const id = useId();
   // the mic only where the browser can listen; the server's page never has it
   const canSpeak = useSyncExternalStore(never, () => !!speechCtor(), () => false);
+  // the list of places is fetched when the person comes to the box (pointer, focus or typing), not with the page
+  const [finder, setFinder] = useState<typeof FindLocally | null>(null);
+  const loadFinder = () => {
+    if (finder) return Promise.resolve(finder);
+    return import("@/lib/find-places").then((m) => {
+      setFinder(() => m.findLocally);
+      return m.findLocally;
+    });
+  };
   // as you type: the places the words point to, at once, on the phone
-  const quick = useMemo(() => (q.trim().length >= 2 ? findLocally(q).slice(0, 3) : []), [q]);
+  const quick = useMemo(() => (finder && q.trim().length >= 2 ? finder(q).slice(0, 3) : []), [finder, q]);
   const showQuick = !res || asked !== q.trim();
 
   // three examples at a time, changing every few seconds until the person starts (and not at all for those who ask for less motion)
@@ -240,7 +250,8 @@ export function FindBox({ lang, onGo, autoFocus = false, band = false, skin }: {
       const r = await fetch("/api/find", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: text, lang }) });
       setRes((await r.json()) as Result);
     } catch {
-      setRes({ places: findLocally(text).slice(0, 3).map((x) => ({ id: x.place.id, href: x.place.href, name: x.place.name[lang] })), answer: null });
+      const findLocally = await loadFinder().catch(() => null);
+      setRes({ places: (findLocally ? findLocally(text).slice(0, 3) : []).map((x) => ({ id: x.place.id, href: x.place.href, name: x.place.name[lang] })), answer: null });
     } finally {
       busy.current = false;
       setWorking(false);
@@ -319,7 +330,13 @@ export function FindBox({ lang, onGo, autoFocus = false, band = false, skin }: {
   const arrow = RTL[lang] ? "←" : "→";
 
   return (
-    <div className={`${s.box} ${band ? s.band : ""} ${skin === "live" ? s.live : ""}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined} onPointerEnter={() => setStill(true)} onFocus={() => setStill(true)}>
+    <div className={`${s.box} ${band ? s.band : ""} ${skin === "live" ? s.live : ""}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined} onPointerEnter={() => {
+        setStill(true);
+        void loadFinder().catch(() => {});
+      }} onFocus={() => {
+        setStill(true);
+        void loadFinder().catch(() => {});
+      }}>
       <form
         className={s.form}
         role="search"
@@ -428,9 +445,9 @@ export function FindBox({ lang, onGo, autoFocus = false, band = false, skin }: {
             {/* namaz, Sehri or Iftar times: small, whose clock they are (for those asking from the Gulf) */}
             {shown.namazTimes && <NamazWhere lang={said} className={s.note} />}
             {open && (
-              <a className={s.open} href={open.href} onClick={onGo}>
+              <Go className={s.open} href={open.href} onClick={onGo}>
                 {w.open(open.name)} <span aria-hidden="true">{arrow}</span>
-              </a>
+              </Go>
             )}
             {shown.kind === "guide" && shown.answer && <p className={s.note}>{w.note}</p>}
           </div>
@@ -441,9 +458,9 @@ export function FindBox({ lang, onGo, autoFocus = false, band = false, skin }: {
         <div className={s.places}>
           {hasCard && <p className={s.more}>{w.more}</p>}
           {places.map((p) => (
-            <a key={p.id} className={s.place} href={p.href} onClick={onGo}>
+            <Go key={p.id} className={s.place} href={p.href} onClick={onGo}>
               {p.name} <span aria-hidden="true">{arrow}</span>
-            </a>
+            </Go>
           ))}
         </div>
       )}

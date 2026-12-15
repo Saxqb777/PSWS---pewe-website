@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useCallback, useEffect, useState } from "react";
 import { JUZ_NAME } from "@/lib/quran";
 import type { Lang } from "@/lib/lang";
@@ -241,9 +242,9 @@ export function Khatam({ lang, full = false, group }: { lang: Lang; full?: boole
           <span className={s.mineName}>
             {w.yours(m.juz)} <span lang="ar">{JUZ_NAME[m.juz - 1]}</span>
           </span>
-          <a className={s.mineOpen} href={juzHref(m.juz)}>
+          <Go className={s.mineOpen} href={juzHref(m.juz)}>
             {w.open} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
-          </a>
+          </Go>
           <button type="button" className={s.mineDone} disabled={busy} onClick={() => act("done", m.juz)}>
             ✓ {w.done}
           </button>
@@ -260,9 +261,9 @@ export function Khatam({ lang, full = false, group }: { lang: Lang; full?: boole
               {busy ? "…" : w.take}
             </button>
           )}
-          <a className={s.seeAll} href="/quran#khatam">
+          <Go className={s.seeAll} href="/quran#khatam">
             {w.seeAll} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
-          </a>
+          </Go>
         </div>
       )}
 

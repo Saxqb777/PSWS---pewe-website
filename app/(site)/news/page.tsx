@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
@@ -18,7 +19,6 @@ export const metadata: Metadata = {
   title: "News",
   description: "Pewe news from the notice board, and the newspapers: Inquilab, Kokan Katta News, Konkan Today, Kokan Times, Sakal, Loksatta, Maharashtra Times, Navakal, Navbharat, Navbharat Times, Times of India.",
 };
-export const dynamic = "force-dynamic";
 
 /** The papers the village reads, each with its website and, where it has one that opens, its ePaper. */
 const PAPERS: { name: string; lang: string; site: string; epaper?: string }[] = [
@@ -53,12 +53,12 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
           <div {...say}>
             <p className={pewe.text}>{tx.lead}</p>
             <div className={p.headActions}>
-              <a className={pewe.primary} href="/board/send?kind=news">
+              <Go className={pewe.primary} href="/board/send?kind=news">
                 {tx.h2.send}
-              </a>
-              <a className={pewe.secondary} href="/board">
+              </Go>
+              <Go className={pewe.secondary} href="/board">
                 {tx.h2.board}
-              </a>
+              </Go>
             </div>
           </div>
           {/* two ways down the page, not a second list of the papers below (Fable review) */}
@@ -94,7 +94,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
             </ul>
           ) : (
             <p className={b.empty}>
-              No Pewe news yet. <a href="/board/send">Send news</a> to the notice board; a committee member checks it before
+              No Pewe news yet. <Go href="/board/send">Send news</Go> to the notice board; a committee member checks it before
               it is shown.
             </p>
           )}

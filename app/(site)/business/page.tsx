@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { livePosts } from "@/lib/erp/board";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
@@ -20,8 +21,6 @@ import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
 import s from "@/components/site/business.module.css";
-
-export const dynamic = "force-dynamic";
 
 const W: Record<
   Lang,
@@ -186,9 +185,9 @@ export default async function BusinessPage({
                   who={lead.title}
                 />
               )}
-              <a className={s.leadMore} href={`/transport${q}`}>
+              <Go className={s.leadMore} href={`/transport${q}`}>
                 {bw.allTransport(transport)} {RTL[lang] ? "←" : "→"}
-              </a>
+              </Go>
             </div>
             {leadCard && (
               <div className={s.leadCard}>
@@ -225,9 +224,9 @@ export default async function BusinessPage({
               </nav>
             </>
           )}
-          <a className={pewe.primary} href="/board/send?kind=business">
+          <Go className={pewe.primary} href="/board/send?kind=business">
             {bw.put}
-          </a>
+          </Go>
         </div>
       </section>
       {top && top !== lead && (
@@ -283,9 +282,9 @@ export default async function BusinessPage({
               <li key={t}>{t}</li>
             ))}
           </ol>
-          <a className={pewe.primary} href="/board/send?kind=business">
+          <Go className={pewe.primary} href="/board/send?kind=business">
             {bw.put}
-          </a>
+          </Go>
         </div>
       </section>
     </>

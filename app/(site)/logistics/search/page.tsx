@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { pageLang } from "@/lib/lang-server";
 import { LOGISTICS, SECTIONS, COUNTRY_LIST, FLAG } from "@/lib/i18n/logistics";
@@ -70,9 +71,9 @@ export default async function SearchPage({ searchParams }: Props) {
             <ul className={s.chips}>
               {places.map((x) => (
                 <li key={x.href}>
-                  <a className={s.chip} href={x.href}>
+                  <Go className={s.chip} href={x.href}>
                     {x.name}
-                  </a>
+                  </Go>
                 </li>
               ))}
             </ul>
@@ -82,12 +83,12 @@ export default async function SearchPage({ searchParams }: Props) {
             <ul className={s.sites} lang="en" dir="ltr">
               {kit.map((x) => (
                 <li key={x.href + x.name}>
-                  <a className={`${s.site} ${s.calcChip}`} href={x.href}>
+                  <Go className={`${s.site} ${s.calcChip}`} href={x.href}>
                     <span className={s.calcTag} {...(x.tag === K.c.calculator ? say : {})}>
                       {x.tag}
                     </span>
                     {x.name}
-                  </a>
+                  </Go>
                 </li>
               ))}
             </ul>
@@ -108,9 +109,9 @@ export default async function SearchPage({ searchParams }: Props) {
                       <dd className={s.used}>
                         <span>{t.w.usedIn}</span>
                         {x.used.slice(0, 12).map((n) => (
-                          <a key={n} className={s.usedLink} href={topicHref(n)}>
+                          <Go key={n} className={s.usedLink} href={topicHref(n)}>
                             {n}
-                          </a>
+                          </Go>
                         ))}
                       </dd>
                     )}
@@ -124,7 +125,7 @@ export default async function SearchPage({ searchParams }: Props) {
             <ul className={s.hits}>
               {hits.map((h) => (
                 <li key={h.t.n} className={s.hit}>
-                  <a className={s.hitLink} href={topicHref(h.t.n)} lang="en" dir="ltr">
+                  <Go className={s.hitLink} href={topicHref(h.t.n)} lang="en" dir="ltr">
                     <span className={s.num}>{h.t.n}</span>
                     <b>{h.t.t}</b>
                     <p>{h.bit}</p>
@@ -142,7 +143,7 @@ export default async function SearchPage({ searchParams }: Props) {
                                 : t.nav.countries;
                       })()}
                     </small>
-                  </a>
+                  </Go>
                 </li>
               ))}
             </ul>
@@ -159,10 +160,10 @@ export default async function SearchPage({ searchParams }: Props) {
                   if (!x) return null;
                   return (
                     <li key={n} className={s.hit}>
-                      <a className={s.hitLink} href={topicHref(n)} lang="en" dir="ltr">
+                      <Go className={s.hitLink} href={topicHref(n)} lang="en" dir="ltr">
                         <span className={s.num}>{n}</span>
                         <b>{x.t}</b>
-                      </a>
+                      </Go>
                     </li>
                   );
                 })}

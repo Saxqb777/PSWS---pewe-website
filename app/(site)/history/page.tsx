@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -141,9 +142,9 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
             <h2 className={pewe.sectionTitle}>{t.sources.title}</h2>
             <p className={pewe.text}>{t.sources.text}</p>
             <p className={s.small}>{t.sources.notMandangad}</p>
-            <a className={s.share} href="/board/send?kind=news">
+            <Go className={s.share} href="/board/send?kind=news">
               {t.sources.share} <span className="fwd" aria-hidden="true">→</span>
-            </a>
+            </Go>
           </div>
         </section>
       </div>

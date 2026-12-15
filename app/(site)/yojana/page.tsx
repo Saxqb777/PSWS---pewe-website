@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -116,9 +117,9 @@ export default async function YojanaPage({ searchParams }: { searchParams: Promi
           <h2 className={pewe.sectionTitle}>{t.poster}</h2>
           <p className={s.checked}>{t.posterLine}</p>
           <div className={s.posterBox}>
-            <a className={s.apply} href={`/yojana/poster${q}`}>
+            <Go className={s.apply} href={`/yojana/poster${q}`}>
               {t.poster} →
-            </a>
+            </Go>
           </div>
         </div>
       </section>

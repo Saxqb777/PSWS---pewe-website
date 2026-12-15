@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { closedToday } from "@/lib/erp/enquiry";
 import { RTL, TEXT, isLang, type Lang } from "@/lib/request-text";
@@ -78,8 +79,6 @@ const GUIDE: Record<Lang, { title: string; steps: string[] }> = {
 const HTML_LANG: Record<Lang, string> = { en: "en", hn: "hi-Latn", hi: "hi", mr: "mr", ur: "ur", ar: "ar" };
 
 /** The request page: anyone in the village asks the office for help, with no login, in the language they read. */
-export const dynamic = "force-dynamic";
-
 export default async function RequestPage({ searchParams }: { searchParams: Promise<{ sent?: string; lang?: string }> }) {
   const sp = await searchParams;
   const sent = sp.sent === "1";
@@ -107,7 +106,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
               {t.urgent} <ContactLines contacts={contacts} text={hello} />
             </p>
             <p className={d.small}>
-              <a href={`/request?lang=${lang}`}>{t.another}</a> · <a href="/">{t.back}</a>
+              <a href={`/request?lang=${lang}`}>{t.another}</a> · <Go href="/">{t.back}</Go>
             </p>
           </div>
         ) : full ? (
@@ -119,7 +118,7 @@ export default async function RequestPage({ searchParams }: { searchParams: Prom
               {t.urgent} <ContactLines contacts={contacts} text={hello} />
             </p>
             <p className={d.small}>
-              <a href="/">{t.back}</a>
+              <Go href="/">{t.back}</Go>
             </p>
           </div>
         ) : (

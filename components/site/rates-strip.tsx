@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { HOME2 } from "@/lib/i18n/home2";
 import { RATES } from "@/lib/i18n/rates";
@@ -68,10 +69,10 @@ export function RatesStrip({ lang, facts }: { lang: Lang; facts: RateFacts }) {
     <section className={s.card} aria-labelledby="rates-strip-h" lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <div className={s.cardH}>
         <h2 id="rates-strip-h">{h.rates}</h2>
-        <a className={s.more} href={`/rates${q}`}>
+        <Go className={s.more} href={`/rates${q}`}>
           {w.all}
           {arrow}
-        </a>
+        </Go>
       </div>
       {rows.length ? (
         <ul className={s.list}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { PeweEngine } from "@/components/pewe/engine/engine";
@@ -165,9 +166,9 @@ export function IdleVillage({ lang = "en" }: { lang?: Lang }) {
       <div ref={labels} className={s.labels} />
       {line && <p className={s.line}>{line}</p>}
       <p className={s.back}>{w.back}</p>
-      <a className={s.open} href="/village" tabIndex={shown ? 0 : -1}>
+      <Go className={s.open} href="/village" tabIndex={shown ? 0 : -1}>
         ▶ {w.open}
-      </a>
+      </Go>
     </div>
   );
 }

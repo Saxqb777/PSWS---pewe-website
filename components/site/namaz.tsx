@@ -22,7 +22,27 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat =
     const id = setInterval(tick, 30000);
     return () => clearInterval(id);
   }, [hijriShift]);
-  if (!now) return null;
+  if (!now) {
+    // worked out on the phone: until then the same room is kept (five namaz, sunrise, Jumu'ah, the Ramadan line), so nothing below jumps
+    const rows = 7 + (jamaat.jumuah || jamaat.azaan?.jumuah || jamaat.khutba ? 1 : 0);
+    return (
+      <>
+        <h3 className={title} style={{ marginTop: 36 }}>
+          {w.today}
+        </h3>
+        <p style={{ margin: "6px 0 0", fontSize: 14, opacity: 0.75 }}>{"\u00a0"}</p>
+        <dl className={facts} style={{ marginTop: 12, visibility: "hidden" }} aria-hidden="true">
+          {Array.from({ length: rows }, (_, i) => (
+            <div key={i}>
+              <dt>{"\u00a0"}</dt>
+              <dd>{"\u00a0"}</dd>
+            </div>
+          ))}
+        </dl>
+        <NamazWhere lang={lang} style={{ marginTop: 10 }} />
+      </>
+    );
+  }
   const { t, r, minute } = now;
   const five = todaysFive(t, jamaat);
   // the next one today, by the time the village stands, so the eye finds it

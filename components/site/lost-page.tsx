@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { EMERGENCY, SOCIETY } from "@/lib/site";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { NUMBERS } from "@/lib/i18n/numbers";
@@ -74,14 +75,14 @@ export function LostPage({ lang, broken = false, onAgain }: { lang: Lang; broken
   return (
     <div className={`${pewe.site} ${i.inner} ${s.page}`} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       <main className={s.card}>
-        <a className={s.brand} href="/">
+        <Go className={s.brand} href="/">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/psws-seal.jpg" alt="" width={56} height={56} />
           <span>
             <b>Pewe</b>
             <small>{SOCIETY.name}</small>
           </span>
-        </a>
+        </Go>
         {/* the creek, drawn once: the site's own mark */}
         <svg className={s.creek} viewBox="0 0 320 24" aria-hidden="true">
           <path d="M2 14 C 40 4, 70 22, 110 12 S 180 4, 220 14 S 290 22, 318 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -94,9 +95,9 @@ export function LostPage({ lang, broken = false, onAgain }: { lang: Lang; broken
               {w.again}
             </button>
           )}
-          <a className={broken ? s.home : s.again} href="/">
+          <Go className={broken ? s.home : s.again} href="/">
             {w.home}
-          </a>
+          </Go>
         </div>
         <p className={s.sosHead}>{w.emergency}</p>
         <div className={s.sos}>

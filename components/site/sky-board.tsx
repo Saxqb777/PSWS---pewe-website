@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import { minutesNowIST, type Jamaat } from "@/lib/namaz";
 import { ARABIC, LOCALE, PLACE, W, cssOf, dayEvents, hm, isoIST, skyAt, split, textOn, type Ev, type Five, type RGB } from "@/lib/sky-day";
@@ -138,7 +139,7 @@ export function SkyBoard({
               <small>{clock.ap}</small>
             </span>
           </p>
-          <a className={s.worlds} href={`/world${q}`}>
+          <Go className={s.worlds} href={`/world${q}`}>
             {gulf.map((g) => (
               <span key={g.id} className={s.world}>
                 {g.name}{" "}
@@ -147,7 +148,7 @@ export function SkyBoard({
                 </b>
               </span>
             ))}
-          </a>
+          </Go>
         </div>
       </div>
 
@@ -279,12 +280,12 @@ export function SkyBoard({
           })}
         </ol>
         <div className={s.skyF}>
-          <a className={s.btn} href={`/namaz${q}`}>
+          <Go className={s.btn} href={`/namaz${q}`}>
             {w.allNamaz}
-          </a>
-          <a className={s.btn} href={`/bus${q}`}>
+          </Go>
+          <Go className={s.btn} href={`/bus${q}`}>
             {w.busTable}
-          </a>
+          </Go>
         </div>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { pageLang } from "@/lib/lang-server";
 import { LOGISTICS } from "@/lib/i18n/logistics";
@@ -65,9 +66,9 @@ export default async function GlossaryPage({ searchParams }: { searchParams: Pro
                           <dd className={s.used}>
                             <span>{t.w.usedIn}</span>
                             {x.used.slice(0, 12).map((n) => (
-                              <a key={n} className={s.usedLink} href={topicHref(n)} title={t.w.topicOf(n)}>
+                              <Go key={n} className={s.usedLink} href={topicHref(n)} title={t.w.topicOf(n)}>
                                 {n}
-                              </a>
+                              </Go>
                             ))}
                             {x.used.length > 12 && <span lang="en">+{x.used.length - 12}</span>}
                           </dd>

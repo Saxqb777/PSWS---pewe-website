@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState } from "react";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { JOIN, type JoinItem } from "@/lib/join";
@@ -117,9 +118,9 @@ export function JoinPop({ lang, item }: { lang: Lang; item: JoinItem }) {
         </span>
       </div>
       <div className={s.buttons}>
-        <a className={s.go} href={item.href} onClick={() => setOpen(false)}>
+        <Go className={s.go} href={item.href} onClick={() => setOpen(false)}>
           {item.go} <span aria-hidden="true">{arrow}</span>
-        </a>
+        </Go>
         <a className={s.all} href="#join" onClick={() => setOpen(false)}>
           {w.seeAll}
         </a>

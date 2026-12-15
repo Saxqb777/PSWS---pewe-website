@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import { minutesOf, ramadan } from "@/lib/namaz";
 import { nextBuses } from "@/components/pewe/content";
@@ -88,7 +89,7 @@ export function NowCards({
     <section className={`${s.cards} ${lead ? s.cardsThree : ""}`} aria-label="Pewe now">
       {lead}
       {showBus && (
-      <a className={`${s.card} ${s.bus}`} href="/bus">
+      <Go className={`${s.card} ${s.bus}`} href="/bus">
         <span className={s.top}>
           <span className={`${s.icon} ${s.iconBus}`}>
             <PlaceIcon name="bus" size={22} />
@@ -113,11 +114,11 @@ export function NowCards({
         <span className={s.go} aria-hidden="true">
           {arrow}
         </span>
-      </a>
+      </Go>
       )}
 
       {weather && (
-        <a className={`${s.card} ${s.sky}`} href="/weather">
+        <Go className={`${s.card} ${s.sky}`} href="/weather">
           <span className={s.top}>
             <span className={`${s.icon} ${s.iconSky}`}>
               <PlaceIcon name="weather" size={22} />
@@ -155,11 +156,11 @@ export function NowCards({
           <span className={s.go} aria-hidden="true">
             {arrow}
           </span>
-        </a>
+        </Go>
       )}
 
       {weather?.air && (
-        <a className={`${s.card} ${s.airCard}`} href="/air" data-air={weather.air.level}>
+        <Go className={`${s.card} ${s.airCard}`} href="/air" data-air={weather.air.level}>
           <span className={s.top}>
             <span className={s.icon}>
               <PlaceIcon name="air" size={22} />
@@ -177,11 +178,11 @@ export function NowCards({
           <span className={s.go} aria-hidden="true">
             {arrow}
           </span>
-        </a>
+        </Go>
       )}
 
       {money.length > 0 && (
-      <a className={`${s.card} ${s.gulf}`} href="/rates">
+      <Go className={`${s.card} ${s.gulf}`} href="/rates">
         <span className={s.top}>
           <span className={`${s.icon} ${s.iconMoney}`}>
             <PlaceIcon name="gulf" size={22} />
@@ -202,13 +203,13 @@ export function NowCards({
         <span className={s.more}>
           {w.all} <span aria-hidden="true">{arrow}</span>
         </span>
-      </a>
+      </Go>
       )}
 
       {fasting && showZakat && (
-        <a className={s.zakat} href="/give#zakat">
+        <Go className={s.zakat} href="/give#zakat">
           {w.zakat} {arrow}
-        </a>
+        </Go>
       )}
     </section>
   );

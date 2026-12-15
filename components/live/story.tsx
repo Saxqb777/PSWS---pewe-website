@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { HISTORY } from "@/lib/i18n/history";
 import { dayNumberIST } from "@/lib/namaz";
@@ -55,12 +56,12 @@ export function Story({ lang }: { lang: Lang }) {
             <span className={l.mono}>{w.didYouKnow}</span>
             <p>{fact}</p>
             <div className={s.tileLinks}>
-              <a className={`${l.btn} ${l.ink}`} href="/history">
+              <Go className={`${l.btn} ${l.ink}`} href="/history">
                 {w.historyLink}
-              </a>
-              <a className={`${l.btn} ${l.ghost}`} href="/village">
+              </Go>
+              <Go className={`${l.btn} ${l.ghost}`} href="/village">
                 {w.village3d}
-              </a>
+              </Go>
             </div>
           </div>
           <div className={`${l.photo} ${s.storyPhoto}`} data-reveal style={{ ["--i" as string]: 1 }} aria-hidden="true">

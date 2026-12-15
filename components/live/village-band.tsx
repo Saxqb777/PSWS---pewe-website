@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState } from "react";
 import type { PeweEngine } from "@/components/pewe/engine/engine";
 import { RTL, type Lang } from "@/lib/lang";
@@ -131,7 +132,7 @@ export function VillageBand({ lang }: { lang: Lang }) {
       <canvas ref={canvas} className={s.vCanvas} aria-hidden="true" />
       <div ref={labels} className={s.vLabels} aria-hidden="true" />
       {/* the whole band opens the village; the button below is the one for keyboards and screen readers */}
-      <a className={s.vCover} href="/village" tabIndex={-1} aria-hidden="true" />
+      <Go className={s.vCover} href="/village" tabIndex={-1} aria-hidden="true" />
       <div className={s.vHead}>
         <p className={`${l.mono} ${s.vLive}`}>
           <i aria-hidden="true" /> {w.sections[1]}
@@ -145,9 +146,9 @@ export function VillageBand({ lang }: { lang: Lang }) {
           {line}
         </p>
       )}
-      <a className={`${l.btn} ${l.acc} ${s.vBtn}`} href="/village">
+      <Go className={`${l.btn} ${l.acc} ${s.vBtn}`} href="/village">
         {w.village3d} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
-      </a>
+      </Go>
     </section>
   );
 }

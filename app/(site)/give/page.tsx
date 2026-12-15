@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { ZAKAT } from "@/lib/i18n/zakat";
@@ -20,7 +21,6 @@ import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 
 export const metadata = { title: "Zakat & Donation" };
-export const dynamic = "force-dynamic";
 
 /** the three funds: where each one's card leads */
 const FUND_HREF = { zakat: "#zakat", donation: "/give?for=donation#how", development: "/works" } as const;
@@ -80,11 +80,11 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
           <nav className={g.links} aria-label="More about giving">
             <a href="#funds">{t.links.funds}</a>
             <a href="#zakat">{t.links.zakat}</a>
-            <a href={`/zakat${lang === "en" ? "" : `?lang=${lang}`}`}>
+            <Go href={`/zakat${lang === "en" ? "" : `?lang=${lang}`}`}>
               {ZAKAT[lang].title} {ZAKAT[lang].titleEm}
-            </a>
+            </Go>
             <a href="#after">{t.links.receipt}</a>
-            <a href="/accounts">{t.links.accounts}</a>
+            <Go href="/accounts">{t.links.accounts}</Go>
             <a href="/erp/login">{t.links.member}</a>
           </nav>
         </div>
@@ -102,13 +102,13 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
               const n = k === "zakat" ? IMPACT.families : k === "development" ? WORKS.length : 0;
               return (
                 <li key={k}>
-                  <a className={pewe.threeHead} href={FUND_HREF[k]}>
+                  <Go className={pewe.threeHead} href={FUND_HREF[k]}>
                     <p className={pewe.threeHeadHinglish}>{f.sub}</p>
                     <h3 className={pewe.threeHeadTitle}>{f.title}</h3>
                     <p className={pewe.threeHeadLine}>{f.line}</p>
                     <p className={pewe.threeHeadFigure}>{f.figure(n as number)}</p>
                     <p className={pewe.threeHeadLabel}>{f.label({ year: IMPACT.year, students: String(IMPACT.students) })}</p>
-                  </a>
+                  </Go>
                 </li>
               );
             })}
@@ -142,9 +142,9 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
               ))}
             </ol>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 28 }}>
-              <a className={pewe.primary} href="/request">
+              <Go className={pewe.primary} href="/request">
                 {m.askHelp}
-              </a>
+              </Go>
               <WhatsAppChooser contacts={contacts} text={`${GREETING}\n\nI want to ask PSWS for help.`} className={pewe.secondary} itemClass={pewe.secondary} />
             </div>
           </div>
@@ -181,9 +181,9 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
               </li>
             ))}
           </ul>
-          <a className={p.more} href="/accounts">
+          <Go className={p.more} href="/accounts">
             {m.whereWent}
-          </a>
+          </Go>
         </div>
         <Receipt />
         </div>

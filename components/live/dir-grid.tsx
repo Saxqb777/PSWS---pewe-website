@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Lang } from "@/lib/lang";
 import { NAV_GROUPS, PLACES_NAV } from "@/lib/nav";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
@@ -19,11 +20,11 @@ export function DirGrid({ lang, headingLevel = 3 }: { lang: Lang; headingLevel?:
               const x = PLACES_NAV[k];
               return (
                 <li key={k}>
-                  <a className={s.dirTile} href={x.href}>
+                  <Go className={s.dirTile} href={x.href}>
                     <PlaceIcon name={k as IconName} size={30} />
                     <b>{x.name[lang]}</b>
                     {lang === "en" && "line" in x && x.line && <small>{x.line}</small>}
-                  </a>
+                  </Go>
                 </li>
               );
             })}

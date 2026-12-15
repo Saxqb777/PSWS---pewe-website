@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { ramadan } from "@/lib/namaz";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { PLACES_NAV } from "@/lib/nav";
@@ -102,7 +103,7 @@ export function CareBand({
         {w.title}
       </h2>
       <div className={s.grid}>
-        <a className={`${s.tile} ${s.give}`} href={`/give${q}`}>
+        <Go className={`${s.tile} ${s.give}`} href={`/give${q}`}>
           <PlaceIcon name="give" size={34} className={s.ic} />
           <b className={s.name}>{PLACES_NAV.give.name[lang]}</b>
           <span className={s.cp}>{w.giveLine}</span>
@@ -111,8 +112,8 @@ export function CareBand({
             {w.giveGo}
             <Arrow />
           </span>
-        </a>
-        <a className={`${s.tile} ${s.help}`} href={`/request${q}`}>
+        </Go>
+        <Go className={`${s.tile} ${s.help}`} href={`/request${q}`}>
           <PlaceIcon name="request" size={34} className={s.ic} />
           <b className={s.name}>{PLACES_NAV.request.name[lang]}</b>
           <span className={s.cp}>
@@ -127,19 +128,19 @@ export function CareBand({
             {w.helpGo}
             <Arrow />
           </span>
-        </a>
+        </Go>
       </div>
       {inRamadan && (
         <p className={s.zakat}>
           <b>{NAMAZ_WORDS[lang].ramadan}</b>
-          <a className={s.zGive} href={`/give${q}#zakat`}>
+          <Go className={s.zGive} href={`/give${q}#zakat`}>
             {w.zakat}
             <Arrow />
-          </a>
-          <a href={`/zakat${q}`}>
+          </Go>
+          <Go href={`/zakat${q}`}>
             {PLACES_NAV.zakat.name[lang]}
             <Arrow />
-          </a>
+          </Go>
         </p>
       )}
     </section>

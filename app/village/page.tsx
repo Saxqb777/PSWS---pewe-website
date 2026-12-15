@@ -16,8 +16,6 @@ import { pageLang } from "@/lib/lang-server";
 import { hijriShift } from "@/lib/erp/hijri-shift";
 import { LIVE } from "@/lib/palette";
 
-export const dynamic = "force-dynamic";
-
 export const viewport: Viewport = { themeColor: LIVE.cream, width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const metadata: Metadata = {

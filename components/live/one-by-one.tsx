@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { ReactNode } from "react";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
@@ -105,9 +106,9 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
           {news.map((x, i) => (
             <li key={`${x.k}-${i}`}>
               <span className={l.mono}>{x.k}</span>
-              <a href={x.href} {...away(x.href)} lang={x.urdu ? "ur" : undefined} dir={x.urdu ? "rtl" : undefined}>
+              <Go href={x.href} {...away(x.href)} lang={x.urdu ? "ur" : undefined} dir={x.urdu ? "rtl" : undefined}>
                 {x.text}
-              </a>
+              </Go>
             </li>
           ))}
         </ul>
@@ -155,9 +156,9 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
               {posts.map((p) => (
                 <li key={p.id}>
                   <span className={l.mono}>{kinds[p.kind]}</span>
-                  <a href={`/board#post-${p.id}`} dir="auto">
+                  <Go href={`/board#post-${p.id}`} dir="auto">
                     {p.title}
-                  </a>
+                  </Go>
                 </li>
               ))}
             </ul>
@@ -178,9 +179,9 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
           {shops.map((p) => (
             <li key={p.id}>
               <span className={l.mono}>{p === lead ? BUSINESS_PART[lang].transport : AREA_NAME[areaOf(p.place, p.field)][lang]}</span>
-              <a href={p === lead ? "/transport" : `/business#post-${p.id}`} dir="auto">
+              <Go href={p === lead ? "/transport" : `/business#post-${p.id}`} dir="auto">
                 {splitTitle(p.title).name}
-              </a>
+              </Go>
             </li>
           ))}
         </ul>
@@ -359,20 +360,20 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
                     <div className={s.oHead}>
                       <PlaceIcon name={k} size={40} />
                       <h3 id={`one-${k}-h`}>
-                        <a href={place.href}>{place.name[lang]}</a>
+                        <Go href={place.href}>{place.name[lang]}</Go>
                       </h3>
                     </div>
                     <p className={s.oLine}>{line(k)}</p>
                     {c.body && <div className={s.oBody}>{c.body}</div>}
                     <div className={s.oActs}>
-                      <a className={`${l.btn} ${l.ink}`} href={place.href} aria-label={`${o.open}: ${place.name[lang]}`}>
+                      <Go className={`${l.btn} ${l.ink}`} href={place.href} aria-label={`${o.open}: ${place.name[lang]}`}>
                         {o.open} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
-                      </a>
+                      </Go>
                       {c.acts.map((a) => (
-                        <a key={a.href} className={`${l.btn} ${l.ghost}`} href={a.href} {...away(a.href)}>
+                        <Go key={a.href} className={`${l.btn} ${l.ghost}`} href={a.href} {...away(a.href)}>
                           {a.icon}
                           {a.label}
-                        </a>
+                        </Go>
                       ))}
                     </div>
                   </article>

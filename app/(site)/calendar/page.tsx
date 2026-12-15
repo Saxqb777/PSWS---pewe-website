@@ -30,7 +30,6 @@ export const metadata: Metadata = {
   title: "Calendar and holidays",
   description: "Today's date with the Islamic date, Ramadan, and the bank and public holidays in Maharashtra and the Konkan, with useful links: Mahavitaran, Kalnirnay.",
 };
-export const dynamic = "force-dynamic";
 
 /** Today in Pewe, Ramadan, the next holidays, and the year's bank and public holidays month by month. */
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {

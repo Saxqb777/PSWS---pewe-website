@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { pageLang } from "@/lib/lang-server";
 import { LOGISTICS } from "@/lib/i18n/logistics";
@@ -24,8 +25,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const { meta } = LOGISTICS[await pageLang((await searchParams).lang)];
   return { title: meta.title, description: meta.description };
 }
-// the strait's figure on the Live strip is fresh on each visit (the feed keeps its own half hour)
-export const dynamic = "force-dynamic";
 
 /** Shipping & Clearance: search, the live Gulf picture, the twelve sections of the guide, the countries, then the tools, short forms and official links. */
 export default async function LogisticsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
@@ -100,13 +99,13 @@ export default async function LogisticsPage({ searchParams }: { searchParams: Pr
           <ul className={s.tiles}>
             {more.map((x) => (
               <li key={x.href}>
-                <a className={s.tile} href={x.href}>
+                <Go className={s.tile} href={x.href}>
                   <span className={s.count} aria-hidden="true">
                     {x.count}
                   </span>
                   <span className={s.tileName}>{x.name}</span>
                   <span className={s.tileLine}>{x.line}</span>
-                </a>
+                </Go>
               </li>
             ))}
           </ul>

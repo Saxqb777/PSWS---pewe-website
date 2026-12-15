@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import { minutesOf, namazTimes, nextOfFive, ramadan, type Jamaat } from "@/lib/namaz";
 import { nextBuses } from "@/components/pewe/content";
@@ -83,23 +84,23 @@ export function PeweNow({ lang, jamaat, weather }: { lang: Lang; jamaat?: Jamaat
       </p>
       <div className={s.cells}>
         {fasting ? (
-          <a className={s.cell} href="/namaz">
+          <Go className={s.cell} href="/namaz">
             <span className={s.label}>{sehriNext ? nw.sehri : nw.iftar}</span>
             <b className={s.big}>
               <bdi>{sehriNext ? t.fajr : t.maghrib}</bdi>
             </b>
             {ready && <Countdown lang={lang} at={sehriNext ? t.fajr : t.maghrib} tomorrow={sehriNext && minute >= minutesOf(t.maghrib)} />}
-          </a>
+          </Go>
         ) : (
-          <a className={s.cell} href="/namaz">
+          <Go className={s.cell} href="/namaz">
             <span className={s.label}>{w.namaz}</span>
             <b className={s.big}>
               {namazName(lang, next.name)} <bdi>{next.at}</bdi>
             </b>
             {ready && <Countdown lang={lang} at={next.at} tomorrow={minutesOf(next.at) < minute} />}
-          </a>
+          </Go>
         )}
-        <a className={s.cell} href="/bus">
+        <Go className={s.cell} href="/bus">
           <span className={s.label}>{w.bus}</span>
           <b className={s.big}>
             <bdi>{bus.time}</bdi>
@@ -115,7 +116,7 @@ export function PeweNow({ lang, jamaat, weather }: { lang: Lang; jamaat?: Jamaat
               {other.tomorrow ? ` · ${w.tomorrow}` : ""}
             </span>
           )}
-        </a>
+        </Go>
         {weather && (
           <a className={`${s.cell} ${s.weather}`} href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">
             <span className={s.label}>{w.weather}</span>
@@ -137,9 +138,9 @@ export function PeweNow({ lang, jamaat, weather }: { lang: Lang; jamaat?: Jamaat
         )}
       </div>
       {fasting && (
-        <a className={s.zakat} href="/give#zakat">
+        <Go className={s.zakat} href="/give#zakat">
           {w.zakat} →
-        </a>
+        </Go>
       )}
       <SunLine lang={lang} />
     </section>

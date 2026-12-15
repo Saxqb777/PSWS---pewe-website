@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { Amiri_Quran } from "next/font/google";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { islamicDayNow } from "@/lib/islamic-day";
@@ -139,22 +140,22 @@ export function IslamicDay({
             <div>
               <p className={s.qLab}>{w.quran}</p>
               <div className={s.qAct}>
-                <a className={`${s.btn} ${s.solid}`} href="/quran">
+                <Go className={`${s.btn} ${s.solid}`} href="/quran">
                   <Icon d={BOOK} />
                   {w.read}
-                </a>
-                <a className={`${s.btn} ${s.line}`} href="/quran#listen">
+                </Go>
+                <Go className={`${s.btn} ${s.line}`} href="/quran#listen">
                   <svg className={s.play} viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M7 4.5v15l12.5-7.5Z" />
                   </svg>
                   {w.listen}
-                </a>
+                </Go>
               </div>
               {friday && (
-                <a className={s.more} href="/quran#18">
+                <Go className={s.more} href="/quran#18">
                   {w.kahf}
                   <Icon d={ARROW} className={s.flip} />
-                </a>
+                </Go>
               )}
             </div>
             <div className={s.khatam}>
@@ -169,10 +170,10 @@ export function IslamicDay({
                   ))}
                 </ol>
               )}
-              <a className={s.more} href="/quran#khatam">
+              <Go className={s.more} href="/quran#khatam">
                 {w.take}
                 <Icon d={ARROW} className={s.flip} />
-              </a>
+              </Go>
             </div>
           </div>
         </div>

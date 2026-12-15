@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { LIVE_URL, SOCIETY } from "@/lib/site";
 import { showMobile } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
@@ -108,9 +109,9 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
           )}
           {(wadi || card.city) && <Row icon="pin">{[wadi, card.city ? `${LIVES[face]} ${card.city}` : null].filter(Boolean).join(" · ")}</Row>}
         </div>
-        <a className={c.site} href={LIVE_URL} lang="en">
+        <Go className={c.site} href={LIVE_URL} lang="en">
           {CARD_SITE}
-        </a>
+        </Go>
       </footer>
     </figure>
   );

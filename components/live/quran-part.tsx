@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { Suspense } from "react";
 import { Amiri_Quran } from "next/font/google";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
@@ -31,9 +32,9 @@ async function Ayah({ lang, label }: { lang: Lang; label: string }) {
         {a.arabic}
       </p>
       <p className={s.qMeaning}>{a.meaning}</p>
-      <a className={s.qRef} href={`/quran#${a.surah}`}>
+      <Go className={s.qRef} href={`/quran#${a.surah}`}>
         {a.surahName} <bdi dir="ltr">{`${a.surah}:${a.ayah}`}</bdi>
-      </a>
+      </Go>
     </div>
   );
 }
@@ -65,29 +66,29 @@ export function QuranPart({ lang, f, nowMs, khatamDone }: { lang: Lang; f: Today
           <div className={s.qSide} data-reveal style={{ ["--i" as string]: 1 }}>
             <p className={s.qLine}>{q.line}</p>
             <div className={s.qBtns}>
-              <a className={`${l.btn} ${l.ink}`} href="/quran">
+              <Go className={`${l.btn} ${l.ink}`} href="/quran">
                 {w.read}
-              </a>
-              <a className={`${l.btn} ${l.ghost} ${s.qGhost}`} href="/quran#listen">
+              </Go>
+              <Go className={`${l.btn} ${l.ghost} ${s.qGhost}`} href="/quran#listen">
                 {w.listen}
-              </a>
+              </Go>
               {friday && (
-                <a className={`${l.btn} ${l.acc}`} href="/quran#18">
+                <Go className={`${l.btn} ${l.acc}`} href="/quran#18">
                   {w.kahf}
-                </a>
+                </Go>
               )}
             </div>
             <nav className={s.qQuick} aria-label={q.quick}>
               <span className={l.mono}>{q.quick}</span>
               <span>
                 {QUICK_SURAHS.map((n) => (
-                  <a key={n} href={`/quran#${n}`} aria-current={n === 18 && friday ? "true" : undefined}>
+                  <Go key={n} href={`/quran#${n}`} aria-current={n === 18 && friday ? "true" : undefined}>
                     {quickSurahName(lang, n)}
-                  </a>
+                  </Go>
                 ))}
               </span>
             </nav>
-            <a className={s.khatam} href="/quran#khatam">
+            <Go className={s.khatam} href="/quran#khatam">
               <span className={s.juzLine}>
                 <b>{w.khatam}</b>
                 {done !== null && <span>{w.juzRead(done)}</span>}
@@ -97,11 +98,11 @@ export function QuranPart({ lang, f, nowMs, khatamDone }: { lang: Lang; f: Today
                   <i key={i} className={done !== null && i < done ? s.read : undefined} />
                 ))}
               </span>
-            </a>
+            </Go>
             {/* a khatam of their own, for a family, friends or a mohalla */}
-            <a className={s.qGroups} href="/quran#groups">
+            <Go className={s.qGroups} href="/quran#groups">
               {GROUP_WORDS[lang].homeLink} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
-            </a>
+            </Go>
           </div>
         </div>
       </div>

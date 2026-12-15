@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { ACCOUNTS_TEXT } from "@/lib/i18n/society";
@@ -11,7 +12,6 @@ import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 
 export const metadata = { title: "Accounts" };
-export const dynamic = "force-dynamic";
 
 export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
@@ -33,9 +33,9 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
               <a className={pewe.primary} href="#statement">
                 {t.buttons!.statement} ↓
               </a>
-              <a className={pewe.secondary} href="/give">
+              <Go className={pewe.secondary} href="/give">
                 {t.buttons!.give}
-              </a>
+              </Go>
             </div>
           </div>
           <div className={`${pewe.plate} ${p.books}`}>

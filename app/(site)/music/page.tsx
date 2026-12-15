@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   title: "Music",
   description: "Live Akashvani radio, Driver and Jhankar songs, old Hindi songs and new Bollywood, to play on the Pewe website.",
 };
-export const dynamic = "force-dynamic";
 
 /** Music: pick the kind, pick the song, it plays here. */
 export default async function MusicPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {

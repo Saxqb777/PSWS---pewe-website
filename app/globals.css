@@ -278,3 +278,33 @@ body {
 html:has(dialog:modal) {
   overflow: hidden;
 }
+
+/* ---------- Press: whatever is tapped answers at once ----------
+   Links, buttons and cards shrink a touch while pressed. The independent
+   `scale` property leaves any transform a part already has alone, and the
+   zero-specificity :where() lets every part with its own press keep it.
+   Plain links inside a line of text cannot shrink, so they dim instead.
+   The office (app/erp) is left as it was. Safari draws :active on a phone
+   because components/site/nav-feel.tsx listens for touches. */
+:where(a[href], button:not(:disabled), summary, [role="button"]):where(:not([data-office] *)) {
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.12s ease;
+}
+
+:where(a[href], button:not(:disabled), summary, [role="button"]):where(:not([data-office] *)):active {
+  scale: 0.97;
+}
+
+:where(p, li, dd, td, small, figcaption, span) > :where(a[href]:not([class])):where(:not([data-office] *)):active {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(a[href], button:not(:disabled), summary, [role="button"]):where(:not([data-office] *)) {
+    transition: none;
+  }
+  :where(a[href], button:not(:disabled), summary, [role="button"]):where(:not([data-office] *)):active {
+    scale: none;
+    opacity: 0.75;
+  }
+}

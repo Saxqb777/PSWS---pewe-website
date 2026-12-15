@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { AutoRefresh } from "@/components/site/auto-refresh";
 import { livePosts, yearCounts, type Post } from "@/lib/erp/board";
@@ -20,7 +21,6 @@ export const metadata: Metadata = {
   description: "What is happening in Pewe: deaths and janaza, marriages, functions, jobs, graduates, things for sale, lost and found, schemes and blood donors.",
   robots: { index: false, follow: false },
 };
-export const dynamic = "force-dynamic";
 
 const ALL: Record<Lang, string> = { en: "All", hn: "Sab", hi: "सब", mr: "सर्व", ur: "سب", ar: "الكل" };
 const SOON: Record<Lang, string> = { en: "Today and tomorrow", hn: "Aaj aur kal", hi: "आज और कल", mr: "आज आणि उद्या", ur: "آج اور کل", ar: "اليوم وغدًا" };
@@ -72,22 +72,22 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         <AutoRefresh seconds={240} />
         <div {...say}>
           <div className={b.actions}>
-            <a className={pewe.primary} href="/board/send">
+            <Go className={pewe.primary} href="/board/send">
               {BOARD_FORM[lang].page.title}
-            </a>
+            </Go>
           </div>
           <nav className={b.filters} aria-label="Show">
-            <a href={keep(null)} aria-current={!filter ? "page" : undefined}>
+            <Go href={keep(null)} aria-current={!filter ? "page" : undefined}>
               {ALL[lang]} <span>{posts.length}</span>
-            </a>
+            </Go>
             {FILTERS.map((f) => {
               const n = posts.filter((x) => f.kinds.includes(x.kind)).length;
               // a kind with nothing up stays off the row, unless someone came to it by a link
               if (n === 0 && filter?.id !== f.id) return null;
               return (
-                <a key={f.id} href={keep(f.id)} aria-current={filter?.id === f.id ? "page" : undefined}>
+                <Go key={f.id} href={keep(f.id)} aria-current={filter?.id === f.id ? "page" : undefined}>
                   {f.label(lang)} <span>{n}</span>
-                </a>
+                </Go>
               );
             })}
           </nav>
@@ -119,7 +119,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
             </ul>
           ) : soon.length === 0 ? (
             <p className={b.empty}>
-              {t.empty} <a href="/board/send">{BOARD_FORM[lang].page.title}</a>. {t.emptyCheck}
+              {t.empty} <Go href="/board/send">{BOARD_FORM[lang].page.title}</Go>. {t.emptyCheck}
             </p>
           ) : null}
         </div>
@@ -158,9 +158,9 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
             {t.numbersLine(numbers)}
           </p>
           <div className={p.headActions}>
-            <a className={pewe.primary} href="/numbers">
+            <Go className={pewe.primary} href="/numbers">
               {t.openNumbers}
-            </a>
+            </Go>
           </div>
         </div>
       </section>

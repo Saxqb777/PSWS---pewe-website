@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HTML_LANG, RTL } from "@/lib/lang";
@@ -15,8 +16,6 @@ import n from "@/components/site/numbers.module.css";
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> };
 
 const idOf = (raw: string) => (/^[0-9]{1,9}$/.test(raw) ? Number(raw) : 0);
-
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = idOf((await params).id);
@@ -52,7 +51,7 @@ export default async function VanCardPage({ params, searchParams }: Props) {
             <NumberRow name={post.title} kind={DIRECTORY_IN[lang].transport} line={[post.body, post.place].filter(Boolean).join(" · ") || null} digits={post.contact} lang={lang} from={t.hello} />
           </ul>
           <p className={pewe.text} style={{ marginTop: 18 }}>
-            <a href={`/transport${lang === "en" ? "" : `?lang=${lang}`}#card-${post.id}`}>← {t.title}</a>
+            <Go href={`/transport${lang === "en" ? "" : `?lang=${lang}`}#card-${post.id}`}>← {t.title}</Go>
           </p>
         </div>
       </section>

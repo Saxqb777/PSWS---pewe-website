@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, Mukta } from "next/font/google";
 import { cookies } from "next/headers";
@@ -126,12 +127,12 @@ export default async function MeetingPage({ params, searchParams }: Props) {
         <header className={m.top}>
           <p className={m.society}>{x.society}</p>
           <nav className={m.langs} aria-label="Language">
-            <a href={`/meet/${slug}`} aria-current={lang === "hn" ? "true" : undefined}>
+            <Go href={`/meet/${slug}`} aria-current={lang === "hn" ? "true" : undefined}>
               Hinglish
-            </a>
-            <a href={`/meet/${slug}?l=en`} aria-current={lang === "en" ? "true" : undefined}>
+            </Go>
+            <Go href={`/meet/${slug}?l=en`} aria-current={lang === "en" ? "true" : undefined}>
               English
-            </a>
+            </Go>
           </nav>
         </header>
 

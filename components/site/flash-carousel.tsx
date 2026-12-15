@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FlashKind } from "@/lib/flash";
 import s from "./flash-strip.module.css";
@@ -132,9 +133,9 @@ export function FlashCarousel({ slides, words, lang, dir }: { slides: FlashSlide
         </span>
         <div className={s.msgBox} ref={msgRef} aria-live="polite" aria-atomic="true">
           {f.href ? (
-            <a className={s.msg} href={f.href}>
+            <Go className={s.msg} href={f.href}>
               {text}
-            </a>
+            </Go>
           ) : (
             <p className={s.msg}>{text}</p>
           )}

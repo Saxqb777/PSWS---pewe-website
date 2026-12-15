@@ -1,0 +1,90 @@
+/* The loading screen for a page on its way (app/(site)/loading.tsx).
+   Tall enough that the footer stays out of sight until the page is here;
+   it fades in only if the page takes a moment, so a quick page never flashes it. */
+
+.wait {
+  min-height: 100vh;
+  padding: 20px var(--edge, 16px) 40px;
+  max-width: 1120px;
+  margin-inline: auto;
+  animation: waitIn 0.24s ease 0.14s both;
+}
+
+.line,
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(176, 138, 74, 0.13);
+}
+
+.line {
+  height: 22px;
+  width: min(420px, 70%);
+  margin-block-end: 12px;
+}
+
+.short {
+  height: 14px;
+  width: min(280px, 50%);
+  margin-block-end: 26px;
+}
+
+.cards {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 700px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.card {
+  height: 132px;
+  border-radius: 16px;
+  background: rgba(176, 138, 74, 0.1);
+  border: 1px solid rgba(176, 138, 74, 0.16);
+}
+
+/* a soft light passing over, so the screen reads as busy, not stuck */
+.line::after,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  translate: -100% 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 238, 0.65), transparent);
+  animation: sweep 1.3s ease-in-out infinite;
+}
+
+:global([dir="rtl"]) .line::after,
+:global([dir="rtl"]) .card::after {
+  animation-direction: reverse;
+}
+
+@keyframes sweep {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes waitIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wait {
+    animation: none;
+  }
+  .line::after,
+  .card::after {
+    display: none;
+  }
+}

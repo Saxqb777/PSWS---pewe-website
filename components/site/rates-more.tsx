@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { rupees } from "@/lib/rates";
 import { MARKETS } from "@/lib/i18n/markets";
@@ -115,7 +116,7 @@ export function ShippingPart({
     <section id="shipping" className={`${pewe.section} ${pewe.sectionAlt}`}>
       <div {...say}>
         <h2 className={pewe.sectionTitle}>{w.title}</h2>
-        <a className={m.moved} href={href}>
+        <Go className={m.moved} href={href}>
           <span className={m.movedIcon} aria-hidden="true">
             <PlaceIcon name="gulf" size={30} />
           </span>
@@ -129,7 +130,7 @@ export function ShippingPart({
               →
             </span>
           </span>
-        </a>
+        </Go>
       </div>
     </section>
   );

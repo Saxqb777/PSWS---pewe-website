@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
@@ -34,7 +35,6 @@ export const metadata: Metadata = {
   title: "Cricket & Football",
   description: "International cricket being played today, India's next match, tournaments in Pewe, and the big football news. Live cricket scores on ESPNcricinfo.",
 };
-export const dynamic = "force-dynamic";
 
 const ESPN = "https://www.espncricinfo.com/live-cricket-score";
 
@@ -116,9 +116,9 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
               <a className={live ? pewe.secondary : pewe.primary} href={ESPN} target="_blank" rel="noopener noreferrer">
                 {live ? lv.detail : tx.h2.live}
               </a>
-              <a className={pewe.secondary} href="/board/send?kind=tournament">
+              <Go className={pewe.secondary} href="/board/send?kind=tournament">
                 {tx.h2.add}
-              </a>
+              </Go>
               <a className={pewe.secondary} href="#football">
                 ⚽ {fw.jump} {RTL[lang] ? "↙" : "↓"}
               </a>
@@ -362,7 +362,7 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
             </ul>
           ) : (
             <p className={b.empty}>
-              No tournament has been added. <a href="/board/send">Add one</a> on the notice board; a committee member puts it
+              No tournament has been added. <Go href="/board/send">Add one</Go> on the notice board; a committee member puts it
               up.
             </p>
           )}

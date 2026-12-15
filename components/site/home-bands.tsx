@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { NAV_GROUPS, PLACES_NAV, type PlaceKey } from "@/lib/nav";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { PlaceIcon, type IconName } from "./place-icon";
@@ -39,12 +40,12 @@ export function QuickBand({ lang }: { lang: Lang }) {
   return (
     <nav className={q.band} aria-label={QUICK[lang]} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
       {items.map((x) => (
-        <a key={x.href} href={x.href} className={q.item}>
+        <Go key={x.href} href={x.href} className={q.item}>
           <span className={q.icon} aria-hidden="true">
             {x.icon === "shop" ? <ThingIcon name="shop" size={20} /> : <PlaceIcon name={x.icon} size={20} />}
           </span>
           {x.label}
-        </a>
+        </Go>
       ))}
     </nav>
   );
@@ -72,10 +73,10 @@ export function EverythingOnPewe({ lang }: { lang: Lang }) {
             <ul>
               {withNeighbours(g.places).map((k) => (
                 <li key={k}>
-                  <a href={PLACES_NAV[k].href} className={k === "request" ? q.help : k === "give" ? q.give : undefined}>
+                  <Go href={PLACES_NAV[k].href} className={k === "request" ? q.help : k === "give" ? q.give : undefined}>
                     <PlaceIcon name={k as IconName} size={22} />
                     <span className={q.nm}>{PLACES_NAV[k].name[lang]}</span>
-                  </a>
+                  </Go>
                 </li>
               ))}
             </ul>

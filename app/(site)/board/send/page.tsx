@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { marriageDates } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
@@ -18,7 +19,6 @@ export const metadata: Metadata = {
   description: "Send a marriage, a death, a function, news, a job, a CV, a graduate, something for sale or a number to the Pewe board.",
   robots: { index: false, follow: false },
 };
-export const dynamic = "force-dynamic";
 
 /** Anyone sends a post to the Pewe board, with no login, in the language they read; one of the committee puts it up. */
 export default async function SendPostPage({ searchParams }: { searchParams: Promise<{ sent?: string; kind?: string; date?: string; lang?: string }> }) {
@@ -43,7 +43,7 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
                   <b>{t.received}</b> {t.receivedLine}
                 </p>
                 <p className={d.small}>
-                  <a href="/board/send">{t.another}</a> · <a href="/board">{t.board}</a> · <a href="/">{t.home}</a>
+                  <Go href="/board/send">{t.another}</Go> · <Go href="/board">{t.board}</Go> · <Go href="/">{t.home}</Go>
                 </p>
               </div>
             ) : (

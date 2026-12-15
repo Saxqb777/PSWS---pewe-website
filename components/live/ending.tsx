@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { ReactNode } from "react";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
@@ -59,9 +60,9 @@ export function Everything({ lang, f, children }: { lang: Lang; f: TodayFacts; c
             {tabs.length ? (
               <NewsTabs tabs={tabs} label={w.newsTabs} />
             ) : (
-              <a className={s.more} href="/news">
+              <Go className={s.more} href="/news">
                 {w.newsTabs} <Arrow rtl={rtl} />
-              </a>
+              </Go>
             )}
           </div>
           <div style={{ display: "grid", gap: 12 }}>
@@ -110,9 +111,9 @@ export function Everything({ lang, f, children }: { lang: Lang; f: TodayFacts; c
                 <a className={`${l.btn} ${l.ghost}`} href={MAP} target="_blank" rel="noopener noreferrer">
                   {w.map}
                 </a>
-                <a className={`${l.btn} ${l.ghost}`} href="/village">
+                <Go className={`${l.btn} ${l.ghost}`} href="/village">
                   {w.village3d}
-                </a>
+                </Go>
               </div>
             </div>
           </div>
@@ -188,9 +189,9 @@ export function Closing({ lang }: { lang: Lang }) {
             <WaIcon size={22} />
             {w.waGroup}
           </a>
-          <a className={`${l.btn} ${l.ghost} ${l.big}`} href="/give">
+          <Go className={`${l.btn} ${l.ghost} ${l.big}`} href="/give">
             {w.donate}
-          </a>
+          </Go>
         </div>
       </div>
       <div className={s.outline} aria-hidden="true">
@@ -244,10 +245,10 @@ export function Foot({ lang }: { lang: Lang }) {
             <div style={{ display: "grid", gap: 10 }}>
               {officeContacts().map((c) => (
                 <div key={c.tel} className={l.footRow}>
-                  <a className={`${l.btn} ${l.paper}`} href={c.tel}>
+                  <Go className={`${l.btn} ${l.paper}`} href={c.tel}>
                     <CallIcon size={18} />
                     <span dir="ltr">{c.shown}</span>
-                  </a>
+                  </Go>
                   {c.wa && (
                     <a className={`${l.btn} ${s.wa}`} href={waLink(c.wa, WA_HELLO)} target="_blank" rel="noopener noreferrer" aria-label={`${w.wa} ${c.shown}`}>
                       <WaIcon size={18} />
@@ -255,9 +256,9 @@ export function Foot({ lang }: { lang: Lang }) {
                     </a>
                   )}
                   {c.wa && (
-                    <a className={`${l.btn} ${l.ghost}`} href={smsLink(c.wa, WA_HELLO)} aria-label={`${w.sms} ${c.shown}`}>
+                    <Go className={`${l.btn} ${l.ghost}`} href={smsLink(c.wa, WA_HELLO)} aria-label={`${w.sms} ${c.shown}`}>
                       {w.sms}
-                    </a>
+                    </Go>
                   )}
                 </div>
               ))}
@@ -305,8 +306,8 @@ export function Foot({ lang }: { lang: Lang }) {
             <span dir="ltr">© {new Date(Date.now() + 330 * 60000).getUTCFullYear()}</span> {SOCIETY.name}. {w.rights}
           </span>
           <span style={{ display: "flex", gap: 18 }}>
-            <a href="/about#committee">{w.links.committee}</a>
-            <a href="/privacy">{w.links.privacy}</a>
+            <Go href="/about#committee">{w.links.committee}</Go>
+            <Go href="/privacy">{w.links.privacy}</Go>
             <a href="#gate">
               {w.top} <span aria-hidden="true">↑</span>
             </a>

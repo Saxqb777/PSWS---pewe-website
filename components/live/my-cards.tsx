@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
 import { islamicDayNow } from "@/lib/islamic-day";
@@ -101,7 +102,7 @@ export function MyCards({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFa
             const off = !DEFAULT_CARDS.includes(k);
             return (
               <li key={k} className={s.mcItem} data-mc={k} data-off={off || undefined}>
-                <a className={`${s.mcCard} ${fc ? "" : s.mcDoor}`} href={withLang(hrefOf(k))}>
+                <Go className={`${s.mcCard} ${fc ? "" : s.mcDoor}`} href={withLang(hrefOf(k))}>
                   <span className={s.mcTop}>
                     <PlaceIcon name={iconOf(k)} size={22} />
                     {fc && <span className={l.mono}>{fc.label}</span>}
@@ -124,7 +125,7 @@ export function MyCards({ lang, f, nowMs, khatamDone }: { lang: Lang; f: TodayFa
                       </span>
                     </>
                   )}
-                </a>
+                </Go>
               </li>
             );
           })}

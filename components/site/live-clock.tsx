@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useState } from "react";
 import { CITIES, PEWE_TZ, wallClock } from "@/lib/world";
 import type { Lang } from "@/lib/lang";
@@ -34,7 +35,7 @@ export function LiveClock({ lang, label }: { lang: Lang; label: string }) {
         {p.t}
         <small>:{String(secs).padStart(2, "0")}</small> {p.ap}
       </span>
-      <a className={h.gulfTime} href={`/world${lang === "en" ? "" : `?lang=${lang}`}`}>
+      <Go className={h.gulfTime} href={`/world${lang === "en" ? "" : `?lang=${lang}`}`}>
         {gulf.map((c, i) => {
           const g = hm(wallClock(c.tz, now).minutes);
           return (
@@ -45,7 +46,7 @@ export function LiveClock({ lang, label }: { lang: Lang; label: string }) {
           );
         })}
         {" "}<span className="fwd" aria-hidden="true">→</span>
-      </a>
+      </Go>
     </>
   );
 }

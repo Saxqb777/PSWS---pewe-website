@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { showIndian } from "@/lib/board";
 import type { Lang } from "@/lib/lang";
 import type { Post } from "@/lib/erp/board";
@@ -96,9 +97,9 @@ export function ShopCard({ p, lang, hello, solo = false }: { p: Post; lang: Lang
           />
         )}
         {p.kind === "business" && (
-          <a className={s.more} href={`/business/${p.id}${lang === "en" ? "" : `?lang=${lang}`}`}>
+          <Go className={s.more} href={`/business/${p.id}${lang === "en" ? "" : `?lang=${lang}`}`}>
             {MORE[lang]} →
-          </a>
+          </Go>
         )}
         <a className={s.share} href={shareLink(p)} target="_blank" rel="noopener noreferrer">
           {w.share}

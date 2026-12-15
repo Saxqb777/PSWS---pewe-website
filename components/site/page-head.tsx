@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
@@ -80,14 +81,23 @@ function LangBox({ lang }: { lang: Lang }) {
 
 /** Send this page on WhatsApp: its name, then its link (without the language, so each person sees their own). */
 function PageShare({ lang }: { lang: Lang }) {
+  const pathname = usePathname();
   const [href, setHref] = useState("https://wa.me/");
-  useEffect(() => {
-    const name = document.querySelector("h1")?.textContent?.trim() || document.title;
-    setHref(waText(`${name} · Pewe`, window.location.pathname));
-  }, []);
+  // this page, as it is now: the head stays while pages open in place under it
+  const now = () => waText(`${document.querySelector("h1")?.textContent?.trim() || document.title} · Pewe`, window.location.pathname);
+  useEffect(() => setHref(now()), [pathname]);
   const w = SHARE_WORDS[lang];
   return (
-    <a className={`${h.tl} ${h.shareT}`} href={href} target="_blank" rel="noopener noreferrer" aria-label={w.page}>
+    <a
+      className={`${h.tl} ${h.shareT}`}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={w.page}
+      onClick={(e) => {
+        e.currentTarget.href = now();
+      }}
+    >
       <WaMark size={19} />
       <span className={h.tlW}>{w.share}</span>
     </a>
@@ -199,12 +209,12 @@ export function PageHead({
       </svg>
       <div className={h.wrap}>
         <div className={h.bar}>
-          <a className={h.crumb} href="/">
+          <Go className={h.crumb} href="/">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className={`${h.back} fwd`}>
               <path d="M20 12H5M11 6l-6 6 6 6" />
             </svg>
             {BAR_WORDS[lang].home}
-          </a>
+          </Go>
           <div className={h.tools}>
             <TextSize lang={lang} className={`${h.tl} ${h.size}`} />
             <LangBox lang={lang} />
@@ -250,10 +260,10 @@ export function PageHead({
         {hasTabs && (
           <nav className={h.ftabs} aria-label={BAR_WORDS[lang].pages}>
             {family!.tabs.map((x) => (
-              <a key={x.href} href={x.href} className={h.ftab} aria-current={x.href === current ? (x.href === pathname ? "page" : "true") : undefined}>
+              <Go key={x.href} href={x.href} className={h.ftab} aria-current={x.href === current ? (x.href === pathname ? "page" : "true") : undefined}>
                 <PlaceIcon name={iconFor(x.href)} size={20} />
                 <span>{x.name[lang]}</span>
-              </a>
+              </Go>
             ))}
           </nav>
         )}

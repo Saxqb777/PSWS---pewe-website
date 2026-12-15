@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { CommitteeChart } from "@/components/site/committee-chart";
 import { pageLang } from "@/lib/lang-server";
@@ -71,9 +72,9 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
               <a className={pewe.primary} href="#committee">
                 {t.buttons!.committee}
               </a>
-              <a className={pewe.secondary} href="/accounts">
+              <Go className={pewe.secondary} href="/accounts">
                 {t.buttons!.accounts}
-              </a>
+              </Go>
             </div>
           </div>
           <div className={`${pewe.plate} ${p.nameplate}`}>
@@ -134,13 +135,13 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
           <ul className={pewe.threeHeads} {...en}>
             {THREE_HEADS.map((h) => (
               <li key={h.key}>
-                <a className={pewe.threeHead} href={HEAD_PAGE[h.key] ?? "/"}>
+                <Go className={pewe.threeHead} href={HEAD_PAGE[h.key] ?? "/"}>
                   <p className={pewe.threeHeadHinglish}>{h.hinglish}</p>
                   <h3 className={pewe.threeHeadTitle}>{h.title}</h3>
                   <p className={pewe.threeHeadLine}>{h.line}</p>
                   <p className={pewe.threeHeadFigure}>{h.figure}</p>
                   <p className={pewe.threeHeadLabel}>{h.figureLabel}</p>
-                </a>
+                </Go>
               </li>
             ))}
           </ul>
@@ -205,7 +206,7 @@ export default async function AboutPage({ searchParams }: { searchParams: Promis
             </h2>
             <p className={pewe.text} {...en}>
               The office&rsquo;s numbers, WhatsApp, the map, namaz and the bus are all on one place:{" "}
-              <a href="/#today">Pewe today <span className="fwd" aria-hidden="true">→</span></a>
+              <Go href="/#today">Pewe today <span className="fwd" aria-hidden="true">→</span></Go>
             </p>
             <dl className={pewe.facts} {...en}>
               <div>

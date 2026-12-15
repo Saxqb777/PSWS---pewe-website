@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { PLACES_NAV, familyOf, type PlaceKey } from "@/lib/nav";
@@ -107,11 +108,11 @@ export function LiveHeader({
   return (
     <header className={l.hdr} {...say}>
       <div className={l.bar}>
-        <a className={l.seal} href="/" aria-label="Pewe Social Welfare Society">
+        <Go className={l.seal} href="/" aria-label="Pewe Social Welfare Society">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/psws-seal.jpg" alt="" width={38} height={38} />
           <span className={l.sealWord}>Pewe</span>
-        </a>
+        </Go>
 
         {inner ? (
           <p className={l.counter} style={{ margin: 0 }}>
@@ -188,16 +189,16 @@ export function LiveHeader({
           </svg>
         </button>
 
-        <a className={`${l.btn} ${l.acc} ${l.donate}`} href="/give">
+        <Go className={`${l.btn} ${l.acc} ${l.donate}`} href="/give">
           {w.donate}
-        </a>
+        </Go>
         {/* on a computer there is no bottom bar, so Ask for help sits up here beside Donate */}
-        <a className={`${l.btn} ${l.paper} ${l.helpTop}`} href="/request">
+        <Go className={`${l.btn} ${l.paper} ${l.helpTop}`} href="/request">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z" />
           </svg>
           {w.askHelp}
-        </a>
+        </Go>
 
         <button type="button" className={`${l.iconBtn} ${l.menuTop}`} onClick={() => window.dispatchEvent(new Event("live:menu"))} aria-label={w.menu} title={w.menu}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

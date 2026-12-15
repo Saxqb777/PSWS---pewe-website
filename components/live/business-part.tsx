@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
 import type { Post } from "@/lib/erp/board";
@@ -75,16 +76,16 @@ export function BusinessPart({ lang, f, cards = [] }: { lang: Lang; f: TodayFact
             {topName?.owner && <p dir="auto">{topName.owner}</p>}
             {top === lead ? top.body && <p dir="auto">{top.body}</p> : top.field && <p dir="auto">{top.field}</p>}
             {top === lead && leadCard && (
-              <a className={s.bLeadCard} href={leadCard} aria-label={`${VAN_WORDS[lang].open}: ${top.title}`}>
+              <Go className={s.bLeadCard} href={leadCard} aria-label={`${VAN_WORDS[lang].open}: ${top.title}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- his visiting card, drawn by the site */}
                 <img src={`${leadCard}/image`} alt={VAN_WORDS[lang].alt(top.title)} width={1050} height={600} loading="lazy" decoding="async" />
-              </a>
+              </Go>
             )}
             <Reach p={top} lang={lang} text={b.hello} />
             {top === lead && (
-              <a className={s.more} href={`/transport${q}`}>
+              <Go className={s.more} href={`/transport${q}`}>
                 {b.allTransport} <Arrow rtl={rtl} />
-              </a>
+              </Go>
             )}
           </article>
         )}
@@ -99,10 +100,10 @@ export function BusinessPart({ lang, f, cards = [] }: { lang: Lang; f: TodayFact
                 <li key={x.id} data-reveal style={{ ["--i" as string]: i % 3 }}>
                   <article className={s.bCard}>
                     {card ? (
-                      <a className={s.bSign} href={card} aria-label={`${VAN_WORDS[lang].open}: ${x.title}`}>
+                      <Go className={s.bSign} href={card} aria-label={`${VAN_WORDS[lang].open}: ${x.title}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- his visiting card, drawn by the site */}
                         <img src={`${card}/image`} alt={VAN_WORDS[lang].alt(x.title)} loading="lazy" />
-                      </a>
+                      </Go>
                     ) : photo ? (
                       <span className={s.bSign}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- the visiting card, as sent */}
@@ -128,11 +129,11 @@ export function BusinessPart({ lang, f, cards = [] }: { lang: Lang; f: TodayFact
             })}
             {list.length < 6 && (
               <li className={s.bPutItem} data-reveal>
-                <a className={s.bPut} href="/board/send?kind=business">
+                <Go className={s.bPut} href="/board/send?kind=business">
                   <span aria-hidden="true">+</span>
                   <b>{b.put}</b>
                   <small>{BUSINESS_PAGE[lang].steps[1]}</small>
-                </a>
+                </Go>
               </li>
             )}
           </ul>
@@ -141,12 +142,12 @@ export function BusinessPart({ lang, f, cards = [] }: { lang: Lang; f: TodayFact
         )}
 
         <div className={s.bActs}>
-          <a className={`${l.btn} ${l.ink}`} href={`/business${q}`}>
+          <Go className={`${l.btn} ${l.ink}`} href={`/business${q}`}>
             {b.all} <Arrow rtl={rtl} />
-          </a>
-          <a className={`${l.btn} ${l.ghost} ${s.qGhost}`} href="/board/send?kind=business">
+          </Go>
+          <Go className={`${l.btn} ${l.ghost} ${s.qGhost}`} href="/board/send?kind=business">
             {b.put}
-          </a>
+          </Go>
         </div>
       </div>
     </section>

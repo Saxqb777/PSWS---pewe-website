@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageLang } from "@/lib/lang-server";
@@ -64,13 +65,13 @@ export default async function LevelPage({ params, searchParams }: Props) {
           <ol className={k.items} lang="en" dir="ltr">
             {topics.map((n, j) => (
               <li key={n}>
-                <a className={`${k.item} ${k.english}`} href={topicHref(n)}>
+                <Go className={`${k.item} ${k.english}`} href={topicHref(n)}>
                   <span className={k.itemMeta} style={{ marginTop: 0 }}>
                     <span className={k.fileTag}>{j + 1}</span>
                     <span>Topic {n}</span>
                   </span>
                   <span className={k.itemName}>{BY_N.get(n)!.t}</span>
-                </a>
+                </Go>
               </li>
             ))}
           </ol>
@@ -82,9 +83,9 @@ export default async function LevelPage({ params, searchParams }: Props) {
               <ul className={s.chips} lang="en" dir="ltr">
                 {tools.map((c) => (
                   <li key={c.slug}>
-                    <a className={s.chip} href={calcHref(c.slug)}>
+                    <Go className={s.chip} href={calcHref(c.slug)}>
                       {c.title}
-                    </a>
+                    </Go>
                   </li>
                 ))}
               </ul>

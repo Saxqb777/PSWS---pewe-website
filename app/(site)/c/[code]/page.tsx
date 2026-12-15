@@ -13,8 +13,6 @@ import pewe from "@/components/pewe/pewe.module.css";
 import s from "@/components/site/collect.module.css";
 import d from "@/components/site/door.module.css";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const c = await collectByCode((await params).code);
   return { title: c ? `${c.title} · PSWS collection` : "PSWS collection", robots: { index: false, follow: false } };

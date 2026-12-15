@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import type { Lang } from "@/lib/lang";
 import { HTML_LANG, RTL } from "@/lib/lang";
@@ -102,7 +103,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
       <section className={pewe.section}>
         <div {...en}>
           <p className={pewe.text}>
-            <a href="/about#contact">Contact the PSWS office</a>
+            <Go href="/about#contact">Contact the PSWS office</Go>
           </p>
         </div>
       </section>

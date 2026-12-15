@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -122,7 +123,7 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
               {c.after && <p className={s.after}>{c.after}</p>}
               <div className={s.buttons}>
                 {c.buttons.map((b) => (
-                  <a
+                  <Go
                     key={b.href}
                     className={b.main ? s.main : b.own ? s.own : s.other}
                     href={b.href}
@@ -130,7 +131,7 @@ export default async function TravelPage({ searchParams }: { searchParams: Promi
                   >
                     {b.label}
                     {!b.own && <span aria-hidden="true"> ↗</span>}
-                  </a>
+                  </Go>
                 ))}
               </div>
             </article>

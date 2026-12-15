@@ -1,5 +1,6 @@
 "use client";
 
+import { Go } from "@/components/site/go";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dayOfYearIST, minutesOf, namazTimes, type Jamaat } from "@/lib/namaz";
 import { dayEvents } from "@/lib/sky-day";
@@ -158,15 +159,15 @@ export function Gate({ lang, nowMs, jamaat }: { lang: Lang; nowMs: number; jamaa
 
         {/* the two things anyone may have come for, on the first screen; they go as the gate opens */}
         <div className={s.gateActs}>
-          <a className={`${l.btn} ${l.acc} ${s.gateBtn}`} href="/give">
+          <Go className={`${l.btn} ${l.acc} ${s.gateBtn}`} href="/give">
             {w.donate}
-          </a>
-          <a className={`${l.btn} ${l.paper} ${s.gateBtn} ${s.gateHelp}`} href="/request">
+          </Go>
+          <Go className={`${l.btn} ${l.paper} ${s.gateBtn} ${s.gateHelp}`} href="/request">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z" />
             </svg>
             {w.askHelp}
-          </a>
+          </Go>
         </div>
 
         <span className={s.hint} aria-hidden="true">

@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   title: "ST bus timings from Pewe",
   description: "The Lal Pari, the red ST bus, from Pewe to Guhagar, Chiplun and Pangari and back: the next bus and every bus in a day.",
 };
-export const dynamic = "force-dynamic";
 
 /** Bus timings: the next bus to each town big, then every bus, then the depot to call. */
 export default async function BusPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {

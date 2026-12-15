@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { PlaceIcon, type IconName } from "@/components/site/place-icon";
 import l from "./shell.module.css";
@@ -154,11 +155,11 @@ export function VillageCorner({ lang }: { lang: Lang }) {
         <ul className={`${s.dir} ${s.vcGrid}`}>
           {TILES.map((x) => (
             <li key={x.href}>
-              <a className={s.dirTile} href={x.href}>
+              <Go className={s.dirTile} href={x.href}>
                 <PlaceIcon name={x.icon} size={30} />
                 <b>{x.name[lang]}</b>
                 <small>{x.line[lang]}</small>
-              </a>
+              </Go>
             </li>
           ))}
         </ul>

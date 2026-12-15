@@ -4,6 +4,7 @@ import { SOCIETY } from "@/lib/site";
 import { GreetingPicker } from "@/components/site/greeting";
 import { DualScreen } from "@/components/site/dual-screen";
 import { WhatsNew } from "@/components/site/whats-new";
+import { NavFeel } from "@/components/site/nav-feel";
 import { TEXT_SIZE_BOOT } from "@/lib/text-size";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -129,6 +130,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={HTML_LANG[lang]}
       dir={RTL[lang] ? "rtl" : "ltr"}
+      // a new page opens at its top at once (the smooth scroll is kept for jumps within a page)
+      data-scroll-behavior="smooth"
       className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} ${teko.variable} ${tiroMarathi.variable} ${naskh.variable}`}
     >
       <head>
@@ -140,6 +143,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <GreetingPicker />
         <DualScreen />
         <WhatsNew />
+        <NavFeel />
       </body>
     </html>
   );

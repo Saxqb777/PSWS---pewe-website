@@ -1,3 +1,4 @@
+import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import type { Post } from "@/lib/erp/board";
 import { POST_KINDS, deathWords } from "@/lib/board";
@@ -49,26 +50,26 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
               {w.boardLine}
             </p>
           </div>
-          <a className={`${l.btn} ${l.acc} ${l.big}`} href="/board/send">
+          <Go className={`${l.btn} ${l.acc} ${l.big}`} href="/board/send">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
             <Roll>{w.putUp}</Roll>
-          </a>
+          </Go>
         </div>
 
         <nav className={s.chips} aria-label={w.boardTitle}>
           {chips.map((c) => (
-            <a key={c.f} className={s.chip} href={`/board?f=${c.f}`}>
+            <Go key={c.f} className={s.chip} href={`/board?f=${c.f}`}>
               {c.label}
-            </a>
+            </Go>
           ))}
         </nav>
 
         <ul className={s.cards}>
           {urgent && (
             <li className={`${s.card} ${s.pinned}`} data-reveal>
-              <a className={s.cardBody} href={urgent.href ?? "/board"}>
+              <Go className={s.cardBody} href={urgent.href ?? "/board"}>
                 <span className={s.cardKind}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M14 3l7 7-3 1-4 4 1 5-2 1-4-5-5 5-1-1 5-5-5-4 1-2 5 1 4-4 1-3z" />
@@ -78,20 +79,20 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
                 <b>
                   <bdi dir="auto">{urgent.text}</bdi>
                 </b>
-              </a>
+              </Go>
             </li>
           )}
           {posts.map((x, i) => {
             if (x.kind === "death")
               return (
                 <li key={x.id} className={s.card} data-reveal style={{ ["--i" as string]: i + 1 }}>
-                  <a className={s.cardBody} href={`/board#post-${x.id}`}>
+                  <Go className={s.cardBody} href={`/board#post-${x.id}`}>
                     <span className={s.cardKind}>
                       <ThingIcon name={KIND_ICON[x.kind] ?? "paper"} size={15} />
                       {kinds[x.kind]}
                     </span>
                     <b>{deathOnBoard(lang, deathWords(x.words))}</b>
-                  </a>
+                  </Go>
                 </li>
               );
             const line = fieldText(x, lang);
@@ -105,7 +106,7 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
                     <span>{d.toLocaleDateString(MONTH[lang], { month: "short", timeZone: "UTC" })}</span>
                   </span>
                 )}
-                <a className={s.cardBody} href={`/board#post-${x.id}`}>
+                <Go className={s.cardBody} href={`/board#post-${x.id}`}>
                   <span className={s.cardKind}>
                     <ThingIcon name={KIND_ICON[x.kind] ?? "paper"} size={15} />
                     {kinds[x.kind]}
@@ -113,7 +114,7 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
                   </span>
                   <b>{x.title}</b>
                   {line && <span>{line}</span>}
-                </a>
+                </Go>
                 {x.contact && (
                   <span className={s.cardActs}>
                     <a className={`${l.btn} ${l.ink}`} href={`tel:+${x.contact}`} aria-label={`${w.call}: ${x.title}`}>
@@ -141,12 +142,12 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
         {!posts.length && !urgent && <p className={s.lead}>{w.nothing}</p>}
 
         <div className={s.boardFoot}>
-          <a className={s.more} href="/board">
+          <Go className={s.more} href="/board">
             {w.seeBoard} <span aria-hidden="true">{rtl ? "←" : "→"}</span>
-          </a>
-          <a className={s.more} href="/board/marriages">
+          </Go>
+          <Go className={s.more} href="/board/marriages">
             {BOARD_FORM[lang].kinds.marriage}
-          </a>
+          </Go>
         </div>
       </div>
     </section>

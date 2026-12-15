@@ -17,8 +17,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const t = LOGISTICS[lang];
   return { title: `${KIT[lang].nav.gulf} · ${t.meta.title}`, description: KIT[lang].c.gulfLine };
 }
-// this week's freight from the office, fresh on every visit, as on Live
-export const dynamic = "force-dynamic";
 
 /** The Gulf tools (moved here from the shipping desk): will it fit, Dubai landed cost, freight by route, the route map, the containers to scale, with this week's rates. */
 export default async function GulfToolsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {

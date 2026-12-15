@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   description: "One open room for everyone from Pewe, at home or far away, with simple rules and committee members looking after it.",
   robots: { index: false, follow: false },
 };
-export const dynamic = "force-dynamic";
 
 /** The Pewe chat: the rules, and the room. */
 export default async function ChatPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
