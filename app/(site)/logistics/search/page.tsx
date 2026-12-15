@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { pageLang } from "@/lib/lang-server";
 import { LOGISTICS, SECTIONS, COUNTRY_LIST, FLAG } from "@/lib/i18n/logistics";
 import { SHIPPING_MORE } from "@/lib/i18n/shipping-more";
+import { KIT } from "@/lib/i18n/logistics-kit";
+import { CALCS, calcHref } from "@/lib/logistics/calc";
+import { SOPS } from "@/lib/logistics/res/sops";
+import { SHEETS } from "@/lib/logistics/res/sheets";
+import { MAILS } from "@/lib/logistics/res/mails";
 import { BY_N, HUB, searchShorts, searchTopics, textOf, topicHref, type Hit } from "@/lib/logistics/hub";
 import { PageHead } from "@/components/site/page-head";
 import { Disclaimer, SearchBox, sayOf } from "@/components/site/logistics";
@@ -26,6 +31,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const lang = await pageLang(sp.lang);
   const t = LOGISTICS[lang];
   const say = sayOf(lang);
+  const K = KIT[lang];
   const q = (sp.q ?? "").slice(0, 80).trim();
   const low = q.toLowerCase();
   const num = /^#?\s*([0-9]{1,3})$/.exec(q)?.[1];
@@ -40,21 +46,46 @@ export default async function SearchPage({ searchParams }: Props) {
           ...COUNTRY_LIST.filter((c) => t.countries[c].toLowerCase().includes(low) || LOGISTICS.en.countries[c].toLowerCase().includes(low)).map((c) => ({ href: `${HUB}/countries/${c}`, name: `${FLAG[c]} ${t.countries[c]}` })),
         ]
       : [];
+  // the practical kit by its English names: calculators, SOPs, Excel templates, emails
+  const kit =
+    q.length > 1 && !direct
+      ? [
+          ...CALCS.filter((c) => `${c.title} ${c.slug.replace(/-/g, " ")}`.toLowerCase().includes(low)).map((c) => ({ href: calcHref(c.slug), name: c.title, tag: K.c.calculator })),
+          ...SOPS.filter((x) => x.name.toLowerCase().includes(low)).map((x) => ({ href: `${HUB}/downloads/sop/${x.slug}`, name: x.name, tag: "SOP" })),
+          ...SHEETS.filter((x) => x.name.toLowerCase().includes(low)).map((x) => ({ href: `${HUB}/downloads#excel`, name: x.name, tag: "Excel" })),
+          ...MAILS.filter((x) => x.name.toLowerCase().includes(low)).map((x) => ({ href: `${HUB}/downloads/emails#${x.slug}`, name: x.name, tag: "Email" })),
+        ].slice(0, 16)
+      : [];
   const meaning = SHIPPING_MORE[lang].glossary.meaning;
-  const found = hits.length + terms.length + places.length;
+  const found = hits.length + terms.length + places.length + kit.length;
   return (
     <>
       <PageHead lang={lang} title={t.nav.search} guide={t.guide} kicker={t.nav.label} />
       <section className={`${pewe.section} ${p.head} ${dl.head}`}>
         <div {...say}>
           <SearchBox lang={lang} q={q} />
-          {q && <p className={s.note}>{found ? t.w.results(hits.length + terms.length, q) : t.w.none(q)}</p>}
+          {q && <p className={s.note}>{found ? t.w.results(found, q) : t.w.none(q)}</p>}
 
           {places.length > 0 && (
             <ul className={s.chips}>
               {places.map((x) => (
                 <li key={x.href}>
                   <a className={s.chip} href={x.href}>
+                    {x.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {kit.length > 0 && (
+            <ul className={s.sites} lang="en" dir="ltr">
+              {kit.map((x) => (
+                <li key={x.href + x.name}>
+                  <a className={`${s.site} ${s.calcChip}`} href={x.href}>
+                    <span className={s.calcTag} {...(x.tag === K.c.calculator ? say : {})}>
+                      {x.tag}
+                    </span>
                     {x.name}
                   </a>
                 </li>

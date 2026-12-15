@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { pageLang } from "@/lib/lang-server";
 import { LOGISTICS } from "@/lib/i18n/logistics";
 import { GULF } from "@/lib/i18n/gulf";
+import { KIT } from "@/lib/i18n/logistics-kit";
+import { CALCS } from "@/lib/logistics/calc";
+import { SHEETS } from "@/lib/logistics/res/sheets";
+import { SOPS } from "@/lib/logistics/res/sops";
+import { MAILS } from "@/lib/logistics/res/mails";
+import { LEVELS } from "@/lib/logistics/res/academy";
 import { gulfWatch } from "@/lib/erp/sea-lanes";
 import { inTime } from "@/lib/in-time";
 import { shorts, HUB } from "@/lib/logistics/hub";
@@ -26,11 +32,14 @@ export default async function LogisticsPage({ searchParams }: { searchParams: Pr
   const lang = await pageLang((await searchParams).lang);
   const t = LOGISTICS[lang];
   const G = GULF[lang];
+  const K = KIT[lang];
   const say = sayOf(lang);
   const g = await inTime(gulfWatch(), 2500, null);
   const links = LINK_GROUPS.reduce((n, k) => n + OFFICIAL[k].length, 0) + CARRIERS.length;
   const more = [
-    { href: `${HUB}/tools`, name: t.nav.tools, line: t.w.toolsLine, count: 5 },
+    { href: `${HUB}/tools`, name: t.nav.tools, line: K.c.line, count: CALCS.length },
+    { href: `${HUB}/downloads`, name: K.nav.downloads, line: K.d.line, count: SHEETS.length + SOPS.length + MAILS.length },
+    { href: `${HUB}/academy`, name: K.nav.academy, line: K.a.line, count: LEVELS.length },
     { href: `${HUB}/glossary`, name: t.nav.glossary, line: t.w.glossaryLine, count: shorts().length },
     { href: `${HUB}/links`, name: t.nav.links, line: t.w.linksLine, count: links },
   ];

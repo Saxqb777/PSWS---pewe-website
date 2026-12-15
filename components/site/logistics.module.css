@@ -539,6 +539,20 @@
   color: var(--ink-3);
 }
 
+/* a calculator for the topic: brass, so it reads as a tool, not a site */
+.calcChip {
+  color: var(--ink);
+  background: var(--gold-soft);
+  border-color: var(--gold);
+}
+
+.calcTag {
+  font: 700 11.5px/1 var(--live-mono, monospace);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
 /* "In simple words": the site's own explainer, in the reader's language */
 .simple {
   margin-top: 14px;

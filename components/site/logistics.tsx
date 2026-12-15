@@ -5,6 +5,8 @@ import type { Block, Topic } from "@/lib/logistics/topics";
 import { SECTION_TOPICS, COUNTRY_TOPICS } from "@/lib/logistics/topics";
 import { officialsIn, type Official } from "@/lib/logistics/links";
 import { HUB, SEE_RE, textOf, topicHref } from "@/lib/logistics/hub";
+import { CALCS_FOR_TOPIC, calcHref } from "@/lib/logistics/calc";
+import { KIT } from "@/lib/i18n/logistics-kit";
 import { SimpleWords } from "./logistics-simple";
 import s from "./logistics.module.css";
 
@@ -53,6 +55,7 @@ export function TopicCard({ t, lang }: { t: Topic; lang: Lang }) {
   const L = LOGISTICS[lang].w;
   const say = sayOf(lang);
   const sites = officialsIn(`${t.t} ${textOf(t)}`);
+  const calcs = CALCS_FOR_TOPIC.get(t.n) ?? [];
   return (
     <article id={`t${t.n}`} className={s.topic} lang="en" dir="ltr">
       <header className={s.thead}>
@@ -107,6 +110,20 @@ export function TopicCard({ t, lang }: { t: Topic; lang: Lang }) {
         })}
       </div>
       {sites.length > 0 && <SiteChips sites={sites} label={L.official} lang={lang} />}
+      {calcs.length > 0 && (
+        <ul className={s.sites} aria-label={KIT[lang].c.calculator}>
+          {calcs.map((c) => (
+            <li key={c.slug}>
+              <a className={`${s.site} ${s.calcChip}`} href={calcHref(c.slug)}>
+                <span className={s.calcTag} {...say}>
+                  {KIT[lang].c.calculator}
+                </span>
+                {c.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       <SimpleWords n={t.n} lang={lang} />
     </article>
   );

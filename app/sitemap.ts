@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SECTIONS, COUNTRY_LIST } from "@/lib/i18n/logistics";
+import { CALCS } from "@/lib/logistics/calc";
+import { SOPS } from "@/lib/logistics/res/sops";
+import { LEVELS } from "@/lib/logistics/res/academy";
 
 /**
  * The public pages Google may list, at pewe-psws.com/sitemap.xml.
@@ -47,7 +50,16 @@ const PAGES: [path: string, priority: number, often: F][] = [
   ["/logistics", 0.6, "weekly"],
   ["/logistics/live", 0.4, "daily"],
   ["/logistics/countries", 0.5, "monthly"],
-  ["/logistics/tools", 0.4, "weekly"],
+  ["/logistics/tools", 0.5, "monthly"],
+  ["/logistics/tools/gulf", 0.4, "weekly"],
+  ...CALCS.map((c): [string, number, "monthly"] => [`/logistics/tools/${c.slug}`, 0.4, "monthly"]),
+  ["/logistics/downloads", 0.5, "monthly"],
+  ["/logistics/downloads/emails", 0.4, "monthly"],
+  ...SOPS.map((x): [string, number, "monthly"] => [`/logistics/downloads/sop/${x.slug}`, 0.4, "monthly"]),
+  ["/logistics/academy", 0.5, "monthly"],
+  ...LEVELS.map((x): [string, number, "monthly"] => [`/logistics/academy/${x.slug}`, 0.4, "monthly"]),
+  ["/logistics/academy/cases", 0.4, "monthly"],
+  ["/logistics/academy/interview", 0.4, "monthly"],
   ["/logistics/glossary", 0.5, "monthly"],
   ["/logistics/links", 0.4, "monthly"],
   ...SECTIONS.map((k): [string, number, "monthly"] => [`/logistics/${k}`, 0.5, "monthly"]),

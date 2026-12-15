@@ -23,6 +23,8 @@ const SUB_ICON: Record<string, IconName> = {
   "/logistics/live": "gulf",
   "/logistics/countries": "world",
   "/logistics/tools": "work",
+  "/logistics/downloads": "docs",
+  "/logistics/academy": "learn",
   "/logistics/glossary": "learn",
   "/logistics/links": "papers",
   "/logistics/search": "search",

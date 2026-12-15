@@ -9,6 +9,7 @@ import { PORT_DELAYS } from "@/lib/i18n/port-delays";
 import { shipQuotes } from "@/lib/markets";
 import { inTime } from "@/lib/in-time";
 import { LOGISTICS } from "@/lib/i18n/logistics";
+import { KIT } from "@/lib/i18n/logistics-kit";
 import { PageHead } from "@/components/site/page-head";
 import { TapFrame } from "@/components/site/tap-frame";
 import { ShippingDeskPart } from "@/components/site/shipping-desk";
@@ -173,6 +174,11 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
       <section className={pewe.section}>
         <div {...say}>
           <ul className={x.chips}>
+            <li>
+              <a className={x.chip} href="/logistics/tools/gulf">
+                {KIT[lang].nav.gulf}
+              </a>
+            </li>
             <li>
               <a className={x.chip} href="/logistics/tools">
                 {LOGISTICS[lang].nav.tools}

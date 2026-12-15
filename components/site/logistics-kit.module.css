@@ -1,0 +1,893 @@
+/*
+ * Shipping & Clearance's kit: the calculators, the downloads and the academy.
+ * Same cream, brown and brass as the guide; the one large thing on a
+ * calculator is its answer, set in the tall numerals like a topic's number.
+ */
+
+/* ---------- a calculator ---------- */
+
+.calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-family: "Inner Sans", var(--live-body), system-ui, sans-serif;
+}
+
+@media (min-width: 900px) {
+  .calc {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.calc :is(:lang(ur), :lang(ar), :lang(hi), :lang(mr)) {
+  font-family: var(--sans);
+}
+
+.form {
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-radius: 14px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--rule-2);
+}
+
+.btn,
+.btnGhost {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.btn {
+  color: var(--on-lead);
+  background: var(--lead);
+  border: 0;
+}
+
+.btnGhost {
+  color: var(--ink-2);
+  background: transparent;
+  border: 1.5px solid var(--rule-2);
+}
+
+.btn:hover {
+  background: var(--lead-2, var(--lead));
+}
+
+.btnGhost:hover {
+  border-color: var(--lead);
+  color: var(--lead);
+}
+
+.btn:focus-visible,
+.btnGhost:focus-visible,
+.input:focus-visible,
+.ccy select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ccy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.ccy select {
+  min-height: 44px;
+  padding: 0 10px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper, var(--card));
+  border: 1.5px solid var(--rule-2);
+  border-radius: 10px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 14px 16px;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.opt {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.inputWrap {
+  display: flex;
+  align-items: stretch;
+  background: var(--paper, var(--card));
+  border: 1.5px solid var(--rule-2);
+  border-radius: 10px;
+}
+
+.inputWrap:focus-within {
+  border-color: var(--lead);
+}
+
+.inputWrap[data-bad] {
+  border-color: var(--alert, #b3261e);
+}
+
+.inputWrap .input {
+  border: 0;
+  background: transparent;
+}
+
+.inputWrap .input:focus-visible {
+  outline: none;
+}
+
+.inputWrap:has(.input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper, var(--card));
+  border: 1.5px solid var(--rule-2);
+  border-radius: 10px;
+}
+
+select.input {
+  padding-inline-end: 8px;
+  font-size: 15.5px;
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.55;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  padding: 0 12px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.bad {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--alert, #b3261e);
+}
+
+/* the answer: a dark plate with the big number in brass */
+.plate {
+  padding: 20px 20px 18px;
+  color: var(--on-lead);
+  background: var(--lead);
+  border-top: 5px solid var(--gold);
+  border-radius: 14px;
+}
+
+@media (min-width: 900px) {
+  .plate {
+    position: sticky;
+    top: calc(var(--l-hdr, 64px) + 16px);
+  }
+}
+
+.plateHead {
+  margin: 0;
+  font: 500 12px/1.3 var(--live-mono, monospace);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-hi);
+}
+
+.mainLabel {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--on-lead-2);
+}
+
+.mainVal {
+  margin: 4px 0 0;
+  font: 500 clamp(40px, 9vw, 56px) / 1 var(--num, var(--serif));
+  color: var(--gold-hi);
+  overflow-wrap: anywhere;
+}
+
+.mainVal small {
+  font-size: 0.42em;
+  color: var(--on-lead-2);
+}
+
+.mainNote {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 4px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--on-give, #2a1f17);
+  background: var(--give, var(--gold));
+  border-radius: 999px;
+}
+
+.rows {
+  display: grid;
+  margin: 16px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--on-lead) 22%, transparent);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--on-lead) 14%, transparent);
+}
+
+/* plain dividers: the inner pages round every boxed div by default */
+.tools.tools,
+.row.row {
+  border-radius: 0;
+}
+
+.row dt {
+  font-size: 14.5px;
+  color: var(--on-lead-2);
+}
+
+.row dd {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.row dd small {
+  font-weight: 500;
+}
+
+.rowNote {
+  font-size: 12.5px;
+  color: var(--gold-hi);
+}
+
+.val small {
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+.plateMsg {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--on-lead-2);
+}
+
+/* ---------- a calculator's notes: how, example, good to know ---------- */
+
+.notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .notes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .notes > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.note {
+  padding: 16px 18px;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-radius: 14px;
+  font-family: "Inner Sans", var(--live-body), system-ui, sans-serif;
+}
+
+.noteHead {
+  margin: 0 0 10px;
+  font: 700 12px/1.3 var(--live-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.formula {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: f;
+}
+
+.formula li {
+  padding: 8px 12px;
+  font: 500 15px/1.5 var(--live-mono, ui-monospace, monospace);
+  color: var(--ink);
+  background: var(--gold-soft);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.prose {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.list li::marker {
+  color: var(--gold-ink);
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.checks b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- lists of calculators, downloads, levels ---------- */
+
+.group + .group {
+  margin-top: 30px;
+}
+
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.groupName {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(22px, 2.8vw, 28px);
+  line-height: 1.15;
+}
+
+.groupCount {
+  font: 500 12.5px/1.3 var(--live-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.groupLine {
+  margin: 6px 0 0;
+  max-width: 760px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-radius: 12px;
+  transition: border-color 160ms ease;
+}
+
+a.item:hover {
+  border-color: var(--gold);
+}
+
+a.item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.itemName {
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.3;
+}
+
+.itemLine {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.itemMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold-ink);
+}
+
+.english {
+  font-family: "Inner Sans", var(--live-body), system-ui, sans-serif;
+}
+
+/* a download: what it is, and its button */
+.dl {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 4px;
+  height: 100%;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-radius: 12px;
+}
+
+.dlGo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 10px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--on-lead);
+  background: var(--lead);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.dlGo:hover {
+  background: var(--lead-2, var(--lead));
+}
+
+.dlGo:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.fileTag {
+  display: inline-block;
+  padding: 2px 8px;
+  font: 700 11.5px/1.4 var(--live-mono, monospace);
+  letter-spacing: 0.06em;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+  border-radius: 6px;
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- an SOP, an email, a case: a document on the page ---------- */
+
+.doc {
+  padding: 20px 20px 18px;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-radius: 14px;
+  font-family: "Inner Sans", var(--live-body), system-ui, sans-serif;
+  scroll-margin-top: calc(var(--l-hdr, 64px) + 16px);
+}
+
+.doc + .doc {
+  margin-top: 14px;
+}
+
+.doc:target {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px var(--gold-soft);
+}
+
+.docTitle {
+  margin: 0;
+  font-size: clamp(19px, 2.2vw, 22px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.docLine {
+  margin: 6px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.docH {
+  margin: 20px 0 8px;
+  font: 700 12px/1.3 var(--live-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule-2);
+  border-radius: 10px;
+}
+
+.table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.table th,
+.table td {
+  padding: 9px 10px;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule-2);
+}
+
+.table th {
+  font-weight: 700;
+  color: var(--on-lead);
+  background: var(--lead);
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2.2em 1fr;
+  gap: 2px 10px;
+  counter-increment: step;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  font: 500 26px/1 var(--num, var(--serif));
+  color: var(--gold-ink);
+  text-align: center;
+}
+
+.steps b {
+  color: var(--ink);
+}
+
+.docActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.mail {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  font: 400 15px/1.6 "Inner Sans", var(--live-body), system-ui, sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--paper, var(--gold-soft));
+  border: 1.5px dashed var(--rule-2);
+  border-radius: 10px;
+}
+
+.mailSubject {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.blank {
+  padding: 0 3px;
+  font-weight: 700;
+  color: var(--lead);
+  background: var(--gold-soft);
+  border-radius: 4px;
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+.facts > div {
+  display: grid;
+  gap: 2px;
+}
+
+.facts dt {
+  font: 700 12px/1.3 var(--live-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.lesson {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.55;
+  background: var(--gold-soft);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+}
+
+.qa + .qa {
+  margin-top: 10px;
+}
+
+.qa summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.35;
+  list-style-position: outside;
+}
+
+.qa[open] summary {
+  margin-bottom: 8px;
+}
+
+/* ---------- the quiz ---------- */
+
+.quiz {
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-radius: 14px;
+}
+
+.quizTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font: 500 12.5px/1.3 var(--live-mono, monospace);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+
+.bar {
+  height: 4px;
+  margin-top: 10px;
+  background: var(--rule-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 240ms ease;
+}
+
+.q {
+  margin: 16px 0 0;
+  font-size: clamp(17px, 2vw, 19px);
+  font-weight: 650;
+  line-height: 1.5;
+  font-family: "Inner Sans", var(--live-body), system-ui, sans-serif;
+}
+
+.options {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  font: inherit;
+  font-family: "Inner Sans", var(--live-body), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: start;
+  color: var(--ink);
+  background: var(--paper, var(--card));
+  border: 1.5px solid var(--rule-2);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--lead);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.option b {
+  flex: none;
+  font-family: var(--live-mono, monospace);
+  color: var(--gold-ink);
+}
+
+.option[data-state="right"] {
+  border-color: var(--good, #3f6b3a);
+  background: color-mix(in srgb, var(--good, #3f6b3a) 10%, var(--card));
+}
+
+.option[data-state="wrong"] {
+  border-color: var(--alert, #b3261e);
+  background: color-mix(in srgb, var(--alert, #b3261e) 8%, var(--card));
+}
+
+.verdict {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  background: var(--gold-soft);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+}
+
+.verdict b {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.verdict p {
+  margin: 0;
+  font-family: "Inner Sans", var(--live-body), system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+.score {
+  margin: 10px 0 0;
+  font: 500 clamp(44px, 10vw, 64px) / 1 var(--num, var(--serif));
+  color: var(--gold-ink);
+}
+
+@media print {
+  .docActions,
+  .jump {
+    display: none;
+  }
+  .doc {
+    border: 0;
+    padding: 0;
+  }
+}
+
+a.itemName {
+  color: var(--lead);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}

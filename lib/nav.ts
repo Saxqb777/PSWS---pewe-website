@@ -109,6 +109,8 @@ export const FAMILIES: { id: string; /** every page under this address is one of
       { href: "/logistics/live", name: w("Live", "Live", "लाइव", "लाइव्ह", "لائیو", "مباشر") },
       { href: "/logistics/countries", name: w("Countries", "Desh", "देश", "देश", "ممالک", "الدول") },
       { href: "/logistics/tools", name: w("Tools", "Tools", "टूल", "साधने", "ٹولز", "الأدوات") },
+      { href: "/logistics/downloads", name: w("Downloads", "Downloads", "डाउनलोड", "डाउनलोड", "ڈاؤن لوڈ", "التنزيلات") },
+      { href: "/logistics/academy", name: w("Academy", "Academy", "अकादमी", "अकादमी", "اکیڈمی", "الأكاديمية") },
       { href: "/logistics/glossary", name: w("Glossary", "Short forms", "शॉर्ट फ़ॉर्म", "शॉर्ट फॉर्म", "مختصر نام", "الاختصارات") },
       { href: "/logistics/links", name: w("Official links", "Sarkari links", "सरकारी लिंक", "सरकारी लिंक", "سرکاری لنک", "روابط رسمية") },
       { href: "/world", name: w("World clock", "Duniya ki ghadi", "दुनिया की घड़ी", "जगाचे घड्याळ", "دنیا کی گھڑی", "ساعة العالم") },
