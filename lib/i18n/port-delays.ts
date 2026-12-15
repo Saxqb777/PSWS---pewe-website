@@ -29,6 +29,10 @@ export interface PortWords {
 }
 
 const days = (h: number) => (h / 24).toFixed(1).replace(/\.0$/, "");
+/** Arabic counting: 1, 2, 3 to 10 and 11 up each take their own form. */
+const arCount = (n: number, one: string, two: string, few: string, many: string) =>
+  n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+const arDays = (d: string) => (d.includes(".") ? `${d} يوم` : arCount(Number(d), "يوم واحد", "يومان", "أيام", "يومًا"));
 
 export const PORT_DELAYS: Record<Lang, PortWords> = {
   en: {
@@ -130,5 +134,25 @@ export const PORT_DELAYS: Record<Lang, PortWords> = {
     indiaOn: (d) => `${d} کی خبر`,
     deskAuto: (d) => `جو اعداد دفتر نے نہیں لکھے، وہ شائع شدہ داموں سے ہیں، ${d} کو دیکھے گئے۔`,
     privateLines: "MSC اور CMA CGM، سب سے بڑی لائنوں میں سے دو، خاندانی کمپنیاں ہیں: ان کے شیئرز نہیں ہوتے۔",
+  },
+  ar: {
+    jump: "تأخير الموانئ والرسو",
+    title: "تأخير الموانئ والرسو",
+    line: "سفن الحاويات التي تنتظر رصيفًا في أكبر محطات الحاويات في الخليج: كم عددها، وكم تنتظر الآن، وكم تنتظر عادةً. الانتظار الطويل يعني أن البضائع تصل متأخرة.",
+    cols: { port: "الميناء", waiting: "سفن تنتظر", now: "الانتظار الآن", usual: "الانتظار المعتاد" },
+    status: { clear: "لا طابور", some: "انتظار قليل", long: "انتظار طويل" },
+    wait: (h) => (h < 48 ? arCount(Math.max(1, Math.round(h)), "ساعة واحدة", "ساعتان", "ساعات", "ساعة") : arDays(days(h))),
+    calls: (p) => `وصول السفن: ${p}% من المعتاد`,
+    clear: "لا سفن تنتظر الآن:",
+    updated: (t) => `تم التحديث ${t} بتوقيت الهند.`,
+    callsOn: (d) => `وصول السفن: أسبوع حتى ${d}، مقارنة بالسنة التي سبقت الأزمة.`,
+    from: "مباشر من Sea Lanes Watch. وصول السفن من بيانات IMF PortWatch (CC BY 4.0).",
+    india: "الهند: نهافا شيفا وموندرا",
+    indiaLine: "من أخبار الموانئ والشحن، تُراجع مرة في الأسبوع.",
+    indiaPort: { nsa: "Nhava Sheva (JNPT)", mundra: "Mundra" },
+    indiaDays: (d, max) => (max ? `${d}–${max} ${max <= 10 ? "أيام" : "يومًا"} تقريبًا للرسو` : `${arDays(String(d))} تقريبًا للرسو`),
+    indiaOn: (d) => `حسب خبر ${d}`,
+    deskAuto: (d) => `الأرقام التي لم يكتبها المكتب مأخوذة من الأسعار المنشورة، وقد رُوجعت في ${d}.`,
+    privateLines: "MSC وCMA CGM، وهما من أكبر الخطوط، شركتان عائليتان: لا أسهم لهما لعرضها.",
   },
 };

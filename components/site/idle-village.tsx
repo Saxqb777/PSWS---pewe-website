@@ -20,6 +20,7 @@ const WORDS: Record<Lang, { back: string; open: string }> = {
   hi: { back: "वापस जाने के लिए कहीं भी दबाइए", open: "3D गाँव खोलिए" },
   mr: { back: "परत जाण्यासाठी कुठेही दाबा", open: "3D गाव उघडा" },
   ur: { back: "واپس جانے کے لیے کہیں بھی دبائیں", open: "3D گاؤں کھولیں" },
+  ar: { back: "اضغط في أي مكان للرجوع", open: "افتح القرية بتقنية 3D" },
 };
 
 function slowData() {

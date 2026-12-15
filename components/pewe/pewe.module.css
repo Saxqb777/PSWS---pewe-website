@@ -3155,7 +3155,7 @@
 
 /* Hindi, Marathi and Urdu: the small labels (eyebrows, list labels) in the
    ordinary letters, not the typewriter face, which has none of these scripts */
-:global(html:lang(ur)) .site,
+:global(html:is(:lang(ur), :lang(ar))) .site,
 :global(html:lang(mr)) .site,
 :global(html:lang(hi)) .site {
   --mono: var(--sans);

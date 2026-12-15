@@ -4,14 +4,14 @@ import { PlaceIcon, type IconName } from "./place-icon";
 import { ThingIcon } from "./thing-icon";
 import q from "./home-bands.module.css";
 
-const BUSINESS: Record<Lang, string> = { en: "Pewe business", hn: "Pewe ke kaarobaar", hi: "पेवे के कारोबार", mr: "पेवेचे व्यवसाय", ur: "پیوے کے کاروبار" };
-const SHOPPING: Record<Lang, string> = { en: "Market rates", hn: "Bazaar bhav", hi: "बाज़ार भाव", mr: "बाजारभाव", ur: "بازار بھاؤ" };
-const EVERYTHING: Record<Lang, string> = { en: "Every page on Pewe", hn: "Pewe ke saare panne", hi: "पेवे के सभी पन्ने", mr: "पेवेची सर्व पाने", ur: "پیوے کے سب صفحے" };
-const WHOLE: Record<Lang, string> = { en: "The whole site, one tap away.", hn: "Poori site, bas ek tap door.", hi: "पूरी साइट, बस एक टैप दूर।", mr: "संपूर्ण साइट, फक्त एका टॅपवर.", ur: "پوری سائٹ، بس ایک ٹیپ دور۔" };
+const BUSINESS: Record<Lang, string> = { en: "Pewe business", hn: "Pewe ke kaarobaar", hi: "पेवे के कारोबार", mr: "पेवेचे व्यवसाय", ur: "پیوے کے کاروبار", ar: "أعمال بيوي" };
+const SHOPPING: Record<Lang, string> = { en: "Market rates", hn: "Bazaar bhav", hi: "बाज़ार भाव", mr: "बाजारभाव", ur: "بازار بھاؤ", ar: "أسعار السوق" };
+const EVERYTHING: Record<Lang, string> = { en: "Every page on Pewe", hn: "Pewe ke saare panne", hi: "पेवे के सभी पन्ने", mr: "पेवेची सर्व पाने", ur: "پیوے کے سب صفحے", ar: "كل صفحات بيوي" };
+const WHOLE: Record<Lang, string> = { en: "The whole site, one tap away.", hn: "Poori site, bas ek tap door.", hi: "पूरी साइट, बस एक टैप दूर।", mr: "संपूर्ण साइट, फक्त एका टॅपवर.", ur: "پوری سائٹ، بس ایک ٹیپ دور۔", ar: "الموقع كله، على بُعد لمسة واحدة." };
 /** Pages the menu keeps out of its groups, shown here after their nearest neighbour so this list is every page. */
 const AFTER: Partial<Record<PlaceKey, PlaceKey>> = { gulf: "world", board: "marriages", news: "social", give: "work" };
 const withNeighbours = (places: PlaceKey[]): PlaceKey[] => places.flatMap((k) => [k, ...(AFTER[k] ? [AFTER[k]] : [])]);
-const QUICK: Record<Lang, string> = { en: "Quick links", hn: "Jaldi khole", hi: "जल्दी खोलें", mr: "पटकन उघडा", ur: "فوری لنک" };
+const QUICK: Record<Lang, string> = { en: "Quick links", hn: "Jaldi khole", hi: "जल्दी खोलें", mr: "पटकन उघडा", ur: "فوری لنک", ar: "روابط سريعة" };
 
 type Item = { href: string; label: string; icon: IconName | "shop" };
 

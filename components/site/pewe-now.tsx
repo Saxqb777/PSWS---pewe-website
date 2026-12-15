@@ -16,11 +16,12 @@ const W: Record<Lang, { title: string; namaz: string; bus: string; weather: stri
   hi: { title: "अभी पेवे में", namaz: "अगली नमाज़", bus: "अगली एसटी बस", weather: "मौसम", to: (p) => `${p} के लिए`, now: "अभी", tomorrow: "कल", roza: (n) => `${n}वाँ रोज़ा`, zakat: "ज़कात दीजिए", ramadanIn: (n) => `रमज़ान ${n} दिन में` },
   mr: { title: "आत्ता पेवेत", namaz: "पुढची नमाज", bus: "पुढची एसटी बस", weather: "हवामान", to: (p) => `${p}साठी`, now: "आत्ता", tomorrow: "उद्या", roza: (n) => `${n}वा रोजा`, zakat: "जकात द्या", ramadanIn: (n) => `रमजान ${n} दिवसांत` },
   ur: { title: "ابھی پیوے میں", namaz: "اگلی نماز", bus: "اگلی ایس ٹی بس", weather: "موسم", to: (p) => `${p} کے لیے`, now: "ابھی", tomorrow: "کل", roza: (n) => `${n}واں روزہ`, zakat: "زکوٰۃ دیجیے", ramadanIn: (n) => `رمضان ${n} دن میں` },
+  ar: { title: "بيوي الآن", namaz: "الصلاة القادمة", bus: "حافلة إس تي القادمة", weather: "الطقس", to: (p) => `إلى ${p}`, now: "الآن", tomorrow: "غدًا", roza: (n) => `اليوم ${n} من رمضان`, zakat: "أخرج الزكاة", ramadanIn: (n) => `رمضان بعد ${n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n >= 3 && n <= 10 ? `${n} أيام` : `${n} يومًا`}` },
 };
 
 const PLACE: Record<string, Record<Lang, string>> = {
-  Guhagar: { en: "Guhagar", hn: "Guhagar", hi: "गुहागर", mr: "गुहागर", ur: "گوہاگر" },
-  Chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون" },
+  Guhagar: { en: "Guhagar", hn: "Guhagar", hi: "गुहागर", mr: "गुहागर", ur: "گوہاگر", ar: "غوهاغار" },
+  Chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون", ar: "تشيبلون" },
 };
 
 /** Seconds after midnight in Pewe (IST), now. */

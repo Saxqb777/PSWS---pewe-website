@@ -13,7 +13,8 @@
   width: var(--w);
   aspect-ratio: 85 / 55;
   margin: 0;
-  padding: 5.5% 6% 5% 9%;
+  /* measured on the card's own width: a plain % would follow the page's width and squeeze the card on a computer */
+  padding: calc(var(--w) * 0.055) calc(var(--w) * 0.06) calc(var(--w) * 0.05) calc(var(--w) * 0.09);
   overflow: hidden;
   color: #18201d;
   background: #fbfaf6;
@@ -129,39 +130,77 @@
   height: auto;
 }
 
+/* the foot: the contact lines on the left, each behind its icon, the website at the right */
 .foot {
   position: relative;
   display: grid;
-  gap: 0.6cqw;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 3cqw;
   padding-top: 2cqw;
   border-top: 1px solid #d9d4c6;
 }
 
-.phone {
+.rows {
+  display: grid;
+  gap: 0.9cqw;
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3cqw minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1.6cqw;
   margin: 0;
-  font-family: var(--font-plex-mono), ui-monospace, monospace;
-  font-size: 3.5cqw;
-  font-weight: 500;
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-size: 2.9cqw;
+  line-height: 1.25;
+  color: #2f3530;
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  width: 3cqw;
+  height: 3cqw;
+  fill: none;
+  stroke: #a4472b;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the number: a touch bigger and firmer, its digits in even columns */
+.phone {
+  font-size: 3.3cqw;
+  font-weight: 600;
+  color: #18201d;
+  font-variant-numeric: tabular-nums;
   white-space: pre-wrap;
 }
 
-.phone span {
+.site {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 2.5cqw;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
   color: #a4472b;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.line {
-  margin: 0;
-  font-family: var(--font-plex-sans), system-ui, sans-serif;
-  font-size: 2.7cqw;
-  color: #4a4f48;
-  overflow-wrap: anywhere;
+.site:hover,
+.site:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.5cqw;
 }
 
 /* the Marathi face: the Devanagari face for the names and lines */
 .mr .name,
 .mr .head b,
 .mr .role,
-.mr .line {
+.mr .row:not(.phone) span {
   font-family: var(--font-tiro-marathi), var(--font-newsreader), serif;
   letter-spacing: 0;
   text-transform: none;

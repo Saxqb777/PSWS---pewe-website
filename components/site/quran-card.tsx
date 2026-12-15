@@ -11,6 +11,7 @@ const W: Record<Lang, { name: string; open: string; go: string; page: string; st
   hi: { name: "क़ुरआन शरीफ़", open: "खोलिए", go: "जारी रखिए", page: "सफ़्हा", start: "पढ़िए और सुनिए, आयत-आयत", friday: "जुमा: सूरह अल-कहफ़ पढ़िए" },
   mr: { name: "कुरआन शरीफ", open: "उघडा", go: "पुढे वाचा", page: "पान", start: "वाचा आणि ऐका, आयत-आयत", friday: "जुम्मा: सूरा अल-कहफ वाचा" },
   ur: { name: "قرآنِ مجید", open: "کھولیے", go: "جاری رکھیے", page: "صفحہ", start: "پڑھیے اور سنیے، آیت آیت", friday: "جمعہ: سورۃ الکہف پڑھیے" },
+  ar: { name: "المصحف الشريف", open: "افتح", go: "تابِع", page: "صفحة", start: "اقرأ واستمع، آية آية", friday: "الجمعة: اقرأ سورة الكهف" },
 };
 
 /**
@@ -33,11 +34,11 @@ export function QuranCard({ lang }: { lang: Lang }) {
   const kahf = friday && last?.n !== 18;
   // the book opens where this phone left it; a surah in the link would start it afresh
   const href = kahf ? "/quran#18" : "/quran";
-  const surah = last ? `${last.n}. ${lang === "ur" ? SURAHS[last.n - 1][1] : SURAHS[last.n - 1][0]}` : "";
+  const surah = last ? `${last.n}. ${lang === "ur" || lang === "ar" ? SURAHS[last.n - 1][1] : SURAHS[last.n - 1][0]}` : "";
   const line = kahf ? w.friday : last ? `${w.go}: ${surah} · ${w.page} ${last.page}` : w.start;
 
   return (
-    <a className={s.card} href={href} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" ? "rtl" : undefined}>
+    <a className={s.card} href={href} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" || lang === "ar" ? "rtl" : undefined}>
       <span className={s.text}>
         <b className={s.ar} lang="ar" dir="rtl">
           القرآن الكريم
@@ -46,7 +47,7 @@ export function QuranCard({ lang }: { lang: Lang }) {
         <span className={s.line}>{line}</span>
       </span>
       <span className={s.go}>
-        {last && !kahf ? w.go : w.open} <span aria-hidden="true">{lang === "ur" ? "←" : "→"}</span>
+        {last && !kahf ? w.go : w.open} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
       </span>
     </a>
   );

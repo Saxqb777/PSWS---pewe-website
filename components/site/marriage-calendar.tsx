@@ -1,7 +1,7 @@
 import { dateIn, type Lang } from "@/lib/lang";
 import b from "./board.module.css";
 
-const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN" };
+const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN", ar: "ar-u-nu-latn" };
 
 /** Three months from this one, each a grid of days: taken marriage dates in red, free ones a tap away from the form. */
 export function MarriageCalendar({ taken, lang = "en", free }: { taken: { date: string; title: string }[]; lang?: Lang; free: string }) {

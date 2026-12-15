@@ -618,7 +618,7 @@
 }
 
 /* Devanagari and Urdu have no italics: a slanted copy reads badly */
-.tools:is(:lang(hi):not(:lang(hi-Latn)), :lang(mr), :lang(ur)) :is(.seaName, .strait) {
+.tools:is(:lang(hi):not(:lang(hi-Latn)), :lang(mr), :is(:lang(ur), :lang(ar))) :is(.seaName, .strait) {
   font-style: normal;
 }
 

@@ -32,11 +32,12 @@ const W: Record<Lang, { bus: string; timetable: string; to: (p: string) => strin
   hi: { bus: "अगली एसटी बस", timetable: "टाइम-टेबल के अनुसार", to: (p) => `${p} के लिए`, tomorrow: "कल", weather: "पेवे का मौसम", humidity: "नमी", wind: "हवा", money: "खाड़ी का पैसा और सोना", zakat: "ज़कात दीजिए", all: "सभी रेट" },
   mr: { bus: "पुढची एसटी बस", timetable: "वेळापत्रकानुसार", to: (p) => `${p}साठी`, tomorrow: "उद्या", weather: "पेवेचे हवामान", humidity: "आर्द्रता", wind: "वारा", money: "आखाती पैसा आणि सोने", zakat: "जकात द्या", all: "सर्व दर" },
   ur: { bus: "اگلی ایس ٹی بس", timetable: "ٹائم ٹیبل کے مطابق", to: (p) => `${p} کے لیے`, tomorrow: "کل", weather: "پیوے کا موسم", humidity: "نمی", wind: "ہوا", money: "خلیج کا پیسہ اور سونا", zakat: "زکوٰۃ دیجیے", all: "سب ریٹ" },
+  ar: { bus: "حافلة إس تي القادمة", timetable: "حسب جدول المواعيد", to: (p) => `إلى ${p}`, tomorrow: "غدًا", weather: "الطقس في بيوي", humidity: "الرطوبة", wind: "الرياح", money: "عملات الخليج والذهب", zakat: "أعطِ الزكاة", all: "كل الأسعار" },
 };
 
 const PLACE: Record<string, Record<Lang, string>> = {
-  Guhagar: { en: "Guhagar", hn: "Guhagar", hi: "गुहागर", mr: "गुहागर", ur: "گوہاگر" },
-  Chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون" },
+  Guhagar: { en: "Guhagar", hn: "Guhagar", hi: "गुहागर", mr: "गुहागर", ur: "گوہاگر", ar: "غوهاغار" },
+  Chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون", ar: "تشيبلون" },
 };
 
 const secondsIST = () => Math.floor(Date.now() / 1000 + 5.5 * 3600) % 86400;
@@ -81,7 +82,7 @@ export function NowCards({
   const [bus, other] = buses;
   const left = now !== null && !bus.tomorrow ? minutesOf(bus.time) * 60 - now : null;
   const fasting = showZakat && ramadan(new Date(), hijriShift).day !== null;
-  const arrow = lang === "ur" ? "←" : "→";
+  const arrow = lang === "ur" || lang === "ar" ? "←" : "→";
 
   return (
     <section className={`${s.cards} ${lead ? s.cardsThree : ""}`} aria-label="Pewe now">

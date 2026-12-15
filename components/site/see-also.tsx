@@ -8,6 +8,7 @@ const ALSO: Record<Lang, string> = {
   hi: "यह भी काम का",
   mr: "हेही उपयोगी",
   ur: "یہ بھی کام کا",
+  ar: "مفيد أيضًا",
 };
 
 /** A short row of the pages that go with this one: the bus with travel, gold with Zakat, rates with land. */

@@ -73,6 +73,8 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
     },
     ip,
   );
+  // one card for one mobile: a second ask, or a second tap, adds nothing
+  if (id === null) return { error: t.e.already };
   // the Marathi side, written from the English for the boxes left empty, once the form has answered
   after(() => fillMarathi(id).catch(() => {}));
   return { done: t.done };

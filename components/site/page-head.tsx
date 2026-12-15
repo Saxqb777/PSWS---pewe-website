@@ -39,6 +39,7 @@ const WORDS: Record<Lang, { language: string; help: string; helpLong: string; cl
   hi: { language: "भाषा", help: "मदद", helpLong: "मदद: यह पन्ना कैसे इस्तेमाल करें", close: "बंद करें", bigger: "बड़े अक्षर" },
   mr: { language: "भाषा", help: "मदत", helpLong: "मदत: हे पान कसे वापरावे", close: "बंद करा", bigger: "मोठी अक्षरे" },
   ur: { language: "زبان", help: "مدد", helpLong: "مدد: یہ صفحہ کیسے استعمال کریں", close: "بند کریں", bigger: "بڑے حروف" },
+  ar: { language: "اللغة", help: "مساعدة", helpLong: "مساعدة: كيف تستخدم هذه الصفحة", close: "إغلاق", bigger: "خط أكبر" },
 };
 
 /** Inside the public pages' frame: a page's own "?" guide then sits in the head's tools row. */

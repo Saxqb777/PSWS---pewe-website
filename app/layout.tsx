@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono, Teko, Tiro_Devanagari_Marathi } from "next/font/google";
+import { Newsreader, IBM_Plex_Sans, IBM_Plex_Mono, Teko, Tiro_Devanagari_Marathi, Noto_Naskh_Arabic } from "next/font/google";
 import { SOCIETY } from "@/lib/site";
 import { GreetingPicker } from "@/components/site/greeting";
 import { DualScreen } from "@/components/site/dual-screen";
@@ -56,6 +56,17 @@ const tiroMarathi = Tiro_Devanagari_Marathi({
   display: "swap",
   // not fetched ahead: the front page has its own letters (app/live-fonts.css); the other pages load these as they draw
   preload: false,
+});
+
+// Arabic, the sixth language: a plain Naskh for reading (the Quran keeps its own face)
+const naskh = Noto_Naskh_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "600"],
+  variable: "--font-naskh",
+  display: "swap",
+  preload: false,
+  // Arabic letters only: Latin and numbers on an Arabic page fall through to the site's own face
+  adjustFontFallback: false,
 });
 
 /**
@@ -118,7 +129,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={HTML_LANG[lang]}
       dir={RTL[lang] ? "rtl" : "ltr"}
-      className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} ${teko.variable} ${tiroMarathi.variable}`}
+      className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable} ${teko.variable} ${tiroMarathi.variable} ${naskh.variable}`}
     >
       <head>
         {/* the reader's text size, before the page is drawn */}

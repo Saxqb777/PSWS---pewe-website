@@ -101,9 +101,12 @@
   display: none;
 }
 
+/* English | मराठी: one rounded pill, its two halves square inside it */
 .toggle {
   display: inline-flex;
   border: 1.5px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .toggle button {
@@ -116,6 +119,7 @@
   color: var(--ink);
   background: var(--paper);
   border: 0;
+  border-radius: 0;
   cursor: pointer;
 }
 
@@ -157,6 +161,8 @@
   text-decoration: none;
   background: var(--paper);
   border: 1.5px solid var(--ink);
+  /* every button the same soft corners, a plain link ("Save contact") too */
+  border-radius: 12px;
   cursor: pointer;
 }
 

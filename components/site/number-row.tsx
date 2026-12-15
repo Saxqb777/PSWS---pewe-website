@@ -11,6 +11,7 @@ const BILL: Record<Lang, string> = {
   hi: "बिजली का बिल भरिए (महावितरण)",
   mr: "वीज बिल भरा (महावितरण)",
   ur: "بجلی کا بل بھریں (مہاوترن)",
+  ar: "ادفع فاتورة الكهرباء (ماهافيتاران)",
 };
 const MAHAVITARAN_PAY = "https://wss.mahadiscom.in/wss/wss";
 

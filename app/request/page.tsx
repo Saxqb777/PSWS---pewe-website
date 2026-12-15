@@ -63,10 +63,19 @@ const GUIDE: Record<Lang, { title: string; steps: string[] }> = {
       "دفتر کو بھیجیے دبائیے۔ دفتر آپ کو فون کرے گا؛ فیصلہ زکات کمیٹی کرے گی۔",
     ],
   },
+  ar: {
+    title: "كيف تطلب المساعدة",
+    steps: [
+      "اختر لغتك في الأعلى.",
+      "اختر نوع المساعدة، واكتب بضعة أسطر: ماذا حدث وما المطلوب.",
+      "اكتب اسمك ورقم هاتف يتصل بك عليه المكتب. أضف صورة فاتورة أو رسالة إن كانت عندك.",
+      "اضغط «أرسل إلى المكتب». سيتصل بك المكتب؛ ولجنة الزكاة هي التي تقرر.",
+    ],
+  },
 };
 
 /** The language tag the browser is told, so it picks its fonts and spelling right. */
-const HTML_LANG: Record<Lang, string> = { en: "en", hn: "hi-Latn", hi: "hi", mr: "mr", ur: "ur" };
+const HTML_LANG: Record<Lang, string> = { en: "en", hn: "hi-Latn", hi: "hi", mr: "mr", ur: "ur", ar: "ar" };
 
 /** The request page: anyone in the village asks the office for help, with no login, in the language they read. */
 export const dynamic = "force-dynamic";

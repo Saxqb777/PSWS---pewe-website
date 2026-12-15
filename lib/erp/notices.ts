@@ -13,6 +13,7 @@ const FROM_PSWS: Record<Lang, { urgent: string; message: string }> = {
   hi: { urgent: "ज़रूरी: PSWS से", message: "PSWS से" },
   mr: { urgent: "तातडीचे: PSWS कडून", message: "PSWS कडून" },
   ur: { urgent: "ضروری: PSWS سے", message: "PSWS سے" },
+  ar: { urgent: "عاجل: من PSWS", message: "من PSWS" },
 };
 
 /**

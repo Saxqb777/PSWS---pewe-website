@@ -77,11 +77,23 @@ export function NamazToday({ facts = pewe.facts, title = pewe.subTitle, jamaat =
           )}
           </Fragment>
         ))}
-        {jamaat.jumuah && (
+        {(jamaat.jumuah || jamaat.azaan?.jumuah || jamaat.khutba) && (
           <div>
             <dt>{namazName(lang, "Jumuah")}</dt>
             <dd>
-              <bdi>{jamaat.jumuah}</bdi>
+              {jamaat.jumuah && <bdi>{jamaat.jumuah}</bdi>}
+              {jamaat.azaan?.jumuah && (
+                <span style={jamaat.jumuah ? { opacity: 0.7, fontWeight: 400 } : undefined}>
+                  {jamaat.jumuah ? " · " : ""}
+                  {w.azaan} <bdi>{jamaat.azaan.jumuah}</bdi>
+                </span>
+              )}
+              {jamaat.khutba && (
+                <span style={jamaat.jumuah ? { opacity: 0.7, fontWeight: 400 } : undefined}>
+                  {jamaat.jumuah || jamaat.azaan?.jumuah ? " · " : ""}
+                  {w.khutba} <bdi>{jamaat.khutba}</bdi>
+                </span>
+              )}
             </dd>
           </div>
         )}

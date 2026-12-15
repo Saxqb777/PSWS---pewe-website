@@ -37,6 +37,17 @@ export default async function NamazPage({ searchParams }: { searchParams: Promis
   const share = [
     `*Namaz in Pewe · ${dateIn("en", todayInPewe())}*`,
     ...five.map((x) => (x.azaan && x.starts !== x.at ? `${x.name}: azaan ${x.starts} · namaz ${x.at}` : `${x.name}: ${x.at}`)),
+    ...(jamaat && (jamaat.jumuah || jamaat.azaan?.jumuah || jamaat.khutba)
+      ? [
+          `Jumu'ah (Friday): ${[
+            jamaat.azaan?.jumuah ? `azaan ${jamaat.azaan.jumuah}` : null,
+            jamaat.khutba ? `khutba ${jamaat.khutba}` : null,
+            jamaat.jumuah ? `namaz ${jamaat.jumuah}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}`,
+        ]
+      : []),
     `_${NAMAZ_WORDS.en.where}_`,
     "",
     `${LIVE_URL}/namaz`,

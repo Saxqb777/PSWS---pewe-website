@@ -176,7 +176,7 @@
   color: var(--ink-3);
 }
 
-:is([lang="hi"], [lang="mr"], [lang="ur"]) .way dt {
+:is([lang="hi"], [lang="mr"], [lang="ur"], [lang="ar"]) .way dt {
   font-family: inherit;
   font-size: 13px;
   letter-spacing: 0;

@@ -14,7 +14,7 @@ type Mine = NonNullable<Awaited<ReturnType<typeof mine>>>;
 
 const ME = "psws-walk-me";
 const STEPS = "psws-walk-1";
-const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN-u-nu-latn", mr: "mr-IN-u-nu-latn", ur: "ur-IN-u-nu-latn" };
+const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN-u-nu-latn", mr: "mr-IN-u-nu-latn", ur: "ur-IN-u-nu-latn", ar: "ar-u-nu-latn" };
 
 const todayIST = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 const shift = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);

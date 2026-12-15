@@ -58,6 +58,14 @@ export const QURAN_PART: Record<Lang, QuranWords> = {
     bismillah: "اللہ کے نام سے جو بڑا مہربان، نہایت رحم والا ہے۔",
     quick: "ابھی پڑھیے",
   },
+  ar: {
+    title: "القرآن الكريم",
+    line: "اقرأ، واستمع، وخذ جزءًا في ختمة القرية.",
+    ayah: "آية اليوم",
+    friday: "الجمعة",
+    bismillah: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    quick: "اقرأ الآن",
+  },
 };
 
 export interface BusinessWords {
@@ -128,6 +136,17 @@ export const BUSINESS_PART: Record<Lang, BusinessWords> = {
     none: "اور کاروبار جلد آ رہے ہیں۔",
     hello: "میں نے آپ کا کاروبار پیوے ویب سائٹ پر دیکھا۔",
   },
+  ar: {
+    title: "أعمال بيوي",
+    line: "محلات وخدمات وحِرَف يديرها أهل بيوي. اتصل بهم أو راسلهم على واتساب من هنا مباشرة.",
+    lead: "في الأعلى الآن · ساعتان لكل واحد",
+    transport: "النقل",
+    allTransport: "كل مركبات بيوي",
+    all: "كل الأعمال",
+    put: "أضف عملك",
+    none: "المزيد من الأعمال في الطريق.",
+    hello: "وجدتُ عملك على موقع بيوي.",
+  },
 };
 
 /** The next-namaz countdown on the first screen and on the day's line: what it is, what is left, and the units. */
@@ -148,4 +167,5 @@ export const COUNTDOWN: Record<Lang, CountdownWords> = {
   hi: { next: "अगली नमाज़", live: "लाइव", untilJamaat: "जमात में बाक़ी", untilNamaz: "नमाज़ में बाक़ी", now: "जमात का वक़्त हो गया", hr: "घंटे", min: "मिनट", sec: "सेकंड" },
   mr: { next: "पुढची नमाज", live: "लाइव्ह", untilJamaat: "जमातीला बाकी", untilNamaz: "नमाजला बाकी", now: "जमातीची वेळ झाली", hr: "तास", min: "मिनिटे", sec: "सेकंद" },
   ur: { next: "اگلی نماز", live: "لائیو", untilJamaat: "جماعت میں باقی", untilNamaz: "نماز میں باقی", now: "جماعت کا وقت ہو گیا", hr: "گھنٹے", min: "منٹ", sec: "سیکنڈ" },
+  ar: { next: "الصلاة القادمة", live: "مباشر", untilJamaat: "باقٍ على الجماعة", untilNamaz: "باقٍ على الصلاة", now: "حان وقت الجماعة الآن", hr: "ساعة", min: "دقيقة", sec: "ثانية" },
 };

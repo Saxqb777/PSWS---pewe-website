@@ -61,6 +61,11 @@ const ACK: Record<Lang, { subject: string; body: (what: string) => string }> = {
     body: (what) =>
       `آداب،\n\nآپ کی ${what} ہمیں مل گئی ہے۔ انتظامیہ ابھی اسے دیکھ رہی ہے۔\n\nہر درخواست انتظامیہ جانچ کر منظور کرتی ہے۔ ہم آپ کو واٹس ایپ اور ای میل پر جواب دیں گے۔\n\nPewe Social Welfare Society`,
   },
+  ar: {
+    subject: "PSWS: استلمنا طلبك",
+    body: (what) =>
+      `مرحبًا،\n\nاستلمنا ${what}. وهو الآن قيد المراجعة لدى الإدارة.\n\nتوافق الإدارة على كل طلب بعد التحقق منه. سنرد عليك عبر واتساب والبريد الإلكتروني.\n\nPewe Social Welfare Society`,
+  },
 };
 
 /** What was sent, in the sender's language, for the note. */
@@ -70,6 +75,7 @@ export const ACK_WHAT: Record<Lang, { help: string; post: string }> = {
   hi: { help: "मदद की दरख़्वास्त", post: "पेवे बोर्ड की पोस्ट" },
   mr: { help: "मदतीची विनंती", post: "पेवे फलकावरची पोस्ट" },
   ur: { help: "مدد کی درخواست", post: "پیوے بورڈ کی پوسٹ" },
+  ar: { help: "طلبك للمساعدة", post: "منشورك على لوحة بيوي" },
 };
 
 /** "Received, and under review": to the email the person gave, in their language. */

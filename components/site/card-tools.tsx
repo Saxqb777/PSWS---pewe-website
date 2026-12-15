@@ -6,6 +6,7 @@ import { LANG_COOKIE, type Lang } from "@/lib/lang";
 import { GREETING, SOCIETY } from "@/lib/site";
 import { waLink } from "./contact-links";
 import { CallIcon, WaIcon } from "./contact-buttons";
+import { CARD_ICON, CARD_PLACE, CARD_SITE, type CardIcon } from "./card-icons";
 import k from "./card-page.module.css";
 
 /** What the picture of the card needs, already in words. */
@@ -115,11 +116,20 @@ async function draw(face: "en" | "mr", c: CardDraw, qr: string[]): Promise<Blob 
   if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
   ctx.fillStyle = "#6b6f66";
   ctx.font = `400 ${2.3 * cq}px ${mono}`;
-  ctx.fillText(face === "mr" ? "पेवे · गुहागर · रत्नागिरी" : "Pewe · Guhagar · Ratnagiri", hx, padT + sealSize * 0.86);
+  ctx.fillText(CARD_PLACE[face], hx, padT + sealSize * 0.86);
 
   // the QR on the right, the name and work beside it
   const qrSize = 19 * cq;
-  const footTop = H - padB - 3 * 3.5 * cq - 2 * cq;
+  // the foot's lines, each behind its icon, as the page shows them
+  const where = face === "mr" ? c.whereMr : c.where;
+  const rows: [CardIcon, string][] = [
+    ["phone", `${c.phone}${c.whatsapp ? `  ·  WA ${c.whatsapp}` : ""}`],
+    ...(c.email ? [["mail", c.email] as [CardIcon, string]] : []),
+    ...(c.socials ? [["link", c.socials] as [CardIcon, string]] : []),
+    ...(where ? [["pin", where] as [CardIcon, string]] : []),
+  ];
+  const rowH = 4.6 * cq;
+  const footTop = H - padB - rows.length * rowH - 1.2 * cq;
   const bodyMid = (padT + sealSize + footTop) / 2;
   const qx = W - padR - qrSize;
   const qy = bodyMid - qrSize / 2;
@@ -161,23 +171,43 @@ async function draw(face: "en" | "mr", c: CardDraw, qr: string[]): Promise<Blob 
     ctx.fillText(fit(ctx, company, textW), padL, below);
   }
 
-  // the foot: a rule, the number, the email, the wadi
+  // the foot: a rule, then the lines, each starting at the same place; the website at the right
   ctx.strokeStyle = "#d9d4c6";
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(padL, footTop);
   ctx.lineTo(W - padR, footTop);
   ctx.stroke();
-  let y = footTop + 2 * cq + 3.5 * cq;
-  ctx.fillStyle = ink;
-  ctx.font = `500 ${3.5 * cq}px ${mono}`;
-  ctx.fillText(fit(ctx, `☎ ${c.phone}${c.whatsapp ? `  ·  WA ${c.whatsapp}` : ""}`, W - padL - padR), padL, y);
-  ctx.fillStyle = "#4a4f48";
-  ctx.font = `400 ${2.7 * cq}px ${sans}`;
-  for (const line of [c.email, c.socials, face === "mr" ? c.whereMr : c.where]) {
-    if (!line) continue;
-    y += 4 * cq;
-    ctx.fillText(fit(ctx, line, W - padL - padR), padL, y);
-  }
+  ctx.font = `500 ${2.5 * cq}px ${mono}`;
+  const siteW = ctx.measureText(CARD_SITE).width;
+  const iconSize = 3 * cq;
+  const textX = padL + iconSize + 1.6 * cq;
+  const lineW = W - padR - siteW - 3 * cq - textX;
+  let y = footTop + 2 * cq;
+  rows.forEach(([icon, text], i) => {
+    const phoneRow = i === 0;
+    const size = (phoneRow ? 3.3 : 2.9) * cq;
+    const mid = y + rowH / 2 - 0.4 * cq;
+    // the icon, from the same lines the page draws
+    ctx.save();
+    ctx.translate(padL, mid - iconSize / 2);
+    ctx.scale(iconSize / 24, iconSize / 24);
+    ctx.strokeStyle = red;
+    ctx.lineWidth = 1.9;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke(new Path2D(CARD_ICON[icon]));
+    ctx.restore();
+    ctx.fillStyle = phoneRow ? ink : "#2f3530";
+    ctx.font = phoneRow ? `600 ${size}px ${cssFont("--font-plex-sans", "sans-serif")}` : `400 ${size}px ${icon === "pin" ? sans : cssFont("--font-plex-sans", "sans-serif")}`;
+    ctx.textBaseline = "middle";
+    ctx.fillText(fit(ctx, text, lineW), textX, mid);
+    y += rowH;
+  });
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = red;
+  ctx.font = `500 ${2.5 * cq}px ${mono}`;
+  ctx.fillText(CARD_SITE, W - padR - siteW, H - padB);
   return new Promise((done) => canvas.toBlob(done, "image/png"));
 }
 

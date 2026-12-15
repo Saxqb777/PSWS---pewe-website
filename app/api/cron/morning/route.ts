@@ -22,6 +22,7 @@ const TODAY: Record<Lang, { title: string; rain: (p: number) => string; board: (
   hi: { title: "पेवे आज", rain: (p) => `बारिश ${p}%`, board: (n) => `बोर्ड पर ${n} नए` },
   mr: { title: "पेवे आज", rain: (p) => `पाऊस ${p}%`, board: (n) => `फलकावर ${n} नवे` },
   ur: { title: "پیوے آج", rain: (p) => `بارش ${p}%`, board: (n) => `بورڈ پر ${n} نئے` },
+  ar: { title: "بيوي اليوم", rain: (p) => `مطر ${p}%`, board: (n) => `جديد على اللوحة: ${n}` },
 };
 
 export async function GET(req: Request) {

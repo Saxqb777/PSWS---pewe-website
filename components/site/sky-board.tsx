@@ -56,7 +56,8 @@ export function SkyBoard({
 
   const w = W[lang];
   const nw = NAMAZ_WORDS[lang];
-  const ur = lang === "ur";
+  // Urdu and Arabic: the names are already in these letters, and the comma is "،"
+  const ur = lang === "ur" || lang === "ar";
   const q = lang === "en" ? "" : `?lang=${lang}`;
   const min = now.min;
   const inText = (d: number) => (d < 1 ? w.now : nw.in(durationIn(lang, d)));

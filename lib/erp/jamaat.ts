@@ -6,8 +6,8 @@ import type { User } from "./auth";
  * The jamaat times at the village, as the office keeps them: fixed by the
  * committee and changed with the season, unlike the start times, which the
  * sun gives. Kept in erp_setting as namaz_fajr, namaz_zuhr, namaz_asr,
- * namaz_maghrib, namaz_isha, namaz_jumuah. An empty one means "as the sun
- * says" (Maghrib, usually).
+ * namaz_maghrib, namaz_isha, namaz_jumuah, and Friday's khutba as
+ * khutba_jumuah. An empty one means "as the sun says" (Maghrib, usually).
  */
 
 import { JAMAAT_NAMES, NO_JAMAAT, type Azaan, type Jamaat, type JamaatName } from "@/lib/namaz";
@@ -50,11 +50,15 @@ const EMPTY: Jamaat = NO_JAMAAT;
 /** The jamaat times, with the azaan times (erp_setting azaan_fajr … azaan_jumuah) riding along. */
 export async function jamaatTimes(): Promise<Jamaat> {
   try {
-    const rows = await db()`SELECT key, value FROM erp_setting WHERE key LIKE 'namaz_%' OR key LIKE 'azaan_%'`;
+    const rows = await db()`SELECT key, value FROM erp_setting WHERE key LIKE 'namaz_%' OR key LIKE 'azaan_%' OR key = 'khutba_jumuah'`;
     const j: Jamaat = { ...EMPTY };
     const azaan: Azaan = {};
     for (const r of rows) {
       const key = String(r.key);
+      if (key === "khutba_jumuah") {
+        j.khutba = r.value ? String(r.value) : null;
+        continue;
+      }
       const isAzaan = key.startsWith("azaan_");
       const name = key.replace(/^(namaz|azaan)_/, "") as JamaatName;
       if (!JAMAAT_NAMES.includes(name)) continue;
@@ -77,6 +81,9 @@ export async function saveJamaat(u: User, j: Jamaat) {
         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`;
     }
   }
+  await db()`
+    INSERT INTO erp_setting (key, value, updated_at, updated_by) VALUES ('khutba_jumuah', ${j.khutba ?? null}, now(), ${u.id})
+    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`;
   await logChange(u.id, "changed", "setting", 0,
-    `Namaz times: ${JAMAAT_NAMES.map((n) => `${JAMAAT_LABEL[n]} azaan ${j.azaan?.[n] ?? "as the sun says"}, jamaat ${j[n] ?? "as the sun says"}`).join("; ")}`);
+    `Namaz times: ${JAMAAT_NAMES.map((n) => `${JAMAAT_LABEL[n]} azaan ${j.azaan?.[n] ?? "as the sun says"}, jamaat ${j[n] ?? "as the sun says"}`).join("; ")}; Jumu'ah khutba ${j.khutba ?? "not given"}`);
 }

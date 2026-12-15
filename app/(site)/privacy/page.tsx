@@ -19,6 +19,7 @@ const HEAD: Record<Lang, { title: string; em: string }> = {
   hi: { title: "आपकी", em: "गोपनीयता" },
   mr: { title: "तुमची", em: "गोपनीयता" },
   ur: { title: "آپ کی", em: "رازداری" },
+  ar: { title: "خصوصيتك", em: "" },
 };
 
 /** When this page last changed: say so at the top, and change it with the words. */

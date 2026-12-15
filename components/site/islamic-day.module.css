@@ -159,10 +159,10 @@
 /* Devanagari and Urdu read better in their own faces than in the Latin serif */
 .rem:lang(hi) .remX,
 .rem:lang(mr) .remX,
-.rem:lang(ur) .remX,
+.rem:is(:lang(ur), :lang(ar)) .remX,
 .rem:lang(hi) .remT,
 .rem:lang(mr) .remT,
-.rem:lang(ur) .remT {
+.rem:is(:lang(ur), :lang(ar)) .remT {
   font-family: var(--sans);
 }
 

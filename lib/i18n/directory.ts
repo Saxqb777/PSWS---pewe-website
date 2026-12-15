@@ -33,4 +33,10 @@ export const DIRECTORY_IN: Record<Lang, Record<DirectoryKind, string>> = {
     electrician: "الیکٹریشن", plumber: "پلمبر", carpenter: "بڑھئی", mason: "مستری", mechanic: "مکینک",
     internet: "وائی فائی اور کیبل", business: "دکان، کاروبار", service: "دیگر خدمات", other: "دیگر",
   },
+  ar: {
+    panchayat: "غرام بانتشايات", police: "بوليس باتيل", government: "مكتب حكومي", post: "مكتب البريد", doctor: "طبيب",
+    hospital: "مستشفى أو عيادة", electricity: "الكهرباء (MSEDCL)", bus: "محطة حافلات إس تي", konkanbus: "مكتب حافلات مومباي–كونكان", transport: "سيارات، مواصلات", rto: "مدرسة تعليم القيادة وأعمال آر تي أو", ration: "دكان التموين",
+    electrician: "كهربائي", plumber: "سبّاك", carpenter: "نجّار", mason: "بنّاء", mechanic: "ميكانيكي",
+    internet: "واي فاي وكيبل", business: "دكان، تجارة", service: "خدمات أخرى", other: "أخرى",
+  },
 };

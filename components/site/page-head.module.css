@@ -259,7 +259,7 @@
   line-height: 1.15;
 }
 
-.phead:lang(ur) .slimName b {
+.phead:is(:lang(ur), :lang(ar)) .slimName b {
   font: 400 26px/1.8 var(--live-urdu, serif);
 }
 
@@ -283,10 +283,10 @@
 
 .phead:lang(hi) .kicker,
 .phead:lang(mr) .kicker,
-.phead:lang(ur) .kicker,
+.phead:is(:lang(ur), :lang(ar)) .kicker,
 .phead:lang(hi) .slimGroup,
 .phead:lang(mr) .slimGroup,
-.phead:lang(ur) .slimGroup {
+.phead:is(:lang(ur), :lang(ar)) .slimGroup {
   font-family: var(--sans);
   font-weight: 600;
   text-transform: none;
@@ -367,11 +367,11 @@
   font-family: var(--live-serif-deva, serif);
 }
 
-.phead:lang(ur) .t h1 {
+.phead:is(:lang(ur), :lang(ar)) .t h1 {
   font: 400 clamp(30px, 7vw, 44px) / 1.7 var(--live-urdu, serif);
 }
 
-.phead:lang(ur) h1 em {
+.phead:is(:lang(ur), :lang(ar)) h1 em {
   font-family: inherit;
   font-style: normal;
   font-size: 1em;

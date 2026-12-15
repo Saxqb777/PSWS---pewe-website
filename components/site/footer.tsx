@@ -18,6 +18,7 @@ const WORDS: Record<Lang, { office: string; reg: string; follow: string; faceboo
   hi: { office: "PSWS दफ़्तर", reg: "पब्लिक ट्रस्ट रजि.", follow: "हमें फ़ॉलो कीजिए", facebook: "फ़ेसबुक पर PSWS", whatsapp: "PSWS व्हाट्सएप ग्रुप", phone: "इस फ़ोन पर", committee: "कमेटी" },
   mr: { office: "PSWS कार्यालय", reg: "सार्वजनिक न्यास नों.", follow: "आम्हाला फॉलो करा", facebook: "फेसबुकवर PSWS", whatsapp: "PSWS व्हॉट्सॲप ग्रुप", phone: "या फोनवर", committee: "समिती" },
   ur: { office: "PSWS دفتر", reg: "پبلک ٹرسٹ رجسٹریشن", follow: "ہمیں فالو کیجیے", facebook: "فیس بک پر PSWS", whatsapp: "PSWS واٹس ایپ گروپ", phone: "اس فون پر", committee: "کمیٹی" },
+  ar: { office: "مكتب PSWS", reg: "تسجيل بابليك ترست", follow: "تابعنا", facebook: "PSWS على فيسبوك", whatsapp: "مجموعة PSWS على واتساب", phone: "على هذا الهاتف", committee: "اللجنة" },
 };
 
 /** Every page's footer: the emergency numbers to call, the office, and the same three groups as the menu. */

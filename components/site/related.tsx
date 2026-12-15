@@ -13,6 +13,7 @@ const WORDS: Record<Lang, { more: Record<string, string>; every: string }> = {
   hi: { more: { daily: "रोज़ के और पन्ने", pewe: "पेवे के और पन्ने", leisure: "शौक़ के और पन्ने", society: "सोसाइटी के और पन्ने" }, every: "पेवे के सारे पन्ने" },
   mr: { more: { daily: "रोजची आणखी पाने", pewe: "पेवेची आणखी पाने", leisure: "विरंगुळ्याची आणखी पाने", society: "संस्थेची आणखी पाने" }, every: "पेवेची सर्व पाने" },
   ur: { more: { daily: "روز کے اور صفحات", pewe: "پیوے کے اور صفحات", leisure: "شوق کے اور صفحات", society: "سوسائٹی کے اور صفحات" }, every: "پیوے کے سارے صفحات" },
+  ar: { more: { daily: "المزيد لكل يوم", pewe: "المزيد من بيوي", leisure: "المزيد للتسلية", society: "المزيد من الجمعية" }, every: "كل صفحات بيوي" },
 };
 
 const placeAt = (href: string): PlaceKey | null =>

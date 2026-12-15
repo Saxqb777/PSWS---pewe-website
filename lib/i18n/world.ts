@@ -22,6 +22,13 @@ export interface WorldText {
 
 const dur = (h: number, m: number, hr: string, min: string) => [h ? `${h} ${hr}` : "", m ? `${m} ${min}` : ""].filter(Boolean).join(" ");
 
+/** Arabic counts after "بـ": 1 ساعة, 2 ساعتين, 3-10 ساعات, 11+ ساعة. */
+const arN = (n: number, one: string, two: string, few: string, many: string) => (n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`);
+const durAr = (h: number, m: number) => {
+  const x = [h ? arN(h, "ساعة", "ساعتين", "ساعات", "ساعة") : "", m ? arN(m, "دقيقة", "دقيقتين", "دقائق", "دقيقة") : ""].filter(Boolean).join(" و");
+  return /^\d/.test(x) ? `بـ${x}` : `ب${x}`;
+};
+
 export const WORLD: Record<Lang, WorldText> = {
   en: {
     eyebrow: "Pewe · World clock",
@@ -116,6 +123,25 @@ export const WORLD: Record<Lang, WorldText> = {
     guide: {
       title: "دنیا کی گھڑی کیسے چلائیں",
       steps: ["ہر کارڈ میں وہاں کا ابھی کا وقت، اور پیوے سے کتنا فرق۔", "ہرا مطلب کال کا اچھا وقت؛ سرمئی مطلب شاید سو رہے ہیں۔", "کال کا وقت: پیوے کا وقت کھسکائیے، ہر کارڈ اس وقت کا حال دکھائے گا۔"],
+    },
+  },
+  ar: {
+    eyebrow: "بيوي · ساعة العالم",
+    title: "ساعة العالم",
+    titleEm: "ومنظّم المكالمات",
+    lead: "الوقت حيث يعيش أهل بيوي، وهل هو وقت مناسب للاتصال.",
+    pewe: "بيوي",
+    plan: "خطّط لمكالمة",
+    planLine: "حرّك المؤشر إلى وقت في بيوي، وانظر الوقت في كل مكان آخر.",
+    now: "العودة إلى الآن",
+    at: (t) => `عندما تكون الساعة ${t} في بيوي`,
+    diff: (h, m, a) => `${a ? "يسبق بيوي" : "يتأخر عن بيوي"} ${durAr(h, m)}`,
+    same: "نفس وقت بيوي",
+    day: { yesterday: "أمس", today: "اليوم", tomorrow: "غدًا" },
+    awake: { good: "وقت مناسب للاتصال", edge: "مبكر أو متأخر", asleep: "غالبًا نائمون" },
+    guide: {
+      title: "كيف تستخدم ساعة العالم",
+      steps: ["كل بطاقة تُظهر الوقت هناك الآن، وكم يختلف عن بيوي.", "الأخضر يعني وقتًا مناسبًا للاتصال؛ والرمادي يعني أنهم غالبًا نائمون.", "خطّط لمكالمة: حرّك وقت بيوي، فتُظهر كل بطاقة تلك اللحظة هناك."],
     },
   },
 };

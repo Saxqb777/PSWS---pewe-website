@@ -10,6 +10,7 @@ const W: Record<Lang, { since: string; posts: (n: number) => string; gold: strin
   hi: { since: "पिछली बार के बाद", posts: (n) => `${n} नई पोस्ट`, gold: "सोना", dirham: "दिरहम", board: "बोर्ड देखिए" },
   mr: { since: "मागच्या वेळेनंतर", posts: (n) => `${n} नव्या पोस्ट`, gold: "सोने", dirham: "दिरहम", board: "फलक पहा" },
   ur: { since: "پچھلی بار کے بعد", posts: (n) => `${n} نئی پوسٹ`, gold: "سونا", dirham: "درہم", board: "بورڈ دیکھیے" },
+  ar: { since: "منذ زيارتك الأخيرة", posts: (n) => (n === 1 ? "منشور جديد واحد" : n === 2 ? "منشوران جديدان" : n % 100 >= 3 && n % 100 <= 10 ? `${n} منشورات جديدة` : n % 100 >= 11 ? `${n} منشورًا جديدًا` : `${n} منشور جديد`), gold: "الذهب", dirham: "الدرهم", board: "افتح لوحة الإعلانات" },
 };
 
 const KEY = "pewe:last";

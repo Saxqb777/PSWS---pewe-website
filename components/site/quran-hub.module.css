@@ -120,7 +120,7 @@
   color: var(--text-2);
 }
 
-html:is(:lang(hi), :lang(mr), :lang(ur)) .ayahMeaning {
+html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .ayahMeaning {
   font-family: inherit;
   font-style: normal;
 }

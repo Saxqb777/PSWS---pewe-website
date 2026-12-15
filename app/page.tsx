@@ -54,6 +54,7 @@ import { Society } from "@/components/live/society";
 import { OneByOne } from "@/components/live/one-by-one";
 import { Story } from "@/components/live/story";
 import { Closing, Everything, Foot } from "@/components/live/ending";
+import { AskBand } from "@/components/live/ask-band";
 import { Dock } from "@/components/live/dock";
 import { DirGrid } from "@/components/live/dir-grid";
 import { Motion } from "@/components/live/motion";
@@ -67,6 +68,7 @@ const MONTH_BEGINS: Record<Lang, (d: number, m: string) => string> = {
   hi: (d, m) => `${d} ${m} शुरू`,
   mr: (d, m) => `${d} ${m} सुरू`,
   ur: (d, m) => `${d} ${m} شروع`,
+  ar: (d, m) => `يبدأ ${d} ${m}`,
 };
 
 export const dynamic = "force-dynamic";
@@ -256,6 +258,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <main>
         <Gate lang={lang} nowMs={nowMs} jamaat={f.jamaat} />
         <Ticker lang={lang} items={items} news={news.slice(0, 12)} urgent={urgent} />
+        <AskBand lang={lang} />
         <RamadanBand lang={lang} nowMs={nowMs} shift={f.hijriShift} />
         <VillageCorner lang={lang} />
         <MyCards lang={lang} f={f} nowMs={nowMs} khatamDone={counts.khatamDone} />

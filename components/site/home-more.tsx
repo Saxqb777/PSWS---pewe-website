@@ -42,9 +42,10 @@ const MORE: Record<Lang, { title: string; lead: string }> = {
   hi: { title: "आज पेवे में और", lead: "ख़बरें, काम की चीज़ें और सोसाइटी, सब एक टैप पर।" },
   mr: { title: "आज पेवेत आणखी", lead: "बातम्या, उपयोगी साधने आणि सोसायटी, सर्व एका टॅपवर." },
   ur: { title: "آج پیوے میں اور", lead: "خبریں، کام کی چیزیں اور سوسائٹی، سب ایک ٹیپ پر۔" },
+  ar: { title: "المزيد عن بيوي اليوم", lead: "الأخبار والأدوات والجمعية، كلها بلمسة واحدة." },
 };
 
-const TOOLS: Record<Lang, string> = { en: "Tools", hn: "Tools", hi: "उपयोगी साधन", mr: "उपयोगी साधने", ur: "کارآمد اوزار" };
+const TOOLS: Record<Lang, string> = { en: "Tools", hn: "Tools", hi: "उपयोगी साधन", mr: "उपयोगी साधने", ur: "کارآمد اوزار", ar: "الأدوات" };
 
 const CHAT: Record<Lang, { label: string; value: string; sub: string }> = {
   en: { label: "Pewe chat", value: "Talk with everyone", sub: "Kind words only" },
@@ -52,6 +53,7 @@ const CHAT: Record<Lang, { label: string; value: string; sub: string }> = {
   hi: { label: "पेवे चैट", value: "सबसे बात कीजिए", sub: "सिर्फ़ अच्छी बातें" },
   mr: { label: "पेवे चॅट", value: "सर्वांशी बोला", sub: "फक्त चांगले शब्द" },
   ur: { label: "پیوے چیٹ", value: "سب سے بات کیجیے", sub: "صرف اچھی باتیں" },
+  ar: { label: "دردشة بيوي", value: "تحدّث مع الجميع", sub: "الكلام الطيب فقط" },
 };
 
 const WALKER: Record<Lang, string> = {
@@ -60,6 +62,7 @@ const WALKER: Record<Lang, string> = {
   hi: "इस महीने सबसे ज़्यादा चले",
   mr: "या महिन्यात सर्वाधिक चालले",
   ur: "اس مہینے سب سے زیادہ چلے",
+  ar: "أكثر من مشى هذا الشهر",
 };
 
 const Go = ({ lang }: { lang: Lang }) => (

@@ -152,6 +152,10 @@ export function Closing({ lang }: { lang: Lang }) {
       <span className={s.oItem}>
         <UrduGreeting className={s.ur} /> <Star />
       </span>
+      {/* Arabic in the phone's own Arabic letters: no extra font fetched for this one line */}
+      <span className={s.oItem} lang="ar" dir="rtl" style={{ fontFamily: '"Noto Naskh Arabic", "Geeza Pro", "Arabic Typesetting", serif' }}>
+        مرحبًا بكم في بيوي <Star />
+      </span>
       <span className={s.oItem} lang="mr">
         पेवेत आपले स्वागत आहे <Star />
       </span>
@@ -297,6 +301,8 @@ export function Foot({ lang }: { lang: Lang }) {
         <div className={l.footBase}>
           <span>
             {SOCIETY.name} · {w.trust} <span dir="ltr">{SOCIETY.registrationNo}</span> · {w.society} <span dir="ltr">{SOCIETY.societyRegNo}</span>
+            <br />
+            <span dir="ltr">© {new Date(Date.now() + 330 * 60000).getUTCFullYear()}</span> {SOCIETY.name}. {w.rights}
           </span>
           <span style={{ display: "flex", gap: 18 }}>
             <a href="/about#committee">{w.links.committee}</a>

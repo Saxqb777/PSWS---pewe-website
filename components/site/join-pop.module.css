@@ -39,7 +39,7 @@
   color: var(--edge);
 }
 
-html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .eyebrow {
+html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :is(:lang(ur), :lang(ar))) .eyebrow {
   font-size: 14px;
   letter-spacing: 0;
   text-transform: none;

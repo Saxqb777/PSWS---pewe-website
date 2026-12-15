@@ -5,7 +5,7 @@ import type { Lang } from "@/lib/lang";
  * English, Hinglish and Urdu. Hindi and Marathi readers get Hinglish.
  */
 export type CollectLang = "en" | "hn" | "ur";
-export const collectLang = (l: Lang): CollectLang => (l === "en" || l === "ur" ? l : "hn");
+export const collectLang = (l: Lang): CollectLang => (l === "en" || l === "ur" ? l : l === "ar" ? "en" : "hn");
 export const COLLECT_LANGS: { id: CollectLang; label: string }[] = [
   { id: "en", label: "English" },
   { id: "hn", label: "Hinglish" },

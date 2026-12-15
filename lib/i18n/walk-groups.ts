@@ -36,6 +36,12 @@ export interface WalkGroupText {
   working: string;
 }
 
+/** An Arabic count: 1 and 2 as words, 3-10 with the plural, 11-99 with the singular, else the plain singular. */
+const arCount = (n: number, [one, two, few, many, sing]: [string, string, string, string, string]) => {
+  const r = n % 100;
+  return n === 1 ? one : n === 2 ? two : r >= 3 && r <= 10 ? `${n} ${few}` : r >= 11 ? `${n} ${many}` : `${n} ${sing}`;
+};
+
 export const WALK_GROUPS: Record<Lang, WalkGroupText> = {
   en: {
     title: "Walk together",
@@ -251,5 +257,48 @@ export const WALK_GROUPS: Record<Lang, WalkGroupText> = {
     shared: "ہر واک کے بعد آپ کے قدم آپ کے گروپوں میں جاتے ہیں۔",
     codeIs: "کوڈ",
     working: "ایک پل…",
+  },
+  ar: {
+    title: "امشوا معًا",
+    line: "أنشئ مجموعة لعائلتك أو أصدقائك. بعد كل مشي تذهب خطواتك إلى المجموعة، وتُظهر اللوحة من مشى أكثر اليوم، وهذا الأسبوع، وهذا الشهر، وهذا العام.",
+    start: "أنشئ مجموعة",
+    join: "انضم برمز",
+    yourName: "اسمك",
+    yourNameHint: "لا ترى المجموعة إلا هذا",
+    groupName: "اسم المجموعة",
+    groupHint: "مثلًا: عائلة خان، مشي الصباح في بيوي",
+    code: "رمز المجموعة",
+    codeHint: "ستة حروف وأرقام، ممن أنشأ المجموعة",
+    make: "أنشئ المجموعة",
+    joinIt: "انضم إلى المجموعة",
+    back: "رجوع",
+    invited: (g) => `أنت مدعو للمشي مع “${g}”.`,
+    errors: {
+      name: "اكتب اسمًا من حرفين على الأقل.",
+      code: "الرمز ستة حروف وأرقام.",
+      busy: "مشاة جدد كثيرون من هذا الاتصال اليوم. حاول مرة أخرى غدًا.",
+      nobody: "ضاع اسم المشي الخاص بهذا الهاتف. ابدأ من جديد باسمك.",
+      nogroup: "لا توجد مجموعة بهذا الرمز. تأكد منه مع من أرسله.",
+      full: "هذه المجموعة ممتلئة (200 شخص).",
+      toomany: "أنت في 10 مجموعات بالفعل. اترك واحدة أولًا.",
+      down: "لم ينجح ذلك الآن. حاول مرة أخرى بعد قليل.",
+    },
+    invite: "ادعُ على واتساب",
+    inviteMsg: (g, c, u) => `امشِ معي في مجموعة “${g}” على بيوي. افتح ${u} أو أدخل الرمز ${c}.`,
+    periods: { day: "اليوم", week: "الأسبوع", month: "الشهر", year: "العام" },
+    earlier: "السابق",
+    later: "التالي",
+    steps: "خطوة",
+    daysWalked: (n) => `${arCount(n, ["يوم واحد", "يومان", "أيام", "يومًا", "يوم"])} من المشي`,
+    you: "أنت",
+    empty: "لا خطوات هنا بعد. اخرج للمشي!",
+    leave: "اترك هذه المجموعة",
+    leaveSure: "تترك هذه المجموعة؟ خطواتك تبقى على هاتفك.",
+    another: "أنشئ مجموعة أخرى أو انضم إليها",
+    members: (n) => arCount(n, ["شخص واحد", "شخصان", "أشخاص", "شخصًا", "شخص"]),
+    total: "مجموع المجموعة",
+    shared: "تذهب خطواتك إلى مجموعاتك بعد كل مشي.",
+    codeIs: "الرمز",
+    working: "لحظة…",
   },
 };

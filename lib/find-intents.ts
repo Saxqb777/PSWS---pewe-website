@@ -718,12 +718,12 @@ export function factsNeeded(i: Intent): FactSource[] | null {
   }
 }
 
-/** Answer in the script the question was typed in: Urdu letters get Urdu, Devanagari gets Hindi (or Marathi, for a Marathi reader). */
+/** Answer in the script the question was typed in: Urdu letters get Urdu (Arabic, for an Arabic reader), Devanagari gets Hindi (or Marathi, for a Marathi reader). */
 export function answerLang(q: string, lang: Lang): Lang {
   const arabic = (q.match(/[؀-ۿ]/g) ?? []).length;
   const deva = (q.match(/[ऀ-ॿ]/g) ?? []).length;
   const latin = (q.match(/[a-z]/gi) ?? []).length;
-  if (arabic > deva && arabic > latin) return "ur";
+  if (arabic > deva && arabic > latin) return lang === "ar" ? "ar" : "ur";
   if (deva > arabic && deva > latin) return lang === "mr" || lang === "hi" || lang === "hn" ? lang : "hi";
   return lang;
 }
@@ -731,11 +731,11 @@ export function answerLang(q: string, lang: Lang): Lang {
 /* ------------------------------------------------------------------ the words of the answers */
 
 const TOWN: Record<string, Record<Lang, string>> = {
-  Guhagar: { en: "Guhagar", hn: "Guhagar", hi: "गुहागर", mr: "गुहागर", ur: "گوہاگر" },
-  Chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون" },
-  Pangari: { en: "Pangari", hn: "Pangari", hi: "पांगारी", mr: "पांगारी", ur: "پانگاری" },
-  Ratnagiri: { en: "Ratnagiri", hn: "Ratnagiri", hi: "रत्नागिरी", mr: "रत्नागिरी", ur: "رتناگری" },
-  Mumbai: { en: "Mumbai", hn: "Mumbai", hi: "मुंबई", mr: "मुंबई", ur: "ممبئی" },
+  Guhagar: { en: "Guhagar", hn: "Guhagar", hi: "गुहागर", mr: "गुहागर", ur: "گوہاگر", ar: "غوهاغار" },
+  Chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون", ar: "تشيبلون" },
+  Pangari: { en: "Pangari", hn: "Pangari", hi: "पांगारी", mr: "पांगारी", ur: "پانگاری", ar: "بانغاري" },
+  Ratnagiri: { en: "Ratnagiri", hn: "Ratnagiri", hi: "रत्नागिरी", mr: "रत्नागिरी", ur: "رتناگری", ar: "راتناغيري" },
+  Mumbai: { en: "Mumbai", hn: "Mumbai", hi: "मुंबई", mr: "मुंबई", ur: "ممبئی", ar: "مومباي" },
 };
 const town = (lang: Lang, name: string) => {
   const key = Object.keys(TOWN).find((k) => name.startsWith(k) || name.includes(k));
@@ -749,6 +749,7 @@ const HIJRI_IN: Record<Lang, string[]> = {
   hi: ["मुहर्रम", "सफ़र", "रबीउल अव्वल", "रबीउल आख़िर", "जमादिल अव्वल", "जमादिल आख़िर", "रजब", "शाबान", "रमज़ान", "शव्वाल", "ज़िलक़ादा", "ज़िलहिज्जा"],
   mr: ["मोहरम", "सफर", "रबीउल अव्वल", "रबीउल आखिर", "जमादिल अव्वल", "जमादिल आखिर", "रजब", "शाबान", "रमजान", "शव्वाल", "जिलकाद", "जिलहिज्जा"],
   ur: ["محرم", "صفر", "ربیع الاول", "ربیع الآخر", "جمادی الاول", "جمادی الآخر", "رجب", "شعبان", "رمضان", "شوال", "ذوالقعدہ", "ذوالحجہ"],
+  ar: ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"],
 };
 /** "22 Jumada al-Akhirah 1448" in the reader's language. */
 export function hijriIn(lang: Lang, hijri: string): string {
@@ -759,12 +760,12 @@ export function hijriIn(lang: Lang, hijri: string): string {
 
 /** The few holiday names worth saying in the reader's language; the rest are names, kept as the list gives them. */
 const HOLIDAY_IN: Record<string, Record<Lang, string>> = {
-  "2nd Saturday": { en: "2nd Saturday", hn: "Doosra Shanivaar", hi: "दूसरा शनिवार", mr: "दुसरा शनिवार", ur: "دوسرا ہفتہ" },
-  "4th Saturday": { en: "4th Saturday", hn: "Chautha Shanivaar", hi: "चौथा शनिवार", mr: "चौथा शनिवार", ur: "چوتھا ہفتہ" },
-  "Ramzan Id (Id-ul-Fitr)": { en: "Ramzan Id (Id-ul-Fitr)", hn: "Ramzan Eid (Eid ul Fitr)", hi: "रमज़ान ईद (ईद-उल-फ़ित्र)", mr: "रमजान ईद (ईद-उल-फित्र)", ur: "عید الفطر" },
-  "Bakri Id (Id-uz-Zuha)": { en: "Bakri Id (Id-uz-Zuha)", hn: "Bakri Eid (Eid ul Adha)", hi: "बकरीद (ईद-उल-अज़हा)", mr: "बकरी ईद (ईद-उल-अजहा)", ur: "عید الاضحیٰ" },
-  Christmas: { en: "Christmas", hn: "Christmas", hi: "क्रिसमस", mr: "नाताळ (ख्रिसमस)", ur: "کرسمس" },
-  "Republic Day": { en: "Republic Day", hn: "Republic Day (Gantantra Diwas)", hi: "गणतंत्र दिवस", mr: "प्रजासत्ताक दिन", ur: "یومِ جمہوریہ" },
+  "2nd Saturday": { en: "2nd Saturday", hn: "Doosra Shanivaar", hi: "दूसरा शनिवार", mr: "दुसरा शनिवार", ur: "دوسرا ہفتہ", ar: "السبت الثاني" },
+  "4th Saturday": { en: "4th Saturday", hn: "Chautha Shanivaar", hi: "चौथा शनिवार", mr: "चौथा शनिवार", ur: "چوتھا ہفتہ", ar: "السبت الرابع" },
+  "Ramzan Id (Id-ul-Fitr)": { en: "Ramzan Id (Id-ul-Fitr)", hn: "Ramzan Eid (Eid ul Fitr)", hi: "रमज़ान ईद (ईद-उल-फ़ित्र)", mr: "रमजान ईद (ईद-उल-फित्र)", ur: "عید الفطر", ar: "عيد الفطر" },
+  "Bakri Id (Id-uz-Zuha)": { en: "Bakri Id (Id-uz-Zuha)", hn: "Bakri Eid (Eid ul Adha)", hi: "बकरीद (ईद-उल-अज़हा)", mr: "बकरी ईद (ईद-उल-अजहा)", ur: "عید الاضحیٰ", ar: "عيد الأضحى" },
+  Christmas: { en: "Christmas", hn: "Christmas", hi: "क्रिसमस", mr: "नाताळ (ख्रिसमस)", ur: "کرسمس", ar: "عيد الميلاد" },
+  "Republic Day": { en: "Republic Day", hn: "Republic Day (Gantantra Diwas)", hi: "गणतंत्र दिवस", mr: "प्रजासत्ताक दिन", ur: "یومِ جمہوریہ", ar: "يوم الجمهورية" },
 };
 const holidayName = (lang: Lang, name: string) => HOLIDAY_IN[name]?.[lang] ?? name;
 
@@ -1300,6 +1301,95 @@ const SAY: Record<Lang, Say> = {
     police: "پولیس",
     fire: "آگ",
   },
+  ar: {
+    today: "اليوم",
+    tomorrow: "غدًا",
+    gold: (d, a, b) => `سعر الذهب اليوم (${d}): عيار 24 ${a} للغرام، عيار 22 ${b} للغرام.`,
+    silver: (d, s) => `سعر الفضة اليوم (${d}): ${s} للكيلو.`,
+    andSilver: (s) => ` الفضة ${s} للكيلو.`,
+    goldNote: " ضريبة GST وأجرة الصياغة إضافية.",
+    k24: "عيار 24 · 1 غرام",
+    k22: "عيار 22 · 1 غرام",
+    kWeight: (w) => `عيار 24 · ${w}`,
+    gram: "غرام",
+    silverKg: "الفضة · 1 كيلو",
+    dubai: "دبي · عيار 24 · 1 غرام",
+    money: (d, n, r) => `سعر الصرف اليوم (${d}): 1 ${n} = ${r}.`,
+    moneyAmt: (d, a, n, t) => `${a} ${n} = ${t} بسعر اليوم (${d}).`,
+    moneyAll: (d) => `أسعار اليوم بالروبية (${d}).`,
+    moneyNote: " محلات الصرافة تعطي أقل قليلًا.",
+    cur: { AED: "درهم", SAR: "ريال سعودي", QAR: "ريال قطري", KWD: "دينار كويتي", OMR: "ريال عماني", BHD: "دينار بحريني", USD: "دولار أمريكي", EUR: "يورو", GBP: "جنيه إسترليني" },
+    fuel: (d, p, n, x, per) => `سعر ${n} اليوم في ${p} (${d}): ${x} ${per}.`,
+    fuelAll: (d, p) => `أسعار الوقود اليوم في ${p} (${d}).`,
+    fuelName: { petrol: "البنزين", diesel: "الديزل", lpg: "أسطوانة الغاز (14.2 كيلو)", cng: "CNG" },
+    per: { petrol: "للتر", diesel: "للتر", lpg: "للأسطوانة", cng: "للكيلو" },
+    fuelLabel: { petrol: "البنزين · 1 لتر", diesel: "الديزل · 1 لتر", lpg: "أسطوانة الغاز · 14.2 كيلو", cng: "CNG · 1 كيلو" },
+    starts: "بداية الوقت",
+    jamaat: "الجماعة",
+    salahBoth: (n, st, j) => `${n} اليوم: بداية الوقت ${st}، الجماعة ${j}.`,
+    salahStart: (n, st) => `يبدأ وقت ${n} اليوم الساعة ${st}.`,
+    noJamaat: " لم يحدد المسجد وقتًا منفصلًا للجماعة.",
+    jamaatOnPage: " أوقات الجماعة في صفحة الصلاة.",
+    jumuah: (fd, j, st) => `صلاة الجمعة، ${fd}: الجماعة ${j}. يبدأ وقت الظهر نحو الساعة ${st}.`,
+    jumuahNoJ: (fd, st) => `صلاة الجمعة، ${fd}: في وقت الظهر. يبدأ وقت الظهر نحو الساعة ${st}.`,
+    next: (n, at, j, tom) => `الصلاة القادمة: ${n}، ${j ? "الجماعة" : "بداية الوقت"} ${at}${tom ? " غدًا" : ""}.`,
+    nextLabel: "القادمة",
+    sunrise: (t) => `شروق الشمس في بيوي اليوم: ${t}.`,
+    ramDay: (n, s, i) => `رمضان، اليوم ${n}. ينتهي السحور اليوم الساعة ${s} والإفطار الساعة ${i}.`,
+    sehriIftar: (s, i) => `اليوم ينتهي السحور الساعة ${s} (بداية الفجر) والإفطار الساعة ${i} (المغرب).`,
+    ramSoon: (n, d) =>
+      `بقي على رمضان نحو ${n === 1 ? "يوم واحد" : n === 2 ? "يومين" : n >= 3 && n <= 10 ? `${n} أيام` : `${n} يومًا`}: حوالي ${d}، حسب الهلال.`,
+    ramDayLabel: "اليوم من رمضان",
+    sehri: "نهاية السحور",
+    iftar: "الإفطار",
+    daysToGo: "الأيام المتبقية لرمضان",
+    expected: "متوقع، حسب الهلال",
+    hijri: "التاريخ الهجري",
+    busNext: (l) => `حافلة إس تي القادمة من بيوي: ${l}.`,
+    busItem: (t, time, tom) => `إلى ${t} الساعة ${time}${tom ? " غدًا" : ""}`,
+    busTo: (t, tom) => `إلى ${t}${tom ? " · غدًا" : ""}`,
+    busThen: "بعدها",
+    busBack: (t, time, tom) => `حافلة إس تي القادمة من ${t} إلى بيوي: ${time}${tom ? " غدًا" : ""}.`,
+    busFrom: (t, tom) => `من ${t}${tom ? " · غدًا" : ""}`,
+    lastBus: (time, t) => `آخر حافلة إس تي من بيوي اليوم الساعة ${time}، إلى ${t}.`,
+    lastBack: (t, time) => `آخر حافلة إس تي من ${t} إلى بيوي اليوم الساعة ${time}.`,
+    lastLabel: "آخر حافلة",
+    weatherNow: (temp, sky, max, min, rain) => `بيوي الآن: ${temp}°، ${sky}. اليوم ${max}° / ${min}°، احتمال المطر ${rain}%.`,
+    weatherRain: (rain, temp, sky) => `احتمال المطر في بيوي اليوم: ${rain}%. الآن ${temp}°، ${sky}.`,
+    weatherOnlyNow: (temp, sky) => `بيوي الآن: ${temp}°، ${sky}.`,
+    weatherTomorrow: (sky, max, min, rain) => `غدًا في بيوي: ${sky}، ${max}° / ${min}°، احتمال المطر ${rain}%.`,
+    now: "الآن",
+    high: "العظمى",
+    low: "الصغرى",
+    rain: "احتمال المطر",
+    air: (aqi, level, short) => `جودة الهواء في بيوي اليوم: AQI ${aqi}، ${level}. ${short}.`,
+    aqi: "AQI",
+    bank: (d, n) => `تُغلق البنوك في المرة القادمة ${d}: ${n}.`,
+    holiday: (n, d) => `العطلة الرسمية القادمة: ${n}، ${d}.`,
+    eid: (n, d, moon) => `${n}: حوالي ${d}${moon ? "، حسب الهلال" : ""}.`,
+    festival: (n, d) => `المهرجان القادم: ${n}، ${d}.`,
+    holidayBoth: (bd, bn, hn, hd) => `تُغلق البنوك في المرة القادمة: ${bd} (${bn}). العطلة الرسمية القادمة: ${hn}، ${hd}.`,
+    banksShut: "البنوك مغلقة",
+    holidayL: "عطلة",
+    festivalL: "مهرجان",
+    eidL: "عيد",
+    cricketToday: (l) => `الكريكيت اليوم: ${l}.`,
+    cricketItem: (teams, kind, time) => `${teams}${kind ? ` (${kind})` : ""}${time ? ` الساعة ${time}` : ""}`,
+    cricketNone: "لا مباراة كبيرة اليوم.",
+    cricketNext: (teams, d, time) => ` مباراة الهند القادمة: ${teams}، ${d}${time ? ` الساعة ${time}` : ""}.`,
+    cricketScore: " النتائج المباشرة في صفحة الكريكيت.",
+    indiaNext: "مباراة الهند القادمة",
+    date: (d, h) => `اليوم ${d}، الموافق ${h} بالتقويم الهجري.`,
+    death: "تُنشر أخبار الوفيات وتفاصيل الجنازة على لوحة الإعلانات. افتحها لآخر الأخبار.",
+    marriage: "تُنشر أخبار الزواج وعقود النكاح في بيوي على لوحة الإعلانات. افتحها لمعرفة المواعيد.",
+    functions: "تُنشر أخبار المناسبات والاجتماعات في بيوي على لوحة الإعلانات. افتحها لآخر الأخبار.",
+    numbers: (k) => (k ? `${k}: الأرقام في صفحة أرقام بيوي، مع الاتصال وواتساب.` : "أرقام بيوي المهمة في صفحة واحدة، مع الاتصال وواتساب."),
+    office: "عنوان مكتب الجمعية وأرقامه في صفحة \"من نحن\".",
+    emergency: "في حالة الطوارئ اتصل: الإسعاف 108، الشرطة 112، الإطفاء 101.",
+    ambulance: "الإسعاف",
+    police: "الشرطة",
+    fire: "الإطفاء",
+  },
 };
 
 /* ------------------------------------------------------------------ answering */
@@ -1539,7 +1629,7 @@ export function answerIntent(i: Intent, f: FindFacts | null, lang: Lang): Intent
         if (n?.then && !n.tomorrow) facts.push({ label: s.busThen, value: n.then });
       }
       return {
-        answer: s.busNext(buses.map((b) => s.busItem(town(lang, b.to), b.time, b.tomorrow)).join(lang === "en" ? "; " : lang === "ur" ? "؛ " : "; ")),
+        answer: s.busNext(buses.map((b) => s.busItem(town(lang, b.to), b.time, b.tomorrow)).join(lang === "en" ? "; " : lang === "ur" || lang === "ar" ? "؛ " : "; ")),
         facts,
         open: { id: "bus" },
         kind: "live",

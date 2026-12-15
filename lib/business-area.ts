@@ -6,11 +6,11 @@ export type Area = "konkan" | "chiplun" | "mumbai" | "india" | "nri";
 export const AREAS: Area[] = ["konkan", "chiplun", "mumbai", "india", "nri"];
 
 export const AREA_NAME: Record<Area, Record<Lang, string>> = {
-  konkan: { en: "Pewe, Guhagar and nearby", hn: "Pewe, Guhagar aur aas-paas", hi: "पेवे, गुहागर और आस-पास", mr: "पेवे, गुहागर व परिसर", ur: "پیوے، گوہاگر اور آس پاس" },
-  chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون" },
-  mumbai: { en: "Mumbai and Thane", hn: "Mumbai aur Thane", hi: "मुंबई और ठाणे", mr: "मुंबई व ठाणे", ur: "ممبئی اور تھانے" },
-  india: { en: "All India", hn: "Poore Bharat mein", hi: "पूरे भारत में", mr: "संपूर्ण भारत", ur: "پورے بھارت میں" },
-  nri: { en: "Abroad (NRI)", hn: "Videsh mein (NRI)", hi: "विदेश में (NRI)", mr: "परदेशात (NRI)", ur: "بیرونِ ملک (NRI)" },
+  konkan: { en: "Pewe, Guhagar and nearby", hn: "Pewe, Guhagar aur aas-paas", hi: "पेवे, गुहागर और आस-पास", mr: "पेवे, गुहागर व परिसर", ur: "پیوے، گوہاگر اور آس پاس", ar: "بيوي، غوهاغار وما حولها" },
+  chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون", ar: "تشيبلون" },
+  mumbai: { en: "Mumbai and Thane", hn: "Mumbai aur Thane", hi: "मुंबई और ठाणे", mr: "मुंबई व ठाणे", ur: "ممبئی اور تھانے", ar: "مومباي وتهانه" },
+  india: { en: "All India", hn: "Poore Bharat mein", hi: "पूरे भारत में", mr: "संपूर्ण भारत", ur: "پورے بھارت میں", ar: "في كل الهند" },
+  nri: { en: "Abroad (NRI)", hn: "Videsh mein (NRI)", hi: "विदेश में (NRI)", mr: "परदेशात (NRI)", ur: "بیرونِ ملک (NRI)", ar: "في الخارج (NRI)" },
 };
 
 const HINTS: [Area, RegExp][] = [

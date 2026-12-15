@@ -142,6 +142,30 @@ export const MUSIC: Record<Lang, MusicText> = {
       ],
     },
   },
+  ar: {
+    eyebrow: "بيوي · الأغاني",
+    title: "الأغاني",
+    titleEm: "استمع إليها هنا",
+    groups: { driver: "أغاني السائقين وجهنكار", old: "القديم الخالد", new: "بوليوود الجديدة", other: "المزيد" },
+    group: "نوع الأغاني",
+    song: "اختر أغنية",
+    next: "التالي",
+    find: "ابحث عن أي أغنية",
+    findHint: "أغنية، أو فيلم، أو مطرب",
+    search: "ابحث في يوتيوب",
+    more: "أيضًا على",
+    offline: "الأغاني تحتاج إلى الإنترنت. أوقات الصلاة والأرقام وسور القرآن المحفوظة تعمل بدونه.",
+    radio: { title: "راديو مباشر", line: "آكاشفاني، مباشر. اضغط على محطة لتستمع؛ واضغط مرة أخرى لتوقفها.", live: "مباشر", play: "استمع", stop: "أوقف", wait: "جارٍ الاتصال…", failed: "هذه المحطة لا تعمل الآن. حاول مرة أخرى بعد قليل.", computer: "على الكمبيوتر تعمل هذه المحطة في صفحة آكاشفاني نفسها:", from: "راديو مباشر من آكاشفاني (براسار بهاراتي)." },
+    guide: {
+      title: "كيف تستخدم صفحة الأغاني",
+      steps: [
+        "اختر نوع الأغاني: أغاني السائقين وجهنكار، أو الأغاني القديمة، أو بوليوود الجديدة.",
+        "اختر أغنية من القائمة. تبدأ هنا.",
+        "اضغط «التالي» للأغنية التالية في القائمة.",
+        "تريد شيئًا آخر؟ اكتبه في «ابحث عن أي أغنية» وابحث في يوتيوب.",
+      ],
+    },
+  },
 };
 
 export interface QuranText {
@@ -151,7 +175,7 @@ export interface QuranText {
   surah: string;
   reciter: string;
   translation: string;
-  trNames: { none: string; ur: string; hi: string; en: string };
+  trNames: { none: string; ur: string; hi: string; en: string; ar: string };
   save: string;
   saving: string;
   saved: string;
@@ -176,7 +200,7 @@ export const QURAN: Record<Lang, QuranText> = {
     surah: "Choose a surah",
     reciter: "Recitation: Mishary Rashid Alafasy",
     translation: "Translation",
-    trNames: { none: "Arabic only", ur: "Urdu", hi: "Hindi", en: "English" },
+    trNames: { none: "Arabic only", ur: "Urdu", hi: "Hindi", en: "English", ar: "Arabic explanation (Muyassar)" },
     save: "Save on this phone",
     saving: "Saving…",
     saved: "Saved on this phone: plays with no internet",
@@ -208,7 +232,7 @@ export const QURAN: Record<Lang, QuranText> = {
     surah: "Surah chuniye",
     reciter: "Tilawat: Mishary Rashid Alafasy",
     translation: "Tarjuma",
-    trNames: { none: "Sirf Arabi", ur: "Urdu", hi: "Hindi", en: "English" },
+    trNames: { none: "Sirf Arabi", ur: "Urdu", hi: "Hindi", en: "English", ar: "Arabi tafseer (Muyassar)" },
     save: "Is phone par save kariye",
     saving: "Save ho raha hai…",
     saved: "Is phone par save hai: bina internet ke chalegi",
@@ -240,7 +264,7 @@ export const QURAN: Record<Lang, QuranText> = {
     surah: "सूरह चुनिए",
     reciter: "तिलावत: मिशारी राशिद अलअफ़ासी",
     translation: "तर्जुमा",
-    trNames: { none: "सिर्फ़ अरबी", ur: "उर्दू", hi: "हिंदी", en: "अंग्रेज़ी" },
+    trNames: { none: "सिर्फ़ अरबी", ur: "उर्दू", hi: "हिंदी", en: "अंग्रेज़ी", ar: "अरबी तफ़सीर (मुयस्सर)" },
     save: "इस फ़ोन पर सेव कीजिए",
     saving: "सेव हो रहा है…",
     saved: "इस फ़ोन पर सेव है: बिना इंटरनेट के चलेगी",
@@ -272,7 +296,7 @@ export const QURAN: Record<Lang, QuranText> = {
     surah: "सूरा निवडा",
     reciter: "तिलावत: मिशारी राशिद अलअफासी",
     translation: "भाषांतर",
-    trNames: { none: "फक्त अरबी", ur: "उर्दू", hi: "हिंदी", en: "इंग्रजी" },
+    trNames: { none: "फक्त अरबी", ur: "उर्दू", hi: "हिंदी", en: "इंग्रजी", ar: "अरबी तफसीर (मुयस्सर)" },
     save: "या फोनवर सेव्ह करा",
     saving: "सेव्ह होत आहे…",
     saved: "या फोनवर सेव्ह आहे: इंटरनेटशिवाय चालेल",
@@ -304,7 +328,7 @@ export const QURAN: Record<Lang, QuranText> = {
     surah: "سورت چنیے",
     reciter: "تلاوت: مشاری راشد العفاسی",
     translation: "ترجمہ",
-    trNames: { none: "صرف عربی", ur: "اردو", hi: "ہندی", en: "انگریزی" },
+    trNames: { none: "صرف عربی", ur: "اردو", hi: "ہندی", en: "انگریزی", ar: "عربی تفسیر (میسر)" },
     save: "اس فون پر محفوظ کیجیے",
     saving: "محفوظ ہو رہا ہے…",
     saved: "اس فون پر محفوظ ہے: بغیر انٹرنیٹ کے چلے گی",
@@ -326,6 +350,38 @@ export const QURAN: Record<Lang, QuranText> = {
         "ع− اور ع+ سے عربی چھوٹی بڑی؛ رات سے صفحہ گہرا۔ فون یاد رکھتا ہے آپ کس صفحے پر تھے۔",
         "اس فون پر محفوظ کیجیے دبائیے: پھر وہ سورت بغیر انٹرنیٹ کے چلے گی۔",
         "محفوظ سورتیں نیچے ہیں؛ جب چاہیں ہٹا سکتے ہیں۔",
+      ],
+    },
+  },
+  ar: {
+    eyebrow: "بيوي · القرآن",
+    title: "القرآن الكريم",
+    titleEm: "استمع واقرأ",
+    surah: "اختر سورة",
+    reciter: "التلاوة: مشاري راشد العفاسي",
+    translation: "الترجمة",
+    trNames: { none: "العربية فقط", ur: "الأردية", hi: "الهندية", en: "الإنجليزية", ar: "تفسير بالعربية (الميسر)" },
+    save: "احفظ على هذا الهاتف",
+    saving: "جارٍ الحفظ…",
+    saved: "محفوظة على هذا الهاتف: تعمل بدون إنترنت",
+    remove: "احذف من هذا الهاتف",
+    savedList: "محفوظ على هذا الهاتف",
+    noneSaved: "لا شيء بعد. احفظ سورة لتستمع إليها وتقرأها بدون إنترنت.",
+    notSaved: "لا يوجد إنترنت، وهذه السورة غير محفوظة على هذا الهاتف. اختر سورة محفوظة:",
+    loading: "جارٍ التحميل…",
+    failed: "تعذّر التحميل. تحقّق من الإنترنت وحاول مرة أخرى.",
+    readOn: "اقرأ على quran.com",
+    ayahs: "آية",
+    prev: "السورة السابقة",
+    next: "السورة التالية",
+    guide: {
+      title: "كيف تستخدم صفحة القرآن",
+      steps: [
+        "اختر سورة من القائمة. تُفتح مثل صفحات كتاب؛ اسحب أو اضغط على الأزرار لتقلب الصفحة.",
+        "اضغط على آية، ثم «استمع»: تبدأ التلاوة من هناك، وتُضاء الآية أثناء قراءتها. اضغط «مع المعنى» لتقرأ ترجمة تحت كل آية.",
+        "ع− وع+ تغيّران حجم الخط العربي؛ و«الليل» يجعل الصفحة داكنة. يتذكّر الهاتف الصفحة التي كنت فيها.",
+        "اضغط «احفظ على هذا الهاتف»: عندها تعمل تلك السورة وتُقرأ بدون إنترنت.",
+        "السور المحفوظة في الأسفل؛ يمكنك حذف أي منها في أي وقت.",
       ],
     },
   },

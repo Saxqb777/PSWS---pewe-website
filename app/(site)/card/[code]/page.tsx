@@ -36,7 +36,8 @@ export default async function OneCard({ params, searchParams }: Props) {
   const lang = await pageLang(sp.lang);
   const t = CARD[lang];
   const url = `${LIVE_URL}/card/${code}`;
-  const [qr, rows] = [await qrSvg(url), qrRows(url)];
+  // the QR opens the main site; the card's own link stays for sharing and saving
+  const [qr, rows] = [await qrSvg(LIVE_URL), qrRows(LIVE_URL)];
   const place = (l: "en" | "mr") => [wadiName(card.wadi, l), card.city ? `${l === "mr" ? "राहणे" : "Lives in"} ${card.city}` : null].filter(Boolean).join(" · ");
   return (
     <section className={pewe.section} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>

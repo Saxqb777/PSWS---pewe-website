@@ -20,6 +20,10 @@ export async function saveNamaz(_: FormState, data: FormData): Promise<FormState
     if (rawA && !a) errors[`azaan_${name}`] = `A time like 5:55 am, for the ${JAMAAT_LABEL[name]} azaan.`;
     j.azaan[name] = a;
   }
+  const rawK = String(data.get("khutba_jumuah") ?? "").trim();
+  const k = normalTime(rawK, "jumuah");
+  if (rawK && !k) errors.khutba_jumuah = "A time like 1:15 pm, for the Jumu'ah khutba.";
+  j.khutba = k;
   if (Object.keys(errors).length) return { errors };
   await saveJamaat(u, j);
   revalidatePath("/");

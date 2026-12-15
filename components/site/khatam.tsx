@@ -133,6 +133,26 @@ export const KHATAM_WORDS: Record<
     pick: "پڑھنے کے لیے خالی پارہ دبائیے",
     why: { busy: "آپ پہلے سے دو پڑھ رہے ہیں۔ پہلے ایک پورا کیجیے۔", taken: "وہ ابھی کسی نے لے لیا۔ دوسرا چنیے۔", full: "سب 30 پڑھے جا رہے ہیں۔ تھوڑی دیر میں دیکھیے۔", slow: "یہاں سے آج بہت ہو گئے۔ کل کوشش کیجیے۔", "not-yours": "یہ پارہ آپ کا نہیں۔", net: "انٹرنیٹ نہیں ہے۔ پھر کوشش کیجیے۔" },
   },
+  ar: {
+    title: "ختمة بيوي",
+    line: "اقرأ جزءًا واحدًا؛ وتختم القرية القرآن معًا.",
+    round: (n) => `الختمة رقم ${n}`,
+    read: (n) => `قُرئ ${n} من 30 جزءًا`,
+    reading: (n) => `يُقرأ الآن: ${n}`,
+    month: (n) => (n === 1 ? "اكتملت ختمة واحدة هذا الشهر" : n === 2 ? "اكتملت ختمتان هذا الشهر" : n >= 3 && n <= 10 ? `اكتملت ${n} ختمات هذا الشهر` : `اكتملت ${n} ختمة هذا الشهر`),
+    take: "اقرأ جزءًا",
+    yours: (j) => `جزؤك: ${j}`,
+    open: "افتحه",
+    done: "قرأته",
+    back: "أرجِعه",
+    thanks: "جزاك الله. تم احتساب جزئك.",
+    finished: "الحمد لله، ختم أهل بيوي القرآن معًا.",
+    seeAll: "اعرض الأجزاء الـ30",
+    counts: "نحفظ الأعداد فقط، ولا نحفظ الأسماء أبدًا. الجزء الذي لا يُقرأ خلال ثلاثة أيام يعود متاحًا.",
+    legend: { done: "مقروء", reading: "يُقرأ الآن", free: "متاح" },
+    pick: "اضغط على جزء متاح لتقرأه",
+    why: { busy: "أنت تقرأ جزأين الآن. أكمل واحدًا أولًا.", taken: "أخذه شخص آخر للتو. اختر غيره.", full: "الأجزاء الـ30 كلها تُقرأ الآن. عُد بعد قليل.", slow: "وصل الكثير من هنا اليوم. حاول غدًا.", "not-yours": "هذا الجزء ليس لك.", net: "لا يوجد إنترنت. حاول مرة أخرى." },
+  },
 };
 
 /** The round as a strip of 30, the juz in order: gold when read, green while someone reads it; this phone's own marked. */
@@ -222,7 +242,7 @@ export function Khatam({ lang, full = false, group }: { lang: Lang; full?: boole
             {w.yours(m.juz)} <span lang="ar">{JUZ_NAME[m.juz - 1]}</span>
           </span>
           <a className={s.mineOpen} href={juzHref(m.juz)}>
-            {w.open} <span aria-hidden="true">{lang === "ur" ? "←" : "→"}</span>
+            {w.open} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
           </a>
           <button type="button" className={s.mineDone} disabled={busy} onClick={() => act("done", m.juz)}>
             ✓ {w.done}
@@ -241,7 +261,7 @@ export function Khatam({ lang, full = false, group }: { lang: Lang; full?: boole
             </button>
           )}
           <a className={s.seeAll} href="/quran#khatam">
-            {w.seeAll} <span aria-hidden="true">{lang === "ur" ? "←" : "→"}</span>
+            {w.seeAll} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
           </a>
         </div>
       )}

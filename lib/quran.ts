@@ -136,8 +136,8 @@ export const ayahAudio = (g: number) => `https://cdn.islamic.network/quran/audio
 /** The Urdu translation spoken, ayah by ayah (Shamshad Ali Khan), by the ayah's number in the whole Quran. */
 export const ayahUrduAudio = (g: number) => `https://cdn.islamic.network/quran/audio/64/ur.khan/${g}.mp3`;
 
-/** The translations offered beside the Arabic. */
-export const TRANSLATIONS = { none: "", ur: "ur.jalandhry", hi: "hi.hindi", en: "en.sahih" } as const;
+/** The translations offered beside the Arabic; for an Arabic reader, the plain explanation (Tafsir al-Muyassar). */
+export const TRANSLATIONS = { none: "", ur: "ur.jalandhry", hi: "hi.hindi", en: "en.sahih", ar: "ar.muyassar" } as const;
 export type Translation = keyof typeof TRANSLATIONS;
 
 /** The Arabic text of a surah, with a translation if one is chosen. */
@@ -166,4 +166,4 @@ const QUICK_NAMES: Record<number, { deva: string; mr?: string }> = {
   55: { deva: "अर-रहमान" },
 };
 export const quickSurahName = (lang: Lang, n: number) =>
-  lang === "ur" ? SURAHS[n - 1][1] : lang === "hi" ? (QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : lang === "mr" ? (QUICK_NAMES[n]?.mr ?? QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : SURAHS[n - 1][0];
+  lang === "ur" || lang === "ar" ? SURAHS[n - 1][1] : lang === "hi" ? (QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : lang === "mr" ? (QUICK_NAMES[n]?.mr ?? QUICK_NAMES[n]?.deva ?? SURAHS[n - 1][0]) : SURAHS[n - 1][0];

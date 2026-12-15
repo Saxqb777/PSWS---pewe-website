@@ -10,6 +10,7 @@ const W: Record<Lang, { label: string; office: string; share: string }> = {
   hi: { label: "याद-दिहानी", office: "PSWS की याद-दिहानी", share: "WhatsApp पर भेजिए" },
   mr: { label: "आठवण", office: "PSWS कडून आठवण", share: "WhatsApp वर पाठवा" },
   ur: { label: "یاد دہانی", office: "PSWS کی یاد دہانی", share: "واٹس ایپ پر بھیجیے" },
+  ar: { label: "تذكير", office: "تذكير من PSWS", share: "شارك على واتساب" },
 };
 
 /** The Islamic reminder of the day on the front page: the office's own when it has set one, else the one for today's date. */

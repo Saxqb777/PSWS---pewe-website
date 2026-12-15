@@ -1,4 +1,4 @@
-import { HTML_LANG, RTL } from "@/lib/lang";
+import { HTML_LANG, RTL, dateIn } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CALENDAR, CRICKET, NEWS } from "@/lib/i18n/pages";
 import { PageHead } from "@/components/site/page-head";
@@ -44,6 +44,7 @@ const LIVE: Record<Lang, { title: string; lead: string; none: string; every: (n:
   hi: { title: "लाइव स्कोर", lead: "भारत का अगला मैच लाइव स्कोर के साथ, आज के अंतरराष्ट्रीय मैच, और पेवे के टूर्नामेंट।", none: "अभी कोई अंतरराष्ट्रीय मैच लाइव नहीं है।", every: (n) => `हर ${n} मिनट में नया।`, detail: "गेंद दर गेंद ESPNcricinfo पर ↗" },
   mr: { title: "थेट धावफलक", lead: "भारताचा पुढचा सामना थेट धावफलकासह, आजचे आंतरराष्ट्रीय सामने, आणि पेवेतील स्पर्धा.", none: "आत्ता कोणताही आंतरराष्ट्रीय सामना थेट सुरू नाही.", every: (n) => `दर ${n} मिनिटांनी नवा.`, detail: "चेंडूनुसार ESPNcricinfo वर ↗" },
   ur: { title: "لائیو اسکور", lead: "بھارت کا اگلا میچ لائیو اسکور کے ساتھ، آج کے بین الاقوامی میچ، اور پیوے کے ٹورنامنٹ۔", none: "ابھی کوئی بین الاقوامی میچ لائیو نہیں ہے۔", every: (n) => `ہر ${n} منٹ میں نیا۔`, detail: "گیند بہ گیند ESPNcricinfo پر ↗" },
+  ar: { title: "النتائج المباشرة", lead: "مباراة الهند القادمة مع النتيجة المباشرة، ومباريات اليوم الدولية، وبطولات بيوي.", none: "لا توجد مباراة دولية مباشرة الآن.", every: (n) => (n === 1 ? "تحديث كل دقيقة." : n === 2 ? "تحديث كل دقيقتين." : n >= 3 && n <= 10 ? `تحديث كل ${n} دقائق.` : `تحديث كل ${n} دقيقة.`), detail: "كرة بكرة على ESPNcricinfo ↗" },
 };
 
 /** Cricket: today's international matches, India's next match, and Pewe's own tournaments from the notice board. */
@@ -175,7 +176,9 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
               <div>
                 {results.map((x) => (
                   <div key={x.key} className={k.result}>
-                    <small>{x.title}</small>
+                    <small>
+                      {x.title} · {dateIn(lang, x.date, { year: false })}
+                    </small>
                     <h3>🏆 {x.winner ? pt.won(x.winner) : pt.noResult}</h3>
                     {x.winner &&
                       (x.right.length ? (

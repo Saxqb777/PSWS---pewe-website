@@ -207,6 +207,41 @@ const W: Record<
       </>
     ),
   },
+  ar: {
+    region: "تنبيهات: انظر الآن",
+    prev: "السابق",
+    next: "التالي",
+    close: "أخفِه لهذا اليوم",
+    count: "{i} من {n}",
+    gone: "أُخفي لهذا اليوم.",
+    back: "أظهره مرة أخرى",
+    urgent: "عاجل",
+    news: "خبر",
+    live: "مباشر",
+    notice: "من PSWS",
+    janaza: "صلاة الجنازة",
+    died: ["وفاة في بيوي.", "وفاة في بيوي."],
+    when: (word, t, namaz) => (
+      <>
+        {word} {namaz ? `بعد ${namaz}` : t.clock ? "الساعة" : ""}
+        {t.clock && (
+          <>
+            {namaz ? "، " : " "}
+            <bdi>{t.clock}</bdi>
+          </>
+        )}
+        .
+      </>
+    ),
+    onBoard: ["يوجد إعلان جنازة على اللوحة.", "يوجد إعلان وفاة على اللوحة."],
+    posted: (x) => `نُشر ${x}`,
+    updated: (x) => `حُدّث ${x}`,
+    score: (b, against) => (
+      <>
+        <bdi>{b.team}</bdi> <Sc>{`${b.r}/${b.w}`}</Sc>{b.o != null && <> <Sep /> <Sc>{b.o}</Sc> أوفر</>}{against && <> <Sep /> ضد <bdi>{against}</bdi></>}
+      </>
+    ),
+  },
 };
 
 /** the numbers of a score, in the scoreboard face */
@@ -245,6 +280,7 @@ const AFTER_JAMAAT: Record<Lang, (word: string) => string> = {
   hi: (x) => `जमात के बाद ${x}`,
   mr: (x) => `जमातनंतर ${x}`,
   ur: (x) => `جماعت کے بعد ${x}`,
+  ar: (x) => `${x} بعد الجماعة`,
 };
 
 /** The lines for the sky board from the flash: a janaza today after a namaz, under that namaz. */

@@ -132,10 +132,30 @@ const W: Record<Lang, Words> = {
     silent: "کچھ سنائی نہیں دیا۔ مائیک دبا کر پھر بولیے۔",
     failed: "ابھی سن نہیں سکے۔ سوال لکھ دیجیے۔",
   },
+  ar: {
+    title: "اسأل بيوي أي شيء",
+    hint: "سعر الذهب، الحافلة التالية…",
+    find: "اسأل",
+    looking: "نبحث…",
+    note: "دليل سريع. لأي أمر مهم، اسأل المكتب.",
+    nothing: "لم نجد شيئًا. جرّب كلمات أخرى، أو افتح القائمة.",
+    busy: "أسئلة كثيرة الآن. حاول مرة أخرى بعد قليل.",
+    open: (p) => `افتح ${p}`,
+    more: "انظر أيضًا",
+    try: "جرّب أن تسأل",
+    examples: ["سعر الذهب", "الحافلة التالية إلى تشيبلون", "جماعة العشاء", "سعر الدرهم", "هل ستمطر اليوم؟", "عطلة البنك القادمة", "سعر البنزين", "الصلاة القادمة", "كريكيت اليوم"],
+    mic: "اسأل بصوتك",
+    stop: "أوقف الاستماع",
+    stopShort: "إيقاف",
+    listening: "نستمع… تكلّم الآن",
+    blocked: "الميكروفون محظور. اسمح به لهذا الموقع، أو اكتب بدلًا من ذلك.",
+    silent: "لم نسمع شيئًا. اضغط على الميكروفون وتكلّم مرة أخرى.",
+    failed: "لم نتمكن من الاستماع الآن. من فضلك اكتب سؤالك.",
+  },
 };
 
 /** The language the phone listens for. Chrome writes Hindi in Devanagari, which the search reads as well as Roman letters. */
-const SPEECH: Record<Lang, string> = { en: "en-IN", hn: "hi-IN", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN" };
+const SPEECH: Record<Lang, string> = { en: "en-IN", hn: "hi-IN", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN", ar: "ar-SA" };
 
 /* The browser's own speech recognition (Chrome, Edge, Safari; not Firefox). Not in every TypeScript DOM library, so its few parts are named here. */
 interface Heard {

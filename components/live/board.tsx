@@ -12,7 +12,7 @@ import { LabelRow, Roll } from "./label-row";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
 
-const MONTH: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN" };
+const MONTH: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN", ar: "ar-u-nu-latn" };
 
 /**
  * 09, the board: the five ways in as chips, the office's urgent message

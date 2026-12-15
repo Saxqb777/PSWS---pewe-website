@@ -70,7 +70,7 @@ html:is(:lang(hi), :lang(mr)) .live {
   --l-quote: var(--live-serif-deva);
 }
 
-html:lang(ur) .live {
+html:is(:lang(ur), :lang(ar)) .live {
   --l-body: var(--live-urdu), var(--live-body);
   --l-quote: var(--live-urdu);
   line-height: 1.9;
@@ -248,8 +248,8 @@ html:is(:lang(hi), :lang(mr)) .mono {
   word-spacing: 0.35em;
 }
 
-html:lang(ur) .labelRow,
-html:lang(ur) .mono {
+html:is(:lang(ur), :lang(ar)) .labelRow,
+html:is(:lang(ur), :lang(ar)) .mono {
   font-family: var(--l-body);
   font-size: 15px;
   letter-spacing: 0;
@@ -275,7 +275,7 @@ html:is(:lang(hi), :lang(mr)) .display {
   line-height: 1.12;
 }
 
-html:lang(ur) .display {
+html:is(:lang(ur), :lang(ar)) .display {
   font-family: var(--l-body);
   line-height: 1.5;
   text-transform: none;
@@ -389,7 +389,7 @@ html:lang(ur) .display {
   white-space: nowrap;
 }
 
-html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
+html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .pill {
   font-family: var(--l-body);
   font-weight: 600;
   font-size: 14px;
@@ -635,7 +635,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .pill {
   text-overflow: ellipsis;
 }
 
-html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
+html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .cName {
   font-family: var(--l-body);
   font-weight: 600;
   font-size: 15px;
@@ -655,7 +655,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .cName {
   text-overflow: ellipsis;
 }
 
-html:is(:lang(hi), :lang(mr), :lang(ur)) .here {
+html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .here {
   font-family: var(--l-body);
   font-weight: 600;
   font-size: 15px;
@@ -1034,7 +1034,7 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .here {
   text-transform: uppercase;
 }
 
-html:lang(ur) .sheetHead h2 {
+html:is(:lang(ur), :lang(ar)) .sheetHead h2 {
   font-family: var(--l-body);
   font-size: 26px;
   line-height: 1.6;
@@ -1130,7 +1130,7 @@ html:lang(ur) .sheetHead h2 {
   cursor: pointer;
 }
 
-html:lang(ur) .dockItem {
+html:is(:lang(ur), :lang(ar)) .dockItem {
   font-size: 13px;
   line-height: 1.3;
 }

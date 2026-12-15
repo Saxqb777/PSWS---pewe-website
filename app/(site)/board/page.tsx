@@ -22,10 +22,10 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
-const ALL: Record<Lang, string> = { en: "All", hn: "Sab", hi: "सब", mr: "सर्व", ur: "سب" };
-const SOON: Record<Lang, string> = { en: "Today and tomorrow", hn: "Aaj aur kal", hi: "आज और कल", mr: "आज आणि उद्या", ur: "آج اور کل" };
-const SERVICES: Record<Lang, string> = { en: "Ration, licence, business", hn: "Ration, licence, kaarobaar", hi: "राशन, लाइसेंस, कारोबार", mr: "रेशन, परवाना, व्यवसाय", ur: "راشن، لائسنس، کاروبار" };
-const NEWEST: Record<Lang, string> = { en: "Newest first", hn: "Sabse naye pehle", hi: "सबसे नए पहले", mr: "सर्वात नवे आधी", ur: "سب سے نئے پہلے" };
+const ALL: Record<Lang, string> = { en: "All", hn: "Sab", hi: "सब", mr: "सर्व", ur: "سب", ar: "الكل" };
+const SOON: Record<Lang, string> = { en: "Today and tomorrow", hn: "Aaj aur kal", hi: "आज और कल", mr: "आज आणि उद्या", ur: "آج اور کل", ar: "اليوم وغدًا" };
+const SERVICES: Record<Lang, string> = { en: "Ration, licence, business", hn: "Ration, licence, kaarobaar", hi: "राशन, लाइसेंस, कारोबार", mr: "रेशन, परवाना, व्यवसाय", ur: "راشن، لائسنس، کاروبار", ar: "التموين، الرخصة، الأعمال" };
+const NEWEST: Record<Lang, string> = { en: "Newest first", hn: "Sabse naye pehle", hi: "सबसे नए पहले", mr: "सर्वात नवे आधी", ur: "سب سے نئے پہلے", ar: "الأحدث أولًا" };
 
 /** The filter buttons: each a set of kinds. */
 const FILTERS: { id: string; kinds: PostKind[]; label: (lang: Lang) => string }[] = [

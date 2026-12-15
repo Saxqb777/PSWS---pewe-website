@@ -11,6 +11,7 @@ const WORDS: Record<Lang, { line: string; go: string }> = {
   hi: { line: "अपना बिज़नेस कार्ड, पेवे के लोगों के लिए मुफ़्त", go: "बनवाइए" },
   mr: { line: "तुमचे स्वतःचे व्हिजिटिंग कार्ड, पेवेच्या लोकांसाठी मोफत", go: "बनवून घ्या" },
   ur: { line: "اپنا بزنس کارڈ، پیوے کے لوگوں کے لیے مفت", go: "بنوائیے" },
+  ar: { line: "بطاقة عمل خاصة بك، مجانًا لأهل بيوي", go: "اطلبها" },
 };
 
 /** The Pewe card, near the top of the front page, so no one has to look for it in the menu. */

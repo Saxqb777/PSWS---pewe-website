@@ -8,7 +8,7 @@ import { paperName, readsAsNews } from "@/lib/news-clean";
  * Guhagar and Ratnagiri in the papers: each morning, the few stories that
  * matter to Pewe from the leading papers and news sites (Lokmat, Sakal,
  * Pudhari, Tarun Bharat, Kokan Katta, Times of India...), each in a line, in
- * the five languages, with the paper and its link. Gathered by a search of
+ * the six languages, with the paper and its link. Gathered by a search of
  * the web (searchTheWeb); only stories with a real link are kept.
  */
 
@@ -25,7 +25,7 @@ export interface GuhagarNews {
 }
 
 const KEY = "guhagar_news";
-const Five = z.object({ en: z.string(), hn: z.string().describe("Hinglish: Hindi in Roman letters"), hi: z.string(), mr: z.string(), ur: z.string() });
+const Five = z.object({ en: z.string(), hn: z.string().describe("Hinglish: Hindi in Roman letters"), hi: z.string(), mr: z.string(), ur: z.string(), ar: z.string().describe("simple Modern Standard Arabic") });
 const Found = z.object({
   items: z
     .array(
@@ -43,7 +43,7 @@ const Found = z.object({
 const ASK = () => `Find the most important news of the last three days from Guhagar taluka and Ratnagiri district in Maharashtra, India (places like Guhagar, Pewe, Chiplun, Dabhol, Anjanvel, Velneshwar, Hedvi, Tavsal, Ratnagiri, Khed, Dapoli).
 Look at the leading newspapers and news sites: Lokmat, Sakal, Pudhari, Tarun Bharat, Maharashtra Times, Loksatta, Kokan Katta News, Ratnagiri Times, Times of India, Hindustan Times, Free Press Journal.
 Give up to 6 stories, the most local and the most useful to families first: roads and transport, water, power, weather and the sea, health, schools, jobs, government schemes, crime and safety, fishing and farming. Leave out politics slanging and celebrity news.
-For each: a short headline and one plain sentence, written in English, Hinglish (Hindi in Roman letters), Hindi, Marathi and Urdu; the paper's name; the article's real address; its date.
+For each: a short headline and one plain sentence, written in English, Hinglish (Hindi in Roman letters), Hindi, Marathi, Urdu and Arabic (simple Modern Standard Arabic); the paper's name; the article's real address; its date.
 Only stories you found with a real article address. Never invent a story or an address. Write only the news itself: no notes about the search, the sources or these instructions. Today is ${todayIST()}.`;
 
 export async function guhagarNews(): Promise<GuhagarNews | null> {

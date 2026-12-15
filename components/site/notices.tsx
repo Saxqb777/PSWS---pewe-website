@@ -14,13 +14,14 @@ const WORDS: Record<Lang, { bell: string; none: string; welcome: string; urgent:
   hi: { bell: "नया क्या है", none: "पिछले तीन दिन में कुछ नया नहीं।", welcome: "पेवे में आपका स्वागत है।", urgent: "ज़रूरी", death: "इंतक़ाल", post: "बोर्ड पर नया", message: "सोसाइटी से", close: "बंद", deathLine: "बोर्ड पर इंतक़ाल की सूचना है।" },
   mr: { bell: "नवीन काय", none: "मागील तीन दिवसांत काही नवे नाही.", welcome: "पेवेत आपले स्वागत आहे.", urgent: "तातडीचे", death: "निधन", post: "फलकावर नवे", message: "संस्थेकडून", close: "बंद", deathLine: "बोर्डवर निधनाची सूचना आहे." },
   ur: { bell: "نیا کیا ہے", none: "پچھلے تین دن میں کچھ نیا نہیں۔", welcome: "پیوے میں آپ کا خیر مقدم ہے۔", urgent: "ضروری", death: "انتقال", post: "بورڈ پر نیا", message: "سوسائٹی سے", close: "بند", deathLine: "بورڈ پر انتقال کی اطلاع ہے۔" },
+  ar: { bell: "ما الجديد", none: "لا جديد في الأيام الثلاثة الأخيرة.", welcome: "أهلًا بك في بيوي.", urgent: "عاجل", death: "وفاة", post: "جديد على لوحة الإعلانات", message: "من الجمعية", close: "إغلاق", deathLine: "على لوحة الإعلانات إعلان وفاة." },
 };
 
 /** The welcome opens with the greeting this phone chose for its messages (components/site/greeting); Hello until then. */
 const GREET: Record<"salam" | "namaskar" | "hello", Record<Lang, string>> = {
-  salam: { en: "Assalamu Alaikum", hn: "Assalamu Alaikum", hi: "अस्सलामु अलैकुम", mr: "अस्सलामु अलैकुम", ur: "السلام علیکم" },
-  namaskar: { en: "Namaskar", hn: "Namaskar", hi: "नमस्कार", mr: "नमस्कार", ur: "نمسکار" },
-  hello: { en: "Hello", hn: "Hello", hi: "नमस्कार", mr: "नमस्कार", ur: "آداب" },
+  salam: { en: "Assalamu Alaikum", hn: "Assalamu Alaikum", hi: "अस्सलामु अलैकुम", mr: "अस्सलामु अलैकुम", ur: "السلام علیکم", ar: "السلام عليكم" },
+  namaskar: { en: "Namaskar", hn: "Namaskar", hi: "नमस्कार", mr: "नमस्कार", ur: "نمسکار", ar: "نمسكار" },
+  hello: { en: "Hello", hn: "Hello", hi: "नमस्कार", mr: "नमस्कार", ur: "آداب", ar: "مرحبًا" },
 };
 
 const read = (k: string) => {

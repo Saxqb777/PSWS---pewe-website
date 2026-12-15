@@ -8,6 +8,7 @@ export const SHARE_WORDS: Record<Lang, { share: string; send: string; page: stri
   hi: { share: "शेयर", send: "WhatsApp पर भेजें", page: "यह पन्ना WhatsApp पर भेजें" },
   mr: { share: "शेअर", send: "WhatsApp वर पाठवा", page: "हे पान WhatsApp वर पाठवा" },
   ur: { share: "شیئر", send: "واٹس ایپ پر بھیجیں", page: "یہ صفحہ واٹس ایپ پر بھیجیں" },
+  ar: { share: "مشاركة", send: "أرسل على واتساب", page: "أرسل هذه الصفحة على واتساب" },
 };
 
 /** A WhatsApp message with the thing, then its link on the site. */

@@ -24,7 +24,7 @@ import { factsBlock, findFacts } from "./find-facts";
 export type { FindResult };
 
 const DAILY_CAP = 600;
-const LANG_NAME: Record<Lang, string> = { en: "simple English", hn: "Hinglish (Hindi written in Roman letters, as people type on WhatsApp)", hi: "Hindi (Devanagari)", mr: "Marathi (Devanagari)", ur: "Urdu (Urdu script)" };
+const LANG_NAME: Record<Lang, string> = { en: "simple English", hn: "Hinglish (Hindi written in Roman letters, as people type on WhatsApp)", hi: "Hindi (Devanagari)", mr: "Marathi (Devanagari)", ur: "Urdu (Urdu script)", ar: "simple Modern Standard Arabic (Arabic script)" };
 
 const Answer = z.object({
   go: z.array(z.string()).describe("ids of the places from the list that fit the question, best first, at most 3; empty when none fits"),

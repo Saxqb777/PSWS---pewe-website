@@ -56,7 +56,7 @@ export default async function LogisticsPage({ searchParams }: { searchParams: Pr
             <p className={s.liveLine}>{t.w.liveLine}</p>
           </div>
           <a className={s.liveGo} href={`${HUB}/live`}>
-            {t.w.openLive} <span aria-hidden="true">{lang === "ur" ? "←" : "→"}</span>
+            {t.w.openLive} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
           </a>
         </div>
       </section>

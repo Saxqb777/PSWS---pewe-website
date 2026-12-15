@@ -26,6 +26,7 @@ const W: Record<Lang, { all: string; up: string; down: string }> = {
   hi: { all: "सभी रेट", up: "कल से बढ़ा", down: "कल से घटा" },
   mr: { all: "सर्व दर", up: "कालपेक्षा वाढला", down: "कालपेक्षा घटला" },
   ur: { all: "سب ریٹ", up: "کل سے بڑھا", down: "کل سے گھٹا" },
+  ar: { all: "كل الأسعار", up: "ارتفع منذ أمس", down: "انخفض منذ أمس" },
 };
 
 /** "₹0.12" or "₹320", as the arrow beside a rate shows it. */

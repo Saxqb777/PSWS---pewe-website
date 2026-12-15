@@ -50,7 +50,7 @@ if (typeof window !== "undefined") {
   } catch {}
 }
 
-const LANG_OF: Record<string, Lang> = { en: "en", "hi-Latn": "hn", hi: "hi", mr: "mr", ur: "ur" };
+const LANG_OF: Record<string, Lang> = { en: "en", "hi-Latn": "hn", hi: "hi", mr: "mr", ur: "ur", ar: "ar" };
 
 /**
  * After an update, once on each phone that has been here before: a short
@@ -201,7 +201,7 @@ export function WhatsNew() {
 
   if (QUIET.test(pathname) && step === null && !open) return null;
   const w = NEW_WORDS[lang];
-  const say = { lang: lang === "hn" ? "hi-Latn" : lang, dir: lang === "ur" ? ("rtl" as const) : undefined };
+  const say = { lang: lang === "hn" ? "hi-Latn" : lang, dir: lang === "ur" || lang === "ar" ? ("rtl" as const) : undefined };
 
   if (open) {
     return (

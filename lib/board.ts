@@ -35,7 +35,7 @@ export type PostKind = keyof typeof POST_KINDS;
  * Shanti, or भावपूर्ण श्रद्धांजली for anyone. A notice from before the choice
  * (no words kept) reads Inna lillahi, as it always did.
  */
-type Five = { en: string; hn: string; hi: string; mr: string; ur: string };
+type Five = { en: string; hn: string; hi: string; mr: string; ur: string; ar: string };
 export const DEATH_WORDS: Record<"muslim" | "hindu" | "general", { line: Five; funeral: Five }> = {
   muslim: {
     line: {
@@ -44,16 +44,17 @@ export const DEATH_WORDS: Record<"muslim" | "hindu" | "general", { line: Five; f
       hi: "इन्ना लिल्लाहि व इन्ना इलैहि राजिऊन",
       mr: "इन्ना लिल्लाहि व इन्ना इलैहि राजिऊन",
       ur: "إِنَّا لِلَّٰهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ",
+      ar: "إِنَّا لِلَّٰهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ",
     },
-    funeral: { en: "Funeral (janaza)", hn: "Janaza", hi: "जनाज़ा", mr: "जनाजा", ur: "جنازہ" },
+    funeral: { en: "Funeral (janaza)", hn: "Janaza", hi: "जनाज़ा", mr: "जनाजा", ur: "جنازہ", ar: "الجنازة" },
   },
   hindu: {
-    line: { en: "Om Shanti", hn: "Om Shanti", hi: "ॐ शान्ति", mr: "ॐ शांती", ur: "اوم شانتی" },
-    funeral: { en: "Funeral", hn: "Antim yatra", hi: "अंतिम यात्रा", mr: "अंत्ययात्रा", ur: "آخری رسومات" },
+    line: { en: "Om Shanti", hn: "Om Shanti", hi: "ॐ शान्ति", mr: "ॐ शांती", ur: "اوم شانتی", ar: "أوم شانتي" },
+    funeral: { en: "Funeral", hn: "Antim yatra", hi: "अंतिम यात्रा", mr: "अंत्ययात्रा", ur: "آخری رسومات", ar: "مراسم التشييع" },
   },
   general: {
-    line: { en: "भावपूर्ण श्रद्धांजली", hn: "भावपूर्ण श्रद्धांजली", hi: "भावपूर्ण श्रद्धांजलि", mr: "भावपूर्ण श्रद्धांजली", ur: "دلی خراجِ عقیدت" },
-    funeral: { en: "Funeral", hn: "Antim yatra", hi: "अंतिम यात्रा", mr: "अंत्ययात्रा", ur: "آخری رسومات" },
+    line: { en: "भावपूर्ण श्रद्धांजली", hn: "भावपूर्ण श्रद्धांजली", hi: "भावपूर्ण श्रद्धांजलि", mr: "भावपूर्ण श्रद्धांजली", ur: "دلی خراجِ عقیدت", ar: "تعازينا القلبية" },
+    funeral: { en: "Funeral", hn: "Antim yatra", hi: "अंतिम यात्रा", mr: "अंत्ययात्रा", ur: "آخری رسومات", ar: "مراسم التشييع" },
   },
 };
 export type DeathWords = keyof typeof DEATH_WORDS;
@@ -68,6 +69,7 @@ export const DEATH_ASK: Record<keyof Five, { legend: string; when: string; pick:
   hi: { legend: "सूचना पर कौन से शब्द", when: "कहाँ और कब", pick: "सूचना के शब्द चुनिए।", anyone: "सबके लिए" },
   mr: { legend: "सूचनेवर कोणते शब्द", when: "कुठे आणि कधी", pick: "सूचनेचे शब्द निवडा.", anyone: "सर्वांसाठी" },
   ur: { legend: "اعلان پر کون سے الفاظ", when: "کہاں اور کب", pick: "اعلان کے الفاظ چنیے۔", anyone: "سب کے لیے" },
+  ar: { legend: "كلمات الإعلان", when: "أين ومتى", pick: "اختر كلمات الإعلان.", anyone: "تعزية قلبية، للجميع" },
 };
 export const isPostKind = (k: unknown): k is PostKind => typeof k === "string" && k in POST_KINDS;
 

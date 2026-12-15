@@ -13,6 +13,7 @@ const WORDS: Record<Lang, { language: string; how: string; close: string }> = {
   hi: { language: "भाषा", how: "कैसे इस्तेमाल करें", close: "बंद करें" },
   mr: { language: "भाषा", how: "कसे वापरावे", close: "बंद करा" },
   ur: { language: "زبان", how: "کیسے استعمال کریں", close: "بند کریں" },
+  ar: { language: "اللغة", how: "طريقة الاستخدام", close: "إغلاق" },
 };
 
 export interface Guide {

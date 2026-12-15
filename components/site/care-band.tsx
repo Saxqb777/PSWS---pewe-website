@@ -51,6 +51,15 @@ const W: Record<Lang, { title: string; giveLine: string; giveGo: string; helpLin
     helpGo: "درخواست شروع کریں",
     zakat: "زکوٰۃ دیجیے",
   },
+  ar: {
+    title: "تبرّع، أو اطلب المساعدة من الجمعية",
+    giveLine: "تبرّع للقرية: الزكاة، الصدقة، أعمال القرية",
+    giveGo: "اعرف طريقة التبرع",
+    helpLine: "اطلب المساعدة من الجمعية: العلاج، التعليم، المؤونة؛",
+    kept: "يبقى الأمر سرًّا",
+    helpGo: "ابدأ طلبًا",
+    zakat: "أخرج الزكاة",
+  },
 };
 
 const Arrow = () => (

@@ -55,6 +55,7 @@ const TEST: Record<(typeof LANGS)[number], { title: string; body: string }> = {
   hi: { title: "पेवे: टेस्ट", body: "इस फ़ोन पर सूचनाएँ आ रही हैं।" },
   mr: { title: "पेवे: चाचणी", body: "या फोनवर सूचना येत आहेत." },
   ur: { title: "پیوے: ٹیسٹ", body: "اس فون پر اطلاعات آ رہی ہیں۔" },
+  ar: { title: "بيوي: تجربة", body: "الإشعارات تصل إلى هذا الهاتف." },
 };
 
 /** One notification to this phone only, now: did it go? */

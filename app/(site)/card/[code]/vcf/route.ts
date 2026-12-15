@@ -23,7 +23,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ code: stri
     `TEL;TYPE=CELL:+${card.phone}`,
     card.whatsapp ? `TEL;TYPE=CELL,MSG:+${card.whatsapp}` : null,
     card.email ? `EMAIL:${esc(card.email)}` : null,
-    `ADR;TYPE=HOME:;;${esc(wadiName(card.wadi, "en") ?? "Pewe")};Guhagar;Ratnagiri;;India`,
+    // the place in Pewe, with its PIN code: wadi, Pewe; Guhagar, Ratnagiri; Maharashtra 415719
+    `ADR;TYPE=HOME:;;${esc([wadiName(card.wadi, "en"), "Pewe"].filter(Boolean).join(", "))};${esc("Guhagar, Ratnagiri")};Maharashtra;415719;India`,
     `URL:${LIVE_URL}/card/${code}`,
     // their social media, as links a phone's contacts can open
     ...card.socials.map((x) => `URL:${socialOf(x.kind)!.link(x.handle)}`),

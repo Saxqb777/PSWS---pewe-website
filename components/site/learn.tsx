@@ -28,7 +28,8 @@ function useSpeak() {
 }
 
 const meaning = (x: Word, lang: Lang, tab: "en" | "ar") =>
-  tab === "ar" && lang === "en" ? x.en : lang === "en" ? x.m.hn : x.m[lang];
+  // in Arabic: an English word means its Arabic, an Arabic word is told in English
+  lang === "ar" ? (tab === "ar" ? x.en : x.ar) : tab === "ar" && lang === "en" ? x.en : lang === "en" ? x.m.hn : x.m[lang];
 
 /** English and Arabic words: the word of the day, then all of them by group. */
 export function LearnWords({ lang }: { lang: Lang }) {

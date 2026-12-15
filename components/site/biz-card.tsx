@@ -1,7 +1,8 @@
-import { SOCIETY } from "@/lib/site";
+import { LIVE_URL, SOCIETY } from "@/lib/site";
 import { showMobile } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
 import { socialOf, type Social } from "@/lib/socials";
+import { CARD_ICON, CARD_PLACE, CARD_SITE, type CardIcon } from "./card-icons";
 import c from "./biz-card.module.css";
 
 /** What a card face shows: the person's own lines, nothing the office keeps for itself. */
@@ -20,7 +21,6 @@ export interface CardFace {
   city: string | null;
 }
 
-const PLACE = { en: "Pewe · Guhagar · Ratnagiri", mr: "पेवे · गुहागर · रत्नागिरी" };
 const LIVES = { en: "Lives in", mr: "राहणे" };
 
 /** "IG @printage · FB /printage": the first three, short enough for a card. */
@@ -47,9 +47,21 @@ function Contours() {
   );
 }
 
+/** One line in the card's foot: a small icon in its own column, then the words, so every line starts at the same place. */
+function Row({ icon, children, className = "", ltr = false }: { icon: CardIcon; children: React.ReactNode; className?: string; ltr?: boolean }) {
+  return (
+    <p className={`${c.row} ${className}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" className={c.icon}>
+        <path d={CARD_ICON[icon]} />
+      </svg>
+      <span dir={ltr ? "ltr" : undefined}>{children}</span>
+    </p>
+  );
+}
+
 /**
  * One face of a PSWS business card, in English or Marathi, at a real card's
- * shape (85 × 55 mm). The QR opens the card's own page.
+ * shape (85 × 55 mm). The QR opens the main site.
  */
 export function BizCard({ card, face, qr, sample = false }: { card: CardFace; face: "en" | "mr"; qr: string | null; sample?: boolean }) {
   const mr = face === "mr";
@@ -58,7 +70,8 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
   const company = mr ? (card.business_mr ?? card.business) : card.business;
   const wadi = wadiName(card.wadi, mr ? "mr" : "en");
   return (
-    <figure className={`${c.card} ${mr ? c.mr : ""} ${sample ? c.sample : ""}`} lang={mr ? "mr" : "en"} data-face={face}>
+    // a card is always read left to right, also on an Urdu or Arabic page
+    <figure className={`${c.card} ${mr ? c.mr : ""} ${sample ? c.sample : ""}`} lang={mr ? "mr" : "en"} dir="ltr" data-face={face}>
       <Contours />
       <div className={c.edge} aria-hidden="true" />
       <header className={c.head}>
@@ -66,7 +79,7 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
         <img src="/images/psws-seal.jpg" alt="" width={40} height={40} className={c.seal} />
         <span>
           <b>{mr ? SOCIETY.nameMarathi : SOCIETY.name}</b>
-          <small>{PLACE[face]}</small>
+          <small>{CARD_PLACE[face]}</small>
         </span>
       </header>
       <div className={c.body}>
@@ -78,23 +91,26 @@ export function BizCard({ card, face, qr, sample = false }: { card: CardFace; fa
         {qr && <div className={c.qr} dangerouslySetInnerHTML={{ __html: qr }} />}
       </div>
       <footer className={c.foot}>
-        <p className={c.phone}>
-          <span aria-hidden="true">☎</span> {showMobile(card.phone)}
-          {card.whatsapp && card.whatsapp !== card.phone && (
-            <>
-              {"  ·  "}WA {showMobile(card.whatsapp)}
-            </>
+        <div className={c.rows}>
+          <Row icon="phone" className={c.phone} ltr>
+            {showMobile(card.phone)}
+            {card.whatsapp && card.whatsapp !== card.phone && <>{"  ·  "}WA {showMobile(card.whatsapp)}</>}
+          </Row>
+          {card.email && (
+            <Row icon="mail" ltr>
+              {card.email}
+            </Row>
           )}
-        </p>
-        {card.email && <p className={c.line}>{card.email}</p>}
-        {card.socials.length > 0 && (
-          <p className={c.line} dir="ltr">
-            {socialLine(card.socials)}
-          </p>
-        )}
-        {(wadi || card.city) && (
-          <p className={c.line}>{[wadi, card.city ? `${LIVES[face]} ${card.city}` : null].filter(Boolean).join(" · ")}</p>
-        )}
+          {card.socials.length > 0 && (
+            <Row icon="link" ltr>
+              {socialLine(card.socials)}
+            </Row>
+          )}
+          {(wadi || card.city) && <Row icon="pin">{[wadi, card.city ? `${LIVES[face]} ${card.city}` : null].filter(Boolean).join(" · ")}</Row>}
+        </div>
+        <a className={c.site} href={LIVE_URL} lang="en">
+          {CARD_SITE}
+        </a>
       </footer>
     </figure>
   );

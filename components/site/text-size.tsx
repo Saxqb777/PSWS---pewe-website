@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/lang";
 
 import { TEXT_SIZES as STEPS, TEXT_SIZE_KEY as KEY, TEXT_SIZE_LABELS as LABELS, TEXT_SIZE_NORMAL as NORMAL } from "@/lib/text-size";
-const WORD: Record<Lang, string> = { en: "Text size", hn: "Akshar ka size", hi: "अक्षर का आकार", mr: "अक्षरांचा आकार", ur: "حروف کا سائز" };
+const WORD: Record<Lang, string> = { en: "Text size", hn: "Akshar ka size", hi: "अक्षर का आकार", mr: "अक्षरांचा आकार", ur: "حروف کا سائز", ar: "حجم الخط" };
 
 
 /**

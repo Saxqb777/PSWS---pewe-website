@@ -98,8 +98,8 @@
   color: #f6f1e6;
 }
 
-html:is(:lang(hi), :lang(mr), :lang(ur)) .unit small,
-.band:is(:lang(hi), :lang(mr), :lang(ur)) .unit small {
+html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .unit small,
+.band:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .unit small {
   font-family: var(--l-body);
   font-size: 13px;
   letter-spacing: 0;
@@ -185,8 +185,8 @@ html:is(:lang(hi), :lang(mr), :lang(ur)) .unit small,
   color: rgba(246, 241, 230, 0.6);
 }
 
-.band:is(:lang(hi), :lang(mr), :lang(ur)) .caption,
-.band:is(:lang(hi), :lang(mr), :lang(ur)) .kicker {
+.band:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .caption,
+.band:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .kicker {
   font-family: var(--l-body);
   letter-spacing: 0;
   font-size: 14px;

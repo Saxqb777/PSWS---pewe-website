@@ -4,7 +4,8 @@
  * Roman letters. And the children's games' words. No server code here.
  */
 
-type Meaning = { hn: string; hi: string; mr: string; ur: string };
+/** ar: for an Arabic reader the meaning is the Arabic word itself. */
+type Meaning = { hn: string; hi: string; mr: string; ur: string; ar: string };
 
 export interface Word {
   group: "greet" | "number" | "family" | "every";
@@ -22,7 +23,7 @@ const w = (group: Word["group"], pic: string, en: string, ar: string, say: strin
   en,
   ar,
   say,
-  m: { hn, hi, mr, ur },
+  m: { hn, hi, mr, ur, ar },
 });
 
 export const WORDS: Word[] = [
@@ -91,40 +92,40 @@ export const PICTURES: [string, string][] = [
 ];
 
 /** Free, official places to study. */
-export const STUDY_LINKS: { name: string; href: string; line: Record<"en" | "hn" | "hi" | "mr" | "ur", string> }[] = [
+export const STUDY_LINKS: { name: string; href: string; line: Record<"en" | "hn" | "hi" | "mr" | "ur" | "ar", string> }[] = [
   {
     name: "Balbharati e-books",
     href: "https://www.ebalbharati.in",
-    line: { en: "Maharashtra board school books, free", hn: "Maharashtra board ki school kitaabein, muft", hi: "महाराष्ट्र बोर्ड की स्कूल किताबें, मुफ़्त", mr: "महाराष्ट्र बोर्डाची शालेय पुस्तके, मोफत", ur: "مہاراشٹر بورڈ کی اسکول کتابیں، مفت" },
+    line: { en: "Maharashtra board school books, free", hn: "Maharashtra board ki school kitaabein, muft", hi: "महाराष्ट्र बोर्ड की स्कूल किताबें, मुफ़्त", mr: "महाराष्ट्र बोर्डाची शालेय पुस्तके, मोफत", ur: "مہاراشٹر بورڈ کی اسکول کتابیں، مفت", ar: "كتب مدرسية لمجلس ماهاراشترا التعليمي، مجانًا" },
   },
   {
     name: "NCERT textbooks",
     href: "https://ncert.nic.in/textbook.php",
-    line: { en: "Books for class 1 to 12, free", hn: "Class 1 se 12 ki kitaabein, muft", hi: "कक्षा 1 से 12 की किताबें, मुफ़्त", mr: "इयत्ता 1 ते 12 ची पुस्तके, मोफत", ur: "جماعت 1 سے 12 کی کتابیں، مفت" },
+    line: { en: "Books for class 1 to 12, free", hn: "Class 1 se 12 ki kitaabein, muft", hi: "कक्षा 1 से 12 की किताबें, मुफ़्त", mr: "इयत्ता 1 ते 12 ची पुस्तके, मोफत", ur: "جماعت 1 سے 12 کی کتابیں، مفت", ar: "كتب الصفوف من 1 إلى 12، مجانًا" },
   },
   {
     name: "DIKSHA",
     href: "https://diksha.gov.in",
-    line: { en: "Lessons and videos for your class", hn: "Aapki class ke lessons aur video", hi: "आपकी कक्षा के पाठ और वीडियो", mr: "तुमच्या इयत्तेचे धडे व व्हिडिओ", ur: "آپ کی جماعت کے سبق اور ویڈیو" },
+    line: { en: "Lessons and videos for your class", hn: "Aapki class ke lessons aur video", hi: "आपकी कक्षा के पाठ और वीडियो", mr: "तुमच्या इयत्तेचे धडे व व्हिडिओ", ur: "آپ کی جماعت کے سبق اور ویڈیو", ar: "دروس وفيديوهات لصفّك" },
   },
   {
     name: "Khan Academy",
     href: "https://www.khanacademy.org",
-    line: { en: "Free lessons in maths and science", hn: "Maths aur science ke muft lessons", hi: "गणित और विज्ञान के मुफ़्त पाठ", mr: "गणित व विज्ञानाचे मोफत धडे", ur: "ریاضی اور سائنس کے مفت سبق" },
+    line: { en: "Free lessons in maths and science", hn: "Maths aur science ke muft lessons", hi: "गणित और विज्ञान के मुफ़्त पाठ", mr: "गणित व विज्ञानाचे मोफत धडे", ur: "ریاضی اور سائنس کے مفت سبق", ar: "دروس مجانية في الرياضيات والعلوم" },
   },
   {
     name: "SSC and HSC results",
     href: "https://mahresult.nic.in",
-    line: { en: "Maharashtra board results", hn: "Maharashtra board ke result", hi: "महाराष्ट्र बोर्ड के परिणाम", mr: "महाराष्ट्र बोर्डाचे निकाल", ur: "مہاراشٹر بورڈ کے نتائج" },
+    line: { en: "Maharashtra board results", hn: "Maharashtra board ke result", hi: "महाराष्ट्र बोर्ड के परिणाम", mr: "महाराष्ट्र बोर्डाचे निकाल", ur: "مہاراشٹر بورڈ کے نتائج", ar: "نتائج مجلس ماهاراشترا التعليمي" },
   },
   {
     name: "National Scholarship Portal",
     href: "https://scholarships.gov.in",
-    line: { en: "Scholarships from the Government of India", hn: "Bharat sarkar ki scholarship", hi: "भारत सरकार की छात्रवृत्तियाँ", mr: "भारत सरकारच्या शिष्यवृत्त्या", ur: "حکومتِ ہند کی اسکالرشپ" },
+    line: { en: "Scholarships from the Government of India", hn: "Bharat sarkar ki scholarship", hi: "भारत सरकार की छात्रवृत्तियाँ", mr: "भारत सरकारच्या शिष्यवृत्त्या", ur: "حکومتِ ہند کی اسکالرشپ", ar: "منح دراسية من حكومة الهند" },
   },
   {
     name: "MahaDBT",
     href: "https://mahadbt.maharashtra.gov.in",
-    line: { en: "Maharashtra scholarships and schemes", hn: "Maharashtra ki scholarship aur yojana", hi: "महाराष्ट्र की छात्रवृत्तियाँ और योजनाएँ", mr: "महाराष्ट्राच्या शिष्यवृत्त्या व योजना", ur: "مہاراشٹر کی اسکالرشپ اور اسکیمیں" },
+    line: { en: "Maharashtra scholarships and schemes", hn: "Maharashtra ki scholarship aur yojana", hi: "महाराष्ट्र की छात्रवृत्तियाँ और योजनाएँ", mr: "महाराष्ट्राच्या शिष्यवृत्त्या व योजना", ur: "مہاراشٹر کی اسکالرشپ اور اسکیمیں", ar: "منح ماهاراشترا الدراسية وبرامجها الحكومية" },
   },
 ];

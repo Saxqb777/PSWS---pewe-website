@@ -20,6 +20,7 @@ const PANCHANG_WORDS: Record<Lang, { title: string; note: string; holiday: strin
   hi: { title: "मराठी पंचांग: त्योहार और व्रत", note: "दफ़्तर के पंचांग से। तारीख़ें भारत के सूर्योदय के अनुसार; * मतलब चाँद दिखने पर।", holiday: "छुट्टी", pdfs: "पूरा कैलेंडर (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("hi-IN", { timeZone: "UTC", month: "long", year: "numeric" }) },
   mr: { title: "मराठी पंचांग: सण व व्रत", note: "कार्यालयाच्या पंचांगानुसार. तिथी भारतीय सूर्योदयानुसार; * म्हणजे चंद्रदर्शनानुसार.", holiday: "सुट्टी", pdfs: "संपूर्ण दिनदर्शिका (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("mr-IN", { timeZone: "UTC", month: "long", year: "numeric" }) },
   ur: { title: "مراٹھی پنچانگ: تہوار اور ورت", note: "دفتر کے پنچانگ سے۔ تاریخیں بھارت کے طلوعِ آفتاب کے مطابق؛ * یعنی چاند دیکھنے پر۔", holiday: "چھٹی", pdfs: "پورا کیلنڈر (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("ur-IN", { timeZone: "UTC", month: "long", year: "numeric" }) },
+  ar: { title: "التقويم الماراثي (بانتشانغ): الأعياد وأيام الصيام", note: "من تقويم المكتب. التواريخ حسب شروق الشمس في الهند؛ * تعني حسب رؤية القمر.", holiday: "عطلة", pdfs: "التقويم الكامل (PDF)", month: (ym) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("ar-u-nu-latn", { timeZone: "UTC", month: "long", year: "numeric" }) },
 };
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";

@@ -16,7 +16,7 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 /** What the website takes with one form, all files together. */
 const MOST_FORM = 3.8 * 1024 * 1024;
 
-const FormCtx = createContext<{ pending: boolean; errors: Record<string, string> }>({ pending: false, errors: {} });
+const FormCtx = createContext<{ pending: boolean; locked?: boolean; errors: Record<string, string> }>({ pending: false, errors: {} });
 
 export function ErpForm({
   action,
@@ -24,6 +24,7 @@ export function ErpForm({
   confirm,
   className,
   resetOnDone = false,
+  lockOnDone = false,
   checkText = "Please check the boxes marked in red. (Laal wale box dekhiye.)",
   failText = "It did not go. If you added a big file, add a photo of it instead and send again. (Nahin gaya, photo lagaakar phir bhejiye.)",
 }: {
@@ -34,6 +35,8 @@ export function ErpForm({
   className?: string;
   /** empty the boxes after it worked, for forms that stay on the page */
   resetOnDone?: boolean;
+  /** once it worked, the send button stays off: for things asked for only once */
+  lockOnDone?: boolean;
   /** the line at the top when boxes are marked, in the page's language */
   checkText?: string;
   /** when the send does not go (the files too big, or the line dropped), in the page's language */
@@ -50,8 +53,12 @@ export function ErpForm({
       // a move to the next page is not a failure
       if (err && typeof err === "object" && "digest" in err && String(err.digest).startsWith("NEXT_")) throw err;
       return { error: failText };
+    } finally {
+      sending.current = false;
     }
   }, null);
+  // a quick second tap, before the button has turned off, sends nothing
+  const sending = useRef(false);
   const [seen, setSeen] = useState<FormState>(null);
   const [round, setRound] = useState(0);
   if (state !== seen) {
@@ -65,8 +72,9 @@ export function ErpForm({
       onSubmit={(e) => {
         // sent by hand, so the boxes keep what was typed if the server sends it back
         e.preventDefault();
-        if (pending) return;
+        if (pending || sending.current || (lockOnDone && state?.done)) return;
         if (confirm && !window.confirm(confirm)) return;
+        sending.current = true;
         const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
         startTransition(() => dispatch(data));
       }}
@@ -87,7 +95,7 @@ export function ErpForm({
         </p>
       )}
       {state?.share && <SharePanel share={state.share} />}
-      <FormCtx.Provider value={{ pending, errors: state?.errors ?? {} }}>
+      <FormCtx.Provider value={{ pending, locked: lockOnDone && !!state?.done, errors: state?.errors ?? {} }}>
         <Fragment key={round}>{children}</Fragment>
       </FormCtx.Provider>
     </form>
@@ -302,10 +310,10 @@ export function Submit({
   /** what the button says while the form is on its way, in the page's language */
   busy?: React.ReactNode;
 }) {
-  const { pending } = useContext(FormCtx);
+  const { pending, locked } = useContext(FormCtx);
   const cls = danger ? styles.btnDanger : quiet ? styles.btnQuiet : styles.btn;
   return (
-    <button type="submit" className={cls} name={name} value={value} disabled={pending} aria-busy={pending}>
+    <button type="submit" className={cls} name={name} value={value} disabled={pending || locked} aria-busy={pending}>
       {pending ? busy : children}
     </button>
   );

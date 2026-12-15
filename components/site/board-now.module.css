@@ -114,7 +114,7 @@
   color: var(--tag);
 }
 
-html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :lang(ur)) .kind {
+html:is(:lang(mr), :lang(hi):not(:lang(hi-Latn)), :is(:lang(ur), :lang(ar))) .kind {
   font-size: 13.5px;
   text-transform: none;
 }

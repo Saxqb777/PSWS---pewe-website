@@ -54,16 +54,18 @@ const JUMP: Record<Lang, { money: string; gold: string; fuel: string; market: st
   hi: { money: "पैसा", gold: "सोना चाँदी", fuel: "पेट्रोल", market: "सब्ज़ी, मछली, गोश्त, किराना", all: (n) => `सभी ${n} दिखाइए` },
   mr: { money: "पैसे", gold: "सोने चांदी", fuel: "इंधन", market: "भाजी, मासे, मटण, किराणा", all: (n) => `सर्व ${n} दाखवा` },
   ur: { money: "پیسہ", gold: "سونا چاندی", fuel: "پیٹرول", market: "سبزی، مچھلی، گوشت، کریانہ", all: (n) => `سب ${n} دکھائیے` },
+  ar: { money: "العملات", gold: "الذهب والفضة", fuel: "الوقود", market: "خضار، سمك، لحم، بقالة", all: (n) => `اعرض الكل (${n})` },
 };
 
 /** beside a price: "wholesale" when that is what was found; under a vegetable, the market price */
-const WHOLESALE: Record<Lang, string> = { en: "wholesale", hn: "wholesale", hi: "थोक", mr: "घाऊक", ur: "تھوک" };
+const WHOLESALE: Record<Lang, string> = { en: "wholesale", hn: "wholesale", hi: "थोक", mr: "घाऊक", ur: "تھوک", ar: "بالجملة" };
 const MARKET_PRICE: Record<Lang, (n: number) => string> = {
   en: (n) => `market ₹${n}`,
   hn: (n) => `mandi ₹${n}`,
   hi: (n) => `मंडी ₹${n}`,
   mr: (n) => `बाजार ₹${n}`,
   ur: (n) => `منڈی ₹${n}`,
+  ar: (n) => `سعر السوق ₹${n}`,
 };
 
 export default async function RatesPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
@@ -97,6 +99,13 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   after(() => Promise.all([ensureRatesFresh(), ensureMarketFresh()]));
   const rate = (code: string) => m?.inr[code] ?? null;
   const moves = await rateMoves({ aed: rate("AED"), sar: rate("SAR"), usd: rate("USD"), gold24: m?.gold24 ?? null });
+  // the date at the top follows the newest prices on the page (money, petrol and diesel, vegetables), never a day ahead
+  const isoIST = (ms: number) => new Date(ms + 330 * 60000).toISOString().slice(0, 10);
+  const headDate =
+    [m?.date, fuel?.daily_at ? isoIST(fuel.daily_at) : null, veg?.date]
+      .filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today)
+      .sort()
+      .at(-1) ?? null;
   // today's rates as one WhatsApp message, in the page's language
   const fuelLine = (k: "petrol" | "diesel") => {
     const v = fuel?.prices[k];
@@ -104,7 +113,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
   };
   const todayText = m
     ? [
-        `${t.today} · ${dateIn(lang, m.date)} · Pewe`,
+        `${t.today} · ${dateIn(lang, headDate ?? m.date)} · Pewe`,
         rate("AED") ? `${t.aed}: ${rupees(rate("AED")!, true)}` : null,
         rate("SAR") ? `${t.sar}: ${rupees(rate("SAR")!, true)}` : null,
         m.gold24 ? `${t.gold10}: ${rupees(m.gold24 * 10)}` : null,
@@ -125,7 +134,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
           <div className={`${pewe.plate} ${p.plateBody} ${r.today}`}>
             <p className={p.plateTitle}>
               {t.today}
-              {m ? ` · ${dateIn(lang, m.date)}` : ""}
+              {headDate ? ` · ${dateIn(lang, headDate)}` : ""}
             </p>
             {m ? (
               <ul className={r.big}>

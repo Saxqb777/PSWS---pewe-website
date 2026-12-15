@@ -158,6 +158,27 @@ export const JOIN: Record<Lang, Words> = {
     cardLine: "مفت، پیوے کے لوگوں کے لیے",
     cardGo: "مانگیے",
   },
+  ar: {
+    title: "شارك معنا",
+    lead: "أشياء تفعلها بيوي معًا. اضغط على واحدة لتشارك.",
+    today: "شارك اليوم",
+    notNow: "ليس الآن",
+    seeAll: "عرض الكل",
+    guessLine: "توقّع الفائز قبل بداية المباراة",
+    guessGo: "توقّع الآن",
+    khatamTitle: "ختمة بيوي",
+    khatamLine: (n) => (n === null ? "اقرأ جزءًا واحدًا؛ القرية تختم القرآن معًا" : `قُرئ ${n} من 30 جزءًا في هذه الجولة`),
+    khatamGo: "اقرأ جزءًا",
+    chatLine: (n) => (n ? (n === 1 ? "رسالة واحدة اليوم" : n === 2 ? "رسالتان اليوم" : n % 100 >= 3 && n % 100 <= 10 ? `${n} رسائل اليوم` : `${n} رسالة اليوم`) : "تحدّث مع كل أهل بيوي"),
+    chatGo: "افتح الدردشة",
+    learnGo: "تعلّم",
+    walkTitle: "امشوا معًا",
+    walkLine: "عُدّ خطواتك مع مجموعة عائلتك",
+    walkGo: "ابدأ",
+    cardTitle: "بطاقة بيوي",
+    cardLine: "مجانًا، لأهل بيوي",
+    cardGo: "اطلبها",
+  },
 };
 
 /** today's word on the Learn page: it changes at midnight in India */

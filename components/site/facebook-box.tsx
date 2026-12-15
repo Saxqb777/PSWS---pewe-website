@@ -65,7 +65,7 @@ export function FacebookBox({ lang }: { lang: Lang }) {
       : "";
   return (
     <div ref={box} className={fb.box} style={{ height: HEIGHT }}>
-      <div className={fb.behind} dir={lang === "ur" ? "rtl" : undefined}>
+      <div className={fb.behind} dir={lang === "ur" || lang === "ar" ? "rtl" : undefined}>
         <img src="/images/psws-seal.jpg" alt="" width={72} height={72} />
         <b>{SOCIETY.name}</b>
         <p>{t.bio}</p>

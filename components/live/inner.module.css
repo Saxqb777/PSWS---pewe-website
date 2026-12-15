@@ -73,7 +73,7 @@
 }
 
 /* Urdu reads in its Nastaliq; Latin and numbers inside it fall through to Mukta */
-html:lang(ur) .inner.inner {
+html:is(:lang(ur), :lang(ar)) .inner.inner {
   --sans: var(--live-urdu), "Inner Sans", var(--live-body), serif;
   line-height: 1.9;
 }
@@ -123,7 +123,7 @@ html:lang(ur) .inner.inner {
 }
 
 /* the small tracked labels above a title: the front page's mono */
-.inner :where(main) :where([class*="eyebrow"], [class*="kicker"], [class*="Kicker"]):not(:lang(hi), :lang(mr), :lang(ur)) {
+.inner :where(main) :where([class*="eyebrow"], [class*="kicker"], [class*="Kicker"]):not(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) {
   font-family: var(--live-mono);
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -145,7 +145,7 @@ html:is(:lang(hi), :lang(mr)) .inner.inner main :is([class*="sectionTitle"], [cl
   line-height: 1.15;
 }
 
-html:lang(ur) .inner.inner main :is([class*="sectionTitle"], [class*="areaTitle"], [class*="firmanTitle"], h2[class$="_h2"], h2[class*="_h2 "]) {
+html:is(:lang(ur), :lang(ar)) .inner.inner main :is([class*="sectionTitle"], [class*="areaTitle"], [class*="firmanTitle"], h2[class$="_h2"], h2[class*="_h2 "]) {
   font-family: var(--live-urdu);
   font-weight: 400;
   font-size: clamp(28px, 6vw, 40px);

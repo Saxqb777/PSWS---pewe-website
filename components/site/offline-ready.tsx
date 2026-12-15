@@ -71,6 +71,13 @@ const WORDS: Record<Lang, { title: string; line: string; button: string; iphone:
     iphone: "آئی فون پر: سفاری میں شیئر دبائیں، پھر Add to Home Screen۔",
     done: "پیوے اس فون پر ہے۔",
   },
+  ar: {
+    title: "بيوي على هاتفك",
+    line: "يفتح مثل التطبيق، ومواقيت الصلاة والأرقام وسور القرآن المحفوظة تعمل دون إنترنت.",
+    button: "ثبّت تطبيق بيوي",
+    iphone: "على iPhone: اضغط مشاركة في Safari، ثم Add to Home Screen.",
+    done: "بيوي على هذا الهاتف.",
+  },
 };
 
 /** "Install the Pewe app": Android and computers get the button; an iPhone is told the two taps. */

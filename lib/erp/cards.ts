@@ -75,12 +75,21 @@ export async function askedTooMuch(ip: string | null): Promise<boolean> {
   return num(r[0].n) >= 5;
 }
 
-export async function askForCard(f: CardFields, ip: string | null): Promise<number> {
+/**
+ * One card for one mobile: while a card for the number is made or waiting,
+ * asking again adds nothing (null). Asked again after a "no", it goes in.
+ */
+export async function askForCard(f: CardFields, ip: string | null): Promise<number | null> {
+  const digits = f.phone.replace(/\D/g, "");
   const rows = await db()`
     INSERT INTO erp_card (name, name_mr, title, title_mr, business, business_mr, socials, phone, whatsapp, email, wadi, city, note, ip_hash)
-    VALUES (${f.name}, ${f.name_mr}, ${f.title}, ${f.title_mr}, ${f.business}, ${f.business_mr}, ${f.socials.length ? JSON.stringify(f.socials) : null}::jsonb,
-            ${f.phone}, ${f.whatsapp}, ${f.email}, ${f.wadi}, ${f.city}, ${f.note}, ${ip})
+    SELECT ${f.name}, ${f.name_mr}, ${f.title}, ${f.title_mr}, ${f.business}, ${f.business_mr}, ${f.socials.length ? JSON.stringify(f.socials) : null}::jsonb,
+           ${f.phone}, ${f.whatsapp}, ${f.email}, ${f.wadi}, ${f.city}, ${f.note}, ${ip}
+    WHERE NOT EXISTS (
+      SELECT 1 FROM erp_card WHERE regexp_replace(phone, '[^0-9]', '', 'g') = ${digits} AND status IN ('waiting', 'made')
+    )
     RETURNING id`;
+  if (!rows[0]) return null;
   tellCommittee({ title: "A PSWS business card to make", body: `${f.name}: check they are from Pewe, then make the card.`, url: "/erp/cards", tag: "card" });
   return num(rows[0].id);
 }

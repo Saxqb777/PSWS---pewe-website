@@ -48,6 +48,8 @@ function startsAt(date: string, time: string): number {
 
 const split = (teams: string) => teams.split(/\s+(?:v|vs\.?)\s+/i).map((t) => t.trim());
 const same = (a: string[], b: string[]) => a.length === 2 && b.length === 2 && a.every((x) => b.some((y) => y.toLowerCase() === x.toLowerCase()));
+/** two days a day apart at most (the feed's day can be a day off ours for a match abroad) */
+const near = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) <= 86400000;
 
 /** Today's big matches and India's next one: open for guesses until each starts (or the feed shows it being played). */
 export async function pickMatches(): Promise<PickMatch[]> {
@@ -61,7 +63,8 @@ export async function pickMatches(): Promise<PickMatch[]> {
     if (teams.length !== 2 || !teams.every(Boolean)) return;
     const key = `${date}|${teams.join(" v ")}`;
     if (out.some((x) => x.key === key)) return;
-    const playing = fed.some((f) => same(f.teams, teams) && f.started);
+    // being played now: the same two sides, live (not an earlier match between them that has finished)
+    const playing = fed.some((f) => same(f.teams, teams) && f.started && !f.ended && (!f.date || near(f.date, date)));
     out.push({
       key,
       date,
@@ -118,12 +121,20 @@ export async function settlePicks(): Promise<void> {
        AND NOT EXISTS (SELECT 1 FROM erp_setting s WHERE s.key = 'cricket_result:' || p.match_key)`;
   if (!waiting.length) return;
   const done = (await feedMatches()).filter((m) => m.ended);
+  // every day a match between two sides was guessed on: an earlier match between them never settles a later one
+  const all = await db()`SELECT DISTINCT match_key FROM erp_cricket_pick`;
+  const guessedOn = (teams: string[]) =>
+    new Set(all.map((x) => String(x.match_key).split("|")).filter(([, t]) => same(t.split(" v "), teams)).map(([d]) => d));
   for (const r of waiting) {
     const key = String(r.match_key);
     const [date, title] = key.split("|");
     const teams = title.split(" v ");
-    // the same two sides, started that day (a Test finishes days later)
-    const match = done.find((m) => same(m.teams, teams) && (!m.date || m.date === date)) ?? done.find((m) => same(m.teams, teams));
+    const days = guessedOn(teams);
+    // the same two sides, started that day (a Test finishes days later); a day off only when no other guessed match is on that day
+    const match =
+      done.find((m) => same(m.teams, teams) && m.date === date) ??
+      done.find((m) => same(m.teams, teams) && !!m.date && m.date !== date && near(m.date, date) && !days.has(m.date)) ??
+      done.find((m) => same(m.teams, teams) && !m.date);
     if (!match) continue;
     const value = JSON.stringify({ winner: match.winner, status: match.status });
     await db()`

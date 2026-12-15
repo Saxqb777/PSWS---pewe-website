@@ -19,8 +19,8 @@ const AYAT = [
 /** On a Friday, from Surah Al-Kahf. */
 const FRIDAY = "18:10";
 
-/** The translation each language reads, as on the Quran page; Marathi reads the Hindi. */
-const EDITION: Record<Lang, string> = { en: "en.sahih", hn: "en.sahih", hi: "hi.hindi", mr: "hi.hindi", ur: "ur.jalandhry" };
+/** The translation each language reads, as on the Quran page; Marathi reads the Hindi, Arabic the plain tafsir (al-Muyassar). */
+const EDITION: Record<Lang, string> = { en: "en.sahih", hn: "en.sahih", hi: "hi.hindi", mr: "hi.hindi", ur: "ur.jalandhry", ar: "ar.muyassar" };
 
 export interface AyahOfDay {
   ref: string;

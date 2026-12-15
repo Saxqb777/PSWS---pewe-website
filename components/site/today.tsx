@@ -9,7 +9,7 @@ import { ThingIcon, type ThingName } from "./thing-icon";
 import { PlaceIcon } from "./place-icon";
 import s from "./today.module.css";
 
-const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN" };
+const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr: "mr-IN", ur: "ur-IN", ar: "ar-u-nu-latn" };
 
 const W: Record<Lang, { time: string; board: string; jamaat: string; starts: string; now: string; tomorrow: string; roza: (n: number) => string }> = {
   en: { time: "Pewe time", board: "Namaz in Pewe", jamaat: "Jamaat", starts: "starts", now: "now", tomorrow: "tomorrow", roza: (n) => `Roza ${n}` },
@@ -17,6 +17,7 @@ const W: Record<Lang, { time: string; board: string; jamaat: string; starts: str
   hi: { time: "पेवे का समय", board: "पेवे में नमाज़", jamaat: "जमात", starts: "शुरू", now: "अभी", tomorrow: "कल", roza: (n) => `${n}वाँ रोज़ा` },
   mr: { time: "पेवेची वेळ", board: "पेवेत नमाज", jamaat: "जमात", starts: "सुरू", now: "आत्ता", tomorrow: "उद्या", roza: (n) => `${n}वा रोजा` },
   ur: { time: "پیوے کا وقت", board: "پیوے میں نماز", jamaat: "جماعت", starts: "شروع", now: "ابھی", tomorrow: "کل", roza: (n) => `${n}واں روزہ` },
+  ar: { time: "الوقت في بيوي", board: "الصلاة في بيوي", jamaat: "الجماعة", starts: "يبدأ", now: "الآن", tomorrow: "غدًا", roza: (n) => `اليوم ${n} من الصيام` },
 };
 
 /** The five as the board in the masjid writes them, in Arabic beside the village's own words. */
@@ -109,6 +110,7 @@ const NEXT_WORDS: Record<Lang, { next: string; jamaat: string }> = {
   hi: { next: "अगली नमाज़", jamaat: "जमात का वक़्त" },
   mr: { next: "पुढची नमाज", jamaat: "जमातची वेळ" },
   ur: { next: "اگلی نماز", jamaat: "جماعت کا وقت" },
+  ar: { next: "الصلاة القادمة", jamaat: "وقت الجماعة" },
 };
 
 /** Papa's "Next namaz" card: the next one, its jamaat time large, how long to go, and a bar of the time since the last. */
@@ -149,7 +151,7 @@ export function NamazCard({ lang, jamaat }: { lang: Lang; jamaat?: Jamaat }) {
   );
 }
 
-const NOW_WORD: Record<Lang, string> = { en: "now", hn: "abhi", hi: "अभी", mr: "आत्ता", ur: "ابھی" };
+const NOW_WORD: Record<Lang, string> = { en: "now", hn: "abhi", hi: "अभी", mr: "आत्ता", ur: "ابھی", ar: "الآن" };
 /** the last of the five */
 const four = (five: unknown[]) => five.length - 1;
 
@@ -308,7 +310,7 @@ export function NamazBoard({ lang, jamaat }: { lang: Lang; jamaat?: Jamaat }) {
         {sec !== null && minute >= start && minute <= end && <span className={up ? s.sun : s.moon} style={{ left: `${x(minute)}%` }} />}
       </div>
       <a className={s.more} href="/namaz">
-        {nw.today} <span aria-hidden="true">{lang === "ur" ? "←" : "→"}</span>
+        {nw.today} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
       </a>
     </section>
   );

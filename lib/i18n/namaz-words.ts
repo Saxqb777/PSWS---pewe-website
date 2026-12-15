@@ -5,16 +5,16 @@ import type { Lang } from "@/lib/lang";
  * namaz (and sunrise and Jumu'ah), and the small words around the times.
  */
 
-const N = (en: string, hn: string, hi: string, mr: string, ur: string): Record<Lang, string> => ({ en, hn, hi, mr, ur });
+const N = (en: string, hn: string, hi: string, mr: string, ur: string, ar: string): Record<Lang, string> => ({ en, hn, hi, mr, ur, ar });
 
 export const NAMAZ_NAME: Record<string, Record<Lang, string>> = {
-  Fajr: N("Fajr", "Fajr", "फ़ज्र", "फजर", "فجر"),
-  Sunrise: N("Sunrise", "Sooraj nikalna", "सूर्योदय", "सूर्योदय", "طلوعِ آفتاب"),
-  Zuhr: N("Zuhr", "Zuhr", "ज़ुहर", "जोहर", "ظہر"),
-  Asr: N("Asr", "Asr", "अस्र", "असर", "عصر"),
-  Maghrib: N("Maghrib", "Maghrib", "मग़रिब", "मगरिब", "مغرب"),
-  Isha: N("Isha", "Isha", "इशा", "ईशा", "عشاء"),
-  Jumuah: N("Jumu’ah", "Jumma", "जुमा", "जुम्मा", "جمعہ"),
+  Fajr: N("Fajr", "Fajr", "फ़ज्र", "फजर", "فجر", "الفجر"),
+  Sunrise: N("Sunrise", "Sooraj nikalna", "सूर्योदय", "सूर्योदय", "طلوعِ آفتاب", "الشروق"),
+  Zuhr: N("Zuhr", "Zuhr", "ज़ुहर", "जोहर", "ظہر", "الظهر"),
+  Asr: N("Asr", "Asr", "अस्र", "असर", "عصر", "العصر"),
+  Maghrib: N("Maghrib", "Maghrib", "मग़रिब", "मगरिब", "مغرب", "المغرب"),
+  Isha: N("Isha", "Isha", "इशा", "ईशा", "عشاء", "العشاء"),
+  Jumuah: N("Jumu’ah", "Jumma", "जुमा", "जुम्मा", "جمعہ", "الجمعة"),
 };
 
 /** A namaz name in the reader's language; any other word is returned as it is. */
@@ -29,6 +29,8 @@ export const NAMAZ_WORDS: Record<
     starts: string;
     /** the masjid's azaan time, where the office gives one */
     azaan: string;
+    /** Friday's khutba time, where the office gives one */
+    khutba: string;
     shafi: string;
     ramadan: string;
     day: (n: number) => string;
@@ -52,6 +54,7 @@ export const NAMAZ_WORDS: Record<
     next: "next",
     starts: "starts",
     azaan: "azaan",
+    khutba: "khutba",
     shafi: "Shafi",
     ramadan: "Ramadan",
     day: (n) => `Day ${n}`,
@@ -69,6 +72,7 @@ export const NAMAZ_WORDS: Record<
     next: "agli",
     starts: "shuru",
     azaan: "Azaan",
+    khutba: "Khutba",
     shafi: "Shafai",
     ramadan: "Ramzan",
     day: (n) => `${n}va roza`,
@@ -86,6 +90,7 @@ export const NAMAZ_WORDS: Record<
     next: "अगली",
     starts: "शुरू",
     azaan: "अज़ान",
+    khutba: "ख़ुत्बा",
     shafi: "शाफ़ई",
     ramadan: "रमज़ान",
     day: (n) => `${n}वाँ रोज़ा`,
@@ -103,6 +108,7 @@ export const NAMAZ_WORDS: Record<
     next: "पुढची",
     starts: "सुरुवात",
     azaan: "अजान",
+    khutba: "खुतबा",
     shafi: "शाफई",
     ramadan: "रमजान",
     day: (n) => `${n}वा रोजा`,
@@ -120,6 +126,7 @@ export const NAMAZ_WORDS: Record<
     next: "اگلی",
     starts: "آغاز",
     azaan: "اذان",
+    khutba: "خطبہ",
     shafi: "شافعی",
     ramadan: "رمضان",
     day: (n) => `${n}واں روزہ`,
@@ -130,5 +137,23 @@ export const NAMAZ_WORDS: Record<
     inDays: (n) => `${n} دن میں`,
     byMoon: (d) => `تقریباً ${d}، چاند کے مطابق`,
     where: "پیوے، بھارت کا وقت (IST)",
+  },
+  ar: {
+    today: "الصلاة اليوم في بيوي",
+    boardSays: "الجماعة حسب اللوحة، والبداية حسب الشمس",
+    next: "القادمة",
+    starts: "البداية",
+    azaan: "الأذان",
+    khutba: "الخطبة",
+    shafi: "الشافعي",
+    ramadan: "رمضان",
+    day: (n) => `يوم ${n}`,
+    sehri: "انتهاء السحور",
+    iftar: "الإفطار",
+    in: (l) => `بعد ${l}`,
+    tomorrow: "غدًا",
+    inDays: (n) => (n === 1 ? "بعد يوم" : n === 2 ? "بعد يومين" : n >= 3 && n <= 10 ? `بعد ${n} أيام` : `بعد ${n} يومًا`),
+    byMoon: (d) => `نحو ${d}، حسب رؤية الهلال`,
+    where: "مواقيت بيوي، الهند (IST)",
   },
 };

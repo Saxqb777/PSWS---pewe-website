@@ -33,6 +33,7 @@ const SIZE_WORDS: Record<Lang, { smaller: string; bigger: string }> = {
   hi: { smaller: "छोटे अक्षर", bigger: "बड़े अक्षर" },
   mr: { smaller: "लहान अक्षरे", bigger: "मोठी अक्षरे" },
   ur: { smaller: "چھوٹے حروف", bigger: "بڑے حروف" },
+  ar: { smaller: "خط أصغر", bigger: "خط أكبر" },
 };
 
 /**

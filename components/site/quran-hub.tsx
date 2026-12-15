@@ -16,6 +16,7 @@ const W: Record<Lang, { name: string; today: string; listen: string; pause: stri
   hi: { name: "क़ुरआन शरीफ़", today: "आज की आयत", listen: "सुनिए", pause: "रोकिए", share: "भेजिए", go: "पढ़ना जारी रखिए", open: "खोलिए", start: "पढ़ना शुरू कीजिए", page: "सफ़्हा", friday: "जुमा: सूरह अल-कहफ़ पढ़िए", quick: "अभी पढ़िए", read: "पढ़िए", khatam: "ख़त्म", recite: "तिलावत सुनिए", was: "आप पढ़ रहे थे" },
   mr: { name: "कुरआन शरीफ", today: "आजची आयत", listen: "ऐका", pause: "थांबवा", share: "पाठवा", go: "पुढे वाचा", open: "उघडा", start: "वाचायला सुरुवात करा", page: "पान", friday: "जुम्मा: सूरा अल-कहफ वाचा", quick: "आत्ता वाचा", read: "वाचा", khatam: "खत्म", recite: "तिलावत ऐका", was: "तुम्ही वाचत होता" },
   ur: { name: "قرآنِ مجید", today: "آج کی آیت", listen: "سنیے", pause: "روکیے", share: "بھیجیے", go: "پڑھنا جاری رکھیے", open: "کھولیے", start: "پڑھنا شروع کیجیے", page: "صفحہ", friday: "جمعہ: سورۃ الکہف پڑھیے", quick: "ابھی پڑھیے", read: "پڑھیے", khatam: "ختم", recite: "تلاوت سنیے", was: "آپ پڑھ رہے تھے" },
+  ar: { name: "القرآن الكريم", today: "آية اليوم", listen: "استمع", pause: "إيقاف", share: "أرسل", go: "تابع القراءة", open: "افتح", start: "ابدأ القراءة", page: "صفحة", friday: "الجمعة: اقرأ سورة الكهف", quick: "اقرأ الآن", read: "اقرأ", khatam: "الختمة", recite: "استمع إلى التلاوة", was: "كنت تقرأ" },
 };
 
 const QUICK = QUICK_SURAHS;
@@ -61,10 +62,10 @@ export function QuranHub({ lang, ayah, fontClass }: { lang: Lang; ayah: AyahOfDa
   const share = ayah
     ? `https://wa.me/?text=${encodeURIComponent(`${ayah.arabic}\n\n${ayah.meaning}\n(${ayah.surahName} ${ayah.ref})\n\n${LIVE_URL}/quran#${ayah.surah}`)}`
     : null;
-  const arrow = lang === "ur" ? "←" : "→";
+  const arrow = lang === "ur" || lang === "ar" ? "←" : "→";
 
   return (
-    <section className={`${s.hub} ${fontClass}`} aria-label={w.name} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" ? "rtl" : undefined}>
+    <section className={`${s.hub} ${fontClass}`} aria-label={w.name} lang={lang === "hn" ? "hi-Latn" : lang} dir={lang === "ur" || lang === "ar" ? "rtl" : undefined}>
       {/* Papa's tabs along the top, in the green */}
       <nav className={s.tabs} aria-label={w.name}>
         <a className={s.tab} href={href}>

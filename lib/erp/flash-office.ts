@@ -60,6 +60,7 @@ const URGENT: Record<Lang, string> = {
   hi: "ज़रूरी: PSWS से",
   mr: "तातडीचे: PSWS कडून",
   ur: "ضروری: PSWS سے",
+  ar: "عاجل: من PSWS",
 };
 
 export async function addFlash(u: User, f: { kind: OfficeFlashKind; text: string; href: string | null; hours: number; push: boolean }): Promise<number> {

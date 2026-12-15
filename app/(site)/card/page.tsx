@@ -29,7 +29,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
   const lang = await pageLang((await searchParams).lang);
   const t = CARD[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const qr = await qrSvg(`${LIVE_URL}/card`);
+  const qr = await qrSvg(LIVE_URL);
   const sample: CardFace = {
     name: "Your name",
     name_mr: "तुमचे नाव",
@@ -67,7 +67,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <a href="/board/send?kind=business">{t.bizGo} →</a>
           </p>
           <div className={`${pewe.plate} ${d.plate} ${k.plate}`}>
-          <ErpForm action={askCard} className={`${d.form} ${k.form}`} checkText={t.e.check}>
+          <ErpForm action={askCard} className={`${d.form} ${k.form}`} checkText={t.e.check} lockOnDone>
             <input type="hidden" name="lang" value={lang} />
             <Field label={t.f.name} hint={t.f.nameHint} name="name">
               <input name="name" autoComplete="name" maxLength={60} />

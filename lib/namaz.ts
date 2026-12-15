@@ -175,7 +175,7 @@ export type JamaatName = (typeof JAMAAT_NAMES)[number];
 /** The azaan times the office keeps beside the jamaat, "5:55 am"; a missing one means "when the sun says it starts". */
 export type Azaan = Partial<Record<JamaatName, string | null>>;
 /** The jamaat times the office keeps, "5:55 am"; null means "as the sun says". The azaan times ride along. */
-export type Jamaat = Record<JamaatName, string | null> & { azaan?: Azaan };
+export type Jamaat = Record<JamaatName, string | null> & { azaan?: Azaan; /** Friday's khutba time, "1:15 pm", where the office gives one */ khutba?: string | null };
 export const NO_JAMAAT: Jamaat = { fajr: null, zuhr: null, asr: null, maghrib: null, isha: null, jumuah: null };
 
 /**

@@ -1008,7 +1008,7 @@
   font-family: "Inner Sans", var(--live-body), system-ui, sans-serif;
 }
 
-.topic :lang(ur),
+.topic :is(:lang(ur), :lang(ar)),
 .topic :lang(hi),
 .topic :lang(mr) {
   font-family: var(--sans);

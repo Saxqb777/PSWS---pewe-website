@@ -39,7 +39,7 @@ export function shareText(p: Pick<Post, "kind" | "title" | "event_on" | "field">
 /** wa.me with no number: WhatsApp asks whom to send it to, a person or a group. */
 export const shareLink = (p: Pick<Post, "kind" | "title" | "event_on" | "field"> & { words?: Post["words"] }) => `https://wa.me/?text=${encodeURIComponent(shareText(p))}`;
 
-const NEW_WORD: Record<Lang, string> = { en: "New", hn: "Naya", hi: "नया", mr: "नवे", ur: "نیا" };
+const NEW_WORD: Record<Lang, string> = { en: "New", hn: "Naya", hi: "नया", mr: "नवे", ur: "نیا", ar: "جديد" };
 
 /** One post on the board, as a card: what it is and when, the headline, the lines, and whom to ask. */
 export function PostCard({ p, office, lang = "en" }: { p: Post; office: Contact[]; lang?: Lang }) {

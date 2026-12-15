@@ -25,6 +25,7 @@ const W: Record<Lang, { back: string; photos: string; photo: (n: number) => stri
   hi: { back: "पेवे के सारे कारोबार", photos: "फ़ोटो", photo: (n) => `फ़ोटो ${n}`, checked: "PSWS कमेटी ने जाँचा", until: (d) => `${d} तक लगा रहेगा`, share: "WhatsApp पर भेजें", pdf: "PDF खोलें", put: "अपना कारोबार लगाइए" },
   mr: { back: "पेवेचे सर्व व्यवसाय", photos: "फोटो", photo: (n) => `फोटो ${n}`, checked: "PSWS समितीने तपासले", until: (d) => `${d} पर्यंत लागलेले`, share: "WhatsApp वर पाठवा", pdf: "PDF उघडा", put: "तुमचा व्यवसाय लावा" },
   ur: { back: "پیوے کے سارے کاروبار", photos: "تصویریں", photo: (n) => `تصویر ${n}`, checked: "PSWS کمیٹی نے جانچا", until: (d) => `${d} تک لگا رہے گا`, share: "WhatsApp پر بھیجیں", pdf: "PDF کھولیں", put: "اپنا کاروبار لگائیے" },
+  ar: { back: "كل أعمال بيوي التجارية", photos: "الصور", photo: (n) => `صورة ${n}`, checked: "راجعته لجنة PSWS", until: (d) => `معروض حتى ${d}`, share: "أرسل على WhatsApp", pdf: "افتح ملف PDF", put: "اعرض عملك التجاري" },
 };
 
 /** The business, only while it is up on the board. */

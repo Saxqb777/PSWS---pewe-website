@@ -10,6 +10,7 @@ const WORDS: Record<Lang, { days: string; hours: string; mins: string; to: strin
   hi: { days: "दिन", hours: "घंटे", mins: "मिनट", to: "बाक़ी", today: "आज", tomorrow: "कल" },
   mr: { days: "दिवस", hours: "तास", mins: "मिनिटे", to: "बाकी", today: "आज", tomorrow: "उद्या" },
   ur: { days: "دن", hours: "گھنٹے", mins: "منٹ", to: "باقی", today: "آج", tomorrow: "کل" },
+  ar: { days: "أيام", hours: "ساعات", mins: "دقائق", to: "متبقية", today: "اليوم", tomorrow: "غدًا" },
 };
 
 /** The start of a day in India, as a moment. */

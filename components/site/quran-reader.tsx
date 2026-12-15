@@ -22,9 +22,10 @@ const SHORT_WORDS: Record<Lang, string> = {
   hi: "अल-फ़ातिहा और आख़िरी दस सूरह सेव कीजिए (लगभग 7 MB)",
   mr: "अल-फातिहा आणि शेवटच्या दहा सूरा सेव्ह करा (सुमारे 7 MB)",
   ur: "الفاتحہ اور آخری دس سورتیں محفوظ کیجیے (تقریباً 7 MB)",
+  ar: "احفظ الفاتحة والسور العشر الأخيرة (نحو 7 MB)",
 };
 
-const DEFAULT_TR: Record<Lang, Translation> = { en: "en", hn: "hi", hi: "hi", mr: "hi", ur: "ur" };
+const DEFAULT_TR: Record<Lang, Translation> = { en: "en", hn: "hi", hi: "hi", mr: "hi", ur: "ur", ar: "ar" };
 const VIEW_KEY = "pewe_quran_view";
 const LOOK_KEY = "pewe_quran_look";
 const LAST_KEY = "pewe_quran_last";
@@ -547,7 +548,7 @@ export function QuranReader({ t, lang }: { t: QuranText; lang: Lang }) {
                     </span>
                   </p>
                   {tr !== "none" && a.tr && (
-                    <p className={k.meaningTr} lang={tr} dir={tr === "ur" ? "rtl" : undefined}>
+                    <p className={k.meaningTr} lang={tr} dir={tr === "ur" || tr === "ar" ? "rtl" : undefined}>
                       <b>{a.n}.</b> {a.tr}
                     </p>
                   )}

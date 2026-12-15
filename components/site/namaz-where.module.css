@@ -20,7 +20,7 @@
 }
 
 /* Urdu's letters need a little more size and room to be read */
-.quiet:lang(ur) {
+.quiet:is(:lang(ur), :lang(ar)) {
   font-size: 14px;
   line-height: 1.7;
 }

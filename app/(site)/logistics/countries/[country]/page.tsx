@@ -44,7 +44,7 @@ export default async function CountryPage({ params, searchParams }: Props) {
             <ul className={s.chips} style={{ marginTop: 0, marginBottom: 16 }}>
               <li>
                 <a className={s.chip} href={`${HUB}/live`}>
-                  {t.w.liveFor} <span aria-hidden="true">{lang === "ur" ? "←" : "→"}</span>
+                  {t.w.liveFor} <span aria-hidden="true">{lang === "ur" || lang === "ar" ? "←" : "→"}</span>
                 </a>
               </li>
             </ul>

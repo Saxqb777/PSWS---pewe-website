@@ -31,6 +31,7 @@ const OFFICE: Record<Lang, { name: string; line: string }> = {
   hi: { name: "PSWS दफ़्तर", line: "सोसाइटी का दफ़्तर" },
   mr: { name: "PSWS कार्यालय", line: "संस्थेचे कार्यालय" },
   ur: { name: "PSWS دفتر", line: "سوسائٹی کا دفتر" },
+  ar: { name: "مكتب PSWS", line: "مكتب الجمعية" },
 };
 /** Pewe numbers: the village's phone book, to call or WhatsApp in one tap. */
 export default async function NumbersPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {

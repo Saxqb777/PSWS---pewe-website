@@ -39,18 +39,19 @@ export const W: Record<
   hi: { title: "नमाज़ और एसटी बस", time: "समय", pewe: "पेवे का समय", begins: "शुरू", azaan: "अज़ान", jamaat: "जमात", nextJamaat: "अगली जमात", nextNamaz: "अगली नमाज़", sunset: "सूर्यास्त", busTo: (p) => `${p} की एसटी बस`, leaves: "छूटेगी", via: "पांगारी होकर", timetable: "टाइम-टेबल के अनुसार", now: "अभी", earlier: (n) => `आज पहले: ${n}`, hide: "पहले वाले छिपाएँ", allNamaz: "नमाज़ के सभी वक़्त", busTable: "बस टाइम-टेबल" },
   mr: { title: "नमाज आणि एसटी बस", time: "वेळ", pewe: "पेवेची वेळ", begins: "सुरू", azaan: "अजान", jamaat: "जमात", nextJamaat: "पुढची जमात", nextNamaz: "पुढची नमाज", sunset: "सूर्यास्त", busTo: (p) => `${p}साठी एसटी बस`, leaves: "सुटते", via: "पांगारीमार्गे", timetable: "वेळापत्रकानुसार", now: "आत्ता", earlier: (n) => `आज आधी: ${n}`, hide: "आधीचे लपवा", allNamaz: "नमाजच्या सर्व वेळा", busTable: "बसचे वेळापत्रक" },
   ur: { title: "نماز اور ایس ٹی بس", time: "وقت", pewe: "پیوے کا وقت", begins: "شروع", azaan: "اذان", jamaat: "جماعت", nextJamaat: "اگلی جماعت", nextNamaz: "اگلی نماز", sunset: "غروبِ آفتاب", busTo: (p) => `${p} کی ایس ٹی بس`, leaves: "روانگی", via: "پانگاری ہو کر", timetable: "ٹائم ٹیبل کے مطابق", now: "ابھی", earlier: (n) => `آج پہلے: ${n}`, hide: "پہلے والے چھپائیں", allNamaz: "نماز کے سب اوقات", busTable: "بس ٹائم ٹیبل" },
+  ar: { title: "الصلاة وحافلة إس تي", time: "الوقت", pewe: "الوقت في بيوي", begins: "يبدأ", azaan: "الأذان", jamaat: "الجماعة", nextJamaat: "الجماعة القادمة", nextNamaz: "الصلاة القادمة", sunset: "الغروب", busTo: (p) => `حافلة إس تي إلى ${p}`, leaves: "تنطلق", via: "عبر بانغاري", timetable: "حسب جدول المواعيد", now: "الآن", earlier: (n) => `في وقت سابق اليوم: ${n}`, hide: "إخفاء ما سبق اليوم", allNamaz: "كل مواقيت الصلاة", busTable: "جدول مواعيد الحافلات" },
 };
 
 export const PLACE: Record<string, Record<Lang, string>> = {
-  Guhagar: { en: "Guhagar", hn: "Guhagar", hi: "गुहागर", mr: "गुहागर", ur: "گوہاگر" },
-  Chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون" },
+  Guhagar: { en: "Guhagar", hn: "Guhagar", hi: "गुहागर", mr: "गुहागर", ur: "گوہاگر", ar: "غوهاغار" },
+  Chiplun: { en: "Chiplun", hn: "Chiplun", hi: "चिपलून", mr: "चिपळूण", ur: "چپلون", ar: "تشيبلون" },
 };
 
 /** The five as the board in the masjid writes them, in Arabic beside the village's own words. */
 export const ARABIC: Record<string, string> = { Fajr: "الفجر", Zuhr: "الظهر", Jumuah: "الجمعة", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" };
 
 /** Each language's own day names, the digits kept as 1 2 3. */
-export const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN-u-nu-latn", mr: "mr-IN-u-nu-latn", ur: "ur-IN-u-nu-latn" };
+export const LOCALE: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN-u-nu-latn", mr: "mr-IN-u-nu-latn", ur: "ur-IN-u-nu-latn", ar: "ar-u-nu-latn" };
 
 /*
  * Pewe's sky on a clear day, hour by hour: a drawing, like the sun-line's

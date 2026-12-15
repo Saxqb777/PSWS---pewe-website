@@ -192,9 +192,9 @@ a.sign:focus-visible {
   }
 }
 
-html:lang(ur) .what,
-html:lang(ur) .owner,
-html:lang(ur) .body {
+html:is(:lang(ur), :lang(ar)) .what,
+html:is(:lang(ur), :lang(ar)) .owner,
+html:is(:lang(ur), :lang(ar)) .body {
   line-height: 1.9;
 }
 

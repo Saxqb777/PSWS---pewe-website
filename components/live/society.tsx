@@ -10,7 +10,7 @@ import s from "./sections.module.css";
 
 const Arrow = ({ rtl }: { rtl: boolean }) => <span aria-hidden="true">{rtl ? "←" : "→"}</span>;
 
-const ZAKAT: Record<Lang, string> = { en: "Zakat", hn: "Zakat", hi: "ज़कात", mr: "जकात", ur: "زکوٰۃ" };
+const ZAKAT: Record<Lang, string> = { en: "Zakat", hn: "Zakat", hi: "ज़कात", mr: "जकात", ur: "زکوٰۃ", ar: "الزكاة" };
 
 const Torn = () => (
   <div className={s.torn} aria-hidden="true">

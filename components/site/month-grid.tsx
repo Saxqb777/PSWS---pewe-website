@@ -12,6 +12,7 @@ const W: Record<Lang, { prev: string; next: string; today: string; bank: string;
   hi: { prev: "पिछला महीना", next: "अगला महीना", today: "आज", bank: "बैंक बंद", moon: "चाँद", tentative: "पक्का नहीं", none: "इस महीने कोई छुट्टी नहीं।", locale: "hi-IN" },
   mr: { prev: "मागील महिना", next: "पुढील महिना", today: "आज", bank: "बँका बंद", moon: "चंद्र", tentative: "निश्चित नाही", none: "या महिन्यात सुट्टी नाही.", locale: "mr-IN" },
   ur: { prev: "پچھلا مہینہ", next: "اگلا مہینہ", today: "آج", bank: "بینک بند", moon: "چاند", tentative: "پکا نہیں", none: "اس مہینے کوئی چھٹی نہیں۔", locale: "ur-IN" },
+  ar: { prev: "الشهر السابق", next: "الشهر التالي", today: "اليوم", bank: "البنوك مغلقة", moon: "رؤية القمر", tentative: "غير مؤكد", none: "لا عطلات هذا الشهر.", locale: "ar-u-nu-latn" },
 };
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);

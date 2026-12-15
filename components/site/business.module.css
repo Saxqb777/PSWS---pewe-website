@@ -268,7 +268,7 @@
   color: var(--ink);
 }
 
-html:lang(ur) .put h2 {
+html:is(:lang(ur), :lang(ar)) .put h2 {
   font-family: var(--sans);
   text-transform: none;
   line-height: 1.5;

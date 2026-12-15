@@ -23,7 +23,7 @@ const kindOptions = (lang: Lang) =>
   );
 
 const MAIN_KINDS: PostKind[] = ["death", "marriage", "function", "work", "vacancy", "sale", "lost", "news"];
-const MORE: Record<Lang, string> = { en: "More kinds", hn: "Aur kism", hi: "और प्रकार", mr: "आणखी प्रकार", ur: "مزید قسمیں" };
+const MORE: Record<Lang, string> = { en: "More kinds", hn: "Aur kism", hi: "और प्रकार", mr: "आणखी प्रकार", ur: "مزید قسمیں", ar: "أنواع أخرى" };
 
 /** The optional boxes, folded away; opened by the person, or by itself when one of them has a problem to fix. */
 function Extras({ names, label, children }: { names: string[]; label: string; children: React.ReactNode }) {

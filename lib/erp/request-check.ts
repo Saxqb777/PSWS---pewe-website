@@ -36,6 +36,7 @@ const LANGUAGE: Record<Lang, string> = {
   hi: "Hindi in Devanagari",
   mr: "Marathi in Devanagari",
   ur: "Urdu in Urdu script",
+  ar: "Arabic in Arabic script (simple Modern Standard Arabic)",
 };
 
 const RULES = `You read requests for help sent to Pewe Social Welfare Society (PSWS), a registered welfare society of the village of Pewe, Taluka Guhagar, District Ratnagiri, Maharashtra. Its Zakat committee reads every request and decides; you only look first, so the committee is not troubled by requests that are not real.
