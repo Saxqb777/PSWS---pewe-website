@@ -11,6 +11,7 @@ import type { Highlight } from "@/lib/erp/notices";
 import { LIVE } from "@/lib/i18n/live";
 import { NoticeBell } from "@/components/site/notices";
 import { FindBox } from "@/components/site/find-box";
+import { FeedbackButton } from "@/components/site/feedback-button";
 import l from "./shell.module.css";
 
 const hm = (m: number) => {
@@ -24,6 +25,18 @@ function pageName(pathname: string, lang: Lang): string | null {
   if (tab) return tab.name[lang];
   const key = (Object.keys(PLACES_NAV) as PlaceKey[]).find((k) => k !== "home" && PLACES_NAV[k].href === pathname);
   return key ? PLACES_NAV[key].name[lang] : null;
+}
+
+/** The time with its "am"/"pm" apart, so a phone's bar can leave it out to make room. */
+function Clock({ m, ampm }: { m: number; ampm: string }) {
+  const t = hm(m);
+  const i = t.lastIndexOf(" ");
+  return (
+    <>
+      {t.slice(0, i)}
+      <span className={ampm}>{t.slice(i)}</span>
+    </>
+  );
 }
 
 const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
@@ -165,7 +178,9 @@ export function LiveHeader({
           ) : (
             <span aria-hidden="true">
               <span className={l.pillLong}>Pewe · </span>
-              <b dir="ltr">{hm(min)}</b>
+              <b dir="ltr">
+                <Clock m={min} ampm={l.ampm} />
+              </b>
               {weather && (
                 <span className={l.pillWx}>
                   {" "}
@@ -184,6 +199,9 @@ export function LiveHeader({
             <path d="m15.5 15.5 5 5" />
           </svg>
         </button>
+
+        {/* feedback: a thumbs up, or a note for the website team */}
+        <FeedbackButton lang={lang} closeLabel={w.close} />
 
         <span className={l.bellWrap}>
           <NoticeBell items={notices} lang={lang} />

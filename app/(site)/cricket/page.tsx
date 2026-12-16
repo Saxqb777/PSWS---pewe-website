@@ -20,7 +20,8 @@ import b from "@/components/site/board.module.css";
 import r from "@/components/site/rates.module.css";
 import k from "@/components/site/cricket.module.css";
 import { after } from "next/server";
-import { cricketPrize, pickCounts, pickMatches, pickTable, recentResults, settlePicks } from "@/lib/erp/cricket-pick";
+import { GUESS_COOKIE, cricketPrize, matchId, pickCounts, pickMatches, pickTable, readGuesses, recentResults, settlePicks } from "@/lib/erp/cricket-pick";
+import { cookies } from "next/headers";
 import { officeWhatsApp } from "@/lib/erp/bank";
 import { GREETING, waLink } from "@/components/site/contact-links";
 import { PICK } from "@/lib/i18n/cricket-pick";
@@ -77,6 +78,11 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
   ]);
   const counts = await pickCounts(guessable.map((m) => m.key)).catch(() => ({}) as Record<string, Record<string, number>>);
   const open = guessable.filter((m) => m.open);
+  // what this phone has guessed: a thank-you in place of the form; a new match is not in it, so its form shows
+  const mine = readGuesses((await cookies()).get(GUESS_COOKIE)?.value);
+  const myGuess = (key: string) => mine.picks[matchId(key)];
+  const guessedHere = open.filter((m) => myGuess(m.key));
+  const toGuess = open.filter((m) => !myGuess(m.key));
   const when = (m: { date: string; time: string; venue: string }) =>
     [holidayDate(m.date) + (m.time ? `, ${m.time}` : ""), m.venue].filter(Boolean).join(" · ");
   return (
@@ -224,6 +230,11 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
                               </span>
                             </>
                           )}
+                          {myGuess(m.key) && (
+                            <span className={k.mine}>
+                              {pt.yourGuess}: {myGuess(m.key)}
+                            </span>
+                          )}
                           {!m.open && <span className={k.closed}>{pt.closed}</span>}
                         </li>
                       );
@@ -245,7 +256,33 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
                 )}
               </div>
               {open.length > 0 && (
-                <CricketPickForm lang={lang} matches={open.map((m) => ({ key: m.key, title: m.title, when: when(m), teams: m.teams }))} />
+                <div className={k.side}>
+                  {guessedHere.length > 0 && (
+                    <div className={k.thanks} role="status">
+                      <span className={k.thanksMark} aria-hidden="true">
+                        🏏
+                      </span>
+                      <h3>{pt.thanks(mine.name)}</h3>
+                      <ul>
+                        {guessedHere.map((m) => (
+                          <li key={m.key}>
+                            <small>
+                              {m.title} · {when(m)}
+                            </small>
+                            <b>
+                              {pt.yourGuess}: {myGuess(m.key)}
+                            </b>
+                          </li>
+                        ))}
+                      </ul>
+                      <p>{pt.thanksLine}</p>
+                      {toGuess.length === 0 && <p className={k.thanksNext}>{pt.thanksNext}</p>}
+                    </div>
+                  )}
+                  {toGuess.length > 0 && (
+                    <CricketPickForm lang={lang} matches={toGuess.map((m) => ({ key: m.key, title: m.title, when: when(m), teams: m.teams }))} />
+                  )}
+                </div>
               )}
             </div>
           </div>

@@ -89,19 +89,89 @@ export async function pickMatches(): Promise<PickMatch[]> {
   return out;
 }
 
+/** The same match whichever way round the sides are written: its day and the two sides, sorted. */
+export function matchId(key: string): string {
+  const [date, title = ""] = key.split("|");
+  return `${date}|${title
+    .split(" v ")
+    .map((t) => t.trim().toLowerCase())
+    .sort()
+    .join(" v ")}`;
+}
+
+const dayOf = (key: string) => key.split("|")[0];
+
 export async function pickCounts(keys: string[]): Promise<Record<string, Record<string, number>>> {
   if (!keys.length) return {};
-  const rows = await db()`SELECT match_key, team, count(*) AS n FROM erp_cricket_pick WHERE match_key = ANY(${keys}) GROUP BY match_key, team`;
+  const days = [...new Set(keys.map(dayOf))];
+  const rows = await db()`
+    SELECT match_key, team, count(*) AS n FROM erp_cricket_pick WHERE split_part(match_key, '|', 1) = ANY(${days}) GROUP BY match_key, team`;
   const out: Record<string, Record<string, number>> = {};
-  for (const r of rows) (out[String(r.match_key)] ??= {})[String(r.team)] = num(r.n);
+  for (const r of rows) {
+    const key = keys.find((k) => matchId(k) === matchId(String(r.match_key)));
+    if (!key) continue;
+    const c = (out[key] ??= {});
+    c[String(r.team)] = (c[String(r.team)] ?? 0) + num(r.n);
+  }
   return out;
 }
 
-export async function savePick(p: { key: string; title: string; team: string; name: string; phone: string; ip: string | null }): Promise<void> {
-  await db()`
+/** The guesses a number has already made on these matches (whichever way round the sides were written): match key → side. */
+export async function pickedBy(phone: string, keys: string[]): Promise<Record<string, string>> {
+  if (!keys.length) return {};
+  const days = [...new Set(keys.map(dayOf))];
+  const rows = await db()`
+    SELECT match_key, team FROM erp_cricket_pick WHERE phone = ${phone} AND split_part(match_key, '|', 1) = ANY(${days})`;
+  const out: Record<string, string> = {};
+  for (const k of keys) {
+    const r = rows.find((x) => matchId(String(x.match_key)) === matchId(k));
+    if (r) out[k] = String(r.team);
+  }
+  return out;
+}
+
+/** A guess, kept as sent: false when this number had already guessed this match. */
+export async function savePick(p: { key: string; title: string; team: string; name: string; phone: string; ip: string | null }): Promise<boolean> {
+  const rows = await db()`
     INSERT INTO erp_cricket_pick (match_key, match_name, team, name, phone, ip_hash)
     VALUES (${p.key}, ${p.title}, ${p.team}, ${p.name}, ${p.phone}, ${p.ip})
-    ON CONFLICT (match_key, phone) DO UPDATE SET team = EXCLUDED.team, name = EXCLUDED.name, updated_at = now()`;
+    ON CONFLICT (match_key, phone) DO NOTHING
+    RETURNING match_key`;
+  return rows.length > 0;
+}
+
+/**
+ * What this phone has guessed, kept on the phone itself: the name it guessed
+ * with and a side for each match (by matchId). A new match is not in it, so its
+ * form always shows.
+ */
+export const GUESS_COOKIE = "pewe_guess";
+
+export interface PhoneGuesses {
+  name: string;
+  picks: Record<string, string>;
+}
+
+export function readGuesses(raw: string | undefined): PhoneGuesses {
+  try {
+    const v = JSON.parse(raw ?? "") as { n?: unknown; g?: unknown };
+    const picks: Record<string, string> = {};
+    if (v.g && typeof v.g === "object")
+      for (const [k, t] of Object.entries(v.g as Record<string, unknown>)) if (typeof t === "string" && /^\d{4}-\d{2}-\d{2}\|/.test(k)) picks[k] = t.slice(0, 60);
+    return { name: typeof v.n === "string" ? v.n.slice(0, 40) : "", picks };
+  } catch {
+    return { name: "", picks: {} };
+  }
+}
+
+/** The cookie's value: the newest twenty matches of the past month at most, so it stays small. */
+export function writeGuesses(g: PhoneGuesses): string {
+  const since = new Date(Date.now() + 330 * 60000 - 31 * 86400000).toISOString().slice(0, 10);
+  const kept = Object.entries(g.picks)
+    .filter(([k]) => dayOf(k) >= since)
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .slice(0, 20);
+  return JSON.stringify({ n: g.name, g: Object.fromEntries(kept) });
 }
 
 /** Forty guesses a day from one connection (many phones share one) is plenty. */

@@ -1053,3 +1053,23 @@ CREATE TABLE IF NOT EXISTS erp_reader_session (
   created_at  timestamptz NOT NULL DEFAULT now(),
   expires_at  timestamptz NOT NULL
 );
+
+-- ---------------------------------------------------------------- feedback on the website, and the owner's tickets
+-- The thumbs-up in the top bar: a like is a row with no note. A written note
+-- is a ticket, read only by the website owner in the control room, open until
+-- they mark it done. The mobile is given only by those who want a reply.
+CREATE TABLE IF NOT EXISTS erp_feedback (
+  id         bigserial   PRIMARY KEY,
+  kind       text        NOT NULL CHECK (kind IN ('like', 'note')),
+  note       text,
+  name       text,
+  phone      text,
+  page       text,                                   -- the page it was sent from, like /cricket
+  lang       text,
+  ip_hash    text,                                   -- only to slow a flood down; never shown
+  status     text        NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'done')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  done_at    timestamptz,
+  done_by    bigint      REFERENCES erp_user(id)
+);
+CREATE INDEX IF NOT EXISTS erp_feedback_kind ON erp_feedback (kind, status, created_at DESC);

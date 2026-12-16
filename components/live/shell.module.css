@@ -790,11 +790,16 @@ html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .here {
    with bigger letters, or on the smallest phones, the time gives its room up too */
 @media (max-width: 479px) {
   .bar {
-    gap: 3px;
+    gap: 2px;
+    padding: 0 8px;
   }
   .bar .iconBtn,
   .bar .bellWrap > button {
-    width: 38px;
+    width: 36px;
+  }
+  /* with the thumbs-up in the bar too, the time shows without its am/pm */
+  .ampm {
+    display: none;
   }
   .bar .pillWx {
     display: none;

@@ -47,6 +47,7 @@ const GROUPS: { href: string; label: string; admin?: boolean; accountant?: boole
     { href: "/erp/readers", label: "Members who see the account", admin: true },
     { href: "/erp/account", label: "My account" },
     { href: "/erp/control", label: "Control room", owner: true },
+    { href: "/erp/control/tickets", label: "Tickets", owner: true },
   ],
 ];
 

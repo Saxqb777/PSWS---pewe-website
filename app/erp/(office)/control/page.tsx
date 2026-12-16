@@ -8,6 +8,7 @@ import { PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
 import { accountantLinkAction, collectMakersAction, handOverAction, takeBackAction, workAsAccountantAction } from "./actions";
 import { collectMakers } from "@/lib/erp/collect";
+import { openTickets } from "@/lib/erp/feedback";
 
 export const metadata = { title: "Control room" };
 
@@ -88,7 +89,7 @@ export default async function ControlRoom({
 }) {
   await requireOwner();
   const sp = await searchParams;
-  const [acc, people, makers] = await Promise.all([getAccountant(), officePeople(), collectMakers()]);
+  const [acc, people, makers, tickets] = await Promise.all([getAccountant(), officePeople(), collectMakers(), openTickets().catch(() => 0)]);
   const show: Show = sp.show && sp.show in SHOW ? (sp.show as Show) : "all";
   const q = (sp.q ?? "").trim().toLowerCase().replace(/[\s-]/g, "");
   const all = await listAccounts();
@@ -101,6 +102,12 @@ export default async function ControlRoom({
         title="Control room"
         sub="Only you see this. Every account and every page, and the fixes for anyone who is stuck. Every fix is written to Who changed what."
       />
+
+      <p className={styles.p} style={{ marginBottom: 20 }}>
+        <Link href="/erp/control/tickets">
+          Tickets from the website: {tickets} open →
+        </Link>
+      </p>
 
       {acc && (
         <section className={styles.card} style={{ marginBottom: 20 }}>

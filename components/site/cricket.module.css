@@ -347,3 +347,92 @@
 .fbList li:first-child b {
   font-size: 22px;
 }
+
+/* this phone's guess, on the match it was made for */
+.mine {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--on-lead);
+  background: var(--lead);
+}
+
+/* the thank-you and, for a match not yet guessed, the form below it */
+.side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.thanks {
+  position: relative;
+  padding: 22px 22px 20px;
+  background: #fbf3dc;
+  border: 1.5px solid var(--ink);
+  border-top: 6px solid #c79a2a;
+  animation: thanksIn 0.5s ease-out both;
+}
+
+.thanksMark {
+  display: block;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.thanks h3 {
+  margin: 10px 0 0;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.thanks ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thanks li {
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.thanks li small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.thanks li b {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.thanks p {
+  margin: 10px 0 0;
+  font-size: 16px;
+}
+
+.thanks .thanksNext {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@keyframes thanksIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thanks {
+    animation: none;
+  }
+}
