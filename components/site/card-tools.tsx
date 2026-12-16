@@ -29,8 +29,9 @@ export interface CardDraw {
 const W = 1700;
 const H = 1100;
 
-const cssFont = (v: string, fallback: string) => {
-  const f = getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+/** A font the page sets in a CSS variable, read where the card is drawn: the site's pages set their own letters there. */
+const cssFont = (v: string, fallback: string, from: Element) => {
+  const f = getComputedStyle(from).getPropertyValue(v).trim();
   return f || fallback;
 };
 
@@ -58,9 +59,12 @@ async function draw(face: "en" | "mr", c: CardDraw, qr: string[]): Promise<Blob 
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const serif = cssFont(face === "mr" ? "--font-tiro-marathi" : "--font-newsreader", "Georgia, serif");
-  const sans = cssFont(face === "mr" ? "--font-tiro-marathi" : "--font-plex-sans", "sans-serif");
-  const mono = cssFont("--font-plex-mono", "monospace");
+  // the letters of the card on the page, not the front page's: the picture looks like the card it was saved from
+  const from = document.querySelector(`figure[data-face="${face}"]`) ?? document.documentElement;
+  const serif = cssFont(face === "mr" ? "--font-tiro-marathi" : "--font-newsreader", "Georgia, serif", from);
+  const sans = cssFont(face === "mr" ? "--font-tiro-marathi" : "--font-plex-sans", "sans-serif", from);
+  const plain = cssFont("--font-plex-sans", "sans-serif", from);
+  const mono = cssFont("--font-plex-mono", "monospace", from);
   await document.fonts?.ready;
 
   const padL = 153;
@@ -212,7 +216,7 @@ async function draw(face: "en" | "mr", c: CardDraw, qr: string[]): Promise<Blob 
     ctx.stroke(new Path2D(CARD_ICON[icon]));
     ctx.restore();
     ctx.fillStyle = phoneRow ? ink : "#2f3530";
-    ctx.font = phoneRow ? `600 ${size}px ${cssFont("--font-plex-sans", "sans-serif")}` : `400 ${size}px ${icon === "pin" ? sans : cssFont("--font-plex-sans", "sans-serif")}`;
+    ctx.font = phoneRow ? `600 ${size}px ${plain}` : `400 ${size}px ${icon === "pin" ? sans : plain}`;
     ctx.textBaseline = "middle";
     ctx.fillText(fit(ctx, text, lineW), textX, mid);
     y += rowH;
