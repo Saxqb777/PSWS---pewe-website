@@ -8,7 +8,7 @@ import { LIVE_URL } from "@/lib/site";
 import { showMobilePlain } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
 import { cardByCode } from "@/lib/erp/cards";
-import { qrRows, qrSvg } from "@/lib/qr";
+import { qrRowsWithSeal, qrWithSeal } from "@/lib/qr";
 import { BizCard, socialLine } from "@/components/site/biz-card";
 import { socialOf } from "@/lib/socials";
 import { CardTools } from "@/components/site/card-tools";
@@ -36,7 +36,9 @@ export default async function OneCard({ params, searchParams }: Props) {
   const t = CARD[lang];
   const url = `${LIVE_URL}/card/${code}`;
   // the QR opens the main site; the card's own link stays for sharing and saving
-  const [qr, rows] = [await qrSvg(LIVE_URL), qrRows(LIVE_URL)];
+  // the same code as the office pages, with Pewe's seal in the middle; each face needs its own id
+  const qr = { en: qrWithSeal(LIVE_URL, { pad: 0, id: "card-qr-en" }), mr: qrWithSeal(LIVE_URL, { pad: 0, id: "card-qr-mr" }) };
+  const rows = qrRowsWithSeal(LIVE_URL);
   const place = (l: "en" | "mr") => [wadiName(card.wadi, l), card.city ? `${l === "mr" ? "राहणे" : "Lives in"} ${card.city}` : null].filter(Boolean).join(" · ");
   return (
     <section className={pewe.section} lang={HTML_LANG[lang]} dir={RTL[lang] ? "rtl" : undefined}>
@@ -61,7 +63,7 @@ export default async function OneCard({ params, searchParams }: Props) {
           where: place("en"),
           whereMr: place("mr"),
         }}
-        faces={{ en: <BizCard card={card} face="en" qr={qr} />, mr: <BizCard card={card} face="mr" qr={qr} /> }}
+        faces={{ en: <BizCard card={card} face="en" qr={qr.en} />, mr: <BizCard card={card} face="mr" qr={qr.mr} /> }}
       />
       {card.socials.length > 0 && (
         <nav className={k.follow} aria-label={t.page.follow}>

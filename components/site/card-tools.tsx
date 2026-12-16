@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CARD } from "@/lib/i18n/card";
 import { LANG_COOKIE, type Lang } from "@/lib/lang";
+import { sealHole } from "@/lib/qr-seal";
 import { GREETING, SOCIETY } from "@/lib/site";
 import { waLink } from "./contact-links";
 import { CallIcon, WaIcon } from "./contact-buttons";
@@ -144,6 +145,18 @@ async function draw(face: "en" | "mr", c: CardDraw, qr: string[]): Promise<Blob 
   qr.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) if (row[x] === "1") ctx.fillRect(qx + 1.2 * cq + x * cell, qy + 1.2 * cq + y * cell, cell + 0.5, cell + 0.5);
   });
+  // Pewe's seal in the middle, as on the page and the office's code: the squares under it are already left out
+  if (seal) {
+    const { r } = sealHole(qr.length);
+    const mx = qx + 1.2 * cq + (qr.length / 2) * cell;
+    const my = qy + 1.2 * cq + (qr.length / 2) * cell;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(mx, my, r * cell, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(seal, mx - r * cell, my - r * cell, r * cell * 2, r * cell * 2);
+    ctx.restore();
+  }
 
   const textW = qx - padL - 4 * cq;
   const name = face === "mr" ? c.nameMr : c.name;

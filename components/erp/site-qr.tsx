@@ -12,7 +12,7 @@ const HOST = LIVE_URL.replace(/^https?:\/\//, "");
 export function SiteQr({ line = "Scan to open the website", wide = false }: { line?: string; /** the code beside the words, for a phone's menu */ wide?: boolean }) {
   return (
     <a className={`${q.qr} ${wide ? q.wide : ""}`} href={LIVE_URL} target="_blank" rel="noopener noreferrer">
-      <span className={q.code} dangerouslySetInnerHTML={{ __html: qrWithSeal(LIVE_URL) }} />
+      <span className={q.code} dangerouslySetInnerHTML={{ __html: qrWithSeal(LIVE_URL, { id: wide ? "pewe-qr-seal-menu" : "pewe-qr-seal" }) }} />
       <span className={q.words}>
         <span className={q.line}>{line}</span>
         <span className={q.host}>{HOST}</span>

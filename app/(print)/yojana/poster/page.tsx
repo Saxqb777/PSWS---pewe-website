@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { pageLang } from "@/lib/lang-server";
-import { qrSvg } from "@/lib/qr";
+import { qrWithSeal } from "@/lib/qr";
 import { SOCIETY } from "@/lib/site";
 import { YOJANAS, YOJANA_GROUPS, type YojanaGroup } from "@/lib/yojana";
 import { YOJANA } from "@/lib/i18n/yojana";
@@ -26,7 +26,8 @@ export default async function YojanaPoster({ searchParams }: { searchParams: Pro
   const t = YOJANA[lang];
   const en = YOJANA.en;
   const link = `${SITE}/yojana`;
-  const qr = await qrSvg(link);
+  // the same code as the office pages, with Pewe's seal in the middle
+  const qr = qrWithSeal(link, { pad: 0, id: "poster-qr" });
   const groups = YOJANA_GROUPS.filter((g) => YOJANAS.some((y) => y.group === g));
   return (
     <main className={s.page}>

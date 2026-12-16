@@ -5,7 +5,7 @@ import { pageLang } from "@/lib/lang-server";
 import { CARD } from "@/lib/i18n/card";
 import { LIVE_URL } from "@/lib/site";
 import { WADIS } from "@/lib/wadis";
-import { qrSvg } from "@/lib/qr";
+import { qrWithSeal } from "@/lib/qr";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead } from "@/components/site/page-head";
 import { BizCard, type CardFace } from "@/components/site/biz-card";
@@ -32,7 +32,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
   const lang = await pageLang((await searchParams).lang);
   const t = CARD[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const qr = await qrSvg(LIVE_URL);
+  const qr = { en: qrWithSeal(LIVE_URL, { pad: 0, id: "sample-qr-en" }), mr: qrWithSeal(LIVE_URL, { pad: 0, id: "sample-qr-mr" }) };
   const sample: CardFace = {
     name: "Your name",
     name_mr: "तुमचे नाव",
@@ -57,8 +57,8 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <p className={z.lead}>{t.lead}</p>
           </div>
           <div className={k.samples} aria-label={t.sample}>
-            <BizCard card={sample} face="en" qr={qr} sample />
-            <BizCard card={sample} face="mr" qr={qr} sample />
+            <BizCard card={sample} face="en" qr={qr.en} sample />
+            <BizCard card={sample} face="mr" qr={qr.mr} sample />
           </div>
         </div>
       </section>
