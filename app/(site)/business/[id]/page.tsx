@@ -1,8 +1,9 @@
 import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { businessPhotos, livePosts } from "@/lib/erp/board";
-import { showIndian } from "@/lib/board";
+import { bizPhoto, showIndian } from "@/lib/board";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { LIVE_URL } from "@/lib/site";
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${name} · Pewe business`,
     description: (p.body ?? fieldText(p) ?? "A business run by people from Pewe.").slice(0, 160),
-    openGraph: first ? { images: [{ url: `${LIVE_URL}/board/file/${first.id}` }] } : undefined,
+    openGraph: first ? { images: [{ url: `${LIVE_URL}${bizPhoto(first.id)}` }] } : undefined,
   };
 }
 
@@ -82,17 +83,16 @@ export default async function OneBusinessPage({ params, searchParams }: Props) {
             <div className={s.gallery}>
               {photos.length ? (
                 <>
-                  <a className={s.main} href={`/board/file/${photos[0].id}`} target="_blank" rel="noopener noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- the photo as the committee checked it */}
-                    <img src={`/board/file/${photos[0].id}`} alt={`${name}: ${w.photo(1)}`} />
+                  <a className={s.main} href={bizPhoto(photos[0].id)} target="_blank" rel="noopener noreferrer">
+                    {/* the photo as the committee checked it, shrunk for the screen and asked for first */}
+                    <Image src={bizPhoto(photos[0].id)} alt={`${name}: ${w.photo(1)}`} fill preload sizes="(min-width: 900px) 560px, 100vw" />
                   </a>
                   {photos.length > 1 && (
                     <ul className={s.thumbs} aria-label={w.photos}>
                       {photos.slice(1).map((f, i) => (
                         <li key={f.id}>
-                          <a href={`/board/file/${f.id}`} target="_blank" rel="noopener noreferrer">
-                            {/* eslint-disable-next-line @next/next/no-img-element -- a photo as sent */}
-                            <img src={`/board/file/${f.id}`} alt={`${name}: ${w.photo(i + 2)}`} loading="lazy" />
+                          <a href={bizPhoto(f.id)} target="_blank" rel="noopener noreferrer">
+                            <Image src={bizPhoto(f.id)} alt={`${name}: ${w.photo(i + 2)}`} fill sizes="(min-width: 900px) 190px, 33vw" />
                           </a>
                         </li>
                       ))}

@@ -790,11 +790,11 @@ html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .here {
    with bigger letters, or on the smallest phones, the time gives its room up too */
 @media (max-width: 479px) {
   .bar {
-    gap: 4px;
+    gap: 3px;
   }
   .bar .iconBtn,
   .bar .bellWrap > button {
-    width: 40px;
+    width: 38px;
   }
   .bar .pillWx {
     display: none;
@@ -808,6 +808,13 @@ html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .here {
 }
 @media (max-width: 379px) {
   .bar .livePill {
+    display: none;
+  }
+}
+/* the floating bar (after scrolling) on a phone: with search in the bar, A− and A+ step aside;
+   they are at the top of every page and in the settings (the globe) */
+@media (max-width: 559px) {
+  .live[data-compact] .sizes {
     display: none;
   }
 }
@@ -1005,6 +1012,13 @@ html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) .here {
   border: 0;
   border-radius: 24px;
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+}
+
+/* the search screen: near the top, where the keyboard does not cover it, and wide enough for the answers */
+.findSheet {
+  width: min(720px, calc(100% - 24px));
+  margin: max(12px, env(safe-area-inset-top)) auto auto;
+  max-height: calc(100dvh - 24px);
 }
 
 .sheet::backdrop {

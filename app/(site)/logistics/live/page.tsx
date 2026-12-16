@@ -14,6 +14,7 @@ import { KIT } from "@/lib/i18n/logistics-kit";
 import { PageHead } from "@/components/site/page-head";
 import { TapFrame } from "@/components/site/tap-frame";
 import { ShippingDeskPart } from "@/components/site/shipping-desk";
+import { Disclaimer } from "@/components/site/logistics";
 import { PortDelaysPart } from "@/components/site/port-delays";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -198,6 +199,7 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
               </Go>
             </li>
           </ul>
+          <Disclaimer lang={lang} />
         </div>
       </section>
     </>

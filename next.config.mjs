@@ -9,6 +9,13 @@ const nextConfig = {
   async redirects() {
     return [{ source: "/gulf", destination: "/logistics/live", permanent: false }];
   },
+  // pictures the site shrinks for each screen: Pewe's seal, and a business's photos (never a notice's)
+  images: {
+    localPatterns: [
+      { pathname: "/images/**", search: "" },
+      { pathname: "/business/photo/**", search: "" },
+    ],
+  },
   experimental: {
     // a payment screenshot or a photo comes with the form; the phone makes it small first
     serverActions: { bodySizeLimit: "4mb" },

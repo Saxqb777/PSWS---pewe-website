@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { SiteQr } from "@/components/erp/site-qr";
 import { isDemo, lookingAt, requireMember } from "@/lib/erp/auth";
 import { TabBar } from "@/components/erp/portal-client";
 import { DemoTour } from "@/components/erp/demo-tour";
@@ -58,6 +59,7 @@ export default async function PortalLayout({ children }: { children: React.React
         ) : (
           children
         )}
+        <SiteQr />
       </main>
       <TabBar />
       <DemoTour bottom={72} />

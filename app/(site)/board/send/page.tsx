@@ -26,7 +26,8 @@ export default async function SendPostPage({ searchParams }: { searchParams: Pro
   const lang = await pageLang(sp.lang);
   const t = BOARD_FORM[lang].page;
   const sent = sp.sent === "1";
-  const taken = sent ? [] : await marriageDates();
+  // only the days go to the browser: whose marriage it is stays with the members
+  const taken = sent ? [] : (await marriageDates()).map((x) => ({ date: x.date, title: "" }));
   // from "Put up a marriage" or a free day on the board's calendar
   const kind = isPostKind(sp.kind) ? sp.kind : undefined;
   const date = kind && sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : undefined;

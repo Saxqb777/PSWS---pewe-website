@@ -77,7 +77,6 @@ export interface LogText {
     allTopics: string;
     topicOf: (n: number) => string;
   };
-  disclaimer: string;
   meta: { title: string; description: string };
   guide: Guide;
 }
@@ -148,8 +147,6 @@ const EN: LogText = {
     allTopics: "All 250 topics",
     topicOf: (n) => `Topic ${n}`,
   },
-  disclaimer:
-    "General educational information, not legal, tax, customs brokerage or regulatory advice. Requirements, tariffs and schedules change. Verify with competent authorities and qualified professionals before commercial use. Examples are hypothetical; no affiliation or endorsement implied.",
   meta: {
     title: "Shipping & Clearance",
     description: "Global Shipping & Logistics Knowledge Centre: 250 topics on shipping, customs clearance, Incoterms, documents and trade, 20 country guides, the live Gulf picture, tools, a glossary and official links.",
@@ -228,8 +225,6 @@ const HN: LogText = {
     allTopics: "Saare 250 topic",
     topicOf: (n) => `Topic ${n}`,
   },
-  disclaimer:
-    "Yeh aam jaankari hai, kanooni, tax, customs brokerage ya regulatory salaah nahin. Niyam, tariff aur schedule badalte rehte hain. Vyapaar mein istemaal se pehle sahi sarkari vibhaag aur jaankar professional se pakka kariye. Misaalein kaalpanik hain; kisi company se koi rishta ya samarthan nahin.",
   meta: { title: "Shipping aur clearance", description: EN.meta.description },
   guide: {
     title: "Shipping aur clearance kaise use karein",
@@ -310,8 +305,6 @@ const HI: LogText = {
     allTopics: "सारे 250 विषय",
     topicOf: (n) => `विषय ${n}`,
   },
-  disclaimer:
-    "यह आम शैक्षिक जानकारी है, क़ानूनी, कर, कस्टम ब्रोकरेज या नियामक सलाह नहीं। नियम, टैरिफ़ और समय-सारणी बदलती रहती हैं। व्यापार में इस्तेमाल से पहले सही सरकारी विभाग और जानकार पेशेवर से पक्का करें। उदाहरण काल्पनिक हैं; किसी कंपनी से कोई संबंध या समर्थन नहीं।",
   meta: { title: "शिपिंग और क्लीयरेंस", description: EN.meta.description },
   guide: {
     title: "शिपिंग और क्लीयरेंस कैसे इस्तेमाल करें",
@@ -392,8 +385,6 @@ const MR: LogText = {
     allTopics: "सर्व 250 विषय",
     topicOf: (n) => `विषय ${n}`,
   },
-  disclaimer:
-    "ही सर्वसाधारण शैक्षणिक माहिती आहे, कायदेशीर, कर, कस्टम ब्रोकरेज किंवा नियामक सल्ला नाही. नियम, टॅरिफ आणि वेळापत्रक बदलत असतात. व्यापारात वापरण्यापूर्वी योग्य सरकारी विभाग आणि जाणकार व्यावसायिकांकडून खात्री करा. उदाहरणे काल्पनिक आहेत; कोणत्याही कंपनीशी संबंध किंवा समर्थन नाही.",
   meta: { title: "शिपिंग आणि क्लिअरन्स", description: EN.meta.description },
   guide: {
     title: "शिपिंग आणि क्लिअरन्स कसे वापरावे",
@@ -474,8 +465,6 @@ const UR: LogText = {
     allTopics: "سارے 250 موضوعات",
     topicOf: (n) => `موضوع ${n}`,
   },
-  disclaimer:
-    "یہ عام تعلیمی معلومات ہے، قانونی، ٹیکس، کسٹم بروکریج یا ریگولیٹری مشورہ نہیں۔ قواعد، ٹیرف اور شیڈول بدلتے رہتے ہیں۔ کاروبار میں استعمال سے پہلے متعلقہ سرکاری ادارے اور ماہر پیشہ ور سے تصدیق کریں۔ مثالیں فرضی ہیں؛ کسی کمپنی سے کوئی تعلق یا تائید نہیں۔",
   meta: { title: "شپنگ اور کلیئرنس", description: EN.meta.description },
   guide: {
     title: "شپنگ اور کلیئرنس کیسے استعمال کریں",
@@ -556,8 +545,6 @@ const AR: LogText = {
     allTopics: "كل المواضيع الـ 250",
     topicOf: (n) => `الموضوع ${n}`,
   },
-  disclaimer:
-    "معلومات تعليمية عامة، وليست نصيحة قانونية أو ضريبية أو في التخليص الجمركي أو الأنظمة. المتطلبات والتعريفات والجداول تتغير. تحقّق من الجهات المختصة والمهنيين المؤهلين قبل الاستخدام التجاري. الأمثلة افتراضية؛ ولا تعني أي ارتباط أو تأييد.",
   meta: { title: "الشحن والتخليص", description: EN.meta.description },
   guide: {
     title: "كيف تستخدم الشحن والتخليص",

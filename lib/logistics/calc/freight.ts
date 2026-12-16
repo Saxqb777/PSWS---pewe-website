@@ -80,6 +80,64 @@ export const FREIGHT: Calc[] = [
     topics: [6, 108, 43],
   },
   {
+    slug: "gri",
+    nums: [],
+    group: "freight",
+    title: "GRI (General Rate Increase)",
+    line: "What a line's announced rate rise adds to your freight, in total, in % and per container.",
+    money: true,
+    fields: [
+      { k: "c20", label: "20 ft containers", kind: "int", ex: 4, optional: true },
+      { k: "r20", label: "Freight now per 20 ft", unit: "$", ex: 1500, optional: true },
+      { k: "g20", label: "GRI per 20 ft", unit: "$", ex: 250, optional: true, hint: "Often given per TEU (one 20 ft)." },
+      { k: "c40", label: "40 ft containers", kind: "int", ex: 2, optional: true },
+      { k: "r40", label: "Freight now per 40 ft", unit: "$", ex: 2500, optional: true },
+      { k: "g40", label: "GRI per 40 ft", unit: "$", ex: 500, optional: true, hint: "Often given per FEU (one 40 ft), usually twice the 20 ft amount." },
+    ],
+    run: (v) => {
+      const c20 = n(v, "c20");
+      const c40 = n(v, "c40");
+      if (!c20 && !c40) return err("Enter how many 20 ft or 40 ft containers.");
+      if ((c20 && !n(v, "g20")) || (c40 && !n(v, "g40"))) return err("Enter the GRI for each container size you ship.");
+      const now = c20 * n(v, "r20") + c40 * n(v, "r40");
+      const added = c20 * n(v, "g20") + c40 * n(v, "g40");
+      const saved = "Saved if the boxes load before it starts";
+      if (!now) return [{ label: "GRI added", value: added, unit: "$", main: true, note: saved }];
+      const rows: Row[] = [
+        { label: "New total", value: now + added, unit: "$", main: true },
+        { label: "GRI added", value: added, unit: "$", note: saved },
+        { label: "Freight now", value: now, unit: "$" },
+        { label: "Increase", value: (added / now) * 100, unit: "%" },
+      ];
+      if (c20 && n(v, "r20")) rows.push({ label: "New rate per 20 ft", value: n(v, "r20") + n(v, "g20"), unit: "$" });
+      if (c40 && n(v, "r40")) rows.push({ label: "New rate per 40 ft", value: n(v, "r40") + n(v, "g40"), unit: "$" });
+      return rows;
+    },
+    how: [
+      "Freight now = 20 ft boxes × rate per 20 ft + 40 ft boxes × rate per 40 ft",
+      "GRI added = 20 ft boxes × GRI per 20 ft + 40 ft boxes × GRI per 40 ft",
+      "New total = freight now + GRI added",
+      "Increase = GRI added ÷ freight now × 100",
+      "New rate per box = rate now + GRI",
+    ],
+    example: "4 × 20 ft at 1,500 and 2 × 40 ft at 2,500, with a GRI of 250 per 20 ft and 500 per 40 ft: freight now 11,000, GRI added 2,000, new total 13,000, up 18.18%; new rates 1,750 per 20 ft and 3,000 per 40 ft.",
+    check: [
+      ["New total", 13000],
+      ["GRI added", 2000],
+      ["Freight now", 11000],
+      ["Increase", 18.181818],
+      ["New rate per 20 ft", 1750],
+      ["New rate per 40 ft", 3000],
+    ],
+    know: [
+      "Check which date the notice uses: often the day the box is loaded or the ship sails, not the day you booked. A box that misses its ship can end up paying it.",
+      "A fixed-rate contract may keep the GRI off your bill. Spot and tariff rates usually take it.",
+      "Lines often announce more than the market accepts. Ask for the notice in writing and for the rate you will actually pay.",
+      "Leave the rates empty to see only what the GRI adds.",
+    ],
+    topics: [108, 96, 41],
+  },
+  {
     slug: "freight-per-unit",
     nums: [10, 11, 12, 13, 14],
     group: "freight",

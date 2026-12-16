@@ -1,0 +1,74 @@
+/* the website's QR code, with Pewe's seal, on the office and members' pages */
+
+.qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 20px auto 8px;
+  padding: 12px 12px 10px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  background: #ffffff;
+  border: 1px solid rgba(24, 32, 29, 0.14);
+  border-radius: 12px;
+}
+
+.qr:hover .host {
+  text-decoration: underline;
+}
+
+.qr:focus-visible {
+  outline: 3px solid #b08a4a;
+  outline-offset: 2px;
+}
+
+.code {
+  display: block;
+  width: 132px;
+  height: 132px;
+}
+
+.code svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.line {
+  font-size: 13px;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+.host {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* in a phone's menu: the code beside the words */
+.wide {
+  flex-direction: row;
+  gap: 14px;
+  margin: 16px 0 4px;
+  text-align: start;
+}
+
+.wide .code {
+  width: 120px;
+  height: 120px;
+}
+
+@media print {
+  .qr {
+    display: none;
+  }
+}

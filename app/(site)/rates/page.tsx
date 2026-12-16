@@ -15,6 +15,8 @@ import { fuelSet, type FuelSide } from "@/lib/erp/rates-merge";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { CRUDE, MARKET_MORE, RATES, SILVER } from "@/lib/i18n/rates";
+import { CHECK } from "@/lib/i18n/check";
+import { CheckNote } from "@/components/site/check-note";
 import { PageHead } from "@/components/site/page-head";
 import { ShareWA } from "@/components/site/share-wa";
 import { RatesCalculator } from "@/components/site/rates-calculator";
@@ -166,6 +168,7 @@ export default async function RatesPage({ searchParams }: { searchParams: Promis
               <p className={r.note}>{t.noRates}</p>
             )}
             {m && daysFrom(m.date, today) > MONEY_LATE_DAYS && <p className={r.late}>{t.oldRates(day(m.date))}</p>}
+            <CheckNote lang={lang} text={CHECK[lang].rates} />
           </div>
           {m && <ShareWA lang={lang} big text={todayText} path="/rates" label={t.today} />}
           {/* one tap to each part of this long page */}

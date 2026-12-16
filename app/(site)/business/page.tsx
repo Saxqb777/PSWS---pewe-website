@@ -146,10 +146,8 @@ export default async function BusinessPage({
     a,
     here: takeTurns(posts.filter((x) => areaOf(x.place, x.field) === a)),
   }));
+  // a part with no business yet is left out; its first business brings it in
   const full = blocks.filter((x) => x.here.length > 0);
-  const empty = blocks
-    .filter((x) => x.here.length === 0)
-    .map((x) => AREA_NAME[x.a][lang]);
   // Khalid's transport: on top in its turn, and further down the rest of the time
   const leadBoard = (onTop: boolean) =>
     lead && (
@@ -272,11 +270,7 @@ export default async function BusinessPage({
       <section id="put" className={pewe.section}>
         <div {...say} className={s.put}>
           <h2>{bw.putTitle}</h2>
-          {empty.length > 0 && (
-            <p className={s.empty}>
-              {bw.emptyFrom}: {empty.join(" · ")}
-            </p>
-          )}
+          <p className={s.empty}>{bw.abroad}</p>
           <ol className={s.steps}>
             {bw.steps.map((t) => (
               <li key={t}>{t}</li>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { siteHighlights, type Highlight } from "@/lib/erp/notices";
+import { peweMember } from "@/lib/erp/readers";
 import type { Lang } from "@/lib/lang";
 import { HOME } from "@/lib/i18n/home";
 import { minutesNowIST } from "@/lib/namaz";
@@ -29,7 +30,7 @@ import "../../app/live-fonts.css";
  * in between; then the other pages of its group and the day's ayah.
  */
 export async function InnerShell({ lang, children, className = "" }: { lang: Lang; children: ReactNode; className?: string }) {
-  const notices = await inTime(siteHighlights(), 2500, [] as Highlight[]);
+  const notices = await inTime(peweMember().then(siteHighlights), 2500, [] as Highlight[]);
   return (
     <div className={`${l.live} ${i.inner} ${pewe.site} ${pewe.pages} ${daily.pages} ${pagesCss.pages} ${className} pewe-frame`} data-live data-inner>
       <LiveHeader lang={lang} at={minutesNowIST()} weather={null} notices={notices} guide={HOME[lang].guide} inner />

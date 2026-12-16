@@ -38,6 +38,19 @@ export const hn: ShippingMoreWords = {
       { t: "Aankde kaise padhein", s: "HSFO aksar sabse sasta aur MGO sabse mehenga hota hai. Jab VLSFO kai hafte lagaataar badhe, to samjhiye BAF bhi badhega." },
     ],
   },
+  gri: {
+    title: "GRI: jab sea freight badhta hai",
+    line: "General Rate Increase (GRI) sea freight mein badhottari hai, jo shipping line ek raaste ke liye ek tay taareekh se ghoshit karti hai.",
+    go: "GRI calculator kholiye",
+    items: [
+      { t: "Yeh kya hai", s: "Har container ke freight mein ek tay rakam judti hai, jaise 20 ft par 250 aur 40 ft par 500. Koi nayi service nahi, sirf zyada daam." },
+      { t: "Pata kab chalta hai", s: "Line pehle se batati hai, aksar do se chaar hafte pehle. USA aane-jaane waale maal ke liye niyam 30 din pehle suchna ka hai." },
+      { t: "Kaunsi taareekh ginti hai", s: "Aksar woh din jab box jahaz par chadhta hai ya jahaz nikalta hai, booking ka din nahi. Notice dekhiye. Jahaz chhoot gaya to box ko GRI dena pad sakta hai." },
+      { t: "Aapka contract", s: "Fixed-rate contract ho to contract khatam hone tak GRI bill mein nahi aata. Spot aur tariff rate par aksar lagta hai." },
+      { t: "Hamesha poora nahi", s: "Line aksar jitna ghoshit karti hai, bazaar utna nahi maanta. Thoda hi lag sakta hai, ya waapas bhi ho sakta hai." },
+      { t: "Kya karein", s: "Notice likhit mein maangiye, ho sake to taareekh se pehle load kijiye, aur buyer se daam tay karne se pehle naya kharcha nikaal lijiye." },
+    ],
+  },
   bill: {
     title: "Freight bill ki har line",
     line: "Shipping line ya forwarder kya charge karta hai, aur upar se kya bharna padta hai.",

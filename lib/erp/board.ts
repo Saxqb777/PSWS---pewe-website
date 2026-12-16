@@ -5,7 +5,8 @@ import type { User } from "./auth";
 import { tellCommittee, tellPewe } from "./push";
 import { keepPicture } from "./files";
 import { cleanPicture } from "@/lib/picture-clean";
-import { DEATH_WORDS, POST_KINDS, STAYS, boardDate, deathWords, type DeathWords, type PostKind } from "@/lib/board";
+import { POST_KINDS, STAYS, boardDate, isOpenKind, type DeathWords, type PostKind } from "@/lib/board";
+import { PEWE_ONLY } from "@/lib/i18n/pewe-only";
 import { BOARD_FORM } from "@/lib/i18n/board-form";
 
 /**
@@ -124,9 +125,14 @@ export async function addPost(f: PostFields, ip: string | null, by: User | null)
 function announcePost(p: Pick<Post, "id" | "kind" | "title" | "words">) {
   if (p.kind === "directory") return;
   const village = p.kind === "death" || p.kind === "function";
-  tellPewe(village ? "village" : "all", (lang) => ({
+  // a phone's lock screen is seen by anyone: a members' notice says only that one is up
+  if (!isOpenKind(p.kind)) {
+    tellPewe(village ? "village" : "all", (lang) => ({ ...PEWE_ONLY[lang].push, url: "/board", tag: `post-${p.id}` }));
+    return;
+  }
+  tellPewe("all", (lang) => ({
     title: `${BOARD_FORM[lang].kinds[p.kind]} · Pewe`,
-    body: p.kind === "death" ? `${p.title}\n${DEATH_WORDS[deathWords(p.words)].line[lang]}` : p.title,
+    body: p.title,
     url: `/board#post-${p.id}`,
     tag: `post-${p.id}`,
   }));
@@ -148,9 +154,9 @@ export async function keepPostFile(file: FormDataEntryValue | null, postId: numb
 }
 
 /** A post's photo or PDF for anyone to see, only while the post is up on the board. */
-export async function publicPostFile(id: number): Promise<{ mime: string; bytes: Buffer } | null> {
+export async function publicPostFile(id: number): Promise<{ mime: string; bytes: Buffer; kind: PostKind } | null> {
   const rows = await db()`
-    SELECT f.mime, f.bytes FROM erp_file f JOIN erp_post p ON p.id = f.post_id
+    SELECT f.mime, f.bytes, p.kind FROM erp_file f JOIN erp_post p ON p.id = f.post_id
      WHERE f.id = ${id} AND f.kind = 'post' AND f.removed_at IS NULL
        AND p.status = 'live' AND (p.ends_on IS NULL OR p.ends_on >= (now() AT TIME ZONE 'Asia/Kolkata')::date)`;
   if (!rows[0]) return null;
@@ -158,6 +164,23 @@ export async function publicPostFile(id: number): Promise<{ mime: string; bytes:
   const bytes = typeof raw === "string" ? Buffer.from(raw.replace(/^\\x/, ""), "hex") : Buffer.from(raw);
   const mime = String(rows[0].mime);
   // cleaned again on the way out, so a photo kept before cleaning began never shows where it was taken
+  const clean = cleanPicture(bytes, mime);
+  return clean ? { mime, bytes: clean, kind: rows[0].kind as PostKind } : null;
+}
+
+/**
+ * A business's photo for anyone (and for the site's picture shrinker): only a
+ * photo of a business that is up now. Notices' photos never come this way.
+ */
+export async function businessPhotoFile(id: number): Promise<{ mime: string; bytes: Buffer } | null> {
+  const rows = await db()`
+    SELECT f.mime, f.bytes FROM erp_file f JOIN erp_post p ON p.id = f.post_id
+     WHERE f.id = ${id} AND f.kind = 'post' AND f.removed_at IS NULL AND f.mime <> 'application/pdf'
+       AND p.kind = 'business' AND p.status = 'live' AND (p.ends_on IS NULL OR p.ends_on >= (now() AT TIME ZONE 'Asia/Kolkata')::date)`;
+  if (!rows[0]) return null;
+  const raw = rows[0].bytes as Buffer | Uint8Array | string;
+  const bytes = typeof raw === "string" ? Buffer.from(raw.replace(/^\\x/, ""), "hex") : Buffer.from(raw);
+  const mime = String(rows[0].mime);
   const clean = cleanPicture(bytes, mime);
   return clean ? { mime, bytes: clean } : null;
 }
@@ -340,11 +363,15 @@ export async function changeBusiness(
   return null;
 }
 
-/** For the front page: how many posts are up, and the newest two. Never fails the page. */
-export async function boardForFront(): Promise<{ up: number; latest: { id: number; kind: string; when: string; title: string }[] } | null> {
+/**
+ * For the village page: how many posts are up, and the newest two. Never fails
+ * the page. `member`: anyone not signed in as a member sees only open ones.
+ */
+export async function boardForFront(member: boolean): Promise<{ up: number; latest: { id: number; kind: string; when: string; title: string }[] } | null> {
   try {
     const posts = await livePosts();
-    const latest = [...posts]
+    const latest = posts
+      .filter((x) => member || isOpenKind(x.kind))
       .sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""))
       .slice(0, 2)
       .map((x) => ({

@@ -3,6 +3,7 @@ import { SHIPPING } from "@/lib/i18n/shipping";
 import { SHIPPING_MORE } from "@/lib/i18n/shipping-more";
 import { LOGISTICS } from "@/lib/i18n/logistics";
 import { WayIcon } from "./shipping-desk";
+import { Go } from "@/components/site/go";
 import s from "./logistics.module.css";
 import m from "./rates-more.module.css";
 
@@ -122,5 +123,27 @@ export function SimpleWords({ n, lang }: { n: number; lang: Lang }) {
         {n === 148 && <p className={m.foldLine}>{w.note}</p>}
       </div>
     </details>
+  );
+}
+
+/** GRI, the line's announced rate rise, in the reader's language: its own card on the Costs page, with its calculator. */
+export function GriCard({ lang, href }: { lang: Lang; href: string }) {
+  const g = SHIPPING_MORE[lang].gri;
+  const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
+  return (
+    <article id="gri" className={`${s.topic} ${s.gri}`} {...say}>
+      <header className={s.thead}>
+        <span className={s.griTag} lang="en" dir="ltr">
+          GRI
+        </span>
+        <h3>{g.title}</h3>
+      </header>
+      <p className={s.griLine}>{g.line}</p>
+      <List items={g.items} />
+      <Go className={s.griGo} href={href}>
+        {g.go}
+        <span aria-hidden="true">{RTL[lang] ? "←" : "→"}</span>
+      </Go>
+    </article>
   );
 }

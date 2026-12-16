@@ -114,6 +114,8 @@ export interface ShippingMoreWords {
   };
   bunker: { title: string; line: string; items: Item[] };
   bill: { title: string; line: string; items: Item[] };
+  /** GRI, the line's announced rate rise: on the Costs page, above the topics, with the calculator */
+  gri: { title: string; line: string; go: string; items: Item[] };
   papers: { title: string; line: string; items: Item[] };
   routes: { title: string; line: string; items: Item[] };
   dubai: { title: string; line: string; steps: Item[]; moreTitle: string; more: Item[] };

@@ -9,6 +9,8 @@ import { HUB, SEE_RE, textOf, topicHref } from "@/lib/logistics/hub";
 import { CALCS_FOR_TOPIC, calcHref } from "@/lib/logistics/calc";
 import { KIT } from "@/lib/i18n/logistics-kit";
 import { SimpleWords } from "./logistics-simple";
+import { CheckBox, CheckNote } from "./check-note";
+import { CHECK } from "@/lib/i18n/check";
 import s from "./logistics.module.css";
 
 /**
@@ -295,12 +297,22 @@ export function SearchBox({ lang, q = "" }: { lang: Lang; q?: string }) {
   );
 }
 
-/** The guide's own warning, translated: at the foot of every page of the hub. */
+/** The guide's own warning, translated: the full box at the foot of every page of the hub (the line at the top links here). */
 export function Disclaimer({ lang }: { lang: Lang }) {
+  const t = CHECK[lang].ship;
+  return <CheckBox lang={lang} id="check" title={t.title} body={t.body} />;
+}
+
+/** The warning's one line, at the top of every page of the hub, with a jump to the full box. */
+export function CheckFirst({ lang }: { lang: Lang }) {
+  const t = CHECK[lang].ship;
   return (
-    <p className={s.disclaimer} {...sayOf(lang)}>
-      {LOGISTICS[lang].disclaimer}
-    </p>
+    <div className={s.checkFirst} {...sayOf(lang)}>
+      <CheckNote lang={lang} text={t.line} className={s.checkLine} />
+      <a href="#check" className={s.checkMore}>
+        {t.more}
+      </a>
+    </div>
   );
 }
 

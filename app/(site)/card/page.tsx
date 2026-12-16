@@ -12,6 +12,8 @@ import { BizCard, type CardFace } from "@/components/site/biz-card";
 import { SocialRows } from "@/components/site/social-rows";
 import { CountryPhone } from "@/components/erp/country-phone";
 import { PHONE_WORDS } from "@/lib/i18n/phone";
+import { CHECK } from "@/lib/i18n/check";
+import { CheckNote } from "@/components/site/check-note";
 import { askCard } from "./actions";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
@@ -112,6 +114,9 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <p className={k.mrNote} style={{ gridColumn: "1 / -1" }}>
               {t.f.marathiAuto}
             </p>
+            <div style={{ gridColumn: "1 / -1" }}>
+              <CheckNote lang={lang} text={CHECK[lang].card} className={k.mrCheck} />
+            </div>
             <details className={k.mrSelf} style={{ gridColumn: "1 / -1" }}>
               <summary>{t.f.marathiSelf}</summary>
               <Field label={opt(t.f.nameMr)} name="name_mr">

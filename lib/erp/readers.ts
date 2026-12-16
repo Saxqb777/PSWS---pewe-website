@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cache } from "react";
+import { cookies, headers } from "next/headers";
 import { db, logChange, num } from "./db";
 import type { User } from "./auth";
 
@@ -47,14 +48,48 @@ export async function startReaderSession(readerId: number) {
   await db()`DELETE FROM erp_reader_session WHERE expires_at < now() - interval '1 day'`;
   await db()`INSERT INTO erp_reader_session (token_hash, reader_id, expires_at) VALUES (${sha(token)}, ${readerId}, ${expires})`;
   await db()`UPDATE erp_reader SET last_seen_at = now() WHERE id = ${readerId}`;
+  await keepReaderCookie(token, expires);
+}
+
+/**
+ * The member's cookie is sent on the whole site (not only the office's pages),
+ * so the board's notices open for them. It opens nothing in the office: the
+ * office reads only its own cookie.
+ */
+async function keepReaderCookie(token: string, expires: Date) {
   (await cookies()).set(READER_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    path: "/erp",
+    path: "/",
     expires,
   });
 }
+
+/**
+ * A member signed in before the cookie went site-wide: the same sign-in is
+ * kept for the whole site, until it would have ended anyway. Only from a
+ * route (a page cannot set a cookie).
+ */
+export async function widenReaderCookie(): Promise<boolean> {
+  const token = (await cookies()).get(READER_COOKIE)?.value;
+  if (!token) return false;
+  const rows = await db()`
+    SELECT s.expires_at FROM erp_reader_session s JOIN erp_reader r ON r.id = s.reader_id
+     WHERE s.token_hash = ${sha(token)} AND s.expires_at > now() AND r.status = 'approved'`;
+  if (!rows[0]) return false;
+  await keepReaderCookie(token, new Date(rows[0].expires_at as string));
+  return true;
+}
+
+/** May this browser read Pewe's notices: a member the committee said yes to. Asked once a page; never fails it. */
+export const peweMember = cache(async (): Promise<boolean> => {
+  try {
+    return !!(await currentReader());
+  } catch {
+    return false;
+  }
+});
 
 /** The member signed in on this browser: only while the committee's yes still stands. */
 export async function currentReader(): Promise<Reader | null> {
@@ -69,9 +104,20 @@ export async function currentReader(): Promise<Reader | null> {
 
 export async function endReaderSession() {
   const jar = await cookies();
-  const token = jar.get(READER_COOKIE)?.value;
-  if (token) await db()`DELETE FROM erp_reader_session WHERE token_hash = ${sha(token)}`;
-  jar.delete({ name: READER_COOKIE, path: "/erp" });
+  // every sign-in this browser holds ends: the site-wide one, and one kept from before it went site-wide
+  // (the browser sends both under the same name, so they are read from the header itself)
+  const raw = (await headers()).get("cookie") ?? "";
+  const tokens = new Set(
+    raw
+      .split(";")
+      .map((c) => c.trim())
+      .filter((c) => c.startsWith(`${READER_COOKIE}=`))
+      .map((c) => decodeURIComponent(c.slice(READER_COOKIE.length + 1))),
+  );
+  const one = jar.get(READER_COOKIE)?.value;
+  if (one) tokens.add(one);
+  for (const token of tokens) if (token) await db()`DELETE FROM erp_reader_session WHERE token_hash = ${sha(token)}`;
+  jar.delete({ name: READER_COOKIE, path: "/" });
 }
 
 /** A member asks to see the Pewe account. Asking again changes nothing: the first ask stands. */

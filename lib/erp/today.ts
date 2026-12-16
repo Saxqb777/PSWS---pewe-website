@@ -2,6 +2,7 @@ import "server-only";
 import { inTime } from "@/lib/in-time";
 import { inquilabHeadlines, kokanHeadlines, toiHeadlines, type Headline } from "./papers";
 import { livePosts, type Post } from "./board";
+import { isOpenKind } from "@/lib/board";
 import { takeTurns } from "@/lib/business-first";
 import { jamaatTimes } from "./jamaat";
 import { fuelPrices, market } from "./rates";
@@ -35,6 +36,10 @@ export interface TodayFacts {
   boardUp: number;
   /** what to show under "On the board now": today's and tomorrow's first, then the newest */
   boardNow: Post[];
+  /** the same for anyone not signed in as a member: only the open ones (a business, blood, a yojana) */
+  boardOpen: Post[];
+  /** how many members' notices are up, for anyone not signed in */
+  boardHidden: number;
   numbers: number;
   dirham: string | null;
   riyal: string | null;
@@ -105,6 +110,8 @@ export async function todayFacts(): Promise<TodayFacts> {
     (["marriage", "function", "tournament"].includes(p.kind) && !!p.event_on && p.event_on >= date && p.event_on <= tomorrow);
   const newest = [...onBoard].sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""));
   const boardNow = [...newest.filter(soon), ...newest.filter((p) => !soon(p))].slice(0, 3);
+  const boardOpen = newest.filter((p) => isOpenKind(p.kind)).slice(0, 3);
+  const boardHidden = onBoard.filter((p) => !isOpenKind(p.kind)).length;
 
   const { bank, holiday } = nextHolidays(date);
   let match: TodayFacts["cricket"] = null;
@@ -131,6 +138,8 @@ export async function todayFacts(): Promise<TodayFacts> {
     buses: nextBuses(minute),
     boardUp: onBoard.length,
     boardNow,
+    boardOpen,
+    boardHidden,
     numbers: posts.filter((p) => p.kind === "directory").length,
     dirham: m?.inr.AED ? rupees(m.inr.AED, true) : null,
     riyal: m?.inr.SAR ? rupees(m.inr.SAR, true) : null,

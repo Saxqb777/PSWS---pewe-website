@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { AutoRefresh } from "@/components/site/auto-refresh";
 import { livePosts, yearCounts, type Post } from "@/lib/erp/board";
 import { officeContacts } from "@/lib/erp/contacts";
-import type { PostKind } from "@/lib/board";
+import { isOpenKind, type PostKind } from "@/lib/board";
+import { peweMember } from "@/lib/erp/readers";
+import { PeweOnlyCard } from "@/components/site/pewe-only";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { todayInPewe } from "@/lib/holidays";
@@ -47,9 +49,12 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
   const lang = await pageLang(sp.lang);
   const t = BOARD[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const [all, year] = await Promise.all([livePosts(), yearCounts()]);
+  const [all, year, member] = await Promise.all([livePosts(), yearCounts(), peweMember()]);
   const office = officeContacts();
-  const posts = all.filter((x) => x.kind !== "directory");
+  const onBoard = all.filter((x) => x.kind !== "directory");
+  // Pewe's notices are for its members: anyone else sees the open ones (a business, blood, a yojana) and how many more are up
+  const posts = member ? onBoard : onBoard.filter((x) => isOpenKind(x.kind));
+  const hidden = onBoard.length - posts.length;
   const filter = FILTERS.find((f) => f.id === sp.f) ?? null;
   const shown = filter ? posts.filter((x) => filter.kinds.includes(x.kind)) : posts;
 
@@ -61,7 +66,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     (["marriage", "function", "tournament"].includes(x.kind) && !!x.event_on && x.event_on >= today && x.event_on <= tomorrow);
   const soon = filter ? [] : shown.filter(isSoon);
   const rest = [...shown.filter((x) => !soon.includes(x))].sort((a, c) => (c.decided_at ?? "").localeCompare(a.decided_at ?? ""));
-  const numbers = all.length - posts.length;
+  const numbers = all.length - onBoard.length;
   const keep = (f: string | null) => (f ? `/board?f=${f}` : "/board");
 
   return (
@@ -94,6 +99,14 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
+      {!member && (
+        <section className={`${pewe.section} ${b.part}`}>
+          <div>
+            <PeweOnlyCard lang={lang} hidden={hidden} />
+          </div>
+        </section>
+      )}
+
       {soon.length > 0 && (
         <section className={`${pewe.section} ${b.part} ${b.soon}`}>
           <div {...say}>
@@ -107,6 +120,8 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         </section>
       )}
 
+      {/* nothing open to show a visitor: the card above says what is up, with no empty list under it */}
+      {(rest.length > 0 || soon.length > 0 || hidden === 0) && (
       <section className={`${pewe.section} ${pewe.sectionAlt} ${b.part}`}>
         <div {...say}>
           <h2 className={pewe.sectionTitle}>{filter ? filter.label(lang) : NEWEST[lang]}</h2>
@@ -117,13 +132,14 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
                 <PostCard key={post.id} p={post} office={office} lang={lang} />
               ))}
             </ul>
-          ) : soon.length === 0 ? (
+          ) : soon.length === 0 && hidden === 0 ? (
             <p className={b.empty}>
               {t.empty} <Go href="/board/send">{BOARD_FORM[lang].page.title}</Go>. {t.emptyCheck}
             </p>
           ) : null}
         </div>
       </section>
+      )}
 
       <section className={`${pewe.section} ${b.part}`}>
         <div {...say}>

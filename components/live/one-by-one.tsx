@@ -1,4 +1,5 @@
 import { Go } from "@/components/site/go";
+import { PeweOnlyLine } from "@/components/site/pewe-only";
 import type { ReactNode } from "react";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
@@ -150,8 +151,9 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
     board: {
       live: f.boardUp > 0,
       body:
-        posts.length > 0 ? (
+        posts.length > 0 || f.boardHidden > 0 ? (
           <>
+            {posts.length > 0 && (
             <ul className={s.oNews}>
               {posts.map((p) => (
                 <li key={p.id}>
@@ -162,7 +164,9 @@ export function OneByOne({ lang, f, flash, notices }: { lang: Lang; f: TodayFact
                 </li>
               ))}
             </ul>
-            {f.boardUp > posts.length && <p className={s.oMore}>{o.boardUp(f.boardUp)}</p>}
+            )}
+            {/* members' notices, for anyone not signed in: how many, and the sign-in */}
+            {f.boardHidden > 0 ? <PeweOnlyLine lang={lang} n={f.boardHidden} /> : f.boardUp > posts.length && <p className={s.oMore}>{o.boardUp(f.boardUp)}</p>}
           </>
         ) : f.boardUp > 0 ? (
           <p className={s.oSay}>{o.boardUp(f.boardUp)}</p>

@@ -38,6 +38,19 @@ export const en: ShippingMoreWords = {
       { t: "Reading the numbers", s: "HSFO is usually the cheapest and MGO the dearest. When VLSFO rises for weeks in a row, expect the BAF to follow." },
     ],
   },
+  gri: {
+    title: "GRI: when sea freight goes up",
+    line: "A General Rate Increase (GRI) is a rise in sea freight that a shipping line announces for a route, from a set date.",
+    go: "Open the GRI calculator",
+    items: [
+      { t: "What it is", s: "A fixed amount added to the freight for each container, for example 250 per 20 ft and 500 per 40 ft. It is not a new service, only a higher price." },
+      { t: "When you hear of it", s: "Lines announce it ahead of time, often two to four weeks before. For cargo to and from the USA, the rule is 30 days' notice." },
+      { t: "Which date counts", s: "Usually the day the box is loaded or the ship sails, not the day you booked. Check the notice. A box that misses its ship can end up paying it." },
+      { t: "Your contract", s: "A fixed-rate contract may keep it off your bill until the contract ends. Spot and tariff rates usually take it." },
+      { t: "Not always in full", s: "Lines often announce more than the market accepts. Part of it may stick, or it may be pulled back." },
+      { t: "What to do", s: "Ask for the notice in writing, load before the date if you can, and work out the new cost before you agree a price with your buyer." },
+    ],
+  },
   bill: {
     title: "Every line on a freight bill",
     line: "What a shipping line or forwarder charges, and what is paid on top.",

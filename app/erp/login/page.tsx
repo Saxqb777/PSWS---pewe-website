@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { SiteQr } from "@/components/erp/site-qr";
 import { connection } from "next/server";
 import { currentUser, hasAnyone, homePath, isDemo, NEXT_OK } from "@/lib/erp/auth";
 import { portalOn } from "@/lib/erp/flags";
@@ -208,6 +209,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           itemClass={pewe.secondary}
         />
       </div>
+      <SiteQr />
     </Door>
   );
 }

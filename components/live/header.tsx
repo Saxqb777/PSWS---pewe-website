@@ -10,6 +10,7 @@ import { TEXT_SIZES, TEXT_SIZE_KEY, TEXT_SIZE_LABELS, TEXT_SIZE_NORMAL } from "@
 import type { Highlight } from "@/lib/erp/notices";
 import { LIVE } from "@/lib/i18n/live";
 import { NoticeBell } from "@/components/site/notices";
+import { FindBox } from "@/components/site/find-box";
 import l from "./shell.module.css";
 
 const hm = (m: number) => {
@@ -26,6 +27,16 @@ function pageName(pathname: string, lang: Lang): string | null {
 }
 
 const minuteNow = () => Math.floor((Date.now() + 330 * 60000) / 60000) % 1440;
+
+/** The search button in the bar, and the heading of the search screen it opens. */
+const SEARCH_WORDS: Record<Lang, { button: string; title: string }> = {
+  en: { button: "Search", title: "Search Pewe" },
+  hn: { button: "Search", title: "Pewe mein search kijiye" },
+  hi: { button: "खोजें", title: "पेवे में खोजें" },
+  mr: { button: "शोधा", title: "पेवेमध्ये शोधा" },
+  ur: { button: "تلاش", title: "پیوے میں تلاش کیجیے" },
+  ar: { button: "بحث", title: "ابحث في بيوي" },
+};
 
 /** What the A− and A+ buttons in the bar do, for screen readers and on a long press. */
 const SIZE_WORDS: Record<Lang, { smaller: string; bigger: string }> = {
@@ -70,6 +81,13 @@ export function LiveHeader({
   const [gulf, setGulf] = useState(false);
   const [size, setSize] = useState(TEXT_SIZE_NORMAL);
   const sheet = useRef<HTMLDialogElement>(null);
+  // the search screen: the box is put in only while it is open, so it is ready to type in the moment it opens
+  const find = useRef<HTMLDialogElement>(null);
+  const [finding, setFinding] = useState(false);
+  const openFind = () => {
+    setFinding(true);
+    find.current?.showModal();
+  };
 
   useEffect(() => {
     const tick = () => setMin(minuteNow());
@@ -159,6 +177,14 @@ export function LiveHeader({
           )}
         </button>
 
+        {/* search, on every page: a tap opens the search screen, ready to type or speak */}
+        <button type="button" className={l.iconBtn} onClick={openFind} aria-haspopup="dialog" aria-label={SEARCH_WORDS[lang].button} title={SEARCH_WORDS[lang].button}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m15.5 15.5 5 5" />
+          </svg>
+        </button>
+
         <span className={l.bellWrap}>
           <NoticeBell items={notices} lang={lang} />
         </span>
@@ -209,6 +235,30 @@ export function LiveHeader({
       <div className={l.ruler} aria-hidden="true">
         <span className={l.rulerFill} />
       </div>
+
+      <dialog
+        ref={find}
+        className={`${l.sheet} ${l.findSheet}`}
+        aria-labelledby="live-find-h"
+        onClose={() => setFinding(false)}
+        onClick={(e) => {
+          if (e.target === find.current) find.current?.close();
+        }}
+        lang={HTML_LANG[lang]}
+        dir={RTL[lang] ? "rtl" : undefined}
+      >
+        <div className={l.sheetIn}>
+          <div className={l.sheetHead}>
+            <h2 id="live-find-h">{SEARCH_WORDS[lang].title}</h2>
+            <button type="button" className={`${l.iconBtn} ${l.close}`} onClick={() => find.current?.close()} aria-label={w.close}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          {finding && <FindBox lang={lang} autoFocus onGo={() => find.current?.close()} />}
+        </div>
+      </dialog>
 
       <dialog
         ref={sheet}

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/lib/lang";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import type { Highlight } from "@/lib/erp/notices";
+import { PEWE_ONLY } from "@/lib/i18n/pewe-only";
 import n from "./notices.module.css";
 
 /** `deathLine`: a death is told without the name; the notice is on the board. */
@@ -40,9 +41,13 @@ const write = (k: string, v: string) => {
   }
 };
 
-const tagsOf = (w: (typeof WORDS)[Lang]): Record<Highlight["kind"], string> => ({ urgent: w.urgent, message: w.message, death: w.death, post: w.post });
-/** What a notice says: a death never with the name, only that its notice is on the board. */
-const textOf = (x: Highlight, w: (typeof WORDS)[Lang]) => (x.kind === "death" ? w.deathLine : x.text);
+const tagsOf = (w: (typeof WORDS)[Lang]): Record<Highlight["kind"], string> => ({ urgent: w.urgent, message: w.message, death: w.death, post: w.post, locked: w.post });
+/**
+ * What a notice says: a death never with the name, only that its notice is on
+ * the board; members' notices, to anyone not signed in, only how many.
+ */
+const textOf = (x: Highlight, w: (typeof WORDS)[Lang], lang: Lang) =>
+  x.kind === "death" ? w.deathLine : x.kind === "locked" ? `${PEWE_ONLY[lang].fresh(Number(x.text))} · ${PEWE_ONLY[lang].read}` : x.text;
 
 /** The bell in the top bar: how many are new to this phone, and the list. */
 export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) {
@@ -127,7 +132,7 @@ export function NoticeBell({ items, lang }: { items: Highlight[]; lang: Lang }) 
                 <li key={x.id} className={x.kind === "urgent" ? n.itemUrgent : x.kind === "death" ? n.itemDeath : ""}>
                   <Go href={x.href} onClick={() => setOpen(false)}>
                     <small>{tags[x.kind]}</small>
-                    <span dir="auto">{textOf(x, w)}</span>
+                    <span dir="auto">{textOf(x, w, lang)}</span>
                   </Go>
                 </li>
               ))}
@@ -188,7 +193,7 @@ export function NoticeFlash({ items, lang, flash = false, skip }: { items: Highl
       const greet = GREET[g === "salam" || g === "namaskar" ? g : "hello"][lang];
       show = { text: `${greet}! ${w.welcome}`, tag: "Pewe" };
     } else if (first) {
-      show = { text: textOf(first, w), tag: tagsOf(w)[first.kind], href: first.href };
+      show = { text: textOf(first, w, lang), tag: tagsOf(w)[first.kind], href: first.href };
       seen.add(first.id);
       write("pewe:toast-seen", [...seen].slice(-40).join(","));
     }

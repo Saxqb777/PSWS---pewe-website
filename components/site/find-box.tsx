@@ -7,6 +7,7 @@ import type { findLocally as FindLocally } from "@/lib/find-places";
 import type { FindResult } from "@/lib/find-intents";
 import { PlaceIcon } from "./place-icon";
 import { NamazWhere } from "./namaz-where";
+import { CHECK } from "@/lib/i18n/check";
 import s from "./find-box.module.css";
 
 type Result = FindResult;
@@ -16,7 +17,6 @@ interface Words {
   hint: string;
   find: string;
   looking: string;
-  note: string;
   nothing: string;
   busy: string;
   open: (page: string) => string;
@@ -38,7 +38,6 @@ const W: Record<Lang, Words> = {
     hint: "Gold rate, next bus…",
     find: "Ask",
     looking: "Looking…",
-    note: "A quick guide. For anything important, ask the office.",
     nothing: "Nothing found. Try other words, or open the Menu.",
     busy: "Too many questions just now. Try again in a little while.",
     open: (p) => `Open ${p}`,
@@ -58,7 +57,6 @@ const W: Record<Lang, Words> = {
     hint: "Sona bhaav, agli bus…",
     find: "Poochhiye",
     looking: "Dekh rahe hain…",
-    note: "Ek jaldi jawaab. Zaroori baat office se poochhiye.",
     nothing: "Kuch nahin mila. Doosre shabd likhiye, ya Menu kholiye.",
     busy: "Abhi bahut sawaal aa rahe hain. Thodi der baad koshish kariye.",
     open: (p) => `${p} kholiye`,
@@ -78,7 +76,6 @@ const W: Record<Lang, Words> = {
     hint: "सोने का भाव, अगली बस…",
     find: "पूछिए",
     looking: "देख रहे हैं…",
-    note: "एक छोटा जवाब। ज़रूरी बात दफ़्तर से पूछिए।",
     nothing: "कुछ नहीं मिला। दूसरे शब्द लिखिए, या मेन्यू खोलिए।",
     busy: "अभी बहुत सवाल आ रहे हैं। थोड़ी देर बाद कोशिश कीजिए।",
     open: (p) => `${p} खोलिए`,
@@ -98,7 +95,6 @@ const W: Record<Lang, Words> = {
     hint: "सोन्याचा भाव, पुढची बस…",
     find: "विचारा",
     looking: "पाहत आहे…",
-    note: "छोटे उत्तर. महत्त्वाचे असल्यास कार्यालयाला विचारा.",
     nothing: "काही सापडले नाही. दुसरे शब्द लिहा, किंवा मेनू उघडा.",
     busy: "आत्ता खूप प्रश्न येत आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.",
     open: (p) => `${p} उघडा`,
@@ -118,7 +114,6 @@ const W: Record<Lang, Words> = {
     hint: "سونے کا بھاؤ، اگلی بس…",
     find: "پوچھیے",
     looking: "دیکھ رہے ہیں…",
-    note: "ایک مختصر جواب۔ ضروری بات دفتر سے پوچھیے۔",
     nothing: "کچھ نہیں ملا۔ دوسرے الفاظ لکھیے، یا مینو کھولیے۔",
     busy: "ابھی بہت سوال آ رہے ہیں۔ تھوڑی دیر بعد کوشش کیجیے۔",
     open: (p) => `${p} کھولیے`,
@@ -138,7 +133,6 @@ const W: Record<Lang, Words> = {
     hint: "سعر الذهب، الحافلة التالية…",
     find: "اسأل",
     looking: "نبحث…",
-    note: "دليل سريع. لأي أمر مهم، اسأل المكتب.",
     nothing: "لم نجد شيئًا. جرّب كلمات أخرى، أو افتح القائمة.",
     busy: "أسئلة كثيرة الآن. حاول مرة أخرى بعد قليل.",
     open: (p) => `افتح ${p}`,
@@ -449,7 +443,7 @@ export function FindBox({ lang, onGo, autoFocus = false, band = false, skin }: {
                 {w.open(open.name)} <span aria-hidden="true">{arrow}</span>
               </Go>
             )}
-            {shown.kind === "guide" && shown.answer && <p className={s.note}>{w.note}</p>}
+            {shown.kind === "guide" && shown.answer && <p className={s.note}>{CHECK[lang].ask}</p>}
           </div>
         )}
         {shown && !hasCard && !shown.places.length && <p className={s.none}>{shown.busy ? w.busy : w.nothing}</p>}

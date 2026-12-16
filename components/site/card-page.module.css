@@ -246,6 +246,11 @@
 }
 
 /* the Marathi side: written for them; their own typing, if they want, behind one tap */
+/* the "check your card's Marathi" line, close under the note above it */
+.mrCheck {
+  margin: -6px 0 0;
+}
+
 .mrNote {
   margin: 0;
   padding: 12px 14px;

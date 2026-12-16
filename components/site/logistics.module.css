@@ -740,15 +740,28 @@
   color: var(--ink-3);
 }
 
-.disclaimer {
-  margin: 26px 0 0;
-  padding: 14px 16px;
+/* the guide's warning, one line at the top of each page; the full box is at the foot */
+.checkFirst {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--edge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.checkLine {
+  margin: 12px 0 0;
+  flex: 1 1 260px;
+}
+
+.checkMore {
+  margin-top: 12px;
   font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--ink-2);
-  background: var(--card);
-  border-inline-start: 4px solid var(--gold);
-  border-radius: 0 12px 12px 0;
+  font-weight: 600;
+  color: var(--lead);
+  text-underline-offset: 3px;
 }
 
 /* ---------- the official links page ---------- */
@@ -1026,4 +1039,55 @@
 .topic :lang(hi),
 .topic :lang(mr) {
   font-family: var(--sans);
+}
+
+/* GRI: the site's own card on the Costs page, above the guide's topics; brass edge, with its calculator */
+.gri {
+  border-color: var(--gold);
+  border-inline-start-width: 4px;
+}
+
+.griTag {
+  flex: none;
+  padding: 5px 9px 4px;
+  font: 700 14px/1 var(--live-mono, monospace);
+  letter-spacing: 0.08em;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+}
+
+.griLine {
+  margin: 12px 0 4px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.gri ul {
+  padding-inline: 0;
+}
+
+.griGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 18px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+}
+
+.griGo:hover {
+  background: var(--gold);
+}
+
+.griGo:focus-visible {
+  outline: 3px solid var(--gold-ink);
+  outline-offset: 3px;
 }

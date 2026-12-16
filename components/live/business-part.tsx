@@ -1,8 +1,10 @@
 import { Go } from "@/components/site/go";
 import { HTML_LANG, RTL, type Lang } from "@/lib/lang";
 import type { TodayFacts } from "@/lib/erp/today";
+import Image from "next/image";
 import type { Post } from "@/lib/erp/board";
 import { AREA_NAME, areaOf } from "@/lib/business-area";
+import { bizPhoto } from "@/lib/board";
 import { isLeadBusiness, takeTurns } from "@/lib/business-first";
 import { GREETING, waLink } from "@/components/site/contact-links";
 import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
@@ -104,6 +106,11 @@ export function BusinessPart({ lang, f, cards = [] }: { lang: Lang; f: TodayFact
                         {/* eslint-disable-next-line @next/next/no-img-element -- his visiting card, drawn by the site */}
                         <img src={`${card}/image`} alt={VAN_WORDS[lang].alt(x.title)} loading="lazy" />
                       </Go>
+                    ) : photo && x.kind === "business" ? (
+                      <span className={s.bSign}>
+                        {/* the visiting card, shrunk for the screen */}
+                        <Image src={bizPhoto(photo)} alt={`${BUSINESS_PAGE[lang].card} ${name}`} fill sizes="(min-width: 1100px) 360px, (min-width: 700px) 45vw, 90vw" />
+                      </span>
                     ) : photo ? (
                       <span className={s.bSign}>
                         {/* eslint-disable-next-line @next/next/no-img-element -- the visiting card, as sent */}

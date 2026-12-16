@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { SiteQr } from "@/components/erp/site-qr";
 import { googleOn, heldForJoin } from "@/lib/erp/google";
 import { currentReader } from "@/lib/erp/readers";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
@@ -102,6 +103,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
       <p className={d.small}>
         <a href="/erp/login">Back to sign in</a>
       </p>
+      <SiteQr />
     </Door>
   );
 }

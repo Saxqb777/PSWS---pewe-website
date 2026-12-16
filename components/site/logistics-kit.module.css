@@ -315,6 +315,16 @@ select.input {
   font-weight: 500;
 }
 
+/* under every answer: an estimate, to confirm before quoting or paying */
+.estimate {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--on-lead) 30%, transparent);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--on-lead-2);
+}
+
 .plateMsg {
   margin: 12px 0 0;
   font-size: 16px;

@@ -8,6 +8,10 @@ import { after } from "next/server";
 import { ensureGuhagarNews, guhagarNews } from "@/lib/erp/guhagar-news";
 import { GN_WORDS, GuhagarNewsList } from "@/components/site/guhagar-news";
 import { latestPosts } from "@/lib/erp/board";
+import { peweMember } from "@/lib/erp/readers";
+import { PeweOnlyLine } from "@/components/site/pewe-only";
+import { CHECK } from "@/lib/i18n/check";
+import { CheckNote } from "@/components/site/check-note";
 import { officeContacts } from "@/lib/erp/contacts";
 import { PostCard } from "@/components/site/board-post";
 import { UsefulLinks } from "@/components/site/useful-links";
@@ -40,7 +44,10 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
   const lang = await pageLang((await searchParams).lang);
   const tx = NEWS[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const ours = await latestPosts(["news", "function", "death", "marriage"], 8);
+  // Pewe's own news is for its members: anyone else sees how many are up, and the sign-in
+  const [all, member] = await Promise.all([latestPosts(["news", "function", "death", "marriage"], 8), peweMember()]);
+  const ours = member ? all : [];
+  const hidden = all.length - ours.length;
   const office = officeContacts();
   const gn = await guhagarNews();
   // the day's Guhagar stories, gathered again after the page has gone out when they are a day old
@@ -52,6 +59,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
         <div className={p.headGrid}>
           <div {...say}>
             <p className={pewe.text}>{tx.lead}</p>
+            <CheckNote lang={lang} text={CHECK[lang].news} />
             <div className={p.headActions}>
               <Go className={pewe.primary} href="/board/send?kind=news">
                 {tx.h2.send}
@@ -92,6 +100,8 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
                 <PostCard key={post.id} p={post} office={office} />
               ))}
             </ul>
+          ) : hidden > 0 ? (
+            <PeweOnlyLine lang={lang} n={hidden} />
           ) : (
             <p className={b.empty}>
               No Pewe news yet. <Go href="/board/send">Send news</Go> to the notice board; a committee member checks it before

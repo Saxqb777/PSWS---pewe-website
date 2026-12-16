@@ -1,6 +1,7 @@
 import { Go } from "@/components/site/go";
-import { showIndian } from "@/lib/board";
+import { bizPhoto, showIndian } from "@/lib/board";
 import type { Lang } from "@/lib/lang";
+import Image from "next/image";
 import type { Post } from "@/lib/erp/board";
 import { BOARD } from "@/lib/i18n/board";
 import { BUSINESS_PAGE } from "@/lib/i18n/business-page";
@@ -50,9 +51,9 @@ export function ShopCard({ p, lang, hello, solo = false }: { p: Post; lang: Lang
   return (
     <li className={`${s.card} ${solo ? s.solo : ""}`} id={`post-${p.id}`}>
       {photo ? (
-        <a className={s.sign} href={`/board/file/${photo}`} target="_blank" rel="noopener noreferrer">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the visiting card, as sent */}
-          <img src={`/board/file/${photo}`} alt={`${w.card} ${name}`} loading="lazy" />
+        <a className={s.sign} href={bizPhoto(photo)} target="_blank" rel="noopener noreferrer">
+          {/* the visiting card, shrunk for the screen; its box keeps its place while it comes */}
+          <Image src={bizPhoto(photo)} alt={`${w.card} ${name}`} fill sizes="(min-width: 1100px) 420px, (min-width: 700px) 50vw, 100vw" />
         </a>
       ) : (
         <span className={`${s.sign} ${s.painted}`} aria-hidden="true">

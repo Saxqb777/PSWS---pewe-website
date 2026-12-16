@@ -13,7 +13,8 @@ export interface BusinessPageWords {
   /** the band at the foot */
   putTitle: string;
   /** places with no business up yet */
-  emptyFrom: string;
+  /** in "Your business on this page": people abroad can put theirs up too */
+  abroad: string;
   /** what happens, in order, when you put up your business */
   steps: [string, string, string];
   put: string;
@@ -27,7 +28,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
     card: "Visiting card:",
     share: "Share",
     putTitle: "Your business on this page",
-    emptyFrom: "No business up yet from",
+    abroad: "Living in the Gulf or abroad? Your business can go here too.",
     steps: [
       "Send it with the form: the shop, what it does and where, your number, and a photo of your visiting card.",
       "A committee member checks it.",
@@ -42,7 +43,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
     card: "Visiting card:",
     share: "Bhejiye",
     putTitle: "Aapka kaarobaar is page par",
-    emptyFrom: "Yahan se abhi koi kaarobaar nahin",
+    abroad: "Gulf ya bahar rehte hain? Aapka kaarobaar bhi yahan aa sakta hai.",
     steps: [
       "Form bhariye: dukaan, kya kaam aur kahan, aapka number, aur visiting card ki photo.",
       "Committee ka ek member use dekhega.",
@@ -57,7 +58,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
     card: "विज़िटिंग कार्ड:",
     share: "भेजिए",
     putTitle: "आपका कारोबार इस पन्ने पर",
-    emptyFrom: "यहाँ से अभी कोई कारोबार नहीं",
+    abroad: "खाड़ी या विदेश में रहते हैं? आपका कारोबार भी यहाँ आ सकता है।",
     steps: [
       "फ़ॉर्म भरिए: दुकान, क्या काम और कहाँ, आपका नंबर, और विज़िटिंग कार्ड की फ़ोटो।",
       "कमेटी का एक सदस्य उसे देखेगा।",
@@ -72,7 +73,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
     card: "व्हिजिटिंग कार्ड:",
     share: "पाठवा",
     putTitle: "तुमचा व्यवसाय या पानावर",
-    emptyFrom: "इथून अजून व्यवसाय नाही",
+    abroad: "आखाती देशात किंवा परदेशात राहता? तुमचा व्यवसायही इथे येऊ शकतो.",
     steps: [
       "फॉर्म भरा: दुकान, काय काम आणि कुठे, तुमचा नंबर, आणि व्हिजिटिंग कार्डचा फोटो.",
       "समितीचा एक सदस्य तो तपासेल.",
@@ -87,7 +88,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
     card: "وزیٹنگ کارڈ:",
     share: "بھیجیے",
     putTitle: "آپ کا کاروبار اس صفحے پر",
-    emptyFrom: "یہاں سے ابھی کوئی کاروبار نہیں",
+    abroad: "خلیج یا بیرونِ ملک رہتے ہیں؟ آپ کا کاروبار بھی یہاں آ سکتا ہے۔",
     steps: [
       "فارم بھریے: دکان، کیا کام اور کہاں، آپ کا نمبر، اور وزیٹنگ کارڈ کی فوٹو۔",
       "کمیٹی کا ایک ممبر اسے دیکھے گا۔",
@@ -102,7 +103,7 @@ export const BUSINESS_PAGE: Record<Lang, BusinessPageWords> = {
     card: "بطاقة العمل:",
     share: "شارك",
     putTitle: "عملك على هذه الصفحة",
-    emptyFrom: "لا يوجد عمل بعد من",
+    abroad: "تعيش في الخليج أو خارج الهند؟ يمكن أن يظهر عملك هنا أيضًا.",
     steps: [
       "أرسله بالاستمارة: المحل، وما يعمل وأين، ورقمك، وصورة بطاقة عملك.",
       "يراجعه أحد أعضاء اللجنة.",

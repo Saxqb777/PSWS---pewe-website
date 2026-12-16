@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { pageLang } from "@/lib/lang-server";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { LOGISTICS } from "@/lib/i18n/logistics";
+import { CHECK } from "@/lib/i18n/check";
 import { KIT } from "@/lib/i18n/logistics-kit";
 import { CALCS, CALC_BY_SLUG, calcHref, calcsIn } from "@/lib/logistics/calc";
 import { BY_N, HUB, topicHref } from "@/lib/logistics/hub";
@@ -54,6 +55,7 @@ export default async function CalcPage({ params, searchParams }: Props) {
               optional: K.c.optional,
               waiting: K.c.waiting,
               fix: K.c.fix,
+              estimate: CHECK[lang].ship.calc,
               lang: HTML_LANG[lang],
               dir: RTL[lang] ? "rtl" : undefined,
             }}

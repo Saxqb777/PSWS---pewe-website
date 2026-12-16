@@ -5,6 +5,8 @@ import { LOGISTICS, SECTIONS } from "@/lib/i18n/logistics";
 import { isSection, sectionTopics } from "@/lib/logistics/hub";
 import { PageHead } from "@/components/site/page-head";
 import { Disclaimer, SectionChips, SectionPager, TopicsLayout, sayOf } from "@/components/site/logistics";
+import { GriCard } from "@/components/site/logistics-simple";
+import { calcHref } from "@/lib/logistics/calc";
 import pewe from "@/components/pewe/pewe.module.css";
 import p from "@/components/site/pages.module.css";
 import dl from "@/components/site/daily.module.css";
@@ -39,7 +41,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
             {t.w.topics(topics.length)} · {t.w.inEnglish}
           </p>
           <div style={{ marginTop: 16 }}>
-            <TopicsLayout topics={topics} lang={lang} />
+            <TopicsLayout topics={topics} lang={lang} before={section === "costs" ? <GriCard lang={lang} href={calcHref("gri")} /> : undefined} />
           </div>
           <SectionPager lang={lang} current={section} />
           <SectionChips lang={lang} current={section} />

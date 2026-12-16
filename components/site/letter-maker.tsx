@@ -8,6 +8,8 @@ import { isLang } from "@/lib/lang";
 import { DIAL_ALL, DIAL_TOP, cleanPhone, flag } from "@/lib/dial-codes";
 import { CountryPhone } from "@/components/erp/country-phone";
 import { SignPad } from "./sign-pad";
+import { CheckNote } from "./check-note";
+import { CHECK } from "@/lib/i18n/check";
 import s from "./panchayat.module.css";
 
 type LetterLang = "mr" | "en";
@@ -1510,6 +1512,7 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
           text
         )}
       </div>
+      <CheckNote lang={lg} text={CHECK[lg].letter} />
       <div className={s.actions} ref={actionsBox}>
         <button
           type="button"

@@ -1,6 +1,9 @@
 import { Go } from "@/components/site/go";
 import type { Metadata } from "next";
 import { marriageDates } from "@/lib/erp/board";
+import { peweMember } from "@/lib/erp/readers";
+import { PEWE_ONLY } from "@/lib/i18n/pewe-only";
+import { PeweOnlyLine } from "@/components/site/pewe-only";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
 import { BOARD } from "@/lib/i18n/board";
@@ -30,7 +33,9 @@ const GUIDE: Record<Lang, { title: string; steps: string[] }> = {
 export default async function MarriagesPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const lang = await pageLang((await searchParams).lang);
   const t = BOARD[lang];
-  const taken = await marriageDates();
+  // the days taken are for everyone (so two marriages do not take one day); whose they are, for members
+  const [dates, member] = await Promise.all([marriageDates(), peweMember()]);
+  const taken = member ? dates : dates.map((x) => ({ date: x.date, title: PEWE_ONLY[lang].taken }));
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
   return (
     <>
@@ -48,6 +53,7 @@ export default async function MarriagesPage({ searchParams }: { searchParams: Pr
       <section className={`${pewe.section} ${pewe.sectionAlt} ${b.part}`}>
         <div {...say}>
           <MarriageCalendar taken={taken} lang={lang} free={t.card.free} />
+          {!member && taken.length > 0 && <PeweOnlyLine lang={lang} n={taken.length} />}
           {taken.length > 0 && (
             <ul className={b.takenList}>
               {taken.map((x) => (

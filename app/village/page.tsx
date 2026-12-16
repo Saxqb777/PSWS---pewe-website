@@ -6,6 +6,7 @@ import { PeweExperience } from "@/components/pewe/pewe-experience";
 import { officeContacts } from "@/lib/erp/contacts";
 import { jamaatTimes } from "@/lib/erp/jamaat";
 import { boardForFront } from "@/lib/erp/board";
+import { peweMember } from "@/lib/erp/readers";
 import { market } from "@/lib/erp/rates";
 import { indiaToday } from "@/lib/erp/today";
 import { rupees } from "@/lib/rates";
@@ -39,7 +40,7 @@ export default async function VillagePage({ searchParams }: { searchParams: Prom
       draft={!isPublicLaunch()}
       contacts={officeContacts()}
       jamaat={await jamaatTimes()}
-      board={await boardForFront()}
+      board={await boardForFront(await peweMember())}
       dirham={await market().then((m) => (m?.inr.AED ? rupees(m.inr.AED) : null)).catch(() => null)}
       cricketToday={await indiaToday()}
       hijriShift={await hijriShift()}

@@ -6,6 +6,7 @@ import type { User } from "./auth";
 import { logChange } from "./db";
 import { tellPewe } from "./push";
 import type { Lang } from "@/lib/lang";
+import { isOpenKind } from "@/lib/board";
 
 const FROM_PSWS: Record<Lang, { urgent: string; message: string }> = {
   en: { urgent: "Urgent: from PSWS", message: "From PSWS" },
@@ -25,7 +26,8 @@ const FROM_PSWS: Record<Lang, { urgent: string; message: string }> = {
 
 export interface Highlight {
   id: string;
-  kind: "urgent" | "message" | "death" | "post";
+  /** "locked": members' notices, for anyone not signed in; the text is how many */
+  kind: "urgent" | "message" | "death" | "post" | "locked";
   text: string;
   href: string;
 }
@@ -62,10 +64,15 @@ export async function saveSiteMessage(u: User, m: SiteMessage | null): Promise<v
   await logChange(u.id, "changed", "site_message", null, m ? `Website message${m.urgent ? " (urgent)" : ""}: "${m.text}" until ${m.until}` : "Took the website message down");
 }
 
-/** For the bell and the five-second message. Never fails a page. */
-export async function siteHighlights(): Promise<Highlight[]> {
+/**
+ * For the bell and the five-second message. Never fails a page. `member`: a
+ * member signed in sees every notice; anyone else the open ones, and how many
+ * more are new, never what they say.
+ */
+export async function siteHighlights(member: boolean): Promise<Highlight[]> {
   try {
-    const [msg, posts] = await Promise.all([siteMessage(), livePosts()]);
+    const [msg, all] = await Promise.all([siteMessage(), livePosts()]);
+    const posts = member ? all : all.filter((p) => isOpenKind(p.kind));
     const out: Highlight[] = [];
     // the office's message is on the front page's live line
     if (msg) out.push({ id: `msg-${msg.at}`, kind: msg.urgent ? "urgent" : "message", text: msg.text, href: "/#live" });
@@ -77,6 +84,11 @@ export async function siteHighlights(): Promise<Highlight[]> {
     for (const p of fresh.filter((x) => x.kind === "death")) out.push({ id: `post-${p.id}`, kind: "death", text: "", href: `/board#post-${p.id}` });
     // each opens its own post on the board
     for (const p of fresh.filter((x) => x.kind !== "death").slice(0, 5)) out.push({ id: `post-${p.id}`, kind: "post", text: p.title, href: `/board#post-${p.id}` });
+    if (!member) {
+      const locked = all.filter((p) => !isOpenKind(p.kind) && (p.decided_at ?? "") >= recent).map((p) => p.id);
+      // new again on this phone when another one goes up
+      if (locked.length) out.push({ id: `locked-${Math.max(...locked)}-${locked.length}`, kind: "locked", text: String(locked.length), href: "/board" });
+    }
     return out;
   } catch {
     return [];

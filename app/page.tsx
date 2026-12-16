@@ -1,4 +1,6 @@
 import { siteHighlights, type Highlight } from "@/lib/erp/notices";
+import { peweMember } from "@/lib/erp/readers";
+import { PEWE_ONLY } from "@/lib/i18n/pewe-only";
 import type { Metadata, Viewport } from "next";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -166,14 +168,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   preload("/fonts/live/display-latin-600.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   preload("/fonts/live/display-deva-600.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
-  const [f, ownReminder, counts, flash, notices, vans] = await Promise.all([
+  // Pewe's notices are for its members: anyone else sees the open ones and how many more are up
+  const member = await peweMember();
+  const [facts, ownReminder, counts, flash, notices, vans] = await Promise.all([
     todayFacts(),
     inTime(officeReminder(), 2500, null),
     joinCounts(),
-    inTime(flashNow(), 2500, [] as FlashItem[]),
-    inTime(siteHighlights(), 2500, [] as Highlight[]),
+    inTime(flashNow(member), 2500, [] as FlashItem[]),
+    inTime(siteHighlights(member), 2500, [] as Highlight[]),
     inTime(vanCards(), 2500, {} as Awaited<ReturnType<typeof vanCards>>),
   ]);
+  // the newest Pewe news headline is a members' notice too
+  const f = member ? { ...facts, boardHidden: 0 } : { ...facts, boardNow: facts.boardOpen, news: null };
   const nowMs = Date.now();
   const at = minutesNowIST();
   const join = joinItems(lang, { guessOpen: f.guessOpen, ...counts });
@@ -203,6 +209,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       const b = x.score.batting;
       news.push({ key: x.id, label: h2.live, value: b ? `${b.team} ${b.r}/${b.w}${b.o != null ? ` (${b.o})` : ""}` : x.score.title, href: x.href ?? "/cricket" });
     } else if ((x.kind === "news" || x.kind === "notice") && x.text) news.push({ key: x.id, label: w.newsTabs, value: x.text, href: x.href ?? "/news" });
+    // members' notices, for anyone not signed in: how many are new, and the sign-in
+    else if (x.kind === "locked" && x.text) news.push({ key: x.id, label: PEWE_ONLY[lang].chip, value: `${PEWE_ONLY[lang].fresh(Number(x.text))} · ${PEWE_ONLY[lang].read}`, href: "/board" });
   }
   // the match today or the next one, when nothing is live
   if (f.cricket && !flash.some((x) => x.kind === "live" && x.score)) {
@@ -265,7 +273,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <Today lang={lang} f={f} nowMs={nowMs} notes={notes} office={ownReminder} />
         <OneByOne lang={lang} f={f} flash={flash} notices={notices} />
         <BusinessPart lang={lang} f={f} cards={Object.keys(vans).map(Number)} />
-        <Board lang={lang} posts={f.boardNow} urgent={urgent} />
+        <Board lang={lang} posts={f.boardNow} urgent={urgent} hidden={f.boardHidden} />
         <Society lang={lang} />
         <Story lang={lang} />
         <Everything lang={lang} f={f}>

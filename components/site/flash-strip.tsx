@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { DEATH_WORDS, type DeathWords } from "@/lib/board";
 import { HTML_LANG, RTL, dateIn, type Lang } from "@/lib/lang";
 import { namazName } from "@/lib/i18n/namaz-words";
+import { PEWE_ONLY } from "@/lib/i18n/pewe-only";
 import type { AfterNamaz, FlashItem } from "@/lib/flash";
 import { FlashCarousel, type FlashCarouselWords, type FlashSlide } from "./flash-carousel";
 import s from "./flash-strip.module.css";
@@ -324,6 +325,10 @@ function slideOf(f: FlashItem, lang: Lang): FlashSlide {
       </>
     );
     return { id: f.id, kind: f.kind, chip, body: sc.batting ? w.score(sc.batting, sc.against) : <bdi>{sc.title}</bdi>, href: f.href, when: f.at ? w.updated(clockIST(f.at)) : null };
+  }
+  if (f.kind === "locked") {
+    const t = PEWE_ONLY[lang];
+    return { id: f.id, kind: f.kind, chip: t.chip, body: `${t.fresh(Number(f.text))} · ${t.read}`, href: f.href, when };
   }
   const chip = f.kind === "urgent" ? w.urgent : f.kind === "news" ? w.news : w.notice;
   // the office's own words, in whatever language they were typed

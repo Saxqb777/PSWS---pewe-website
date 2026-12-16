@@ -49,8 +49,8 @@ export function isOpenPath(pathname: string): boolean {
   // Shipping & Clearance: the hub, its rooms, a section or a country, a topic's short link, a calculator, an SOP,
   // a download (.xlsx, .docx) and the academy; each page checks its own address
   if (pathname === "/logistics" || /^\/logistics(\/[a-z0-9][a-z0-9-]{0,39}){1,3}(\.xlsx|\.docx)?$/.test(pathname)) return true;
-  // one business's own page; the page checks it is up
-  if (/^\/business\/[0-9]{1,9}$/.test(pathname)) return true;
+  // one business's own page, and its photos; the page and the route check the business is up
+  if (/^\/business\/(photo\/)?[0-9]{1,9}$/.test(pathname)) return true;
   // a driver's visiting card on Transport, and its picture; the page and the route check the listing is up
   if (/^\/transport\/card\/[0-9]{1,9}(\/image)?$/.test(pathname)) return true;
   // a PSWS business card, opened by its own link; the page checks the card was made

@@ -178,9 +178,12 @@ export function MobileMenu({
   collect = false,
   collectWaiting = 0,
   readers = 0,
+  qr = null,
 }: {
   admin: boolean;
   name: string;
+  /** the website's QR code, drawn on the server, at the foot of the menu */
+  qr?: React.ReactNode;
   readers?: number;
   letters?: number;
   collect?: boolean;
@@ -231,6 +234,7 @@ export function MobileMenu({
             )}
           </p>
           <Nav admin={admin} needsMe={needsMe} portal={portal} owner={owner} board={board} social={social} cards={cards} paid={paid} letters={letters} collect={collect} collectWaiting={collectWaiting} readers={readers} />
+          {qr}
         </div>
       )}
     </>

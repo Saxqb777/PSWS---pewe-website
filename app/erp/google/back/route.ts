@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { homePath, officeSignInByEmail } from "@/lib/erp/auth";
 import { finishTrip, googleOn, holdForJoin } from "@/lib/erp/google";
 import { readerStatus, startReaderSession } from "@/lib/erp/readers";
+import { BOARD_SIGN_IN } from "@/lib/board";
 
 /**
  * Back from Google. The committee go into the office as with their password;
@@ -26,7 +27,8 @@ export async function GET(req: NextRequest) {
   const r = await readerStatus(end.email);
   if (r?.status === "approved") {
     await startReaderSession(r.id);
-    return go("/erp/pewe");
+    // one who came from "Sign in to read" on the board goes back to the notices
+    return go(end.next === BOARD_SIGN_IN ? "/board" : "/erp/pewe");
   }
   if (r) return go(`/erp/join?s=${r.status}`);
   await holdForJoin(end.email, end.name);

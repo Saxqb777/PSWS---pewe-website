@@ -21,6 +21,8 @@ export interface CalcWords {
   optional: string;
   waiting: string;
   fix: string;
+  /** under every answer: an estimate, to confirm before quoting or paying */
+  estimate: string;
   /** the reader's language, for the words above */
   lang: string;
   dir?: "rtl";
@@ -244,6 +246,9 @@ export function CalcBox({ slug, words }: { slug: string; words: CalcWords }) {
                 ))}
               </dl>
             )}
+            <p className={k.estimate} lang={words.lang} dir={words.dir}>
+              {words.estimate}
+            </p>
           </>
         ) : result && "error" in result ? (
           <p className={k.plateMsg}>{result.error}</p>

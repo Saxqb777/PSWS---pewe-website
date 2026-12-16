@@ -3603,6 +3603,7 @@ html:is(:lang(hi), :lang(mr), :is(:lang(ur), :lang(ar))) :is(.bTag, .bWhere) {
 
 /* the business's sign: its visiting card on a sand mat, or its letters in gold on brown */
 .bSign {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;

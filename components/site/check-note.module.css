@@ -1,0 +1,51 @@
+/* "Please check" notes: a quiet line with an "i" mark, and the full box with a heading */
+
+.note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  background: var(--gold-soft, rgba(176, 138, 74, 0.12));
+  border-radius: 10px;
+}
+
+.mark {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold);
+}
+
+.box {
+  margin: 26px 0 0;
+  padding: 16px 18px 17px;
+  color: var(--ink-2);
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 0 14px 14px 0;
+  scroll-margin-top: 90px;
+}
+
+[dir="rtl"].box {
+  border-radius: 14px 0 0 14px;
+}
+
+.boxTitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.boxBody {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+}

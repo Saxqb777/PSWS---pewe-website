@@ -13,6 +13,7 @@ import { collectWaitingCount, seesLinks } from "@/lib/erp/collect";
 import { waitingReaders } from "@/lib/erp/readers";
 import { MobileMenu, Nav } from "@/components/erp/shell";
 import { DemoTour } from "@/components/erp/demo-tour";
+import { SiteQr } from "@/components/erp/site-qr";
 import styles from "@/components/erp/erp.module.css";
 import { backToOwnerAction, switchToAccountantAction } from "./control/actions";
 
@@ -77,6 +78,7 @@ export default async function OfficeLayout({ children }: { children: React.React
           collect={collect}
           collectWaiting={collectWaiting}
           readers={readers}
+          qr={<SiteQr wide />}
         />
       </header>
       {behind && (
@@ -112,6 +114,7 @@ export default async function OfficeLayout({ children }: { children: React.React
             collectWaiting={collectWaiting}
             readers={readers}
           />
+          <SiteQr />
         </aside>
         <main className={styles.main}>{children}</main>
       </div>

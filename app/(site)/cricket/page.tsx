@@ -9,6 +9,8 @@ import { liveCricket } from "@/lib/erp/live-cricket";
 import { AutoRefresh } from "@/components/site/auto-refresh";
 import type { Lang } from "@/lib/lang";
 import { latestPosts } from "@/lib/erp/board";
+import { peweMember } from "@/lib/erp/readers";
+import { PeweOnlyLine } from "@/components/site/pewe-only";
 import { officeContacts } from "@/lib/erp/contacts";
 import { holidayDate } from "@/lib/holidays";
 import { PostCard } from "@/components/site/board-post";
@@ -52,7 +54,9 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
   const lang = await pageLang((await searchParams).lang);
   const tx = CRICKET[lang];
   const say = { lang: HTML_LANG[lang], dir: RTL[lang] ? ("rtl" as const) : undefined };
-  const [day, tournaments, live, football] = await Promise.all([cricket(), latestPosts(["tournament"], 12), liveCricket(), inTime(footballNews(), 9000, [])]);
+  const [day, upNow, live, football, member] = await Promise.all([cricket(), latestPosts(["tournament"], 12), liveCricket(), inTime(footballNews(), 9000, []), peweMember()]);
+  // Pewe's tournaments are notices on the board: for its members; anyone else sees how many
+  const tournaments = member ? upNow : [];
   const fw = FOOTBALL[lang];
   const nowMs = Date.now();
   // only real matches: two sides named "A v B"; a line where the morning check could not name the sides is left out
@@ -360,6 +364,8 @@ export default async function CricketPage({ searchParams }: { searchParams: Prom
                 <PostCard key={post.id} p={post} office={office} />
               ))}
             </ul>
+          ) : upNow.length > 0 ? (
+            <PeweOnlyLine lang={lang} n={upNow.length} />
           ) : (
             <p className={b.empty}>
               No tournament has been added. <Go href="/board/send">Add one</Go> on the notice board; a committee member puts it

@@ -9,6 +9,7 @@ import { deathOnBoard } from "@/components/site/flash-strip";
 import { KIND_ICON, ThingIcon } from "@/components/site/thing-icon";
 import { CallIcon, WaIcon } from "@/components/site/contact-buttons";
 import { GREETING, waLink } from "@/components/site/contact-links";
+import { PeweOnlyLine } from "@/components/site/pewe-only";
 import { LabelRow, Roll } from "./label-row";
 import l from "./shell.module.css";
 import s from "./sections.module.css";
@@ -21,7 +22,7 @@ const MONTH: Record<Lang, string> = { en: "en-GB", hn: "en-GB", hi: "hi-IN", mr:
  * and WhatsApp; a marriage or a function shows its date big. A death is
  * told without the name. One big button to put a post up.
  */
-export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urgent: { text: string; href: string | null } | null }) {
+export function Board({ lang, posts, urgent, hidden = 0 }: { lang: Lang; posts: Post[]; urgent: { text: string; href: string | null } | null; hidden?: number }) {
   const w = LIVE[lang];
   const kinds = BOARD_FORM[lang].kinds;
   const rtl = RTL[lang];
@@ -139,7 +140,9 @@ export function Board({ lang, posts, urgent }: { lang: Lang; posts: Post[]; urge
             );
           })}
         </ul>
-        {!posts.length && !urgent && <p className={s.lead}>{w.nothing}</p>}
+        {/* members' notices, for anyone not signed in: how many, and the sign-in */}
+        {hidden > 0 && <PeweOnlyLine lang={lang} n={hidden} />}
+        {!posts.length && !urgent && !hidden && <p className={s.lead}>{w.nothing}</p>}
 
         <div className={s.boardFoot}>
           <Go className={s.more} href="/board">

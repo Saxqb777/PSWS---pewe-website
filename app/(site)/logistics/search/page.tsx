@@ -51,6 +51,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const kit =
     q.length > 1 && !direct
       ? [
+          ...(/\bgri\b|rate increase/.test(low) ? [{ href: `${HUB}/costs#gri`, name: SHIPPING_MORE[lang].gri.title, tag: t.sections.costs.name }] : []),
           ...CALCS.filter((c) => `${c.title} ${c.slug.replace(/-/g, " ")}`.toLowerCase().includes(low)).map((c) => ({ href: calcHref(c.slug), name: c.title, tag: K.c.calculator })),
           ...SOPS.filter((x) => x.name.toLowerCase().includes(low)).map((x) => ({ href: `${HUB}/downloads/sop/${x.slug}`, name: x.name, tag: "SOP" })),
           ...SHEETS.filter((x) => x.name.toLowerCase().includes(low)).map((x) => ({ href: `${HUB}/downloads#excel`, name: x.name, tag: "Excel" })),

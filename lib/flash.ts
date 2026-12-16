@@ -23,7 +23,8 @@ export { janazaTime };
  * notices after the ordinary message, news before the board's news post.
  */
 
-export type FlashKind = "urgent" | "death" | "live" | "notice" | "news";
+/** "locked": members' notices, for anyone not signed in; the text is how many */
+export type FlashKind = "urgent" | "death" | "live" | "notice" | "news" | "locked";
 
 import type { AfterNamaz } from "@/lib/janaza-time";
 export type { AfterNamaz };
@@ -138,26 +139,49 @@ interface Read {
   cricket: Promise<LiveCricket | null>;
 }
 
+type Source = (r: Read) => Promise<FlashItem[]>;
+const DEATHS: Source = async (r) => deaths(await r.posts);
+const NEWS: Source = async (r) => news(await r.posts);
+const LOCKED: Source = async (r) => locked(await r.posts);
+
 /** The sources, most urgent first. */
-const SOURCES: ((r: Read) => Promise<FlashItem[]>)[] = [
+const SOURCES: Source[] = [
   async (r) => fromMessage(await r.message, true),
   async (r) => office(await r.flashes, "urgent"),
-  async (r) => deaths(await r.posts),
+  DEATHS,
   async (r) => live(await r.cricket),
   async (r) => fromMessage(await r.message, false),
   async (r) => office(await r.flashes, "notice"),
   async (r) => office(await r.flashes, "news"),
-  async (r) => news(await r.posts),
+  NEWS,
 ];
+/** For anyone not signed in: the deaths and the news are one line, where the deaths would be. */
+const OPEN_SOURCES: Source[] = SOURCES.map((s) => (s === DEATHS ? LOCKED : s)).filter((s) => s !== NEWS);
 
-/** The flashes for the front page now, most urgent first, four at most. Never fails a page. */
-export async function flashNow(): Promise<FlashItem[]> {
+/**
+ * Members' notices, for anyone not signed in: one flash saying how many deaths
+ * and news posts are new (what the flash would have told), never what they say.
+ */
+function locked(posts: Post[]): FlashItem[] {
+  const ids = [...deaths(posts), ...news(posts)].map((f) => Number(f.id.split("-")[1]));
+  if (!ids.length) return [];
+  const newest = posts.filter((p) => ids.includes(p.id)).sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""))[0];
+  const at = newest?.decided_at ?? null;
+  return [{ id: `locked-${Math.max(...ids)}-${ids.length}`, kind: "locked", href: "/board", at, today: !!at && istDay(Date.parse(at)) === istDay(Date.now()), text: String(ids.length) }];
+}
+
+/**
+ * The flashes for the front page now, most urgent first, four at most. Never
+ * fails a page. `member`: a member signed in sees the deaths and the news; for
+ * anyone else they are one line, how many, and the sign-in.
+ */
+export async function flashNow(member: boolean): Promise<FlashItem[]> {
   const read: Read = {
     message: inTime(siteMessage(), WAIT_MS, null),
     flashes: inTime(liveFlashes(), WAIT_MS, [] as OfficeFlash[]),
     posts: inTime(livePosts(), WAIT_MS, [] as Post[]),
     cricket: inTime(liveCricket(), WAIT_MS, null),
   };
-  const lists = await Promise.all(SOURCES.map((s) => inTime(s(read), WAIT_MS, [] as FlashItem[])));
+  const lists = await Promise.all((member ? SOURCES : OPEN_SOURCES).map((s) => inTime(s(read), WAIT_MS, [] as FlashItem[])));
   return lists.flat().slice(0, MOST);
 }

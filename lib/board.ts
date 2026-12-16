@@ -272,3 +272,17 @@ export function groupAbroad(d: string): string {
   if (d.startsWith("1") && d.length === 11) return `+1 ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7)}`;
   return `+${d}`;
 }
+
+/** Where a business's photo is: its own address, kept ready by the site and shrunk for each screen. */
+export const bizPhoto = (fileId: number) => `/business/photo/${fileId}`;
+
+/**
+ * What anyone may read without signing in: a business, a number for the
+ * directory, a blood donor and a sarkari yojana. Every other notice is for
+ * Pewe's members (signed in with Google, the committee said yes); anyone else
+ * sees only how many there are.
+ */
+export const OPEN_KINDS: readonly PostKind[] = ["business", "directory", "blood", "scheme"];
+export const isOpenKind = (k: PostKind) => OPEN_KINDS.includes(k);
+/** The sign-in for notices: a member comes back to the board, the committee to the office's board. */
+export const BOARD_SIGN_IN = "/erp/pewe/board";

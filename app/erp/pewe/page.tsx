@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { SiteQr } from "@/components/erp/site-qr";
 import { currentUser } from "@/lib/erp/auth";
 import { HEADS, PURPOSES, canDo, inr, showDay, type Head, type Purpose } from "@/lib/erp/labels";
 import { currentReader } from "@/lib/erp/readers";
@@ -12,6 +13,7 @@ import d from "@/components/site/door.module.css";
 import g from "@/components/erp/google.module.css";
 import a from "@/components/erp/pewe-account.module.css";
 import { signOutReader } from "./actions";
+import { BOARD_SIGN_IN } from "@/lib/board";
 import { pageLang } from "@/lib/lang-server";
 import { LIVE } from "@/lib/palette";
 import { InnerShell } from "@/components/live/inner-shell";
@@ -127,11 +129,17 @@ export default async function PeweAccountPage({
                 Back to the office
               </Link>
             ) : (
-              <form action={signOutReader}>
-                <button type="submit" className={pewe.secondary}>
-                  Sign out
-                </button>
-              </form>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                {/* Pewe's notices on the board are for members: this opens them (a plain link, it hops through the office's address) */}
+                <a href={BOARD_SIGN_IN} className={pewe.secondary}>
+                  Pewe notices
+                </a>
+                <form action={signOutReader}>
+                  <button type="submit" className={pewe.secondary}>
+                    Sign out
+                  </button>
+                </form>
+              </div>
             )
           }
           action
@@ -271,6 +279,7 @@ export default async function PeweAccountPage({
           From the Society&rsquo;s own books, kept by the committee. Questions about the account? Ask any committee
           member.
         </p>
+        <SiteQr />
       </main>
       </HeadFrame>
     </InnerShell>
