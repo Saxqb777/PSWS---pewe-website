@@ -1539,3 +1539,17 @@
   border-top: 1px solid var(--rule);
   text-align: center;
 }
+
+/* notifications already on: one plain line, the test button beside it (not the two-column box) */
+.install[data-on] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.install[data-on] [role="status"] {
+  flex-basis: 100%;
+}

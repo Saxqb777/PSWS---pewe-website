@@ -85,7 +85,7 @@ export interface LogText {
 const EN: LogText = {
   title: "Shipping",
   titleEm: "& Clearance",
-  lead: "PSWS Global Shipping & Logistics Knowledge Centre: shipping, customs, transport and trade in one place, for students, workers and businesses. Practical guides, official links, the live Gulf picture and the tools.",
+  lead: "Global Shipping & Logistics Knowledge Centre: shipping, customs, transport and trade in one place, for students, workers and businesses. Practical guides, official links, the live Gulf picture and the tools.",
   motto: "Learn Logistics. Understand Customs. Explore Global Trade.",
   nav: { label: "Shipping & Clearance", home: "Overview", live: "Live", countries: "Countries", tools: "Tools", glossary: "Glossary", links: "Official links", search: "Search" },
   sections: {
@@ -152,7 +152,7 @@ const EN: LogText = {
     "General educational information, not legal, tax, customs brokerage or regulatory advice. Requirements, tariffs and schedules change. Verify with competent authorities and qualified professionals before commercial use. Examples are hypothetical; no affiliation or endorsement implied.",
   meta: {
     title: "Shipping & Clearance",
-    description: "PSWS Global Shipping & Logistics Knowledge Centre: 250 topics on shipping, customs clearance, Incoterms, documents and trade, 20 country guides, the live Gulf picture, tools, a glossary and official links.",
+    description: "Global Shipping & Logistics Knowledge Centre: 250 topics on shipping, customs clearance, Incoterms, documents and trade, 20 country guides, the live Gulf picture, tools, a glossary and official links.",
   },
   guide: {
     title: "How to use Shipping & Clearance",
@@ -169,7 +169,7 @@ const HN: LogText = {
   ...EN,
   title: "Shipping",
   titleEm: "aur clearance",
-  lead: "PSWS Global Shipping & Logistics Knowledge Centre: shipping, customs, transport aur vyapaar ek jagah, students, kaam karne walon aur business ke liye. Kaam ki guides, sarkari links, Gulf ka live haal aur tools.",
+  lead: "Global Shipping & Logistics Knowledge Centre: shipping, customs, transport aur vyapaar ek jagah, students, kaam karne walon aur business ke liye. Kaam ki guides, sarkari links, Gulf ka live haal aur tools.",
   motto: "Logistics seekhiye. Customs samjhiye. Duniya ka vyapaar dekhiye.",
   nav: { label: "Shipping aur clearance", home: "Sab kuchh", live: "Live", countries: "Desh", tools: "Tools", glossary: "Short forms", links: "Sarkari links", search: "Dhoondhiye" },
   sections: {
@@ -246,7 +246,7 @@ const HI: LogText = {
   ...EN,
   title: "शिपिंग",
   titleEm: "और क्लीयरेंस",
-  lead: "PSWS ग्लोबल शिपिंग और लॉजिस्टिक्स नॉलेज सेंटर: शिपिंग, कस्टम, परिवहन और व्यापार एक जगह, छात्रों, काम करने वालों और व्यापारियों के लिए। काम की गाइड, सरकारी लिंक, खाड़ी का लाइव हाल और टूल।",
+  lead: "ग्लोबल शिपिंग और लॉजिस्टिक्स नॉलेज सेंटर: शिपिंग, कस्टम, परिवहन और व्यापार एक जगह, छात्रों, काम करने वालों और व्यापारियों के लिए। काम की गाइड, सरकारी लिंक, खाड़ी का लाइव हाल और टूल।",
   motto: "लॉजिस्टिक्स सीखिए। कस्टम समझिए। दुनिया का व्यापार देखिए।",
   nav: { label: "शिपिंग और क्लीयरेंस", home: "सब कुछ", live: "लाइव", countries: "देश", tools: "टूल", glossary: "शॉर्ट फ़ॉर्म", links: "सरकारी लिंक", search: "खोजें" },
   sections: {
@@ -328,7 +328,7 @@ const MR: LogText = {
   ...EN,
   title: "शिपिंग",
   titleEm: "आणि क्लिअरन्स",
-  lead: "PSWS ग्लोबल शिपिंग आणि लॉजिस्टिक्स नॉलेज सेंटर: शिपिंग, कस्टम, वाहतूक आणि व्यापार एकाच ठिकाणी, विद्यार्थी, काम करणारे आणि व्यावसायिकांसाठी. उपयोगी मार्गदर्शक, सरकारी लिंक, आखाताची लाइव्ह स्थिती आणि साधने.",
+  lead: "ग्लोबल शिपिंग आणि लॉजिस्टिक्स नॉलेज सेंटर: शिपिंग, कस्टम, वाहतूक आणि व्यापार एकाच ठिकाणी, विद्यार्थी, काम करणारे आणि व्यावसायिकांसाठी. उपयोगी मार्गदर्शक, सरकारी लिंक, आखाताची लाइव्ह स्थिती आणि साधने.",
   motto: "लॉजिस्टिक्स शिका. कस्टम समजून घ्या. जगाचा व्यापार पाहा.",
   nav: { label: "शिपिंग आणि क्लिअरन्स", home: "सर्व काही", live: "लाइव्ह", countries: "देश", tools: "साधने", glossary: "शॉर्ट फॉर्म", links: "सरकारी लिंक", search: "शोधा" },
   sections: {
@@ -410,7 +410,7 @@ const UR: LogText = {
   ...EN,
   title: "شپنگ",
   titleEm: "اور کلیئرنس",
-  lead: "PSWS گلوبل شپنگ اینڈ لاجسٹکس نالج سینٹر: شپنگ، کسٹم، ٹرانسپورٹ اور تجارت ایک جگہ، طلبہ، کام کرنے والوں اور کاروبار کے لیے۔ کام کی گائیڈز، سرکاری لنک، خلیج کا لائیو حال اور ٹولز۔",
+  lead: "گلوبل شپنگ اینڈ لاجسٹکس نالج سینٹر: شپنگ، کسٹم، ٹرانسپورٹ اور تجارت ایک جگہ، طلبہ، کام کرنے والوں اور کاروبار کے لیے۔ کام کی گائیڈز، سرکاری لنک، خلیج کا لائیو حال اور ٹولز۔",
   motto: "لاجسٹکس سیکھیں۔ کسٹم سمجھیں۔ دنیا کی تجارت دیکھیں۔",
   nav: { label: "شپنگ اور کلیئرنس", home: "سب کچھ", live: "لائیو", countries: "ممالک", tools: "ٹولز", glossary: "مختصر نام", links: "سرکاری لنک", search: "تلاش" },
   sections: {
@@ -492,7 +492,7 @@ const AR: LogText = {
   ...EN,
   title: "الشحن",
   titleEm: "والتخليص",
-  lead: "مركز PSWS العالمي لمعرفة الشحن واللوجستيات: الشحن والجمارك والنقل والتجارة في مكان واحد، للطلاب والعمال وأصحاب الأعمال. أدلة عملية، وروابط رسمية، والوضع المباشر في الخليج، والأدوات.",
+  lead: "المركز العالمي لمعرفة الشحن واللوجستيات: الشحن والجمارك والنقل والتجارة في مكان واحد، للطلاب والعمال وأصحاب الأعمال. أدلة عملية، وروابط رسمية، والوضع المباشر في الخليج، والأدوات.",
   motto: "تعلّم اللوجستيات. افهم الجمارك. اكتشف التجارة العالمية.",
   nav: { label: "الشحن والتخليص", home: "نظرة عامة", live: "مباشر", countries: "الدول", tools: "الأدوات", glossary: "الاختصارات", links: "الروابط الرسمية", search: "بحث" },
   sections: {
