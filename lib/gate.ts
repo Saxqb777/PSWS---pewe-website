@@ -44,6 +44,8 @@ export function digestsMatch(a: string, b: string): boolean {
  */
 export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
+  // preview only: the v3 office prototype (sample data, one static page)
+  if (pathname === "/office-v3.html") return true;
   // the public website
   if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/business", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/transport", "/walk", "/food", "/yojana", "/yojana/poster", "/panchayat", "/docs", "/gulf", "/card", "/weather", "/air", "/privacy"].includes(pathname)) return true;
   // Shipping & Clearance: the hub, its rooms, a section or a country, a topic's short link, a calculator, an SOP,
