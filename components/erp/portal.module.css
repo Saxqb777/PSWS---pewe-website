@@ -227,14 +227,14 @@
   position: relative;
   overflow: hidden;
   padding: 18px 18px 16px;
-  color: #eef1ef;
-  background-color: #1f4d35;
+  color: #f7f3ea;
+  background-color: var(--lead);
   /* the fine security print on a passbook's first page */
   background-image:
-    repeating-linear-gradient(115deg, rgba(238, 241, 239, 0.05) 0 1px, transparent 1px 7px),
-    linear-gradient(160deg, #2b6646 0%, #1f4d35 60%, #183d2a 100%);
-  border-radius: 6px;
-  box-shadow: 0 1px 0 rgba(24, 32, 29, 0.25);
+    repeating-linear-gradient(115deg, rgba(240, 217, 168, 0.06) 0 1px, transparent 1px 7px),
+    linear-gradient(160deg, #6e4730 0%, var(--lead) 60%, var(--lead-2) 100%);
+  border-radius: 18px;
+  box-shadow: 0 10px 24px -14px rgba(74, 47, 29, 0.8);
 }
 
 .cardSociety {
@@ -1245,8 +1245,8 @@
 
 .rsvpBtn[aria-pressed="true"] {
   color: #fff;
-  background: #1f4d35;
-  border-color: #1f4d35;
+  background: var(--lead);
+  border-color: var(--lead);
 }
 
 .rsvpBtn:focus-visible {
@@ -1330,7 +1330,7 @@
 :global(html[data-tour="/erp/me/notices"]) .tab[href="/erp/me/notices"],
 :global(html[data-tour="/erp/me/card"]) .tab[href="/erp/me/card"] {
   color: #fff;
-  background: #1f4d35;
+  background: var(--lead);
 }
 
 :global(html[data-tour]) .tab::before {
@@ -1411,7 +1411,7 @@
   font: inherit;
   font-weight: 600;
   color: #fff;
-  background: #1f4d35;
+  background: var(--lead);
   border: 0;
   border-radius: 4px;
   cursor: pointer;
@@ -1436,7 +1436,7 @@
 }
 
 .tourDots i[data-on] {
-  background: #1f4d35;
+  background: var(--lead);
 }
 
 /* ------------------------------------------------------------ "typed it wrong?": two taps, never one */
@@ -1486,7 +1486,7 @@
   font-weight: 600;
   color: #fff;
   text-decoration: none;
-  background: #1f4d35;
+  background: var(--lead);
   border-radius: 4px;
 }
 
@@ -1552,4 +1552,49 @@
 
 .install[data-on] [role="status"] {
   flex-basis: 100%;
+}
+
+/* ------------------------------------------------------------ look A: soft rounded boxes, brown for the main button */
+.act,
+.ask,
+.sums,
+.payTo,
+.copy,
+.collectedSum,
+.passStmt,
+.stmt,
+.install,
+.takeBack form,
+.waitingSum {
+  border-color: var(--rule-strong);
+  border-radius: 16px;
+  box-shadow: 0 6px 16px -14px rgba(74, 47, 29, 0.55);
+  overflow: hidden;
+}
+
+.actMain {
+  color: #f7f3ea;
+  background: var(--lead);
+  border-color: var(--lead);
+}
+
+.actMain small {
+  color: #e6d9c0;
+}
+
+.office,
+.whoBtn,
+.rsvpBtn,
+.pick input,
+.photos a {
+  border-radius: 12px;
+}
+
+.status {
+  border-radius: 8px;
+}
+
+.meter {
+  border-radius: 99px;
+  overflow: hidden;
 }

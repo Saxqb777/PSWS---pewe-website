@@ -183,7 +183,7 @@ export async function makeLetter(u: User, f: NewLetter): Promise<{ id: number } 
   const id = num(rows[0].id);
   await logChange(u.id, "added", "letter", id, `Made ${no}: ${f.subject}${total ? `, ${inr(total)}` : ""}; sent for approval`);
   for (const a of approvers)
-    tellUser(a, { title: "A letter to approve", body: `${no}: ${f.subject}${total ? ` (${inr(total)})` : ""}`, url: `/erp/ack/${id}`, tag: `letter-${id}` });
+    tellUser(a, { title: "A letter to approve", body: `${no}: ${f.subject}${total ? ` (${inr(total)})` : ""}`, url: `/erp/letter/${id}`, tag: `letter-${id}` });
   return { id };
 }
 
@@ -260,7 +260,7 @@ export async function approveLetter(u: User, id: number, vote: "yes" | "no", not
   if (vote === "no") {
     await db()`UPDATE erp_letter SET status = 'declined', closed_at = now(), close_note = ${note} WHERE id = ${id} AND status = 'waiting'`;
     await logChange(u.id, "decided", "letter", id, `Did not approve ${l.no}: ${note}`);
-    if (l.made_by) tellUser(l.made_by, { title: "A letter was not approved", body: `${l.no}: ${note}`, url: `/erp/ack/${id}`, tag: `letter-${id}` });
+    if (l.made_by) tellUser(l.made_by, { title: "A letter was not approved", body: `${l.no}: ${note}`, url: `/erp/letter/${id}`, tag: `letter-${id}` });
     return null;
   }
   const yes = l.marks.filter((m) => m.step === "approve" && m.vote === "yes").length + 1;
@@ -269,7 +269,7 @@ export async function approveLetter(u: User, id: number, vote: "yes" | "no", not
     const done = await db()`UPDATE erp_letter SET status = 'approved', approved_at = now() WHERE id = ${id} AND status = 'waiting' RETURNING id`;
     if (done[0])
       for (const s of l.signers)
-        tellUser(s.user_id, { title: "A letter to sign", body: `${l.no}: ${l.subject}`, url: `/erp/ack/${id}`, tag: `letter-${id}` });
+        tellUser(s.user_id, { title: "A letter to sign", body: `${l.no}: ${l.subject}`, url: `/erp/letter/${id}`, tag: `letter-${id}` });
   }
   return null;
 }
@@ -291,7 +291,7 @@ export async function signLetter(u: User, id: number): Promise<string | null> {
   await logChange(u.id, "decided", "letter", id, `E-signed ${l.no}`);
   if (signs >= l.need_signs) {
     await db()`UPDATE erp_letter SET status = 'signed', signed_at = now() WHERE id = ${id} AND status = 'approved'`;
-    if (l.made_by) tellUser(l.made_by, { title: "Letter signed and stamped", body: `${l.no} is ready to print.`, url: `/erp/ack/${id}`, tag: `letter-${id}` });
+    if (l.made_by) tellUser(l.made_by, { title: "Letter signed and stamped", body: `${l.no} is ready to print.`, url: `/erp/letter/${id}`, tag: `letter-${id}` });
   }
   return null;
 }

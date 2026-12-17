@@ -102,3 +102,10 @@
   .lt-panel-out { display: none !important; }
   .lt-stamp { position: absolute; right: -6px; top: -54px; }
 }
+
+/* ---------- look A: the panel above the letter, softer (screen only) ---------- */
+@media screen {
+  /* :where() keeps these weaker than the green "done" note and the gold sign box */
+  :where(.lt-note, .lt-steps, .lt-act) { border-radius: 16px; }
+  .lt-steps, .lt-act:not(#sign) { border-color: var(--rule-strong, #d6c9b2); border-width: 1.5px; }
+}

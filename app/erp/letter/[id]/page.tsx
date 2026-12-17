@@ -11,9 +11,11 @@ import { EStamp } from "@/components/erp/estamp";
 import { PrintSheet } from "@/components/erp/print-sheet";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { SignaturePad } from "@/components/erp/signature-pad";
+import { SiteQr } from "@/components/erp/site-qr";
 import { approveLetterAction, saveSignatureOnLetter, signLetterAction, withdrawLetterAction } from "../../(office)/ack/actions";
 import "@/app/minutes/minutes.css";
 import "./letter.css";
+import d from "@/components/erp/docs.module.css";
 
 export const metadata = { title: "Letter", robots: { index: false, follow: false, nocache: true } };
 export const dynamic = "force-dynamic";
@@ -31,8 +33,87 @@ const STAGE: Record<Letter["status"], string> = {
   withdrawn: "Taken back",
 };
 
+/** A time on the signing record, always in India's time. */
+const ist = (t: string) => `${showWhen(t)} IST`;
+
+/** One line of the signing record: who did what, and when. `yes` colours it: green for a yes, red for a no. */
+type Done = { what: string; yes?: boolean; note?: string | null; name: string; post: string | null; at: string };
+
+/**
+ * The signing record at the end of the letter, printed with it: who made it,
+ * who approved, who signed and when the stamp went on, from the letter's own
+ * marks. Signatures are only ever the picture each person gave; never a typed name.
+ */
+function SigningRecord({ l, postOf }: { l: Letter; postOf: (id: number) => string | null }) {
+  const done: Done[] = [
+    { what: "Made", name: l.made_by_name ?? "The office", post: l.made_by ? postOf(l.made_by) : null, at: l.made_at },
+    ...l.marks.map((m) => ({
+      what: m.step === "sign" ? "Signed" : m.vote === "yes" ? "Approved" : "Did not approve",
+      yes: m.step === "sign" || m.vote === "yes",
+      note: m.step === "approve" && m.vote === "no" ? m.note : null,
+      name: m.name,
+      post: m.post ?? postOf(m.user_id),
+      at: m.at,
+    })),
+    ...(l.status === "signed" && l.signed_at ? [{ what: "E-stamped", name: `${SOCIETY.shortName} stamp · complete`, post: null, at: l.signed_at }] : []),
+  ];
+  return (
+    <div className={d.recordRow}>
+      <section className={d.record} aria-label="Signing record">
+        <div className={d.recordHead}>
+          <span className={d.recordTitle}>Signing record</span>
+          <span className={d.recordRef}>Ref. No. {l.no}</span>
+        </div>
+        <table className={d.recordTable}>
+          <thead>
+            <tr>
+              <th>What</th>
+              <th>Name</th>
+              <th className={d.recordPost}>Post</th>
+              <th>Date and time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {done.map((r, i) => (
+              <tr key={i}>
+                <td className={`${d.recordDid} ${r.yes === true ? d.didYes : r.yes === false ? d.didNo : ""}`}>
+                  {r.what}
+                  {r.note && <small className={d.recordWhy}>“{r.note}”</small>}
+                </td>
+                <td className={d.recordWho}>
+                  {r.name}
+                  {r.post && <small>{r.post}</small>}
+                </td>
+                <td className={d.recordPost}>{r.post ?? "–"}</td>
+                <td className={d.recordWhen}>{ist(r.at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className={d.recordNote}>
+          Each signature on this letter is that person&apos;s own, drawn or uploaded by them, and put on when they signed. All times are Indian Standard Time.
+        </p>
+      </section>
+      <SiteQr small size={60} id={`letter-qr-${l.id}`} />
+    </div>
+  );
+}
+
 /** The letter on the society's letterhead, as Papa's NEFT letters are laid out. */
-function Sheet({ l, accountNo, nameOf }: { l: Letter; accountNo: string; nameOf: (id: number) => string }) {
+function Sheet({
+  l,
+  accountNo,
+  nameOf,
+  postOf,
+  signHereFor,
+}: {
+  l: Letter;
+  accountNo: string;
+  nameOf: (id: number) => string;
+  postOf: (id: number) => string | null;
+  /** the person viewing, when it is their turn to sign: their slot is marked */
+  signHereFor: number | null;
+}) {
   const signs = l.marks.filter((m) => m.step === "sign");
   const stage = STAGE[l.status];
   return (
@@ -111,11 +192,18 @@ function Sheet({ l, accountNo, nameOf }: { l: Letter; accountNo: string; nameOf:
             .filter((p) => l.status !== "signed" || signs.some((m) => m.user_id === p.user_id))
             .map((p) => {
               const s = signs.find((m) => m.user_id === p.user_id);
+              const here = !s && signHereFor === p.user_id;
               return (
-                <div key={p.user_id} className="lt-sign">
-                  <div className="lt-sign-ink">
+                <div key={p.user_id} className={`lt-sign ${here ? d.signHere : ""}`}>
+                  <div className={`lt-sign-ink ${d.signInk}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {s && <img src={`/erp/letter/${l.id}/sig/${s.user_id}`} alt={`Signature of ${s.name}`} />}
+                    {here && (
+                      <a href="#sign" className={d.signTag}>
+                        <span>Sign here</span>
+                        <small>Yahan sign karein</small>
+                      </a>
+                    )}
                   </div>
                   <div className="lt-sign-name">{s?.name ?? nameOf(p.user_id)}</div>
                   {s && <div className="lt-sign-when">e-signed {showWhen(s.at)}</div>}
@@ -169,15 +257,7 @@ function Sheet({ l, accountNo, nameOf }: { l: Letter; accountNo: string; nameOf:
         </>
       )}
 
-      <footer className="lt-ack">
-        <b>Acknowledgement</b> · Made by {l.made_by_name ?? "the office"}, {showWhen(l.made_at)}
-        {l.marks
-          .filter((m) => m.step === "approve" && m.vote === "yes")
-          .map((m) => ` · Approved by ${m.name}, ${showWhen(m.at)}`)
-          .join("")}
-        {signs.map((m) => ` · e-signed by ${m.name}, ${showWhen(m.at)}`).join("")}
-        {l.status === "signed" && l.signed_at ? ` · e-stamped ${showWhen(l.signed_at)}` : ""}
-      </footer>
+      <SigningRecord l={l} postOf={postOf} />
     </div>
   );
 }
@@ -194,6 +274,7 @@ export default async function LetterPage({ params, searchParams }: { params: Pro
   const sent = (await searchParams).sent === "1";
   const [people, iHaveSig] = await Promise.all([officePeople(), hasSignature(u.id)]);
   const nameOf = (pid: number) => people.find((p) => p.id === pid)?.name ?? "Someone";
+  const postOf = (pid: number) => people.find((p) => p.id === pid)?.post ?? null;
   const accountNo = bankDetails()?.accountNo ?? "______________";
 
   const approvals = l.marks.filter((m) => m.step === "approve");
@@ -303,16 +384,22 @@ export default async function LetterPage({ params, searchParams }: { params: Pro
         )}
 
         {toSign && (
-          <div className="lt-act">
-            <h2>Your signature</h2>
+          <div className={`lt-act ${d.signBox}`} id="sign">
+            <h2>
+              Your signature is needed <small>Sign here · Yahan sign karein</small>
+            </h2>
             {iHaveSig ? (
               <ErpForm action={signLetterAction.bind(null, l.id)} confirm={`Put your signature on ${l.no}?`}>
-                <p style={{ margin: 0 }}>Your saved signature goes on the letter, with today&apos;s date and time.</p>
-                <Submit busy="Signing…">Sign this letter</Submit>
+                <p style={{ margin: 0 }}>
+                  Read the letter below. Your saved signature goes in the yellow box on it, with today&apos;s date and time.
+                </p>
+                <span className={d.signBtn}>
+                  <Submit busy="Signing…">Sign this letter</Submit>
+                </span>
               </ErpForm>
             ) : (
               <>
-                <p>You have not drawn your signature yet. Draw it once here; then the Sign button comes.</p>
+                <p>You have not given your signature yet. Draw it here, or upload a photo of it signed on paper; then the Sign button comes.</p>
                 <SignaturePad save={saveSignatureOnLetter.bind(null, l.id)} />
               </>
             )}
@@ -330,7 +417,7 @@ export default async function LetterPage({ params, searchParams }: { params: Pro
 
       <div className="min-paper-out">
         <div className="min-paper">
-          <Sheet l={l} accountNo={accountNo} nameOf={nameOf} />
+          <Sheet l={l} accountNo={accountNo} nameOf={nameOf} postOf={postOf} signHereFor={toSign ? u.id : null} />
         </div>
       </div>
     </div>

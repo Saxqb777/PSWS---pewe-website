@@ -52,7 +52,7 @@ export default async function AckPage() {
 
       {isSigner && !signed && (
         <p className={styles.formError} style={{ marginTop: 16 }}>
-          You sign letters for PSWS. <Link href="/erp/ack/signature">Draw your signature once</Link> so it can go on them.
+          You sign letters for PSWS. <Link href="/erp/ack/signature">Draw or upload your signature once</Link> so it can go on them.
         </p>
       )}
 

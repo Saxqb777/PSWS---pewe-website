@@ -7,6 +7,7 @@ import { toId } from "@/lib/erp/form-state";
 import { AskBox } from "@/components/erp/cancel-box";
 import { PrintButton } from "@/components/erp/shell";
 import { Facts, PageHead, Pending } from "@/components/erp/ui";
+import { DoneCard } from "@/components/erp/done";
 import { openApproval } from "@/lib/erp/books";
 import styles from "@/components/erp/erp.module.css";
 import { askDelete } from "../../actions";
@@ -47,7 +48,17 @@ export default async function MoneyOutPage({
         )}
       </PageHead>
 
-      {sp.new && !m.cancelled_at && <p className={`${styles.formDone} ${styles.noPrint}`}>Saved as {m.voucher_no}.</p>}
+      {sp.new && !m.cancelled_at && (
+        <DoneCard
+          title="Payment saved"
+          line={
+            <>
+              <b>{inr(m.amount_paise)}</b> to {m.paid_to} · voucher <b>{m.voucher_no}</b>
+            </>
+          }
+          again={{ href: "/erp/money/out/new", label: "Ek aur payment" }}
+        />
+      )}
       {sp.saved && <p className={`${styles.formDone} ${styles.noPrint}`}>Change saved.</p>}
       {pending && <Pending a={pending} />}
       {m.cancelled_at && (

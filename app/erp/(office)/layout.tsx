@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { OWNER_PHONE, holdsAccountant, requireUser, whoBehind } from "@/lib/erp/auth";
+import { OWNER_PHONE, holdsAccountant, isDemo, requireUser, whoBehind } from "@/lib/erp/auth";
 import { canDo } from "@/lib/erp/labels";
 import { waitingForMe } from "@/lib/erp/books";
 import { portalOn } from "@/lib/erp/flags";
@@ -11,8 +11,9 @@ import { paidWaitingCount } from "@/lib/erp/paid";
 import { lettersForMe } from "@/lib/erp/ack";
 import { collectWaitingCount, seesLinks } from "@/lib/erp/collect";
 import { waitingReaders } from "@/lib/erp/readers";
-import { MobileMenu, Nav } from "@/components/erp/shell";
-import { DemoTour } from "@/components/erp/demo-tour";
+import { Dock, Nav, type Counts, type Who } from "@/components/erp/shell";
+import { DemoBar } from "@/components/erp/demo-bar";
+import { Icon } from "@/components/erp/icons";
 import { SiteQr } from "@/components/erp/site-qr";
 import styles from "@/components/erp/erp.module.css";
 import { backToOwnerAction, switchToAccountantAction } from "./control/actions";
@@ -25,16 +26,19 @@ export default async function OfficeLayout({ children }: { children: React.React
   const u = await requireUser();
   const admin = canDo(u.role, "admin");
   const accountant = u.role === "accountant";
-  const [needsMe, portal, behind, holder, board, paid, social, cards, letters, collect, readers] = await Promise.all([
+  const owner = u.phone === OWNER_PHONE;
+  // the Accountant, or the owner covering for them
+  const money = accountant || owner;
+  const [needsMe, portal, behind, holder, board, paid, social, cards, letters, collect, readers, demo] = await Promise.all([
     waitingForMe(u.id),
-    portalOn() ? officeWaiting(u.id).then((w) => w.pledges + w.asks + w.messages) : Promise.resolve(null),
+    portalOn() ? officeWaiting(u.id) : Promise.resolve(null),
     accountant ? whoBehind() : Promise.resolve(null),
     // whoever holds the Accountant's account switches to it from here, without its password
     !accountant && u.phone !== OWNER_PHONE ? holdsAccountant(u.id) : Promise.resolve(false),
     // posts waiting for a committee member on the Pewe board
     canDo(u.role, "editor") ? waitingCount() : Promise.resolve(0),
     // "I have paid" notes from the Donate page, for whoever handles money
-    accountant || u.phone === OWNER_PHONE ? paidWaitingCount() : Promise.resolve(null),
+    money ? paidWaitingCount() : Promise.resolve(0),
     // pages sent for the website's Social media page
     canDo(u.role, "editor") ? socialWaitingCount() : Promise.resolve(0),
     // business cards waiting to be made
@@ -45,41 +49,52 @@ export default async function OfficeLayout({ children }: { children: React.React
     seesLinks(u).catch(() => false),
     // members waiting for a yes or no to see the Pewe account (admins decide)
     admin ? waitingReaders().catch(() => 0) : Promise.resolve(0),
+    isDemo(),
   ]);
-  const collectWaiting = collect && (accountant || u.phone === OWNER_PHONE) ? await collectWaitingCount() : 0;
+  const collectWaiting = collect && money ? await collectWaitingCount() : 0;
+  const who: Who = { admin, editor: canDo(u.role, "editor"), accountant, owner, money, collect, portal: portal !== null };
+  const counts: Counts = {
+    needsMe,
+    letters,
+    collectWaiting,
+    // everything waiting to be found in the bank, on one page
+    match: money ? paid + collectWaiting + (portal?.pledges ?? 0) : 0,
+    board,
+    social,
+    cards,
+    readers,
+    portal: portal ? portal.pledges + portal.asks + portal.messages : 0,
+  };
+  const waiting = needsMe + letters + (money ? paid + collectWaiting : 0);
   return (
     <>
+      {demo && <DemoBar seat={accountant ? "accountant" : "committee"} />}
       <header className={styles.top}>
         <Link href="/erp" className={styles.brand}>
-          PSWS <span className={styles.brandWord}>Office</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/psws-seal.jpg" alt="" width={38} height={38} className={styles.seal} />
+          <span>
+            PSWS Office
+            <small>
+              {u.name}
+              {u.post ? ` · ${u.post}` : ""}
+            </small>
+          </span>
         </Link>
-        {portal !== null && u.phone !== OWNER_PHONE && !accountant ? (
-          <Link href="/erp/me" className={styles.who}>
-            My portal
+        <div className={styles.topIcons}>
+          {portal !== null && !owner && !accountant && (
+            <Link href="/erp/me" className={styles.topPill}>
+              My portal
+            </Link>
+          )}
+          <Link href="/erp#kaam" className={styles.topIcon} aria-label={waiting ? `${waiting} waiting for you` : "Nothing waiting for you"}>
+            <Icon name="bell" />
+            {waiting > 0 && <span className={styles.topDot} />}
           </Link>
-        ) : (
-          <Link href="/erp/account" className={styles.who}>
-            {u.name}
-            {u.post ? ` · ${u.post}` : ""}
+          <Link href="/erp/account" className={styles.topIcon} aria-label="My account">
+            <Icon name="user" />
           </Link>
-        )}
-        <MobileMenu
-          admin={admin}
-          name={u.name}
-          needsMe={needsMe}
-          portal={portal}
-          myPortal={portal !== null && u.phone !== OWNER_PHONE && !accountant}
-          owner={u.phone === OWNER_PHONE}
-          board={board}
-          social={social}
-          cards={cards}
-          paid={paid}
-          letters={letters}
-          collect={collect}
-          collectWaiting={collectWaiting}
-          readers={readers}
-          qr={<SiteQr wide />}
-        />
+        </div>
       </header>
       {behind && (
         <form action={backToOwnerAction} className={styles.workingAs}>
@@ -99,26 +114,12 @@ export default async function OfficeLayout({ children }: { children: React.React
       )}
       <div className={styles.frame}>
         <aside className={styles.rail}>
-          <Nav
-            admin={admin}
-            accountant={accountant}
-            needsMe={needsMe}
-            portal={portal}
-            owner={u.phone === OWNER_PHONE}
-            board={board}
-            social={social}
-            cards={cards}
-            paid={paid}
-            letters={letters}
-            collect={collect}
-            collectWaiting={collectWaiting}
-            readers={readers}
-          />
+          <Nav who={who} counts={counts} />
           <SiteQr />
         </aside>
         <main className={styles.main}>{children}</main>
       </div>
-      <DemoTour />
+      <Dock who={who} counts={counts} name={u.name} qr={<SiteQr wide />} myPortal={portal !== null && !owner && !accountant} />
     </>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteQr } from "@/components/erp/site-qr";
 import { isDemo, lookingAt, requireMember } from "@/lib/erp/auth";
 import { TabBar } from "@/components/erp/portal-client";
-import { DemoTour } from "@/components/erp/demo-tour";
+import { DemoBar } from "@/components/erp/demo-bar";
 import p from "@/components/erp/portal.module.css";
 import { stopLooking } from "../(office)/control/actions";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   icons: { apple: "/erp/icons/apple-180.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#1f4d35" };
+export const viewport: Viewport = { themeColor: "#F6F1E6" };
 
 /**
  * The frame round every page of a member's own portal. The office's people
@@ -26,6 +26,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const demo = await isDemo();
   return (
     <>
+      {demo && <DemoBar seat={u.role === "member" ? "member" : "committee"} />}
       <header className={p.top}>
         <Link href="/erp/me" className={p.brand}>
           PSWS <span>Members</span>
@@ -44,12 +45,6 @@ export default async function PortalLayout({ children }: { children: React.React
           <button type="submit">Stop looking</button>
         </form>
       )}
-      {demo && (
-        <p className={p.demo}>
-          Demo: sample people and sample money, nothing here is real.{" "}
-          <Link href="/erp/login">Be someone else</Link>
-        </p>
-      )}
       <main className={p.main}>
         {looking ? (
           // every box and button greyed out; links still work, to look round
@@ -62,7 +57,6 @@ export default async function PortalLayout({ children }: { children: React.React
         <SiteQr />
       </main>
       <TabBar />
-      <DemoTour bottom={72} />
     </>
   );
 }

@@ -1,5 +1,7 @@
 import { Seal } from "@/components/seal";
 import { PrintButton } from "./print-button";
+import { SiteQr } from "@/components/erp/site-qr";
+import d from "@/components/erp/docs.module.css";
 import { SOCIETY } from "@/lib/site";
 import { ROLL, allSubmissions, isConfigured, formatPhone, type Submission } from "@/lib/kyc";
 import { requireUser } from "@/lib/erp/auth";
@@ -162,6 +164,13 @@ export default async function KycReport() {
 
           <footer className="mom-foot">
             <div className="mom-arcade" />
+            <div className={d.momFoot}>
+              <div className="mom-foot-row">
+                <span>{SOCIETY.name} · Member contact record</span>
+                <span>As at {DATE.format(new Date())}</span>
+              </div>
+              <SiteQr small size={56} id="kyc-qr" />
+            </div>
           </footer>
         </div>
       </div>

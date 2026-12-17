@@ -1,0 +1,624 @@
+/* ============================================================
+   Documents (Look A): the small seal QR on every printed paper,
+   the "Sign here" marker and signing record on a letter, and
+   the signature pad (draw it, or upload a photo of it).
+
+   ground #F6F1E6 · card #FFFDF8 · ink #2A1F17 · muted #66574A
+   lead brown #5B3A24 · gold #CFA24B · gold tint #F6EBD2
+   green #1F6B45 · red #9A3520 · rule #E8E0CF
+   ============================================================ */
+
+/* ------------------------------------------------------------ the small seal QR on a document */
+
+.qr {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  color: #66574a;
+  line-height: 1;
+  text-decoration: none;
+  break-inside: avoid;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.qrCode {
+  display: block;
+  background: #ffffff;
+}
+
+.qrCode svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.qrHost {
+  font-family: var(--live-body, system-ui), system-ui, sans-serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: #66574a;
+}
+
+.qr:hover .qrHost {
+  color: #5b3a24;
+  text-decoration: underline;
+}
+
+.qr:focus-visible {
+  outline: 2px solid #cfa24b;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* on a receipt or a statement: the top right corner, beside the seal, taking no room from the words */
+.hasCornerQr {
+  position: relative;
+}
+
+.receiptQr {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+@media print {
+  .receiptQr {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+/* at the foot of a sheet on the letterhead (minutes, collection status, the contact record):
+   the foot line, and the code at its right end */
+.momFoot {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.momFoot > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.momFoot .qrHost {
+  font-size: 7.5px;
+}
+
+/* ------------------------------------------------------------ a letter: "Sign here" */
+
+/* the slot on the sheet waiting for this person's signature */
+.signHere {
+  position: relative;
+  padding: 0 6px 4px;
+  margin: 0 -6px;
+  background: #f6ebd2;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px #cfa24b;
+}
+
+.signHere .signInk {
+  border-bottom: 2px dashed #5b3a24;
+}
+
+/* the yellow tag in the empty slot, pointing at the line: a tap goes to the Sign button */
+.signTag {
+  display: inline-flex;
+  flex-direction: column;
+  align-self: center;
+  margin-bottom: 4px;
+  padding: 5px 22px 5px 10px;
+  font-family: var(--live-body, system-ui), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #2a1f17;
+  text-decoration: none;
+  background: #cfa24b;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  animation: nudge 1.6s ease-in-out infinite;
+}
+
+.signTag small {
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.signTag:hover,
+.signTag:focus-visible {
+  background: #b98d36;
+  outline: none;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signTag {
+    animation: none;
+  }
+}
+
+/* the box above the letter with the Sign button */
+.signBox {
+  scroll-margin-top: 16px;
+  background: #f6ebd2 !important;
+  border: 2px solid #cfa24b !important;
+  border-radius: 6px;
+}
+
+.signBox h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.signBox h2 small {
+  font-family: var(--live-body, system-ui), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #66574a;
+}
+
+.signBtn {
+  display: block;
+}
+
+.signBtn > button {
+  width: 100%;
+  min-height: 54px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fffdf8;
+  background: #5b3a24;
+  border-color: #5b3a24;
+  border-radius: 6px;
+}
+
+.signBtn > button:hover:not([disabled]) {
+  background: #2a1f17;
+  border-color: #2a1f17;
+}
+
+@media (min-width: 560px) {
+  .signBtn > button {
+    width: auto;
+    padding-inline: 32px;
+  }
+}
+
+/* ------------------------------------------------------------ a letter: the signing record */
+
+.recordRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 20px;
+  break-inside: avoid;
+}
+
+.record {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px 8px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #2a1f17;
+  background: #fffdf8;
+  border: 1px solid #cfa24b;
+  border-left-width: 4px;
+  border-radius: 3px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.recordHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0 0 6px;
+}
+
+.recordTitle {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5b3a24;
+}
+
+.recordRef {
+  font-size: 10px;
+  color: #66574a;
+}
+
+.recordTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.recordTable th {
+  padding: 3px 6px 3px 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  color: #66574a;
+  border-bottom: 1px solid #e8e0cf;
+}
+
+.recordTable td {
+  padding: 4px 6px 4px 0;
+  vertical-align: top;
+  border-bottom: 1px solid #e8e0cf;
+  overflow-wrap: break-word;
+}
+
+.recordTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.recordWhen {
+  white-space: nowrap;
+}
+
+.recordDid {
+  font-weight: 700;
+  white-space: nowrap;
+  color: #5b3a24;
+}
+
+.recordWhy {
+  display: block;
+  max-width: 22ch;
+  font-size: 10px;
+  font-weight: 400;
+  white-space: normal;
+  color: #66574a;
+}
+
+.didYes {
+  color: #1f6b45;
+}
+
+.didNo {
+  color: #9a3520;
+}
+
+.recordNote {
+  margin: 6px 0 0;
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: #66574a;
+}
+
+@media (max-width: 700px) {
+  .recordRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .recordRow > .qr {
+    align-self: flex-end;
+  }
+  .recordWhen,
+  .recordDid {
+    white-space: normal;
+  }
+  .recordPost {
+    display: none;
+  }
+  .recordWho small {
+    display: block;
+    font-size: 10px;
+    color: #66574a;
+  }
+}
+
+@media (min-width: 701px) {
+  .recordWho small {
+    display: none;
+  }
+}
+
+@media print {
+  .signHere {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+  }
+  .signHere .signInk {
+    border-bottom: 1px solid #555;
+  }
+  .recordRow {
+    flex-direction: row !important;
+    align-items: flex-end !important;
+  }
+  .recordDid {
+    white-space: nowrap !important;
+  }
+  .signTag {
+    display: none !important;
+  }
+  .recordPost {
+    display: table-cell !important;
+  }
+  .recordWho small {
+    display: none !important;
+  }
+  .recordWhen {
+    white-space: nowrap !important;
+  }
+}
+
+/* ------------------------------------------------------------ the signature pad */
+
+.pad {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  font-family: var(--live-body, system-ui), system-ui, sans-serif;
+  color: #2a1f17;
+}
+
+.padNow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  background: #fffdf8;
+  border: 1px solid #e8e0cf;
+  border-radius: 8px;
+}
+
+.padNowLabel {
+  font-size: 14px;
+  color: #66574a;
+}
+
+.padNowImg {
+  height: 64px;
+  max-width: 100%;
+  padding: 4px 8px;
+  background: #ffffff;
+  border: 1px solid #e8e0cf;
+  border-radius: 4px;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.way {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  color: #2a1f17;
+  background: #fffdf8;
+  border: 1.5px solid #e8e0cf;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.way small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #66574a;
+}
+
+.way:hover {
+  border-color: #cfa24b;
+}
+
+.way:focus-visible {
+  outline: 3px solid #cfa24b;
+  outline-offset: 2px;
+}
+
+.way[aria-pressed="true"] {
+  background: #f6ebd2;
+  border-color: #cfa24b;
+  box-shadow: inset 0 0 0 1px #cfa24b;
+}
+
+.wayIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  color: #fffdf8;
+  background: #5b3a24;
+  border-radius: 50%;
+}
+
+@media (max-width: 420px) {
+  .ways {
+    grid-template-columns: 1fr;
+  }
+}
+
+.drawBox {
+  display: block;
+  width: 100%;
+  height: 170px;
+  background: #ffffff;
+  border: 2px dashed #cfa24b;
+  border-radius: 8px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.padHint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #66574a;
+}
+
+.drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 22px 16px;
+  text-align: center;
+  background: #fffdf8;
+  border: 2px dashed #cfa24b;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.drop:hover,
+.dropOver {
+  background: #f6ebd2;
+}
+
+.drop:focus-within {
+  outline: 3px solid #cfa24b;
+  outline-offset: 2px;
+}
+
+.dropInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dropIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  color: #fffdf8;
+  background: #5b3a24;
+  border-radius: 50%;
+}
+
+.dropMain {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2a1f17;
+}
+
+.dropSub {
+  font-size: 13px;
+  color: #66574a;
+}
+
+.tips {
+  margin: 0;
+  padding: 10px 12px 10px 30px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #66574a;
+  background: #f6f1e6;
+  border-radius: 8px;
+}
+
+.preview {
+  display: grid;
+  gap: 8px;
+}
+
+.previewLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b3a24;
+}
+
+/* a checked background shows that only the ink is kept */
+.checker {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  padding: 14px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #eee8dc 25%, transparent 25%),
+    linear-gradient(-45deg, #eee8dc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #eee8dc 75%),
+    linear-gradient(-45deg, transparent 75%, #eee8dc 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+  border: 1px solid #e8e0cf;
+  border-radius: 8px;
+}
+
+.previewImg {
+  display: block;
+  max-width: 100%;
+  max-height: 120px;
+}
+
+.previewWarn {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #2a1f17;
+  background: #f6ebd2;
+  border-left: 3px solid #cfa24b;
+  border-radius: 4px;
+}
+
+.slider {
+  display: grid;
+  gap: 4px;
+}
+
+.sliderHead {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.slider input {
+  width: 100%;
+  accent-color: #5b3a24;
+}
+
+.sliderEnds {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #66574a;
+}

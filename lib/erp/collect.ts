@@ -306,6 +306,18 @@ export async function entriesOf(collectId: number): Promise<Entry[]> {
   return rows.map(toEntry);
 }
 
+/** Every payment from a collection link waiting to be found in the bank, with its link's title, oldest first. */
+export async function entriesToCheck(): Promise<(Entry & { title: string })[]> {
+  try {
+    const rows = await db().query(
+      `SELECT ${ECOLS}, c.title ${EFROM} JOIN erp_collect c ON c.id = e.collect_id WHERE e.status = 'paid' ORDER BY e.paid_at NULLS LAST, e.id LIMIT 500`,
+    );
+    return rows.map((r) => ({ ...toEntry(r), title: String(r.title) }));
+  } catch {
+    return [];
+  }
+}
+
 export async function getEntry(id: number): Promise<Entry | null> {
   return entryById(id);
 }

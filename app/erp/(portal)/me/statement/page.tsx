@@ -9,6 +9,8 @@ import { Passbook } from "@/components/erp/portal-ui";
 import { SOCIETY } from "@/lib/site";
 import styles from "@/components/erp/erp.module.css";
 import p from "@/components/erp/portal.module.css";
+import docs from "@/components/erp/docs.module.css";
+import { SiteQr } from "@/components/erp/site-qr";
 import { DateInput } from "@/components/erp/date-input";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -101,8 +103,9 @@ export default async function Statement({ searchParams }: { searchParams: Promis
           <div className={`${p.docActions} ${styles.noPrint}`}>
             <PrintButton label="Print or save as PDF" />
           </div>
-          <article className={p.stmt} aria-label="Statement">
+          <article className={`${p.stmt} ${docs.hasCornerQr}`} aria-label="Statement">
             <header className={p.stmtHead}>
+              <SiteQr small size={52} id="statement-qr" className={docs.receiptQr} />
               <Seal size={56} className={p.stmtSeal} />
               <p className={p.stmtSociety}>{SOCIETY.name}</p>
               <p className={p.stmtSmall}>

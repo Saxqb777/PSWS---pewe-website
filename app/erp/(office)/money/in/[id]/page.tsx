@@ -9,6 +9,8 @@ import { AskBox } from "@/components/erp/cancel-box";
 import { PrintButton } from "@/components/erp/shell";
 import { Receipt, receiptFileName, receiptText } from "@/components/erp/receipt";
 import { PageHead, Pending } from "@/components/erp/ui";
+import { DoneCard } from "@/components/erp/done";
+import { inr } from "@/lib/erp/labels";
 import { openApproval } from "@/lib/erp/books";
 import styles from "@/components/erp/erp.module.css";
 import { askDelete } from "../../actions";
@@ -42,9 +44,12 @@ export default async function MoneyInPage({
       <PageHead title={`Receipt ${m.receipt_no}`} sub={m.cancelled_at ? "Deleted" : showDate(m.on_date)} back={{ href: "/erp/money", label: "Money" }}>
         {!m.cancelled_at && (
           <>
-            <a className={styles.btn} href={waLink(m.from_phone, text)} target="_blank" rel="noopener noreferrer">
-              Send on WhatsApp
-            </a>
+            {/* just saved: the green card below has the WhatsApp button */}
+            {!sp.new && (
+              <a className={styles.btn} href={waLink(m.from_phone, text)} target="_blank" rel="noopener noreferrer">
+                Send on WhatsApp
+              </a>
+            )}
             <PrintButton />
             {editor && !pending && (
               <Link href={`/erp/money/in/${m.id}/edit`} className={styles.btnQuiet}>
@@ -56,9 +61,17 @@ export default async function MoneyInPage({
       </PageHead>
 
       {sp.new && !m.cancelled_at && (
-        <p className={`${styles.formDone} ${styles.noPrint}`}>
-          Saved as {m.receipt_no}. Send the receipt on WhatsApp{m.from_phone ? ` to ${showPhone(m.from_phone)}` : ""}, or print it.
-        </p>
+        <DoneCard
+          title="Raseed ban gayi"
+          line={
+            <>
+              <b>{inr(m.amount_paise)}</b> from {m.from_name} · saved as <b>{m.receipt_no}</b>
+              {m.from_phone ? `. Send it to ${showPhone(m.from_phone)} on WhatsApp, or print it below.` : ". Print it below, or send it on WhatsApp."}
+            </>
+          }
+          wa={waLink(m.from_phone, text)}
+          again={{ href: "/erp/money/in/new", label: "Ek aur raseed" }}
+        />
       )}
       {sp.saved && <p className={`${styles.formDone} ${styles.noPrint}`}>Change saved.</p>}
       {pending && <Pending a={pending} />}

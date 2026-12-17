@@ -8,6 +8,8 @@ import { toId } from "@/lib/erp/form-state";
 import { SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import { PrintSheet } from "@/components/erp/print-sheet";
+import { SiteQr } from "@/components/erp/site-qr";
+import d from "@/components/erp/docs.module.css";
 import "@/app/mom/mom.css";
 import "@/app/minutes/minutes.css";
 import "./status.css";
@@ -293,9 +295,12 @@ export default async function CollectionStatusPage({ params }: { params: Promise
 
             <div className="mom-foot">
               <div className="mom-rule-strong" />
-              <div className="mom-foot-row">
-                <span>Shared by PSWS admin · live from the members&apos; portal</span>
-                <span>As of {asOf}</span>
+              <div className={d.momFoot}>
+                <div className="mom-foot-row">
+                  <span>Shared by PSWS admin · live from the members&apos; portal</span>
+                  <span>As of {asOf}</span>
+                </div>
+                <SiteQr small size={56} id="collection-qr" />
               </div>
             </div>
           </div>
