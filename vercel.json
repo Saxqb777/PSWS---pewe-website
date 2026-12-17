@@ -17,7 +17,8 @@
     "deploymentEnabled": {
       "*": false,
       "**": false,
-      "claude/psws-erp-community-portal-xhgd9b": true
+      "claude/psws-erp-community-portal-xhgd9b": true,
+      "claude/erp-look-a-preview": true
     }
   }
 }
