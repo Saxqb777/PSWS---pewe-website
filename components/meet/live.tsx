@@ -128,7 +128,7 @@ function SendButton({ label, busy }: { label: string; busy: string }) {
  * The mobile number: the country from a list (a scroll wheel on a phone),
  * then the rest typed any way. The phone itself says when it cannot be right.
  */
-function PhoneField({ lang, saved }: { lang: MeetLang; saved: string | null }) {
+export function PhoneField({ lang, saved }: { lang: MeetLang; saved: string | null }) {
   const w = MEET_WORDS[lang];
   const was = splitPhone(saved);
   const [iso, setIso] = useState(was?.iso ?? "IN");
@@ -304,7 +304,7 @@ export function AnswerForm({
 }
 
 /** Send the meeting on to a group, or copy its link. */
-export function ShareMeet({ lang, path, title, when }: { lang: MeetLang; path: string; title: string; when: string }) {
+export function ShareMeet({ lang, path, title, when, text }: { lang: MeetLang; path: string; title: string; when: string; text?: string }) {
   const w = MEET_WORDS[lang];
   const [url, setUrl] = useState(path);
   const [copied, setCopied] = useState(false);
@@ -314,7 +314,7 @@ export function ShareMeet({ lang, path, title, when }: { lang: MeetLang; path: s
       <a
         className={`${m.btn} ${m.wa}`}
         data-no-greeting=""
-        href={`https://wa.me/?text=${encodeURIComponent(`${w.shareText(title, when)}\n${url}`)}`}
+        href={`https://wa.me/?text=${encodeURIComponent(`${text ?? w.shareText(title, when)}\n${url}`)}`}
         target="_blank"
         rel="noopener noreferrer"
       >

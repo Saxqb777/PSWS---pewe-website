@@ -1,0 +1,317 @@
+/*
+ * The date poll: the meeting page's chalkboard and paper pass, with three
+ * date stamps on the pass and a podium that rises for whichever day most
+ * people can come. Colours come from the meeting page (.page sets them).
+ */
+
+/* ---------- on the pass ---------- */
+.ask {
+  margin: -6px 0 6px;
+  font-family: var(--font-baloo), var(--font-mukta), system-ui, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.lead {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.dateTile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  background: var(--board);
+  color: var(--chalk);
+  border-radius: 16px;
+  padding: 10px 4px 10px;
+  border: 3px solid transparent;
+}
+.dateTile[data-ahead="1"] {
+  border-color: var(--gold);
+  box-shadow: 0 10px 22px -12px rgba(242, 180, 65, 0.9);
+}
+.tdd {
+  font-family: var(--font-baloo), system-ui, sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 0.95;
+  color: var(--gold);
+}
+.tmon {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.tday {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--chalk-2);
+}
+.tag {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.stubDates {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.stubDates span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 2px solid var(--board);
+  color: var(--board);
+  font-family: var(--font-baloo), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+}
+.stubNew span {
+  animation: stampIn 520ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.stubNew span:nth-child(2) {
+  animation-delay: 90ms;
+}
+.stubNew span:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+/* ---------- picking the days ---------- */
+.days {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  border-radius: 18px;
+}
+.days[data-missing="1"] .dayPick label {
+  border-color: rgba(240, 138, 108, 0.75);
+}
+.dayPick {
+  position: relative;
+}
+.dayPick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.dayPick label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 14px 4px 12px;
+  border-radius: 18px;
+  border: 2px solid var(--line);
+  background: var(--board-hi);
+  cursor: pointer;
+  text-align: center;
+  transition:
+    transform 140ms ease,
+    border-color 140ms ease,
+    background 140ms ease;
+}
+.dayPick label:hover {
+  transform: translateY(-1px);
+}
+.dayPick input:focus-visible + label {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.pickDd {
+  font-family: var(--font-baloo), system-ui, sans-serif;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+}
+.pickMon {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--chalk-2);
+}
+.pickDay {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tick {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--chalk-3);
+  color: transparent;
+  font-weight: 800;
+  font-size: 15px;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+.pickYes {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--chalk-3);
+  line-height: 1.2;
+}
+.dayPick input:checked + label {
+  border-color: var(--gold);
+  background: rgba(242, 180, 65, 0.18);
+}
+.dayPick input:checked + label .pickDd {
+  color: var(--gold);
+}
+.dayPick input:checked + label .tick {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--gold-ink);
+}
+.dayPick input:checked + label .pickYes {
+  color: var(--gold);
+}
+
+/* ---------- the podium: one column per day, rising with every answer ---------- */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  align-items: end;
+  padding: 18px 14px 0;
+  border-radius: 18px;
+  background: var(--board-lo);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.col {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-height: 210px;
+}
+.colNum {
+  font-family: var(--font-baloo), system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--chalk-2);
+}
+.colWho {
+  font-size: 12px;
+  color: var(--chalk-3);
+  margin-bottom: 8px;
+}
+.colBar {
+  width: 100%;
+  height: calc(10px + var(--h, 0) * 130px);
+  border-radius: 12px 12px 0 0;
+  background: rgba(243, 239, 226, 0.13);
+  transform-origin: bottom;
+  animation: grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: height 600ms ease;
+}
+.colBase {
+  width: calc(100% + 12px);
+  display: grid;
+  justify-items: center;
+  padding: 8px 0 12px;
+  border-top: 3px solid var(--chalk-3);
+}
+.colBase b {
+  font-family: var(--font-baloo), system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.colBase span {
+  font-size: 12.5px;
+  color: var(--chalk-2);
+}
+.col[data-ahead="1"] .colBar {
+  background: linear-gradient(180deg, #ffd27a, var(--gold));
+  box-shadow: 0 0 22px rgba(242, 180, 65, 0.45);
+}
+.col[data-ahead="1"] .colNum {
+  color: var(--gold);
+}
+.crown {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+  background: var(--gold);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 2px 0;
+  font-size: 14px;
+  color: var(--chalk-2);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0.05);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .tdd,
+  .pickDd {
+    font-size: 34px;
+  }
+  .ask {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colBar,
+  .stubNew span {
+    animation: none;
+  }
+}

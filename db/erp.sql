@@ -1073,3 +1073,19 @@ CREATE TABLE IF NOT EXISTS erp_feedback (
   done_by    bigint      REFERENCES erp_user(id)
 );
 CREATE INDEX IF NOT EXISTS erp_feedback_kind ON erp_feedback (kind, status, created_at DESC);
+
+-- A date poll shared by link (the Chiplun meeting): every day a phone can come, kept by its digest; one answer per phone.
+CREATE TABLE IF NOT EXISTS meet_poll (
+  id bigserial PRIMARY KEY,
+  slug text NOT NULL,
+  voter text NOT NULL,
+  ip_hash text,
+  name text NOT NULL,
+  mohalla text NOT NULL,
+  dates text[] NOT NULL,
+  phone text,
+  at timestamptz NOT NULL DEFAULT now(),
+  removed_at timestamptz,
+  UNIQUE (slug, voter)
+);
+CREATE INDEX IF NOT EXISTS meet_poll_slug_ip ON meet_poll (slug, ip_hash, at);
