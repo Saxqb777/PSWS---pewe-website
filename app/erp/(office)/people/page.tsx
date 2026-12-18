@@ -33,7 +33,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       {given >= 0 && (
         <p className={styles.formDone}>
           {given
-            ? `${given} committee ${given === 1 ? "member has" : "members have"} a login now. Send them the message below.`
+            ? `${given} Management ${given === 1 ? "member has" : "members have"} a login now. Send them the message below.`
             : "Everyone in the members' form already has a login."}
         </p>
       )}
@@ -41,10 +41,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       {waiting.length > 0 && (
         <section className={styles.card} style={{ marginBottom: 16 }}>
           <h2 className={styles.h2} style={{ marginTop: 0 }}>
-            The committee
+            The Management
           </h2>
           <p className={styles.p}>
-            {waiting.length} committee {waiting.length === 1 ? "member has" : "members have"} filled in the members&apos;
+            {waiting.length} Management {waiting.length === 1 ? "member has" : "members have"} filled in the members&apos;
             details form but {waiting.length === 1 ? "has" : "have"} no login yet: {waiting.join(", ")}.
           </p>
           <p className={styles.p}>

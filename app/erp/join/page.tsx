@@ -19,15 +19,15 @@ export const viewport = { themeColor: LIVE.cream };
 const SAID: Record<string, { ok: boolean; text: string }> = {
   waiting: {
     ok: true,
-    text: "Thank you. Your request is with the committee. Once one of them says yes, open this page again and sign in with Google: the Pewe account opens. (Committee ke haan ke baad dobara Google se sign in kijiye.)",
+    text: "Thank you. Your request is with the Management. Once one of them says yes, open this page again and sign in with Google: the Pewe account opens. (Management ke haan ke baad dobara Google se sign in kijiye.)",
   },
   declined: {
     ok: false,
-    text: "The committee has not given this Google account a view of the Pewe account. If you think this is a mistake, please speak to a committee member.",
+    text: "The Management has not given this Google account a view of the Pewe account. If you think this is a mistake, please speak to a Management member.",
   },
   removed: {
     ok: false,
-    text: "This Google account can no longer see the Pewe account. If you think this is a mistake, please speak to a committee member.",
+    text: "This Google account can no longer see the Pewe account. If you think this is a mistake, please speak to a Management member.",
   },
 };
 
@@ -44,7 +44,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         lang: "en",
         title: "Ask to see",
         em: "the Pewe account",
-        lede: "For members of the Society. Tell the committee who you are; one of them says yes.",
+        lede: "For members of the Society. Tell the Management who you are; one of them says yes.",
         kicker: "My PSWS",
         icon: "members",
       }}
@@ -59,14 +59,14 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         ) : held ? (
           <ErpForm action={askToJoin} className={d.form}>
             <p className={d.note}>
-              Signed in with Google as <b>{held.email}</b>. Tell the committee who you are; they will say yes or no.
+              Signed in with Google as <b>{held.email}</b>. Tell the Management who you are; they will say yes or no.
             </p>
-            <Field label="Your full name" hint="As the committee knows you" name="name">
+            <Field label="Your full name" hint="As the Management knows you" name="name">
               <input name="name" autoComplete="name" maxLength={60} defaultValue={held.name} required />
             </Field>
             <Field
               label="Your mobile number"
-              hint="Pick the country, then the number. Only the committee sees it."
+              hint="Pick the country, then the number. Only the Management sees it."
               name="phone"
             >
               <CountryPhone required />
@@ -93,7 +93,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         </div>
         <div>
           <dt>The first time</dt>
-          <dd>Give your name, mobile and town; one of the committee says yes</dd>
+          <dd>Give your name, mobile and town; one of the Management says yes</dd>
         </div>
         <div>
           <dt>What you see</dt>

@@ -31,6 +31,8 @@ export interface User {
   phone: string;
   role: Role;
   post: string | null;
+  /** sees the full books, with the names of the families helped */
+  full_books?: boolean;
   member_no: string | null;
 }
 
@@ -93,7 +95,7 @@ export async function currentUser(): Promise<User | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const rows = await db()`
-    SELECT u.id, u.name, u.phone, u.role, u.post, u.member_no
+    SELECT u.id, u.name, u.phone, u.role, u.post, u.member_no, u.full_books
     FROM erp_session s JOIN erp_user u ON u.id = s.user_id
     WHERE s.token_hash = ${sha(token)} AND s.expires_at > now() AND u.active`;
   const u = rows[0];
@@ -105,6 +107,7 @@ export async function currentUser(): Promise<User | null> {
         role: u.role as Role,
         post: (u.post as string) ?? null,
         member_no: (u.member_no as string) ?? null,
+        full_books: !!u.full_books,
       }
     : null;
 }

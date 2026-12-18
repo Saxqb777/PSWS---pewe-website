@@ -1067,13 +1067,15 @@ export interface Person {
   /** can choose a password the first time with the Gmail on record */
   has_first_email: boolean;
   approver: boolean;
+  /** sees the full books, with the names of the families helped */
+  full_books: boolean;
   last_login_at: string | null;
 }
 
 export async function listPeople(): Promise<Person[]> {
   const rows = await db()`
     SELECT id, name, phone, role, post, active, password_hash IS NOT NULL AS has_password,
-           first_email IS NOT NULL AS has_first_email, approver, last_login_at
+           first_email IS NOT NULL AS has_first_email, approver, full_books, last_login_at
     FROM erp_user WHERE phone <> 'owner' AND role NOT IN ('member', 'accountant')
     ORDER BY active DESC, array_position(ARRAY['admin', 'editor', 'viewer'], role), name`;
   return rows.map((r) => ({ ...r, id: num(r.id) }) as Person);
@@ -1082,7 +1084,7 @@ export async function listPeople(): Promise<Person[]> {
 export async function getPerson(id: number): Promise<Person | null> {
   const rows = await db()`
     SELECT id, name, phone, role, post, active, password_hash IS NOT NULL AS has_password,
-           first_email IS NOT NULL AS has_first_email, approver, last_login_at
+           first_email IS NOT NULL AS has_first_email, approver, full_books, last_login_at
     FROM erp_user WHERE id = ${id} AND phone <> 'owner' AND role <> 'accountant'`;
   return rows[0] ? ({ ...rows[0], id: num(rows[0].id) } as Person) : null;
 }
@@ -1111,6 +1113,12 @@ export async function updatePerson(u: User, id: number, p: { name: string; role:
 export async function setApprover(u: User, id: number, on: boolean) {
   const rows = await db()`UPDATE erp_user SET approver = ${on} WHERE id = ${id} AND phone <> 'owner' RETURNING name`;
   if (rows[0]) await logChange(u.id, "access", "person", id, `${rows[0].name} ${on ? "now approves" : "no longer approves"} deletions and changes`);
+}
+
+/** Only the website owner sets who sees the full books, with names. */
+export async function setFullBooks(u: User, id: number, on: boolean) {
+  const rows = await db()`UPDATE erp_user SET full_books = ${on} WHERE id = ${id} AND phone <> 'owner' AND full_books <> ${on} RETURNING name`;
+  if (rows[0]) await logChange(u.id, "access", "person", id, `${rows[0].name} ${on ? "now sees" : "no longer sees"} the full books, with names`);
 }
 
 export async function adminCount(): Promise<number> {

@@ -86,7 +86,7 @@ export default async function PeweAccountPage({
                 <p className={d.note}>Sign in with your Google account (Gmail). No password to remember.</p>
                 <GoogleButton next="/erp/pewe" />
                 <p className={d.small}>
-                  The first time, you give your name, mobile and town, and one of the committee says yes.
+                  The first time, you give your name, mobile and town, and one of the Management says yes.
                 </p>
               </>
             ) : (
@@ -99,7 +99,7 @@ export default async function PeweAccountPage({
           What is in the Society&rsquo;s account now, the money that came in and the money given out, month by month.
         </p>
         <p className={d.small}>
-          Committee? <a href="/erp/login">Sign in with your mobile number</a>
+          Management? <a href="/erp/login">Sign in with your mobile number</a>
         </p>
       </Door>
     );
@@ -158,6 +158,18 @@ export default async function PeweAccountPage({
           </p>
           <p className={a.big}>{inr(acc.total)}</p>
           <p className={a.asOf}>{acc.lastOn ? `Written up to ${showDay(acc.lastOn)}` : "Nothing written yet"}</p>
+          <ul className={a.funds} aria-label="Where it is kept">
+            <li>
+              <span>In the bank</span>
+              <b>{inr(acc.bank)}</b>
+            </li>
+            {acc.cash !== 0 && (
+              <li>
+                <span>Cash in hand</span>
+                <b>{inr(acc.cash)}</b>
+              </li>
+            )}
+          </ul>
           <ul className={a.funds} aria-label="By fund">
             {acc.funds
               .filter((f) => f.paise !== 0)
@@ -276,7 +288,7 @@ export default async function PeweAccountPage({
         )}
 
         <p className={a.foot}>
-          From the Society&rsquo;s own books, kept by the committee. Questions about the account? Ask any committee
+          From the Society&rsquo;s own books, kept by the Management. Questions about the account? Ask any Management
           member.
         </p>
         <SiteQr />

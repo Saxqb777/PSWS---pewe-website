@@ -30,7 +30,7 @@ export default async function MinutesPage({ params }: { params: Promise<{ id: st
             <Seal size={38} />
             <span>
               <span className="min-bar-n">{SOCIETY.name}</span>
-              <span className="min-bar-s">Committee record · shared by PSWS admin</span>
+              <span className="min-bar-s">Management record · shared by PSWS admin</span>
             </span>
           </span>
           <Link href={back.href} className="min-back">
@@ -88,7 +88,7 @@ export default async function MinutesPage({ params }: { params: Promise<{ id: st
             </header>
 
             <div className="mom-title-block">
-              <div className="mom-kicker">Minutes of the committee meeting</div>
+              <div className="mom-kicker">Minutes of the Management meeting</div>
               <h2 className="mom-title">{m.title}</h2>
               <div className="mom-refrow">
                 <span className="mom-ref">{m.ref}</span>
@@ -185,7 +185,7 @@ export default async function MinutesPage({ params }: { params: Promise<{ id: st
             <footer className="mom-foot">
               <div className="mom-arcade" />
               <div className="mom-foot-row">
-                <span>{SOCIETY.name} · Minutes of the committee meeting · shared by PSWS admin</span>
+                <span>{SOCIETY.name} · Minutes of the Management meeting · shared by PSWS admin</span>
                 <span>{m.dateLong.replace(/^\w+ /, "")}</span>
               </div>
             </footer>

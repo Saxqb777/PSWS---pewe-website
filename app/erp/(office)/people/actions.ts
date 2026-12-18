@@ -3,16 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { OWNER_PHONE, makeInvite, requireUser, siteOrigin } from "@/lib/erp/auth";
-import { addPerson, adminCount, getPerson, giveCommitteeAccess, setApprover, updatePerson } from "@/lib/erp/data";
+import { addPerson, adminCount, getPerson, giveCommitteeAccess, setApprover, setFullBooks, updatePerson } from "@/lib/erp/data";
 import { logChange } from "@/lib/erp/db";
 import { clean, normalPhone } from "@/lib/erp/labels";
 import type { FormState } from "@/lib/erp/form-state";
-import { ZAKAT_HEAD, isZakatHeadPost } from "@/lib/erp/privacy";
+import { isFullBookPost } from "@/lib/erp/privacy";
 
-/** The Zakat head sees the names of the people helped, so only the website owner gives or takes that post. */
+/** President, General Secretary and the Zakat head see the names of the people helped, so only the website owner gives or takes those posts. */
 const zakatHeadLocked = (by: { phone: string }, was: string | null, now: string | null) =>
-  by.phone !== OWNER_PHONE && isZakatHeadPost(was) !== isZakatHeadPost(now);
-const ZAKAT_HEAD_ERROR = `The post “${ZAKAT_HEAD}” cannot be given or taken here: it sees the names of the people PSWS helps with Zakat. Ask PSWS admin.`;
+  by.phone !== OWNER_PHONE && (isFullBookPost(was) || isFullBookPost(now)) && (was ?? "").trim().toLowerCase() !== (now ?? "").trim().toLowerCase();
+const ZAKAT_HEAD_ERROR = `This post cannot be given or taken here: it sees the names of the people PSWS helps with Zakat. Ask PSWS admin.`;
 
 /** Giving people access: only admins. Each person gets a link to set their own password. */
 
@@ -91,6 +91,7 @@ export async function setApproverAction(id: number, _: FormState, data: FormData
   const u = await requireUser();
   if (u.phone !== OWNER_PHONE) return { error: "Who approves is set by PSWS admin. Ask them." };
   await setApprover(u, id, data.get("approver") === "on");
+  await setFullBooks(u, id, data.get("full_books") === "on");
   revalidatePath("/erp", "layout");
   return { done: "Saved." };
 }

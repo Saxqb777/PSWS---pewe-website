@@ -119,7 +119,7 @@ export default async function FamilyPage({
               </div>
               {editor && r.status === "waiting" && (
                 <details className={styles.fold} style={{ margin: "0 14px 14px" }}>
-                  <summary>Record the committee&apos;s decision</summary>
+                  <summary>Record the Management&apos;s decision</summary>
                   <div>
                     <DecideForm action={decideFamilyRequest.bind(null, r.id)} request={r} />
                   </div>

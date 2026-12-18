@@ -24,6 +24,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         back={{ href: "/erp/people", label: "People with access" }}
       />
       {p.approver && <p className={`${styles.banner}`}>Approves deletions and changes.</p>}
+      {p.full_books && <p className={`${styles.banner}`}>Sees the full books, with names.</p>}
       <PersonForm action={updatePersonAction.bind(null, p.id)} person={p} submit="Save" />
 
       {me.phone === OWNER_PHONE && (
@@ -34,6 +35,15 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
               <span>
                 <strong>Approves deletions and changes</strong>
                 <span className={styles.checkHint}>Only you, the website owner, can change who approves.</span>
+              </span>
+            </label>
+            <label className={styles.check}>
+              <input type="checkbox" name="full_books" defaultChecked={p.full_books} />
+              <span>
+                <strong>Sees the full books, with names</strong>
+                <span className={styles.checkHint}>
+                  The President, General Secretary and Head of the Zakat Committee see them already. Only you can give this to anyone else.
+                </span>
               </span>
             </label>
             <div className={styles.actions}>

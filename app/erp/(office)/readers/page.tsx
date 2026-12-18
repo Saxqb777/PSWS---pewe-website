@@ -72,7 +72,7 @@ export default async function ReadersPage({
   const [all, origin] = await Promise.all([listReaders(), siteOrigin()]);
   const said = all.find((r) => String(r.id) === sp.yes && r.status === "approved");
   const sayYes = said
-    ? `Assalamu alaikum ${said.name.split(" ")[0]}. The PSWS committee has said yes: you can see the Pewe account now.\n\nOpen ${origin}/erp/pewe and tap Sign in with Google (with ${said.email}).`
+    ? `Assalamu alaikum ${said.name.split(" ")[0]}. The PSWS Management has said yes: you can see the Pewe account now.\n\nOpen ${origin}/erp/pewe and tap Sign in with Google (with ${said.email}).`
     : "";
   const waiting = all.filter((r) => r.status === "waiting");
   const seeing = all.filter((r) => r.status === "approved");
@@ -82,7 +82,7 @@ export default async function ReadersPage({
     "",
     `1. Open ${origin}/erp/pewe`,
     "2. Tap Sign in with Google (your Gmail).",
-    "3. The first time, give your name, mobile and town. One of the committee says yes, then sign in again.",
+    "3. The first time, give your name, mobile and town. One of the Management says yes, then sign in again.",
   ].join("\n");
 
   return (

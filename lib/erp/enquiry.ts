@@ -204,7 +204,7 @@ export async function releaseEnquiry(u: User, id: number) {
   const rows = await db()`UPDATE erp_enquiry SET held_at = NULL WHERE id = ${id} AND held_at IS NOT NULL RETURNING kind, place, state, country`;
   if (!rows[0]) return;
   const r = rows[0] as { kind: Kind; place: string | null; state: string | null; country: string | null };
-  await logChange(u.id, "changed", "enquiry", id, `Request ${requestNo(id)} sent on to the committee after the check held it`);
+  await logChange(u.id, "changed", "enquiry", id, `Request ${requestNo(id)} sent on to the Management after the check held it`);
   tellAdmins({
     title: "A request for help from the website",
     body: `${KINDS[r.kind].en}${whereText(r) ? `, from ${whereText(r)}` : ""}. Someone to ring back.`,

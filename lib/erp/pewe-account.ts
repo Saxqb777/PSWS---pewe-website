@@ -29,6 +29,9 @@ export interface Month {
 export interface PeweAccount {
   /** what is left now, all of it */
   total: number;
+  /** where it is kept: in the bank and as cash */
+  bank: number;
+  cash: number;
   funds: { head: Head; paise: number }[];
   /** the last day anything was written in the book, or null */
   lastOn: string | null;
@@ -111,6 +114,8 @@ export async function peweAccount(fyWanted: string | null): Promise<PeweAccount>
 
   return {
     total: places.cash + places.bank,
+    bank: places.bank,
+    cash: places.cash,
     funds: funds.map((f) => ({ head: f.head, paise: f.left })),
     lastOn: (last[0]?.d as string) ?? null,
     fy,

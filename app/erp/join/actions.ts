@@ -24,13 +24,13 @@ export async function askToJoin(_: FormState, data: FormData): Promise<FormState
   const livesIn = placeWithCountry(clean(data.get("lives_in"), 60));
   const errors: Record<string, string> = {};
   if (!name || name.length < 2) errors.name = "Your full name, please.";
-  if (!phone) errors.phone = "A mobile number the committee can reach you on. Pick the country first.";
+  if (!phone) errors.phone = "A mobile number the Management can reach you on. Pick the country first.";
   if (!livesIn) errors.lives_in = "Where you live now: a town or city.";
   if (Object.keys(errors).length || !name || !phone) return { errors };
 
   if ((await waitingReaders()) >= MOST_WAITING)
     return {
-      error: "Many people are waiting for the committee right now. Please try again in a few days.",
+      error: "Many people are waiting for the Management right now. Please try again in a few days.",
     };
 
   const status = await askToSee({

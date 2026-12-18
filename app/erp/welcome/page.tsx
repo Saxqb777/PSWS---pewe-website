@@ -68,7 +68,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       <p className={pewe.text}>
         {invite.accountant
           ? "You are the PSWS Accountant: the bank and every receipt. Choose the Accountant's password. Only you will know it."
-          : "Only you will know it. Your page shows what you gave and your receipts, the appeals, the office's notices and the committee's minutes."}
+          : "Only you will know it. Your page shows what you gave and your receipts, the appeals, the office's notices and the Management's minutes."}
       </p>
       <dl className={pewe.facts}>
         <div>

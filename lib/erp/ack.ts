@@ -167,9 +167,9 @@ export async function makeLetter(u: User, f: NewLetter): Promise<{ id: number } 
   const r = await ackRules();
   const approvers = r.approvers.filter((id) => id !== u.id);
   if (!approvers.length)
-    return { error: "No one is set to approve letters yet (or only you are). Ask Irfan or Afzal to choose the approvers under Who approves and signs." };
+    return { error: "No one is set to approve letters yet (or only you are). Ask the General Secretary to choose the approvers under Who approves and signs." };
   const signers = r.signers.map((user_id) => ({ user_id }));
-  if (!signers.length) return { error: "No signatories are set yet. Ask Irfan or Afzal to choose them under Who approves and signs." };
+  if (!signers.length) return { error: "No signatories are set yet. Ask the General Secretary to choose them under Who approves and signs." };
   const need_yes = Math.min(r.need_yes, approvers.length);
   const need_signs = Math.min(r.need_signs, signers.length);
   const total = f.kind === "neft" ? f.payees.reduce((s, p) => s + p.amount_paise, 0) : null;

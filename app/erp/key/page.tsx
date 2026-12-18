@@ -15,7 +15,7 @@ export default function KeyPage() {
         <h1 className={styles.doorTitle}>Your private link</h1>
         <KeyDoor />
         <p className={styles.doorNote}>
-          Committee members sign in with their mobile number instead.{" "}
+          Management members sign in with their mobile number instead.{" "}
           <Link href="/erp/login" className={styles.link}>
             Sign in
           </Link>

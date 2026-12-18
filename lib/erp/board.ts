@@ -110,7 +110,7 @@ export async function addPost(f: PostFields, ip: string | null, by: User | null)
   } else
     tellCommittee({
       title: "A post for the Pewe board",
-      body: `${POST_KINDS[f.kind].en}: waiting for a committee member to check it.`,
+      body: `${POST_KINDS[f.kind].en}: waiting for a Management member to check it.`,
       url: "/erp/board",
       tag: `post-${id}`,
     });
@@ -312,7 +312,7 @@ export async function decidePost(u: User, id: number, up: boolean, note: string 
 export async function takeDownPost(u: User, id: number): Promise<void> {
   const p = await getPost(id);
   if (!p || p.status !== "live") return;
-  await db()`UPDATE erp_post SET status = 'removed', decided_at = now(), decided_by = ${u.id}, decision_note = 'Taken down by the committee.' WHERE id = ${id}`;
+  await db()`UPDATE erp_post SET status = 'removed', decided_at = now(), decided_by = ${u.id}, decision_note = 'Taken down by the Management.' WHERE id = ${id}`;
   await logChange(u.id, "cancelled", "post", id, `Took down from the Pewe board: "${p.title}"`);
 }
 

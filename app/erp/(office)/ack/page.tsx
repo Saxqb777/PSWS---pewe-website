@@ -40,7 +40,7 @@ export default async function AckPage() {
     <>
       <PageHead
         title="Acknowledgement"
-        sub="Letters the committee approves, e-signs and stamps. Make a NEFT letter for the bank (or any letter), the approvers approve it, the signatories sign it with their own signature, and it gets the society's e-stamp, ready to print or save as a PDF."
+        sub="Letters the Management approves, e-signs and stamps. Make a NEFT letter for the bank (or any letter), the approvers approve it, the signatories sign it with their own signature, and it gets the society's e-stamp, ready to print or save as a PDF."
       >
         <Link href="/erp/ack/new" className={styles.btn}>
           Make a NEFT letter

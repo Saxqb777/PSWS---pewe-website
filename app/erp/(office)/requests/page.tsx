@@ -19,7 +19,7 @@ const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTim
 
 /** For the committee's WhatsApp group: what the help is for and where, never who. */
 const groupText = (e: Enquiry) =>
-  `${GREETING}\n\nA request for help has come to PSWS: *${KINDS[e.kind].en}*${whereText(e) ? `, from ${whereText(e)}` : ""} (${requestNo(e.id)}).\nThe committee can see it in the office: ${LIVE_URL}/erp/requests`;
+  `${GREETING}\n\nA request for help has come to PSWS: *${KINDS[e.kind].en}*${whereText(e) ? `, from ${whereText(e)}` : ""} (${requestNo(e.id)}).\nThe Management can see it in the office: ${LIVE_URL}/erp/requests`;
 
 const chip = (s: Enquiry["status"]) =>
   `${styles.status} ${s === "waiting" ? styles.stWait : s === "declined" ? styles.stNo : styles.stOk}`;
@@ -74,7 +74,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
           {closed
             ? "Nothing paid or closed yet."
             : held
-              ? "Nothing held. Requests the check is unsure of, or thinks are not real, wait here; the committee's phones are not told."
+              ? "Nothing held. Requests the check is unsure of, or thinks are not real, wait here; the Management's phones are not told."
               : "No request is open. New ones from the website appear here, and the admins' phones are told."}
         </Empty>
       ) : (

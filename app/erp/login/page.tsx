@@ -30,7 +30,7 @@ const GUIDE = {
   title: "How to sign in",
   steps: [
     "Members of the Society: tap Sign in with Google and choose your Gmail.",
-    "The first time, give your name, mobile number and town. A committee member says yes; then sign in with Google again and the Pewe account opens.",
+    "The first time, give your name, mobile number and town. A Management member says yes; then sign in with Google again and the Pewe account opens.",
     "Committee: sign in with your mobile number and password, or with Google if the office has your Gmail.",
     "First time in the office, or forgot your password? Ask the General Secretary for your own link on WhatsApp.",
   ],
@@ -61,8 +61,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       head={{
         lang: "en",
         title: "Sign in",
-        em: "members and committee",
-        lede: "Members see the Pewe account with Google. The committee opens the office.",
+        em: "members and Management",
+        lede: "Members see the Pewe account with Google. The Management opens the office.",
         guide: GUIDE,
         kicker: "My PSWS",
         icon: "members",
@@ -77,7 +77,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               {(
                 [
                   // in the order the posts were given: President first
-                  ["The committee", samples.filter((m) => m.role !== "member").sort((a, b) => a.id - b.id)],
+                  ["The Management", samples.filter((m) => m.role !== "member").sort((a, b) => a.id - b.id)],
                   ["Members", samples.filter((m) => m.role === "member")],
                 ] as const
               ).map(([group, list]) => (
@@ -140,12 +140,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                   </h2>
                   <p className={d.wayText}>Sign in with your Google account (Gmail). No password to remember.</p>
                   <GoogleButton next={next || undefined} />
-                  <p className={d.note}>The first time, you tell us who you are and a committee member says yes.</p>
+                  <p className={d.note}>The first time, you tell us who you are and a Management member says yes.</p>
                 </section>
               )}
               <section className={`${d.way} ${google ? d.wayNext : ""}`} aria-labelledby="way-committee">
                 <h2 className={d.wayHead} id="way-committee">
-                  Committee
+                  Management
                 </h2>
                 <p className={d.wayText}>Your mobile number and password.</p>
                 <ErpForm action={signIn} className={d.form}>
@@ -188,7 +188,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <div>
           <dt>The first time</dt>
-          <dd>Sign in with Google, then give your name, mobile number and town. Once a committee member says yes, sign in with Google again.</dd>
+          <dd>Sign in with Google, then give your name, mobile number and town. Once a Management member says yes, sign in with Google again.</dd>
         </div>
         <div>
           <dt>The committee</dt>

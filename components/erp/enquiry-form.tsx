@@ -37,7 +37,7 @@ export function EnquiryForm() {
         </>
       )}
       <Chips name="kind" legend="What is the help for?" hint="Kis cheez ke liye" options={KIND_OPTIONS} />
-      <Field label="What happened, and what is needed" hint="As told. The committee reads this" name="details" wide>
+      <Field label="What happened, and what is needed" hint="As told. The Management reads this" name="details" wide>
         <textarea name="details" rows={5} maxLength={2000} />
       </Field>
       <AmountInput name="asked" label="Amount asked" hint="Optional, if known" />

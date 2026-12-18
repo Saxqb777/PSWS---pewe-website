@@ -60,7 +60,7 @@ export async function releaseRequest(id: number): Promise<FormState> {
   if (!theId) return { error: "Which request?" };
   await releaseEnquiry(u, theId);
   fresh();
-  return { done: "Sent to the committee." };
+  return { done: "Sent to the Management." };
 }
 
 export async function toldRequest(id: number): Promise<FormState> {

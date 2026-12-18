@@ -209,6 +209,8 @@ ALTER TABLE erp_request   ADD COLUMN IF NOT EXISTS kind_other text;
 -- Deleting or changing a receipt or payment, and removing a family, member
 -- or work, waits for every approver. A request is open for seven days.
 ALTER TABLE erp_user ADD COLUMN IF NOT EXISTS approver boolean NOT NULL DEFAULT false;
+-- sees the full books, with the names of the families helped (set by the website owner)
+ALTER TABLE erp_user ADD COLUMN IF NOT EXISTS full_books boolean NOT NULL DEFAULT false;
 ALTER TABLE erp_work ADD COLUMN IF NOT EXISTS removed_at timestamptz;
 
 CREATE TABLE IF NOT EXISTS erp_approval (

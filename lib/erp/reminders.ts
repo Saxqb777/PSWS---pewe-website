@@ -29,7 +29,7 @@ export async function sendReminders(): Promise<{ requests: number; untold: numbe
   ].filter(Boolean);
   if (lines.length)
     tellCommittee({
-      title: "PSWS: waiting for the committee",
+      title: "PSWS: waiting for the Management",
       body: lines.join(" · "),
       url: w.requests || w.untold ? "/erp/requests" : "/erp/board",
       tag: "morning-reminder",

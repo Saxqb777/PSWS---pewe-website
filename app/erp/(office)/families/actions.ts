@@ -102,7 +102,7 @@ export async function addFamilyRequest(familyId: number, _: FormState, data: For
     bill_paise,
   });
   revalidatePath("/erp", "layout");
-  return { done: "Request saved. It now waits for the committee's decision." };
+  return { done: "Request saved. It now waits for the Management's decision." };
 }
 
 export async function decideFamilyRequest(requestId: number, _: FormState, data: FormData): Promise<FormState> {

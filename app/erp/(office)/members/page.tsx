@@ -69,9 +69,9 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
 
       {committee.length > 0 && (
         <details className={styles.fold} style={{ marginTop: 24 }}>
-          <summary>The committee&apos;s own contact details ({committee.length})</summary>
+          <summary>The Management&apos;s own contact details ({committee.length})</summary>
           <div>
-            <p className={styles.note}>From the details form each committee member filled in. Change them there, not here.</p>
+            <p className={styles.note}>From the details form each Management member filled in. Change them there, not here.</p>
             <ul className={styles.list}>
               {committee.map((c) => (
                 <li key={c.name + c.phone} className={styles.row}>

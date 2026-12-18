@@ -2,10 +2,11 @@ import { handlesMoney, type Role } from "./labels";
 
 /**
  * The people PSWS helps with Zakat are private. Their name, place and mobile
- * are seen only by the PSWS Accountant, the website owner and the Head of the
- * Zakat Committee. Everyone else in the office sees a code, such as
- * "Family Z-0012", with what is needed and how much, so the committee can
- * still decide. Givers' names are not private.
+ * are seen only by the PSWS Accountant and the office bearers who keep the
+ * full books (President, General Secretary, Head of the Zakat Committee, and
+ * anyone the website owner adds). Everyone else in the office sees a code,
+ * such as "Family Z-0012", with what is needed and how much, so the
+ * Management can still decide. Givers' names are not private.
  *
  * Masking happens on the server, before a page is sent, so a hidden name never
  * reaches anyone's phone. Words written to the history and to approval
@@ -19,13 +20,17 @@ const norm = (s: string | null | undefined) => (s ?? "").trim().replace(/\s+/g, 
 /** The post that sees the names. Only the website owner gives or takes it. */
 export const isZakatHeadPost = (post: string | null | undefined) => norm(post) === norm(ZAKAT_HEAD);
 
-type Viewer = { role: Role; phone: string; post: string | null };
+type Viewer = { role: Role; phone: string; post: string | null; full_books?: boolean };
 
-/** The Accountant, the website owner and the Head of the Zakat Committee. */
-export const seesNames = (u: Viewer) => handlesMoney(u) || isZakatHeadPost(u.post);
+/** Office bearers who keep the full books, names included. */
+export const FULL_BOOK_POSTS = ["President", "General Secretary", ZAKAT_HEAD];
+export const isFullBookPost = (post: string | null | undefined) => FULL_BOOK_POSTS.some((p) => norm(p) === norm(post));
+
+/** The Accountant, the website owner, the office bearers who keep the full books, and anyone the owner lets see them. */
+export const seesNames = (u: Viewer) => handlesMoney(u) || isFullBookPost(u.post) || !!u.full_books;
 
 /** Says who may see names, for the notes on the pages. The website owner's access is never mentioned on a page. */
-export const WHO_SEES = "the Accountant and the Head of the Zakat Committee";
+export const WHO_SEES = "the Accountant and the office bearers who keep the full books";
 
 /** A family's code: the same for as long as the family is in the office. */
 export const familyCode = (id: number) => `Family Z-${String(id).padStart(4, "0")}`;
