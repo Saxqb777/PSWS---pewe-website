@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, createContext, startTransition, useActionState, useContext, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, createContext, startTransition, useActionState, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { inr, rupeesInWords, toPaise } from "@/lib/erp/labels";
 import { waLink, type FormState } from "@/lib/erp/form-state";
 import styles from "./erp.module.css";
@@ -27,6 +27,8 @@ export function ErpForm({
   lockOnDone = false,
   checkText = "Please check the boxes marked in red. (Laal wale box dekhiye.)",
   failText = "It did not go. If you added a big file, add a photo of it instead and send again. (Nahin gaya, photo lagaakar phir bhejiye.)",
+  hold = 0,
+  holdText = "Saving",
 }: {
   action: Action;
   children: React.ReactNode;
@@ -41,6 +43,13 @@ export function ErpForm({
   checkText?: string;
   /** when the send does not go (the files too big, or the line dropped), in the page's language */
   failText?: string;
+  /**
+   * Seconds to wait before sending, with an Undo button: nothing is saved
+   * until the time runs out, so a slip of the finger costs nothing.
+   */
+  hold?: number;
+  /** the words on the waiting bar */
+  holdText?: string;
 }) {
   const [state, dispatch, pending] = useActionState(async (prev: FormState, data: FormData): Promise<FormState> => {
     // the website carries about 4 MB with a form; more than that never reaches the office
@@ -59,6 +68,8 @@ export function ErpForm({
   }, null);
   // a quick second tap, before the button has turned off, sends nothing
   const sending = useRef(false);
+  // what was filled in, waiting out its seconds before it is sent
+  const [held, setHeld] = useState<{ data: FormData; left: number } | null>(null);
   const [seen, setSeen] = useState<FormState>(null);
   const [round, setRound] = useState(0);
   if (state !== seen) {
@@ -74,11 +85,31 @@ export function ErpForm({
         e.preventDefault();
         if (pending || sending.current || (lockOnDone && state?.done)) return;
         if (confirm && !window.confirm(confirm)) return;
-        sending.current = true;
         const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+        if (hold > 0) {
+          // waits first: Undo before the time runs out and nothing is sent at all
+          if (!held) setHeld({ data, left: hold });
+          return;
+        }
+        sending.current = true;
         startTransition(() => dispatch(data));
       }}
     >
+      {held && (
+        <HoldBar
+          text={holdText}
+          left={held.left}
+          total={hold}
+          onTick={() => {
+            // the bar calls the newest of these each second, so held is always the one on screen
+            if (held.left > 1) return setHeld({ ...held, left: held.left - 1 });
+            setHeld(null);
+            sending.current = true;
+            startTransition(() => dispatch(held.data));
+          }}
+          onUndo={() => setHeld(null)}
+        />
+      )}
       {state?.error && (
         <p role="alert" className={styles.formError}>
           {state.error}
@@ -95,11 +126,37 @@ export function ErpForm({
         </p>
       )}
       {state?.share && <SharePanel share={state.share} />}
-      <FormCtx.Provider value={{ pending, locked: lockOnDone && !!state?.done, errors: state?.errors ?? {} }}>
+      <FormCtx.Provider value={{ pending: pending || !!held, locked: lockOnDone && !!state?.done, errors: state?.errors ?? {} }}>
         <Fragment key={round}>{children}</Fragment>
       </FormCtx.Provider>
     </form>
   );
+}
+
+/** The bar at the foot while a form waits to be sent: a ring counting down, and Undo. */
+function HoldBar({ text, left, total, onTick, onUndo }: { text: string; left: number; total: number; onTick: () => void; onUndo: () => void }) {
+  const tick = useRef(onTick);
+  tick.current = onTick;
+  useEffect(() => {
+    const t = window.setInterval(() => tick.current(), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <div className={styles.hold} role="status" aria-live="polite">
+      <span>{text}…</span>
+      <span className={styles.holdRing} style={{ "--part": `${(left / total) * 100}%` } as React.CSSProperties}>
+        <b>{left}</b>
+      </span>
+      <button type="button" onClick={onUndo}>
+        ↶ Undo
+      </button>
+    </div>
+  );
+}
+
+/** Everything the server sent back as needing a fix, by box name. */
+export function useFormErrors() {
+  return useContext(FormCtx).errors;
 }
 
 function SharePanel({ share }: { share: NonNullable<NonNullable<FormState>["share"]> }) {
@@ -243,6 +300,8 @@ export interface Choice {
   value: string;
   en: string;
   hi?: string;
+  /** shown but cannot be picked, with the reason under it (e.g. Zakat only for families) */
+  off?: string;
 }
 
 /** One choice from a few, as big buttons. */
@@ -272,11 +331,12 @@ export function Chips({
       </legend>
       <div className={styles.chipRow}>
         {options.map((o) => (
-          <label key={o.value} className={styles.chip}>
+          <label key={o.value} className={`${styles.chip} ${o.off ? styles.chipOff : ""}`} title={o.off}>
             <input
               type="radio"
               name={name}
               value={o.value}
+              disabled={!!o.off}
               {...(value !== undefined
                 ? { checked: value === o.value, onChange: () => onChange?.(o.value) }
                 : { defaultChecked: defaultValue === o.value, onChange: () => onChange?.(o.value) })}
@@ -288,6 +348,13 @@ export function Chips({
           </label>
         ))}
       </div>
+      {options
+        .filter((o) => o.off)
+        .map((o) => (
+          <p key={o.value} className={styles.chipWhy}>
+            🔒 {o.en}: {o.off}
+          </p>
+        ))}
       {err && <span className={styles.err}>{err}</span>}
     </fieldset>
   );

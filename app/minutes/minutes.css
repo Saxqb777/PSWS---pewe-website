@@ -118,3 +118,24 @@
   }
   .min-paper .mom-sheet { zoom: 1; }
 }
+
+/* ---------- look A: the office's brown and cream around every document (screen only) ---------- */
+@media screen {
+  .min-wrap { background: var(--paper, var(--color-paper-2)); }
+  .min-bar { background: var(--lead-2, var(--color-ink)); color: #f7f3ea; }
+  .min-bar-s { color: var(--gold-hi, var(--color-brass-light)); }
+  .min-back {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+    color: #f7f3ea; opacity: 1; border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgba(240, 217, 168, 0.35);
+  }
+  .min-back:hover { text-decoration: none; background: rgba(240, 217, 168, 0.12); }
+  .min-head-t { font-family: var(--serif, var(--font-newsreader)), Georgia, serif; color: var(--ink, var(--color-ink)); }
+  .min-print, .lt-tool {
+    min-height: 44px; padding: 0 18px; font-size: 15px; font-weight: 600; border-radius: 14px;
+  }
+  .min-print { background: var(--lead, var(--color-maroon)); border-color: var(--lead, var(--color-maroon)); color: #f7f3ea; }
+  .min-print:hover { background: var(--lead-2, #63241f); border-color: var(--lead-2, #63241f); }
+  .lt-tool { display: inline-flex; align-items: center; border-color: var(--rule-strong, var(--color-ink)); }
+  .min-seg { border-radius: 12px; overflow: hidden; border-color: var(--rule-strong, var(--color-ink)); }
+}

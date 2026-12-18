@@ -139,7 +139,8 @@ export async function requireNamazKeeper(): Promise<User> {
 
 export async function requireUser(need: Role = "viewer", next: string | null = null): Promise<User> {
   const u = await currentUser();
-  if (!u) redirect(loginPath(await wherever(next)));
+  // the preview opens with no password: straight in as the sample President
+  if (!u) redirect((await isDemo()) ? demoPath("committee", await wherever(next)) : loginPath(await wherever(next)));
   if (u.role === "member") redirect("/erp/me");
   if (!canDo(u.role, need)) redirect("/erp?denied=1");
   return u;
@@ -154,7 +155,7 @@ export async function requireMember(next: string | null = null): Promise<User & 
   // who it is first: reading the cookie keeps these pages from being built once, ahead of time
   const u = await currentUser();
   if (!portalOn()) notFound();
-  if (!u) redirect(loginPath(await wherever(next)));
+  if (!u) redirect((await isDemo()) ? demoPath("member", await wherever(next)) : loginPath(await wherever(next)));
   // the Accountant's account is for the books: it has no portal and gives nothing
   if (u.role === "accountant") redirect("/erp");
   if (u.phone === OWNER_PHONE) {
@@ -507,8 +508,37 @@ export async function ownerSignIn(key: string): Promise<"ok" | "bad" | "off"> {
  */
 export async function isDemo(): Promise<boolean> {
   if (!demoOn()) return false;
+  // and never on the real website, whatever the switches say
+  if (process.env.VERCEL_ENV === "production") return false;
   const rows = await db()`SELECT to_regclass('public.psws_demo_marker') IS NOT NULL AS yes`;
   return rows[0]?.yes === true;
+}
+
+/** The preview's three seats: how the committee, the Accountant and a member each see the office. */
+export type DemoSeat = "committee" | "accountant" | "member";
+
+/** Where to go to sit in a seat of the preview, coming back to the page the person was on. */
+export const demoPath = (seat: DemoSeat, next: string | null = null) =>
+  `/erp/demo?as=${seat}` + (next && NEXT_OK.test(next) && !next.startsWith("/erp/demo") ? `&next=${encodeURIComponent(next)}` : "");
+
+/**
+ * The preview only: open the office as the sample President, the Accountant
+ * or a sample member, with no password. Never on the real office.
+ */
+export async function demoSit(seat: DemoSeat): Promise<boolean> {
+  if (!(await isDemo())) return false;
+  const rows =
+    seat === "accountant"
+      ? await db()`SELECT id FROM erp_user WHERE phone = ${ACCOUNTANT_PHONE} AND active`
+      : seat === "member"
+        ? await db()`SELECT id FROM erp_user WHERE active AND role = 'member' ORDER BY id LIMIT 1`
+        : await db()`
+            SELECT id FROM erp_user
+            WHERE active AND role = 'admin' AND approver AND phone NOT IN (${OWNER_PHONE}, ${ACCOUNTANT_PHONE})
+            ORDER BY id LIMIT 1`;
+  if (!rows[0]) return false;
+  await startSession(num(rows[0].id));
+  return true;
 }
 
 /**

@@ -151,7 +151,8 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
 
           {money && (
           <>
-          <Section title="Move money between cash and bank" />
+          <span id="move" />
+          <Section title="Bank ⇄ Cash · Move money between cash and bank" />
           <ErpForm action={moveMoney} resetOnDone>
             <Chips
               name="direction"

@@ -8,6 +8,9 @@ import {
   PLACES,
   PURPOSES,
   inr,
+  rupeesInWords,
+  showDate,
+  toPaise,
   type Head,
   type Method,
   type Purpose,
@@ -17,6 +20,7 @@ import { AmountInput, ChoiceWithOther, ErpForm, Field, Submit, type Choice } fro
 import { AmountBox, CountryField, GiversBox, HowBox, type RefLabels } from "./money-detail";
 import styles from "./erp.module.css";
 import { DateInput } from "./date-input";
+import { MoreFold, ReviewLine, Steps } from "./steps";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -81,9 +85,17 @@ export function MoneyInForm({
   /** with the members' portal on: the open asks a new receipt can be for */
   asks?: { id: number; title: string }[];
 }) {
-  return (
-    <ErpForm action={action}>
-      {hiddenFields && Object.entries(hiddenFields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+  const hidden = hiddenFields && Object.entries(hiddenFields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />);
+  const who = (
+    <>
+      <AmountBox
+        label="Amount received"
+        hint="Kitna aaya"
+        defaultPaise={initial.amount_paise}
+        initialCurrency={initial.currency}
+        initialSent={initial.sent_amount}
+        rupeesToo
+      />
       <div className={styles.grid}>
         <Field label="Received from" hint="Kisne diya" name="from_name" wide>
           <input name="from_name" list="known-names" autoComplete="off" defaultValue={initial.from_name ?? ""} />
@@ -97,14 +109,10 @@ export function MoneyInForm({
           <DateInput name="on_date" defaultValue={initial.on_date} />
         </Field>
       </div>
-      <AmountBox
-        label="Amount received"
-        hint="Kitna aaya"
-        defaultPaise={initial.amount_paise}
-        initialCurrency={initial.currency}
-        initialSent={initial.sent_amount}
-        rupeesToo
-      />
+    </>
+  );
+  const what = (
+    <>
       <ChoiceWithOther
         name="head"
         legend="What is it for?"
@@ -122,6 +130,10 @@ export function MoneyInForm({
         refs={REFS}
         initial={initial}
       />
+    </>
+  );
+  const more = (
+    <>
       <div className={styles.grid}>
         <CountryField initial={initial.country} initialState={initial.state} label="Where the giver lives" hint="Kis desh mein" />
         <Field label="Their place" hint="Gaon ya shehar, if you know" name="from_place">
@@ -173,11 +185,74 @@ export function MoneyInForm({
           </span>
         </label>
       )}
-      {askReason && <ReasonBox />}
-      <div className={styles.actions}>
-        <Submit>{submit}</Submit>
-      </div>
+    </>
+  );
+
+  // changing a saved receipt: the one long form, with the reason for the approvers
+  if (askReason)
+    return (
+      <ErpForm action={action}>
+        {hidden}
+        {who}
+        {what}
+        {more}
+        <ReasonBox />
+        <div className={styles.actions}>
+          <Submit>{submit}</Submit>
+        </div>
+      </ErpForm>
+    );
+
+  return (
+    <ErpForm action={action} hold={5} holdText="Saving the receipt">
+      {hidden}
+      <Steps
+        titles={["Kitna aaya, kisne diya", "Kis liye, kaise aaya", "Check karke save karo"]}
+        needs={{
+          0: [
+            ["amount", "Kitna aaya? Type the amount. (Amount likhiye.)"],
+            ["from_name", "Who gave it? Type the name. (Kisne diya?)"],
+          ],
+        }}
+        review={(d, go) => <InReview d={d} go={go} asks={asks} />}
+        submit={<Submit>{submit}</Submit>}
+      >
+        {who}
+        <>
+          {what}
+          <MoreFold title="Phone, place, PSWS number, note (optional)">{more}</MoreFold>
+        </>
+      </Steps>
     </ErpForm>
+  );
+}
+
+const say = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
+
+/** The money received, as it will be saved: one look before Save. */
+function InReview({ d, go, asks }: { d: FormData; go: (n: number) => void; asks?: { id: number; title: string }[] }) {
+  const paise = toPaise(say(d, "amount"));
+  const head = say(d, "head") as Head;
+  const method = say(d, "method") as Method;
+  const ask = asks?.find((a) => String(a.id) === say(d, "ask_id"));
+  return (
+    <div className={styles.rev}>
+      <div className={styles.revHero}>
+        <span className={`${styles.revAmt} ${styles.in}`}>{paise ? inr(paise) : "No amount"}</span>
+        {paise ? <span>{rupeesInWords(paise)}</span> : null}
+      </div>
+      <ReviewLine k="From" v={say(d, "from_name")} onChange={() => go(0)} />
+      <ReviewLine k="Date" v={showDate(say(d, "on_date"))} onChange={() => go(0)} />
+      <ReviewLine k="For" v={head === "other" ? say(d, "head_other") : HEADS[head]?.en} onChange={() => go(1)} />
+      <ReviewLine k="How" v={[METHODS[method]?.en, say(d, "reference")].filter(Boolean).join(" · ")} onChange={() => go(1)} />
+      <ReviewLine k="Mobile" v={say(d, "from_phone")} onChange={() => go(1)} />
+      <ReviewLine k="PSWS no." v={say(d, "member_no")} onChange={() => go(1)} />
+      <ReviewLine k="Ask" v={ask?.title} onChange={() => go(1)} />
+      <p className={styles.revNote}>
+        Save gives the receipt its number. You get 5 seconds to undo; after that, a change needs a reason and the committee&apos;s
+        yes.
+      </p>
+    </div>
   );
 }
 
@@ -238,7 +313,7 @@ export function MoneyOutForm({
   funds?: { head: Head; left: number }[] | null;
 }) {
   const [purpose, setPurpose] = useState<Purpose | "">(initial.purpose ?? "");
-  const [head, setHead] = useState<Head>(initial.head ?? HEAD_FOR(initial.purpose ?? "") ?? "zakat");
+  const [head, setHead] = useState<Head>(initial.head ?? HEAD_FOR(initial.purpose ?? "") ?? fallbackHead(initial.purpose ?? ""));
   const [headTouched, setHeadTouched] = useState(!!initial.head);
   const [family, setFamily] = useState<string>(initial.family_id ? String(initial.family_id) : "");
   const [amount, setAmount] = useState<number | null>(initial.amount_paise ?? null);
@@ -250,22 +325,26 @@ export function MoneyOutForm({
     family !== "" ||
     (purpose !== "" && FAMILY_PURPOSES.includes(purpose as Purpose));
   const showWork = purpose === "works" || !!initial.work_id;
+  // Zakat goes only to a family in need: for anything else it is shown, locked, with the reason
+  const zakatOk = zakatAllowed(purpose);
+  const heads = choices(HEADS).map((o) =>
+    o.value === "zakat" && !zakatOk ? { ...o, off: "only for helping a family (ilaaj, padhai, rozgaar, aafat, maheena)." } : o,
+  );
 
-  return (
-    <ErpForm action={action}>
-      {request && <input type="hidden" name="request_id" value={request.id} />}
-      {enquiry && <input type="hidden" name="enquiry_id" value={enquiry.id} />}
+  const who = (
+    <div className={styles.grid}>
+      <AmountInput name="amount" defaultPaise={initial.amount_paise} onChange={setAmount} />
+      <Field label="Paid to" hint="Kisko diya: person, shop or contractor" name="paid_to">
+        <input name="paid_to" autoComplete="off" defaultValue={initial.paid_to ?? ""} />
+      </Field>
+      <Field label="Date" hint="Kab diya" name="on_date">
+        <DateInput name="on_date" defaultValue={initial.on_date} />
+      </Field>
+    </div>
+  );
 
-      <div className={styles.grid}>
-        <Field label="Paid to" hint="Kisko diya: person, shop or contractor" name="paid_to" wide>
-          <input name="paid_to" autoComplete="off" defaultValue={initial.paid_to ?? ""} />
-        </Field>
-        <AmountInput name="amount" defaultPaise={initial.amount_paise} onChange={setAmount} />
-        <Field label="Date" hint="Kab diya" name="on_date">
-          <DateInput name="on_date" defaultValue={initial.on_date} />
-        </Field>
-      </div>
-
+  const what = (
+    <>
       <ChoiceWithOther
         name="purpose"
         legend="What was it for?"
@@ -277,6 +356,8 @@ export function MoneyOutForm({
           setPurpose(p);
           const h = HEAD_FOR(p);
           if (h && !headTouched) setHead(h);
+          // Zakat picked before, now locked: move to the fund it most likely comes from
+          else if (head === "zakat" && !zakatAllowed(p)) setHead(fallbackHead(p));
         }}
         otherLabel="What was it for?"
         otherDefault={initial.purpose_other}
@@ -339,7 +420,7 @@ export function MoneyOutForm({
         name="head"
         legend="From which money?"
         hint="Kis paise se"
-        options={choices(HEADS)}
+        options={heads}
         value={head}
         onChange={(v) => {
           setHead(v as Head);
@@ -379,10 +460,83 @@ export function MoneyOutForm({
           <option key={p} value={p} />
         ))}
       </datalist>
-      {askReason && <ReasonBox />}
-      <div className={styles.actions}>
-        <Submit>{submit}</Submit>
-      </div>
+    </>
+  );
+
+  if (askReason)
+    return (
+      <ErpForm action={action}>
+        {request && <input type="hidden" name="request_id" value={request.id} />}
+        {enquiry && <input type="hidden" name="enquiry_id" value={enquiry.id} />}
+        {who}
+        {what}
+        <ReasonBox />
+        <div className={styles.actions}>
+          <Submit>{submit}</Submit>
+        </div>
+      </ErpForm>
+    );
+
+  return (
+    <ErpForm action={action} hold={5} holdText="Saving the payment">
+      {request && <input type="hidden" name="request_id" value={request.id} />}
+      {enquiry && <input type="hidden" name="enquiry_id" value={enquiry.id} />}
+      <Steps
+        titles={["Kitna diya, kisko", "Kis kaam ke liye, kis paise se", "Check karke save karo"]}
+        needs={{ 0: [["amount", "Kitna diya? Type the amount. (Amount likhiye.)"]] }}
+        review={(d, go) => <OutReview d={d} go={go} families={families} works={works} />}
+        submit={<Submit>{submit}</Submit>}
+      >
+        {who}
+        {what}
+      </Steps>
     </ErpForm>
+  );
+}
+
+/** Zakat may pay for a family's needs only, or for nothing chosen yet. */
+const zakatAllowed = (p: Purpose | "") => p === "" || FAMILY_PURPOSES.includes(p as Purpose);
+
+/** Where a payment comes from when nothing says otherwise: never Zakat for the office, the bank or works. */
+const fallbackHead = (p: Purpose | ""): Head => (zakatAllowed(p) ? "zakat" : p === "works" ? "development" : "donation");
+
+/** The payment, as it will be saved: one look before Save. */
+function OutReview({
+  d,
+  go,
+  families,
+  works,
+}: {
+  d: FormData;
+  go: (n: number) => void;
+  families: { id: number; name: string }[];
+  works: { id: number; name: string }[];
+}) {
+  const paise = toPaise(say(d, "amount"));
+  const purpose = say(d, "purpose") as Purpose;
+  const head = say(d, "head") as Head;
+  const method = say(d, "method") as Method;
+  const fam = say(d, "family_id");
+  const family = fam === "new" ? `${say(d, "new_family_name")} (new)` : families.find((f) => String(f.id) === fam)?.name;
+  const work = works.find((w) => String(w.id) === say(d, "work_id"))?.name;
+  return (
+    <div className={styles.rev}>
+      <div className={styles.revHero}>
+        <span className={`${styles.revAmt} ${styles.out}`}>{paise ? inr(paise) : "No amount"}</span>
+        {paise ? <span>{rupeesInWords(paise)}</span> : null}
+      </div>
+      <ReviewLine k="Paid to" v={say(d, "paid_to") || family} onChange={() => go(0)} />
+      <ReviewLine k="Date" v={showDate(say(d, "on_date"))} onChange={() => go(0)} />
+      <ReviewLine k="For" v={purpose === "other" ? say(d, "purpose_other") : PURPOSES[purpose]?.en} onChange={() => go(1)} />
+      <ReviewLine k="Family" v={family} onChange={() => go(1)} />
+      <ReviewLine k="Village work" v={work} onChange={() => go(1)} />
+      <ReviewLine k="From" v={head === "other" ? say(d, "head_other") : HEADS[head] && `${HEADS[head].en} fund`} onChange={() => go(1)} />
+      <ReviewLine k="How" v={[METHODS[method]?.en, say(d, "reference")].filter(Boolean).join(" · ")} onChange={() => go(1)} />
+      <ReviewLine k="Note" v={say(d, "note")} onChange={() => go(1)} />
+      <p className={styles.revNote}>
+        Save gives the voucher its number. You get 5 seconds to undo; after that, a change needs a reason and the committee&apos;s
+        yes.
+      </p>
+    </div>
   );
 }

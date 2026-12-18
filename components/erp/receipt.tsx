@@ -2,8 +2,9 @@ import { HEADS, foreign, howPaid, inr, labelOf, rupeesInWords, showDate } from "
 import type { MoneyIn } from "@/lib/erp/data";
 import { SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
+import { SiteQr } from "./site-qr";
 import styles from "./erp.module.css";
-import { DocMark } from "@/components/erp/doc-mark";
+import d from "./docs.module.css";
 
 /**
  * The Society's receipt, as it is printed and sent: the same in the office and
@@ -51,6 +52,7 @@ export function Receipt({ m }: { m: MoneyIn }) {
   return (
     <article className={styles.receipt} aria-label={`Receipt ${m.receipt_no}`}>
       <header className={styles.receiptHead}>
+        <SiteQr small size={52} id={`receipt-qr-${m.id}`} className={d.receiptQr} />
         <Seal size={64} className={styles.receiptSeal} />
         <p className={styles.receiptName}>{SOCIETY.name}</p>
         <p className={styles.receiptMr}>{SOCIETY.nameMarathi}</p>
@@ -119,7 +121,6 @@ export function Receipt({ m }: { m: MoneyIn }) {
         </span>
       </footer>
       <p className={styles.receiptSys}>{SYSTEM_NOTE}</p>
-      <DocMark />
       {m.cancelled_at && <span className={styles.stamp}>Deleted</span>}
     </article>
   );

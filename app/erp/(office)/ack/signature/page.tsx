@@ -15,7 +15,7 @@ export default async function SignaturePage() {
     <>
       <PageHead
         title="My signature"
-        sub="Draw it once, the way you sign on paper. It goes only on letters you yourself sign, with the date and time you signed. You can draw it again any time."
+        sub="Draw it once, the way you sign on paper, or upload a photo of it signed on white paper. It goes only on letters you yourself sign, with the date and time you signed. You can change it any time."
         back={{ href: "/erp/ack", label: "Acknowledgement" }}
       />
       <div style={{ marginTop: 18 }}>
