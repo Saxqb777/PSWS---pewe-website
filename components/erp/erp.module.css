@@ -3233,3 +3233,9 @@ a.rowLink:hover {
   }
   .view { display: none; }
 }
+
+/* big text on a phone: the seal stays, the words make room for the buttons */
+@media (max-width: 480px) {
+  .erp[data-tz="l"] .brand > span,
+  .erp[data-tz="xl"] .brand > span { display: none; }
+}
