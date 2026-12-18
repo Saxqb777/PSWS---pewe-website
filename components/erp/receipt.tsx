@@ -3,6 +3,7 @@ import type { MoneyIn } from "@/lib/erp/data";
 import { SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import styles from "./erp.module.css";
+import { DocMark } from "@/components/erp/doc-mark";
 
 /**
  * The Society's receipt, as it is printed and sent: the same in the office and
@@ -118,6 +119,7 @@ export function Receipt({ m }: { m: MoneyIn }) {
         </span>
       </footer>
       <p className={styles.receiptSys}>{SYSTEM_NOTE}</p>
+      <DocMark />
       {m.cancelled_at && <span className={styles.stamp}>Deleted</span>}
     </article>
   );

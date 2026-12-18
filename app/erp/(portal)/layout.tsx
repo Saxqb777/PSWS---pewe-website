@@ -30,6 +30,9 @@ export default async function PortalLayout({ children }: { children: React.React
         <Link href="/erp/me" className={p.brand}>
           PSWS <span>Members</span>
         </Link>
+        <a href="/" className={p.office} title="Open the PSWS website">
+          Website
+        </a>
         {u.role !== "member" && !looking && (
           <Link href="/erp" className={p.office}>
             Office

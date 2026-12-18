@@ -11,6 +11,7 @@ import { PrintSheet } from "@/components/erp/print-sheet";
 import "@/app/mom/mom.css";
 import "@/app/minutes/minutes.css";
 import "./status.css";
+import { DocMark } from "@/components/erp/doc-mark";
 
 export const metadata = { title: "Collection status", robots: { index: false, follow: false, nocache: true } };
 
@@ -297,6 +298,7 @@ export default async function CollectionStatusPage({ params }: { params: Promise
                 <span>Shared by PSWS admin · live from the members&apos; portal</span>
                 <span>As of {asOf}</span>
               </div>
+              <DocMark />
             </div>
           </div>
         </div>

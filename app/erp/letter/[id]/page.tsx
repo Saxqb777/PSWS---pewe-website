@@ -14,6 +14,7 @@ import { SignaturePad } from "@/components/erp/signature-pad";
 import { approveLetterAction, saveSignatureOnLetter, signLetterAction, withdrawLetterAction } from "../../(office)/ack/actions";
 import "@/app/minutes/minutes.css";
 import "./letter.css";
+import { DocMark } from "@/components/erp/doc-mark";
 
 export const metadata = { title: "Letter", robots: { index: false, follow: false, nocache: true } };
 export const dynamic = "force-dynamic";
@@ -178,6 +179,7 @@ function Sheet({ l, accountNo, nameOf }: { l: Letter; accountNo: string; nameOf:
         {signs.map((m) => ` · e-signed by ${m.name}, ${showWhen(m.at)}`).join("")}
         {l.status === "signed" && l.signed_at ? ` · e-stamped ${showWhen(l.signed_at)}` : ""}
       </footer>
+      <DocMark />
     </div>
   );
 }

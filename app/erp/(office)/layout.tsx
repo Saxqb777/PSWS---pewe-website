@@ -53,6 +53,9 @@ export default async function OfficeLayout({ children }: { children: React.React
         <Link href="/erp" className={styles.brand}>
           PSWS <span className={styles.brandWord}>Office</span>
         </Link>
+        <a href="/" className={styles.who} title="Open the PSWS website">
+          Website ↗
+        </a>
         {portal !== null && u.phone !== OWNER_PHONE && !accountant ? (
           <Link href="/erp/me" className={styles.who}>
             My portal

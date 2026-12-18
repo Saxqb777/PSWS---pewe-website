@@ -9,6 +9,7 @@ import { PrintSheet } from "@/components/erp/print-sheet";
 import "@/app/mom/mom.css";
 import "@/app/minutes/minutes.css";
 import "./print.css";
+import { DocMark } from "@/components/erp/doc-mark";
 
 export const metadata = { title: "Minutes", robots: { index: false, follow: false, nocache: true } };
 
@@ -188,6 +189,7 @@ export default async function MinutesPage({ params }: { params: Promise<{ id: st
                 <span>{SOCIETY.name} · Minutes of the Management meeting · shared by PSWS admin</span>
                 <span>{m.dateLong.replace(/^\w+ /, "")}</span>
               </div>
+              <DocMark />
             </footer>
           </div>
         </div>

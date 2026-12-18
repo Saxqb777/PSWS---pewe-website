@@ -10,6 +10,7 @@ import { SOCIETY } from "@/lib/site";
 import styles from "@/components/erp/erp.module.css";
 import p from "@/components/erp/portal.module.css";
 import { DateInput } from "@/components/erp/date-input";
+import { DocMark } from "@/components/erp/doc-mark";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const real = (d: string | undefined) => (d && DAY.test(d) && !Number.isNaN(Date.parse(d)) ? d : null);
@@ -193,6 +194,7 @@ export default async function Statement({ searchParams }: { searchParams: Promis
               </span>
               <span className={p.stmtSys}>{SYSTEM_NOTE}</span>
             </footer>
+            <DocMark />
           </article>
         </>
       )}

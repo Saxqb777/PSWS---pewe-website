@@ -5,6 +5,7 @@ import { ROLL, allSubmissions, isConfigured, formatPhone, type Submission } from
 import { requireUser } from "@/lib/erp/auth";
 import "@/app/mom/mom.css";
 import "./report.css";
+import { DocMark } from "@/components/erp/doc-mark";
 
 export const metadata = {
   title: "Member details — record",
@@ -162,6 +163,7 @@ export default async function KycReport() {
 
           <footer className="mom-foot">
             <div className="mom-arcade" />
+            <DocMark />
           </footer>
         </div>
       </div>
