@@ -26,15 +26,22 @@ import { LIVE } from "@/lib/palette";
 export const metadata = { title: "Sign in" };
 export const viewport = { themeColor: LIVE.cream };
 
-const GUIDE = {
+/** The sign-in steps. Google is told about only when its button is on the page. */
+const guide = (google: boolean, portal: boolean) => ({
   title: "How to sign in",
-  steps: [
-    "Members of the Society: tap Sign in with Google and choose your Gmail.",
-    "The first time, give your name, mobile number and town. A Management member says yes; then sign in with Google again and the Pewe account opens.",
-    "Committee: sign in with your mobile number and password, or with Google if the office has your Gmail.",
-    "First time in the office, or forgot your password? Ask the General Secretary for your own link on WhatsApp.",
-  ],
-};
+  steps: google
+    ? [
+        "Members of the Society: tap Sign in with Google and choose your Gmail.",
+        "The first time, give your name, mobile number and town. A Management member says yes; then sign in with Google again and the Pewe account opens.",
+        "Committee: sign in with your mobile number and password, or with Google if the office has your Gmail.",
+        "First time in the office, or forgot your password? Ask the General Secretary for your own link on WhatsApp.",
+      ]
+    : [
+        ...(portal ? ["Members: sign in with your PSWS number and password."] : []),
+        "Committee: sign in with your mobile number and password.",
+        "First time, or forgot your password? Ask the General Secretary for your own link on WhatsApp.",
+      ],
+});
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; google?: string }> }) {
   // made fresh for every visit, never once at build time
@@ -62,8 +69,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         lang: "en",
         title: "Sign in",
         em: "members and Management",
-        lede: "Members see the Pewe account with Google. The Management opens the office.",
-        guide: GUIDE,
+        lede: google
+          ? "Members see the Pewe account with Google. The Management opens the office."
+          : portal
+            ? "Members: sign in with your PSWS number and password. The Management opens the office."
+            : "The Management opens the office.",
+        guide: guide(google, portal),
         kicker: "My PSWS",
         icon: "members",
       }}
@@ -147,7 +158,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 <h2 className={d.wayHead} id="way-committee">
                   Management
                 </h2>
-                <p className={d.wayText}>Your mobile number and password.</p>
+                <p className={d.wayText}>
+                  {/* without Google, members sign in here too, with their PSWS number */}
+                  {!google && portal ? "Your mobile number or PSWS number, and password." : "Your mobile number and password."}
+                </p>
                 <ErpForm action={signIn} className={d.form}>
                   {next && <input type="hidden" name="next" value={next} />}
                   <Field
@@ -188,11 +202,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <div>
           <dt>The first time</dt>
-          <dd>Sign in with Google, then give your name, mobile number and town. Once a Management member says yes, sign in with Google again.</dd>
+          <dd>
+            {google
+              ? "Sign in with Google, then give your name, mobile number and town. Once a Management member says yes, sign in with Google again."
+              : "Ask the General Secretary for your own link on WhatsApp, and choose your password."}
+          </dd>
         </div>
         <div>
           <dt>The committee</dt>
-          <dd>Mobile number and password, or Google with the Gmail the office has for you. It opens the office.</dd>
+          <dd>
+            {google
+              ? "Mobile number and password, or Google with the Gmail the office has for you. It opens the office."
+              : "Mobile number and password. It opens the office."}
+          </dd>
         </div>
       </dl>
       <div className={d.join}>

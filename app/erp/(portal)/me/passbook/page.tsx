@@ -7,6 +7,7 @@ import { H2, Passbook, PledgeStatus } from "@/components/erp/portal-ui";
 import styles from "@/components/erp/erp.module.css";
 import p from "@/components/erp/portal.module.css";
 import { takeBackPledge } from "../actions";
+import fit from "../../fit.module.css";
 
 export const metadata = { title: "My passbook" };
 
@@ -76,7 +77,9 @@ export default async function PassbookPage({ searchParams }: { searchParams: Pro
       )}
 
       {lines.length ? (
-        <Passbook lines={lines} />
+        <div className={fit.wide}>
+                <Passbook lines={lines} />
+              </div>
       ) : (
         <p className={styles.note} style={{ marginTop: 14 }}>
           Nothing in {fy} yet. When you give, the Accountant makes your receipt and it appears here.

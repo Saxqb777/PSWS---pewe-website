@@ -68,7 +68,10 @@ export default async function ChatPage() {
           Open the chat
         </Link>
       </PageHead>
-      <h2 style={{ margin: "24px 0 6px" }}>Hidden after reports ({hidden.length})</h2>
+      {/* the count in its own element, so the language switch can still match the heading */}
+      <h2 style={{ margin: "24px 0 6px" }}>
+        Hidden after reports <span>({hidden.length})</span>
+      </h2>
       {hidden.length ? (
         <ul className={styles.list}>
           {hidden.map((m) => (

@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/erp/auth";
 import { portalOn } from "@/lib/erp/flags";
 import { listPortalMembers } from "@/lib/erp/portal";
-import { inr, showPhone } from "@/lib/erp/labels";
+import { OWNER_PHONE, inr, showPhone } from "@/lib/erp/labels";
+import { waLink } from "@/lib/erp/form-state";
+import { GREETING } from "@/lib/site";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { PageHead, Section } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
@@ -11,44 +14,58 @@ import { addMember } from "../actions";
 export const metadata = { title: "Members and their numbers" };
 
 export default async function PortalMembers() {
-  await requireUser("editor");
+  const u = await requireUser("editor");
   if (!portalOn()) notFound();
   const people = await listPortalMembers();
   const office = people.filter((m) => m.role !== "member");
   const members = people.filter((m) => m.role === "member");
 
+  // one tappable row per person, not a wide table: phones are narrow and the text is often big
+  const owner = u.phone === OWNER_PHONE;
   const table = (rows: typeof people) => (
-    <div className={styles.tableWrap}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">PSWS number</th>
-            <th scope="col">Name</th>
-            <th scope="col">Mobile</th>
-            <th scope="col">Signed in</th>
-            <th scope="col">Gave this year</th>
-            <th scope="col">Collected this year</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((m) => (
-            <tr key={m.id} style={m.active ? undefined : { opacity: 0.5 }}>
-              <td style={{ fontFamily: "var(--font-plex-mono), monospace", whiteSpace: "nowrap" }}>
-                {m.member_no ?? "Given at first sign-in"}
-              </td>
-              <td>
-                {m.name}
-                {m.post ? <span className={styles.muted}> · {m.post}</span> : null}
-              </td>
-              <td>{showPhone(m.phone)}</td>
-              <td>{m.has_password ? "Yes" : "Not yet"}</td>
-              <td>{m.gave_paise ? inr(m.gave_paise) : ""}</td>
-              <td>{m.collected_paise ? inr(m.collected_paise) : ""}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ul className={styles.list}>
+      {rows.map((m) => {
+        const main = (
+          <span className={styles.rowMain}>
+            <span className={styles.rowTitle}>
+              {m.name}
+              {m.post ? <span className={styles.muted}> · {m.post}</span> : null}
+            </span>
+            <span className={styles.rowMeta}>
+              {m.member_no ?? "PSWS number given at first sign-in"} · {m.has_password ? "Signed in" : "Not signed in yet"}
+              {m.gave_paise ? ` · gave ${inr(m.gave_paise)} this year` : ""}
+              {m.collected_paise ? ` · collected ${inr(m.collected_paise)}` : ""}
+            </span>
+          </span>
+        );
+        // the control room has no page for the owner or the Accountant
+        const opens = owner && m.phone !== OWNER_PHONE && m.role !== "accountant";
+        return (
+          <li key={m.id} className={styles.row} style={m.active ? undefined : { opacity: 0.5 }}>
+            {opens ? (
+              <Link href={`/erp/control/people/${m.id}`} className={styles.rowLink}>
+                {main}
+                <span className={styles.rowAmt} aria-hidden>
+                  ›
+                </span>
+              </Link>
+            ) : (
+              <div className={styles.rowStatic}>{main}</div>
+            )}
+            {m.phone && m.phone !== OWNER_PHONE && (
+              <div className={styles.actions} style={{ paddingBottom: 10 }}>
+                <a href={`tel:+${m.phone}`} className={styles.btnQuiet}>
+                  Ring {showPhone(m.phone)}
+                </a>
+                <a href={waLink(m.phone, `${GREETING} ${m.name},`)} target="_blank" rel="noopener noreferrer" className={styles.btnQuiet}>
+                  WhatsApp
+                </a>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 
   return (

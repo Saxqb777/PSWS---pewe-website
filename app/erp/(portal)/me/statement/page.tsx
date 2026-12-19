@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Seal } from "@/components/seal";
-import { requireMember } from "@/lib/erp/auth";
+import { requireMember, siteOrigin } from "@/lib/erp/auth";
 import { collections, myPledges, passbook } from "@/lib/erp/portal";
 import { fyOf, fyRange, inr, showDate, todayIST } from "@/lib/erp/labels";
 import { PrintButton } from "@/components/erp/shell";
+import { SendButton } from "@/components/erp/send-button";
 import { Passbook } from "@/components/erp/portal-ui";
 import { SOCIETY } from "@/lib/site";
 import styles from "@/components/erp/erp.module.css";
@@ -12,6 +13,7 @@ import p from "@/components/erp/portal.module.css";
 import docs from "@/components/erp/docs.module.css";
 import { SiteQr } from "@/components/erp/site-qr";
 import { DateInput } from "@/components/erp/date-input";
+import fit from "../../fit.module.css";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const real = (d: string | undefined) => (d && DAY.test(d) && !Number.isNaN(Date.parse(d)) ? d : null);
@@ -102,6 +104,10 @@ export default async function Statement({ searchParams }: { searchParams: Promis
         <>
           <div className={`${p.docActions} ${styles.noPrint}`}>
             <PrintButton label="Print or save as PDF" />
+            {/* only the member's own figures, as on the page */}
+            <SendButton
+              text={`${SOCIETY.shortName} statement\n${u.name} (${u.member_no})\n${showDate(chosen.from)} to ${showDate(chosen.to)}\n\nGiven: ${inr(gave)}\nReceived: ${inr(got)}\n\nThe full statement is in My PSWS:\n${await siteOrigin()}/erp/me/statement?from=${chosen.from}&to=${chosen.to}`}
+            />
           </div>
           <article className={`${p.stmt} ${docs.hasCornerQr}`} aria-label="Statement">
             <header className={p.stmtHead}>
@@ -152,7 +158,9 @@ export default async function Statement({ searchParams }: { searchParams: Promis
             )}
 
             {lines.length ? (
-              <Passbook lines={lines} />
+              <div className={fit.wide}>
+                <Passbook lines={lines} />
+              </div>
             ) : (
               <p className={styles.note} style={{ marginTop: 14 }}>
                 Nothing between these dates.
@@ -165,6 +173,7 @@ export default async function Statement({ searchParams }: { searchParams: Promis
                 <p className={p.stmtSmall}>
                   Other people&apos;s gifts you collected or paid in. They count as their gifts, not your own.
                 </p>
+                <div className={fit.wide}>
                 <table className={p.pass}>
                   <tbody>
                     {gathered.map((c) => (
@@ -186,6 +195,7 @@ export default async function Statement({ searchParams }: { searchParams: Promis
                     ))}
                   </tbody>
                 </table>
+                </div>
               </>
             )}
 

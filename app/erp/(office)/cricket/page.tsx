@@ -59,23 +59,27 @@ export default async function CricketGuessesPage() {
             </p>
             <div style={{ overflowX: "auto" }}>
               <table className={styles.table}>
+                {/* two columns, so it fits a phone at big text; the number is a button to ring */}
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Mobile</th>
+                    <th>Who</th>
                     <th>Guess</th>
-                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
                   {m.picks.map((p, i) => (
                     <tr key={i}>
-                      <td>{p.name}</td>
-                      <td>
-                        <a href={`tel:+${p.phone}`}>{showIndian(p.phone) || `+${p.phone}`}</a>
+                      <td style={{ overflowWrap: "anywhere" }}>
+                        {p.name}
+                        <br />
+                        <a href={`tel:+${p.phone}`} className={styles.btnQuiet} style={{ marginTop: 6, padding: "0 12px" }}>
+                          Ring {showIndian(p.phone) || `+${p.phone}`}
+                        </a>
                       </td>
-                      <td>{p.team}</td>
-                      <td>{m.winner && p.team.toLowerCase() === m.winner.toLowerCase() ? "✓ right" : ""}</td>
+                      <td>
+                        {p.team}
+                        {m.winner && p.team.toLowerCase() === m.winner.toLowerCase() ? " ✓ right" : ""}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

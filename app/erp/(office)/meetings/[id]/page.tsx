@@ -8,6 +8,9 @@ import { canDo, showDate } from "@/lib/erp/labels";
 import { toId } from "@/lib/erp/form-state";
 import { MeetingForm } from "@/components/erp/forms";
 import { PrintButton } from "@/components/erp/shell";
+import { SendButton } from "@/components/erp/send-button";
+import { SocietyHead } from "@/components/erp/receipt";
+import { LIVE_URL } from "@/lib/site";
 import { PageHead, Section } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
 import { saveMeeting } from "../../members/actions";
@@ -38,6 +41,10 @@ export default async function MeetingPage({
           </Link>
         )}
         <PrintButton />
+        {/* the Management pass notices round on WhatsApp; members read the full text in their portal */}
+        <SendButton
+          text={`${m.kind === "notice" ? "Notice" : "Meeting"} from PSWS: ${m.title}, ${showDate(m.on_date)}${m.body ? `\n\n${m.body}` : ""}\n\n${LIVE_URL}/erp/me/notices`}
+        />
       </PageHead>
       {(sp.new || sp.saved) && (
         <p className={`${styles.formDone} ${styles.noPrint}`}>
@@ -53,6 +60,10 @@ export default async function MeetingPage({
               : "Only the office sees this."}
         </p>
       )}
+      {/* on paper it is an office notice, under the Society's heading */}
+      <div className={styles.printOnly} style={{ marginBottom: 14 }}>
+        <SocietyHead qrId={`meeting-qr-${m.id}`} />
+      </div>
       <div className={styles.card} style={{ whiteSpace: "pre-line", marginBottom: 24 }}>
         {m.body || <span className={styles.muted}>Nothing written yet.</span>}
       </div>

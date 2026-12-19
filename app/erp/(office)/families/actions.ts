@@ -129,15 +129,9 @@ export async function decideFamilyRequest(requestId: number, _: FormState, data:
     note: clean(data.get("note"), 300),
   });
   revalidatePath("/erp", "layout");
-  return {
-    done: approve
-      ? req.kind === "stipend"
-        ? `Approved. ${seesNames(u) ? req.family_name : familyCode(req.family_id)} now gets a monthly stipend of ${inr(approved_paise)}.`
-        : req.kind === "medical" && req.hospital
-          ? `Approved. The Accountant pays ${req.hospital} directly, as per the bill.`
-          : "Approved. Record the payment when the money is given."
-      : "Saved as not approved.",
-  };
+  // the decide box goes away once the request is decided, so the page itself says what happened
+  const said = !approve ? "no" : req.kind === "stipend" ? "stipend" : req.kind === "medical" && req.hospital ? "hospital" : "yes";
+  redirect(`/erp/families/${req.family_id}?decided=${said}`);
 }
 
 export async function runStipends(month: string, _: FormState, data: FormData): Promise<FormState> {

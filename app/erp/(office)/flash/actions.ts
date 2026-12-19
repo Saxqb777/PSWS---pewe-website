@@ -25,7 +25,8 @@ export async function saveFlash(_: FormState, data: FormData): Promise<FormState
   await addFlash(u, { kind: kind!, text: text!, href, hours, push: data.get("push") === "on" });
   revalidatePath("/");
   revalidatePath("/erp/flash");
-  return { done: "Up on the front page now." };
+  // worded so it stays true after the flash is taken down: this form stays on the page
+  return { done: "Put up. It shows under Up now, where you can take it down." };
 }
 
 /** Take one flash down before its hour. */

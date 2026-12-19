@@ -1,8 +1,11 @@
 import { OWNER_PHONE, requireUser } from "@/lib/erp/auth";
-import { showPhone } from "@/lib/erp/labels";
+import { canDo, handlesMoney, showPhone } from "@/lib/erp/labels";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { Facts, PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
+import p from "@/components/erp/portal.module.css";
+import { pushPublicKey } from "@/lib/erp/push";
+import { NotifyHere } from "./notify-here";
 import { changeMyPassword, signOut } from "../../actions";
 
 export const metadata = { title: "My account" };
@@ -45,6 +48,27 @@ export default async function AccountPage() {
               <Submit>Change my password</Submit>
             </div>
           </ErpForm>
+        </>
+      )}
+
+      {/* as on Ghar: the office's notifications go to those who act on them */}
+      {canDo(u.role, "editor") && (
+        <>
+          <h2 className={styles.h2}>Phone notifications</h2>
+          <p className={styles.p}>
+            A word on this phone when something needs you. If no button shows here, this phone cannot take them, or they are
+            blocked in the phone&apos;s settings for this site.
+          </p>
+          <NotifyHere
+            className={p.install}
+            button={styles.btn}
+            publicKey={pushPublicKey()}
+            line={
+              handlesMoney(u)
+                ? "A word when a member says they paid, or a change needs your approval."
+                : "A word when an ask or a change needs your approval, or a member writes in."
+            }
+          />
         </>
       )}
 

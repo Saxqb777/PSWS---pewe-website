@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/erp/auth";
 import { portalOn } from "@/lib/erp/flags";
-import { ASK_YES_NEEDED, asksForApprover, officeAsks, openMessages, pledgeAmount, pledgesToCheck, duplicateRefs } from "@/lib/erp/portal";
-import { ASK_KINDS, HEADS, foreign, handlesMoney, howPaid, inr, labelOf, oneGiver, showDate, showWhen, todayIST } from "@/lib/erp/labels";
+import { ASK_YES_NEEDED, asksForApprover, listPortalMembers, officeAsks, openMessages, pledgeAmount, pledgesToCheck, duplicateRefs } from "@/lib/erp/portal";
+import { waLink } from "@/lib/erp/form-state";
+import { GREETING } from "@/lib/site";
+import { ASK_KINDS, HEADS, foreign, handlesMoney, howPaid, inr, labelOf, oneGiver, showDate, showPhone, showWhen, todayIST } from "@/lib/erp/labels";
 import { AmountInput, ErpForm, Field, Submit } from "@/components/erp/form";
 import { Empty, PageHead, Section } from "@/components/erp/ui";
 import { DateInput } from "@/components/erp/date-input";
@@ -27,6 +29,11 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
   ]);
   // the same payment number told twice, or already on a receipt: the Accountant is warned before making another
   const dups = await duplicateRefs(toCheck.map((x) => x.reference));
+  // the member's mobile, so the office can answer the message straight away
+  const phoneOf = new Map(messages.length ? (await listPortalMembers()).map((m) => [m.id, m.phone] as const) : []);
+  // waiting asks this person does not vote on: still shown, so they can open them
+  const mine = new Set(toApprove.map((a) => a.id));
+  const othersWaiting = waiting.filter((a) => !mine.has(a.id));
 
   return (
     <>
@@ -46,7 +53,13 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
       )}
       {sp.notfound && <p className={styles.formDone}>Saved. They see your note on their portal.</p>}
 
-      <Section title={`Asks waiting for your approval${toApprove.length ? ` (${toApprove.length})` : ""}`} />
+      {/* the count sits in its own element, so the language switch can still match the heading */}
+      <h2 className={styles.h2}>
+        <span>
+          Asks waiting for your approval
+          {toApprove.length ? <span className={styles.muted}> ({toApprove.length})</span> : null}
+        </span>
+      </h2>
       {toApprove.length ? (
         <ul className={styles.list}>
           {toApprove.map((a) => (
@@ -67,7 +80,12 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
         <Empty>Nothing waits for your approval.</Empty>
       )}
 
-      <Section title={`Payments to find in the bank${toCheck.length ? ` (${toCheck.length})` : ""}`} />
+      <h2 className={styles.h2}>
+        <span>
+          Payments to find in the bank
+          {toCheck.length ? <span className={styles.muted}> ({toCheck.length})</span> : null}
+        </span>
+      </h2>
       {toCheck.length ? (
         <div style={{ display: "grid", gap: 12 }}>
           {toCheck.map((x) => (
@@ -186,13 +204,33 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
         <Empty>No ask is open.</Empty>
       )}
 
-      {waiting.length > toApprove.length && (
-        <p className={styles.note} style={{ marginTop: 10 }}>
-          {waiting.length - toApprove.length} more waiting for the other approvers.
-        </p>
+      {othersWaiting.length > 0 && (
+        <>
+          <Section title="Waiting for the approvers" />
+          <ul className={styles.list}>
+            {othersWaiting.map((a) => (
+              <li key={a.id} className={styles.row}>
+                <Link href={`/erp/portal/asks/${a.id}`} className={styles.rowLink}>
+                  <span className={styles.rowMain}>
+                    <span className={styles.rowTitle}>{a.title}</span>
+                    <span className={styles.rowMeta}>
+                      {ASK_KINDS[a.kind].en} · from {a.asked_by_name} · {a.yes} of {ASK_YES_NEEDED} said yes
+                    </span>
+                  </span>
+                  <span className={styles.rowAmt}>{a.target_paise ? inr(a.target_paise) : ""}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
-      <Section title={`Messages from members${messages.length ? ` (${messages.length})` : ""}`} />
+      <h2 className={styles.h2}>
+        <span>
+          Messages from members
+          {messages.length ? <span className={styles.muted}> ({messages.length})</span> : null}
+        </span>
+      </h2>
       {messages.length ? (
         <ul className={styles.list}>
           {messages.map((m) => (
@@ -206,6 +244,23 @@ export default async function OfficePortal({ searchParams }: { searchParams: Pro
                     {m.body} · {showWhen(m.at)}
                   </span>
                 </span>
+              </div>
+              <div className={styles.actions} style={{ paddingBottom: 10 }}>
+                {phoneOf.get(m.member_id) && (
+                  <>
+                    <a
+                      href={waLink(phoneOf.get(m.member_id)!, `${GREETING} ${m.member_name},\n\nYou wrote to PSWS: "${m.body}"\n\n`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.btn}
+                    >
+                      Reply on WhatsApp
+                    </a>
+                    <a href={`tel:+${phoneOf.get(m.member_id)}`} className={styles.btnQuiet}>
+                      Ring {showPhone(phoneOf.get(m.member_id))}
+                    </a>
+                  </>
+                )}
                 <form action={messageIsDone.bind(null, m.id)}>
                   <button type="submit" className={styles.btnQuiet}>
                     Done

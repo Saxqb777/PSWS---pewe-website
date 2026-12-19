@@ -10,12 +10,15 @@ export function DoneCard({
   title,
   line,
   wa,
+  waLabel = "Send receipt on WhatsApp",
   again,
 }: {
   title: string;
   line: React.ReactNode;
   /** the receipt on WhatsApp, when there is someone to send it to */
   wa?: string | null;
+  /** what the WhatsApp button says, when it sends something other than a receipt */
+  waLabel?: string;
   /** the same form again, empty */
   again: { href: string; label: string };
 }) {
@@ -29,7 +32,7 @@ export function DoneCard({
       <div className={styles.doneActs}>
         {wa && (
           <a className={`${styles.btn} ${styles.btnWa}`} href={wa} target="_blank" rel="noopener noreferrer">
-            <Icon name="wa" /> Send receipt on WhatsApp
+            <Icon name="wa" /> {waLabel}
           </a>
         )}
         <Link href={again.href} className={styles.btnQuiet}>

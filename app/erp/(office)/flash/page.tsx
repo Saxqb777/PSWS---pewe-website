@@ -50,7 +50,7 @@ export default async function FlashPage() {
       )}
 
       <h2 style={{ margin: "40px 0 6px" }}>Put up a flash</h2>
-      <ErpForm action={saveFlash}>
+      <ErpForm action={saveFlash} resetOnDone>
         <Chips
           name="kind"
           legend="What kind"

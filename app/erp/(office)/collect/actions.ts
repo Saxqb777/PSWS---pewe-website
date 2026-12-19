@@ -55,6 +55,7 @@ export async function markEntryAction(id: number, _: FormState, data: FormData):
   if (to === "not_found" && !handlesMoney(u)) return { error: "Only the Accountant marks a payment not found." };
   if (to === "dropped" && !(await seesLinks(u))) return { error: "Not allowed." };
   await markEntry(u, id, to, clean(data.get("note"), 200));
-  revalidatePath(`/erp/collect/${e.collect_id}`);
+  // the red counts on the menu change too
+  revalidatePath("/erp", "layout");
   return { done: to === "dropped" ? "Marked as not coming." : "Marked not found. Ring them to check." };
 }

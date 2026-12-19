@@ -45,23 +45,30 @@ export function receiptText(m: MoneyIn): string {
   ].join("\n");
 }
 
+/** The Society's heading on a printed money paper: seal, name, address, registration and the site's code. */
+export function SocietyHead({ qrId }: { qrId: string }) {
+  return (
+    <header className={styles.receiptHead}>
+      <SiteQr small size={52} id={qrId} className={d.receiptQr} />
+      <Seal size={64} className={styles.receiptSeal} />
+      <p className={styles.receiptName}>{SOCIETY.name}</p>
+      <p className={styles.receiptMr}>{SOCIETY.nameMarathi}</p>
+      <p className={styles.receiptAddr}>
+        {SOCIETY.address.line1}, Tal. Guhagar, Dist. Ratnagiri
+        <br />
+        Reg. {SOCIETY.societyRegNo} · {SOCIETY.registrationNo}
+      </p>
+    </header>
+  );
+}
+
 export function Receipt({ m }: { m: MoneyIn }) {
   const lives = livesIn(m);
   const sent = sentAs(m);
   const by = paidInBy(m);
   return (
     <article className={styles.receipt} translate="no" aria-label={`Receipt ${m.receipt_no}`}>
-      <header className={styles.receiptHead}>
-        <SiteQr small size={52} id={`receipt-qr-${m.id}`} className={d.receiptQr} />
-        <Seal size={64} className={styles.receiptSeal} />
-        <p className={styles.receiptName}>{SOCIETY.name}</p>
-        <p className={styles.receiptMr}>{SOCIETY.nameMarathi}</p>
-        <p className={styles.receiptAddr}>
-          {SOCIETY.address.line1}, Tal. Guhagar, Dist. Ratnagiri
-          <br />
-          Reg. {SOCIETY.societyRegNo} · {SOCIETY.registrationNo}
-        </p>
-      </header>
+      <SocietyHead qrId={`receipt-qr-${m.id}`} />
       <div className={styles.receiptLine}>
         <span>
           No. <b>{m.receipt_no}</b>

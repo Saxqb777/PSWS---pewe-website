@@ -33,12 +33,34 @@ export default async function MemberPage({
       )}
       {pending && <Pending a={pending} />}
       {(await searchParams).back && m.active && <p className={styles.formDone}>Brought back.</p>}
-      {canDo(u.role, "editor") ? (
-        <MemberForm action={saveMember.bind(null, m.id)} member={m} submit="Save the change" />
-      ) : (
-        <div className={styles.card}>
-          <Facts items={[["Mobile", showPhone(m.phone)], ["Lives in", m.lives_in], ["Post", m.post], ["Notes", m.notes]]} />
-        </div>
+      {/* looking someone up is the usual job: their number to ring or WhatsApp comes first, changing them is folded away */}
+      <div className={styles.card}>
+        <Facts
+          items={[
+            ["Mobile", m.phone && <a className={styles.link} href={`tel:+${m.phone}`}>{showPhone(m.phone)}</a>],
+            ["Lives in", m.lives_in],
+            ["Post", m.post],
+            ["Notes", m.notes && <span style={{ whiteSpace: "pre-line" }}>{m.notes}</span>],
+          ]}
+        />
+        {m.phone && (
+          <div className={styles.actions} style={{ marginTop: 12 }}>
+            <a className={styles.btn} href={`tel:+${m.phone}`}>
+              Call
+            </a>
+            <a className={styles.btnQuiet} href={`https://wa.me/${m.phone}`} target="_blank" rel="noopener noreferrer">
+              WhatsApp
+            </a>
+          </div>
+        )}
+      </div>
+      {canDo(u.role, "editor") && (
+        <details className={styles.fold} style={{ marginTop: 12 }}>
+          <summary>Change details</summary>
+          <div>
+            <MemberForm action={saveMember.bind(null, m.id)} member={m} submit="Save the change" />
+          </div>
+        </details>
       )}
       {m.active && !pending && canDo(u.role, "editor") && (
         <AskBox

@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/erp/auth";
+import { lookingAt, requireUser, siteOrigin } from "@/lib/erp/auth";
 import { portalOn } from "@/lib/erp/flags";
 import { ASK_YES_NEEDED, askReceipts, askVotes, getAsk, isPublicKind } from "@/lib/erp/portal";
-import { ASK_KINDS, ASK_STATUSES, HEADS, METHOD_SHORT, inr, showDate, showWhen } from "@/lib/erp/labels";
-import { toId } from "@/lib/erp/form-state";
+import { ASK_KINDS, ASK_STATUSES, HEADS, METHOD_SHORT, OWNER_PHONE, inr, showDate, showWhen } from "@/lib/erp/labels";
+import { toId, waLink } from "@/lib/erp/form-state";
 import { seesNames } from "@/lib/erp/privacy";
 import { ErpForm, Field, Submit } from "@/components/erp/form";
 import { Facts, PageHead, Section } from "@/components/erp/ui";
 import { PhotoForm } from "@/components/erp/portal-forms";
+import { ShareAsk } from "@/components/erp/portal-client";
 import { AskPhotos } from "@/components/erp/ask-photos";
 import { askPhotos } from "@/lib/erp/files";
 import styles from "@/components/erp/erp.module.css";
@@ -34,11 +35,24 @@ export default async function OfficeAsk({
   // who the help is for is written in the private note: the approvers and those who see names, nobody else
   const mayReadNote = seesNames(u) || votes.some((v) => v.user_id === u.id);
   const label = a.kind === "help" && a.status === "live" ? "Accepted" : ASK_STATUSES[a.status].en;
+  // the owner has no member pages of their own, unless looking at someone's
+  const hasPortal = u.phone !== OWNER_PHONE || !!(await lookingAt(u));
+  // a waiting ask is sent to the approvers, with the office link where they answer it
+  const remind =
+    a.status === "waiting"
+      ? waLink(null, `${a.title}\n\nA member's ask waits for the approvers (${a.yes} of ${ASK_YES_NEEDED} said yes). Please open it and answer:\n${await siteOrigin()}/erp/portal/asks/${a.id}`)
+      : null;
 
   return (
     <>
       <PageHead title={a.title} sub={`${ASK_KINDS[a.kind].en} · ${label}`} back={{ href: "/erp/portal", label: "Members' portal" }}>
-        {isPublicKind(a.kind) && a.status !== "waiting" && (
+        {isPublicKind(a.kind) && a.status === "live" && <ShareAsk title={a.title} path={`/erp/me/asks/${a.id}`} />}
+        {remind && (
+          <a href={remind} target="_blank" rel="noopener noreferrer" className={styles.btnQuiet}>
+            Remind the approvers on WhatsApp
+          </a>
+        )}
+        {hasPortal && isPublicKind(a.kind) && a.status !== "waiting" && (
           <Link href={`/erp/me/asks/${a.id}`} className={styles.btnQuiet}>
             As members see it
           </Link>

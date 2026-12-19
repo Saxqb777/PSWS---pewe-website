@@ -14,7 +14,8 @@ const KINDS: [string, string][] = [
   ["money_out", "Payments"],
   ["stipend", "Monthly Stipend"],
   ["family", "Families"],
-  ["request", "Requests"],
+  ["request", "Families' requests"],
+  ["enquiry", "Requests for help"],
   ["work", "Works"],
   ["member", "Members"],
   ["meeting", "Meetings"],
@@ -23,15 +24,20 @@ const KINDS: [string, string][] = [
   ["transfer", "Cash and bank"],
 ];
 
-const HREF: Record<string, (id: number) => string> = {
-  money_in: (id) => `/erp/money/in/${id}`,
-  money_out: (id) => `/erp/money/out/${id}`,
-  family: (id) => `/erp/families/${id}`,
-  work: (id) => `/erp/works/${id}`,
-  member: (id) => `/erp/members/${id}`,
-  meeting: (id) => `/erp/meetings/${id}`,
-  approval: (id) => `/erp/approvals/${id}`,
-  transfer: (id) => `/erp/money/transfer/${id}`,
+const at = (path: string) => (id: number | null) => (id ? `${path}${id}` : null);
+// a line opens the thing it is about; stipend runs have no single id, so they open the stipend page
+const HREF: Record<string, (id: number | null) => string | null> = {
+  money_in: at("/erp/money/in/"),
+  money_out: at("/erp/money/out/"),
+  family: at("/erp/families/"),
+  request: at("/erp/requests/family/"),
+  enquiry: at("/erp/requests?q="),
+  stipend: () => `/erp/stipends`,
+  work: at("/erp/works/"),
+  member: at("/erp/members/"),
+  meeting: at("/erp/meetings/"),
+  approval: at("/erp/approvals/"),
+  transfer: at("/erp/money/transfer/"),
   post: () => `/erp/board?tab=done`,
   paid_note: () => `/erp/payments?show=done`,
 };
@@ -62,7 +68,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
       {lines.length ? (
         <ul className={styles.list}>
           {lines.map((l) => {
-            const href = l.entity_id && HREF[l.entity] ? HREF[l.entity](l.entity_id) : null;
+            const href = HREF[l.entity]?.(l.entity_id) || null;
             const body = (
               <span className={styles.rowMain}>
                 <span className={styles.rowTitle} style={{ fontWeight: 500 }}>
@@ -89,11 +95,11 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
       ) : (
         <Empty>Nothing yet. Everything anyone adds or changes shows up here.</Empty>
       )}
-      <p className={styles.note} style={{ marginTop: 12 }}>
-        <a className={styles.link} href="/erp/export/history">
+      <div className={styles.actions} style={{ marginTop: 12 }}>
+        <a className={styles.btnQuiet} href="/erp/export/history">
           Download the full history for Excel
         </a>
-      </p>
+      </div>
     </>
   );
 }

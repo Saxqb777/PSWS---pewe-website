@@ -32,6 +32,8 @@
 .rep-mail { font-family: var(--font-plex-mono), monospace; font-size: 9.6px; overflow-wrap: anywhere; }
 .rep-when { font-size: 9.2px; color: #786C5D; white-space: nowrap; }
 .rep-place { font-size: 9.6px; overflow-wrap: anywhere; }
+.rep-num a { color: inherit; }
+.rep-wa { display: none; }
 .rep-pending { columns: 2; column-gap: 26px; }
 .rep-pending li { break-inside: avoid; }
 
@@ -50,6 +52,25 @@
 }
 @media (max-width: 430px) {
   .rep-paper .mom-counts { grid-template-columns: 1fr 1fr; }
+}
+
+/* On a phone each member is a card, so nothing runs off the screen or breaks mid-word;
+   the number and WhatsApp are big enough to tap. Paper keeps the table. */
+@media screen and (max-width: 600px) {
+  .rep-table thead { display: none; }
+  .rep-table, .rep-table tbody, .rep-table tr, .rep-table td { display: block; width: auto; }
+  .rep-table tr { padding: 10px 0; border-bottom: 1px solid #D6C9B2; }
+  .rep-table td { border: none; padding: 2px 0; }
+  .rep-table .mom-td-n { display: none; }
+  .rep-table .mom-td-post { font-size: 13px; }
+  .rep-table .rep-num { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; font-size: 12px; }
+  .rep-table .rep-num a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+    border: 1px solid #D6C9B2; border-radius: 10px; text-decoration: none;
+  }
+  .rep-table .rep-wa { display: inline-flex; }
+  .rep-table .rep-mail { font-size: 11px; overflow-wrap: break-word; word-break: normal; }
+  .rep-table .rep-place { font-size: 11px; overflow-wrap: normal; }
 }
 
 @media print {

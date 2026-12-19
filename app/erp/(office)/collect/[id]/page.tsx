@@ -39,6 +39,11 @@ function reminder(c: Collect, e: Entry): string {
   return `${GREETING} ${e.name.split(" ")[0]}, you committed ${inr(e.amount_paise)} for ${c.title} (PSWS). When you pay, open your link and add the screenshot: ${LIVE_URL}/c/${c.code}/${e.token}\n\nAapne ${c.title} ke liye ${inr(e.amount_paise)} ka wada kiya tha. Dene ke baad apne link par screenshot daaliye. Shukriya.`;
 }
 
+/** What the giver is told when their payment cannot be found in the bank. */
+function notFoundText(c: Collect, e: Entry): string {
+  return `${GREETING} ${e.name.split(" ")[0]}, thank you for giving to ${c.title} (PSWS). We could not find your payment of ${inr(e.amount_paise)} in the PSWS bank account yet. Please send the payment screenshot here, or call the office.`;
+}
+
 function Person({ e }: { e: Entry }) {
   return (
     <>
@@ -216,9 +221,19 @@ export default async function CollectOne({ params, searchParams }: { params: Pro
           <h2 className={styles.h2}>Not found or not coming ({other.length})</h2>
           <ul style={{ paddingInlineStart: 18 }}>
             {other.map((e) => (
-              <li key={e.id}>
+              <li key={e.id} style={{ marginBottom: 10 }}>
                 {e.name} · {inr(e.amount_paise)} · {e.status === "dropped" ? "not coming" : "not found in the bank"}
                 {e.check_note ? ` (${e.check_note})` : ""}
+                <br />
+                <a href={`tel:+${e.phone}`}>{showIndian(e.phone)}</a>
+                {e.status === "not_found" && (
+                  <>
+                    {" · "}
+                    <a href={waLink(e.phone, notFoundText(c, e))} target="_blank" rel="noopener noreferrer">
+                      Tell them on WhatsApp
+                    </a>
+                  </>
+                )}
               </li>
             ))}
           </ul>

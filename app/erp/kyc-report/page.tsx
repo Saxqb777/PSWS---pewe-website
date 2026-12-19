@@ -80,8 +80,8 @@ export default async function KycReport() {
 
           {failed ? (
             <p className="rep-warn">
-              The record cannot be read — DATABASE_URL is not set on this
-              deployment, so nothing has been stored yet.
+              The record could not be opened just now. Try again in a minute;
+              if it keeps happening, tell the website owner.
             </p>
           ) : (
             <>
@@ -108,16 +108,14 @@ export default async function KycReport() {
                 {done.length === 0 ? (
                   <p className="mom-lede">Nobody has filled the form yet.</p>
                 ) : (
-                  <table className="mom-table">
+                  <table className="mom-table rep-table">
                     <thead>
                       <tr>
                         <th style={{ width: "4%" }}>#</th>
                         <th style={{ width: "22%" }}>Member</th>
-                        <th style={{ width: "14%" }}>Mobile</th>
+                        <th style={{ width: "18%" }}>Mobile</th>
                         <th>Gmail</th>
-                        <th style={{ width: "12%" }}>City</th>
-                        <th style={{ width: "12%" }}>State</th>
-                        <th style={{ width: "12%" }}>Country</th>
+                        <th style={{ width: "26%" }}>Lives in</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -127,11 +125,19 @@ export default async function KycReport() {
                           <tr key={m.slug}>
                             <td className="mom-td-n">{i + 1}</td>
                             <td className="mom-td-post">{m.name}</td>
-                            <td className="rep-num">{formatPhone(r.phone, r.phone_cc)}</td>
+                            <td className="rep-num">
+                              {/* a tap rings them, or opens WhatsApp */}
+                              <a href={`tel:${r.phone_cc ? `+${r.phone_cc}` : ""}${r.phone}`}>{formatPhone(r.phone, r.phone_cc)}</a>
+                              {r.phone_cc && (
+                                <a className="rep-wa" href={`https://wa.me/${r.phone_cc}${r.phone}`} target="_blank" rel="noopener noreferrer">
+                                  WhatsApp
+                                </a>
+                              )}
+                            </td>
                             <td className="rep-mail">{r.gmail}</td>
-                            <td className="rep-place">{r.work_city || "—"}</td>
-                            <td className="rep-place">{r.work_state || "—"}</td>
-                            <td className="rep-place">{r.work_country || "—"}</td>
+                            <td className="rep-place">
+                              {[r.work_city, r.work_state, r.work_country].filter(Boolean).join(", ") || "—"}
+                            </td>
                           </tr>
                         );
                       })}

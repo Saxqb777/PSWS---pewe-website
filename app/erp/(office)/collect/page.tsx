@@ -37,10 +37,10 @@ export default async function CollectPage() {
               const got = counted(c.totals);
               const pct = c.target_paise ? Math.min(100, Math.round((got / c.target_paise) * 100)) : null;
               return (
-                <li key={c.id} className={styles.card} style={{ listStyle: "none", display: "grid", gap: 6 }}>
-                  <Link href={`/erp/collect/${c.id}`} style={{ fontSize: 19, fontWeight: 700 }}>
-                    {c.title}
-                  </Link>
+                <li key={c.id} style={{ listStyle: "none" }}>
+                  {/* the whole card opens the collection */}
+                  <Link href={`/erp/collect/${c.id}`} className={styles.card} style={{ display: "grid", gap: 6, color: "inherit", textDecoration: "none" }}>
+                  <span style={{ fontSize: 19, fontWeight: 700, textDecoration: "underline" }}>{c.title}</span>
                   <span>
                     {c.status === "open" ? <b style={{ color: "var(--in)" }}>Open</b> : <b>Closed · {WHY[c.closed_why ?? "office"]}</b>}
                     {c.ends_on ? ` · last date ${showDate(c.ends_on)}` : ""}
@@ -50,6 +50,7 @@ export default async function CollectPage() {
                     {c.target_paise ? ` of ${inr(c.target_paise)} (${pct}%)` : ""} · {c.totals.people_paid} paid · {c.totals.people_promised} committed
                   </span>
                   {c.totals.paid > 0 && <span className={styles.muted}>{inr(c.totals.paid)} paid, waiting for the Accountant to find in the bank</span>}
+                  </Link>
                 </li>
               );
             })}

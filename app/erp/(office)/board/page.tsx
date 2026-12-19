@@ -50,56 +50,50 @@ async function PostBody({ p }: { p: Post }) {
         Shown on the post: {p.contact ? showIndian(p.contact) : "no number (people ask the office)"}
         <br />
         Sent by {p.name}
+      </p>
+      {/* big buttons, not small links: easier for older fingers */}
+      <div className={styles.actions} style={{ marginTop: 8 }}>
         {p.phone && (
           <>
-            {" · "}
-            <a href={`tel:+${p.phone}`}>{showIndian(p.phone)}</a> ·{" "}
-            <a href={waLink(p.phone, hello)} target="_blank" rel="noopener noreferrer">
+            <a href={`tel:+${p.phone}`} className={styles.btnQuiet}>
+              Ring {showIndian(p.phone)}
+            </a>
+            <a href={waLink(p.phone, hello)} target="_blank" rel="noopener noreferrer" className={styles.btnQuiet}>
               WhatsApp
-            </a>{" "}
-            · <a href={smsLink(p.phone, hello)}>SMS</a>
+            </a>
+            <a href={smsLink(p.phone, hello)} className={styles.btnQuiet}>
+              SMS
+            </a>
           </>
         )}
         {p.email && (
-          <>
-            {" · "}
-            <a href={`mailto:${p.email}`}>{p.email}</a>
-          </>
+          <a href={`mailto:${p.email}`} className={styles.btnQuiet} style={{ overflowWrap: "anywhere" }}>
+            {p.email}
+          </a>
         )}
         {p.cv && (
-          <>
-            <br />
-            <a href={`/erp/file/${p.cv}`} target="_blank" rel="noopener noreferrer">
-              Open the CV
-            </a>{" "}
-            (only the Management sees it)
-          </>
+          <a href={`/erp/file/${p.cv}`} target="_blank" rel="noopener noreferrer" className={styles.btnQuiet}>
+            Open the CV
+          </a>
         )}
-        {photos.length > 1 ? (
-          <>
-            <br />
-            {photos.map((f, i) => (
-              <span key={f.id}>
-                {i > 0 && " · "}
-                <a href={`/erp/file/${f.id}`} target="_blank" rel="noopener noreferrer">
-                  {f.pdf ? `PDF ${i + 1}` : `Photo ${i + 1}`}
-                </a>
-              </span>
-            ))}{" "}
-            (all shown on its own page once it is up)
-          </>
-        ) : (
-          p.file && (
-            <>
-              <br />
-              <a href={`/erp/file/${p.file.id}`} target="_blank" rel="noopener noreferrer">
-                {p.file.pdf ? "Open the PDF sent with it" : "Open the photo sent with it"}
-              </a>{" "}
-              (shown on the post once it is up)
-            </>
-          )
-        )}
-      </p>
+        {photos.length > 1
+          ? photos.map((f, i) => (
+              <a key={f.id} href={`/erp/file/${f.id}`} target="_blank" rel="noopener noreferrer" className={styles.btnQuiet}>
+                {f.pdf ? `PDF ${i + 1}` : `Photo ${i + 1}`}
+              </a>
+            ))
+          : p.file && (
+              <a href={`/erp/file/${p.file.id}`} target="_blank" rel="noopener noreferrer" className={styles.btnQuiet}>
+                {p.file.pdf ? "Open the PDF" : "Open the photo"}
+              </a>
+            )}
+      </div>
+      {(p.cv || photos.length > 1 || p.file) && (
+        <p className={styles.muted} style={{ margin: "6px 0 0", fontSize: 14 }}>
+          {p.cv ? "Only the Management sees the CV. " : ""}
+          {photos.length > 1 || p.file ? "The photos show on the post once it is up." : ""}
+        </p>
+      )}
     </>
   );
 }
@@ -260,7 +254,12 @@ export default async function OfficeBoardPage({ searchParams }: { searchParams: 
             </div>
           )}
 
-          <h2 className={styles.h2}>Up on the board now ({live.length})</h2>
+          <h2 className={styles.h2}>
+            {/* the count in its own element, so the language switch can still match the heading */}
+            <span>
+              Up on the board now <span className={styles.muted}>({live.length})</span>
+            </span>
+          </h2>
           {live.length === 0 ? (
             <Empty>Nothing is up yet.</Empty>
           ) : (

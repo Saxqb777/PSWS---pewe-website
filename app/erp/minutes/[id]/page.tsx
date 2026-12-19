@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { currentUser, loginPath } from "@/lib/erp/auth";
 import { meetingMinutes } from "@/lib/erp/minutes";
 import { toId } from "@/lib/erp/form-state";
-import { SOCIETY } from "@/lib/site";
+import { LIVE_URL, SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import { PrintSheet } from "@/components/erp/print-sheet";
 import { SiteQr } from "@/components/erp/site-qr";
@@ -50,6 +50,16 @@ export default async function MinutesPage({ params }: { params: Promise<{ id: st
         </div>
         <div className="min-tools">
           <PrintSheet />
+          {/* minutes go round on WhatsApp after a meeting; the link opens them once signed in */}
+          <a
+            className="min-print"
+            style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}
+            href={`https://wa.me/?text=${encodeURIComponent(`Minutes from PSWS: ${m.title}, ${m.dateLong}\n\n${LIVE_URL}/erp/minutes/${id}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Send on WhatsApp
+          </a>
         </div>
       </div>
 

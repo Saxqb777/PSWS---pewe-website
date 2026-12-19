@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/erp/auth";
-import { stipendLines } from "@/lib/erp/data";
+import { stipendLines, type StipendLine } from "@/lib/erp/data";
 import { fyMonths, fyOf, inr, showMonth, thisMonthIST, todayIST, handlesMoney } from "@/lib/erp/labels";
 import { StipendRun } from "@/components/erp/stipend-run";
 import { fundBalances, getOpening } from "@/lib/erp/books";
@@ -8,6 +8,7 @@ import { Empty, PageHead } from "@/components/erp/ui";
 import styles from "@/components/erp/erp.module.css";
 import { runStipends } from "../families/actions";
 import { maskStipendLine, seesNames } from "@/lib/erp/privacy";
+import { MonthSelect } from "./month-select";
 
 export const metadata = { title: "Monthly Stipend" };
 
@@ -36,13 +37,7 @@ export default async function StipendsPage({ searchParams }: { searchParams: Pro
       <form className={`${styles.filters} ${styles.filtersOne}`} method="get">
         <label className={styles.field}>
           <span className={styles.srOnly}>Month</span>
-          <select name="month" defaultValue={month}>
-            {months.map((m) => (
-              <option key={m} value={m}>
-                {showMonth(m)}
-              </option>
-            ))}
-          </select>
+          <MonthSelect months={months} month={month} labels={Object.fromEntries(months.map((m) => [m, showMonth(m)]))} />
         </label>
         <button type="submit" className={styles.btnQuiet}>
           Show
@@ -79,25 +74,38 @@ export default async function StipendsPage({ searchParams }: { searchParams: Pro
           No family gets a monthly stipend yet. Open a family, choose Change details, and tick “Gets a monthly stipend”.
         </Empty>
       ) : editor ? (
-        <StipendRun key={month} action={runStipends.bind(null, month)} month={month} lines={lines} funds={funds} />
+        <>
+          {/* families already paid: each opens the family, where its payments are listed to print or send */}
+          {paid.length > 0 && <StipendRows lines={paid} />}
+          {due.length > 0 && (
+            <StipendRun key={month} action={runStipends.bind(null, month)} month={month} lines={due} funds={funds} />
+          )}
+        </>
       ) : (
-        <ul className={styles.list}>
-          {lines.map((l) => (
-            <li key={l.family_id} className={styles.row}>
-              <Link href={`/erp/families/${l.family_id}`} className={styles.rowLink}>
-                <span className={styles.rowMain}>
-                  <span className={styles.rowTitle}>
-                    {l.name}
-                    {l.paid_voucher && <span className={`${styles.tag} ${styles.tagIn}`}>Paid</span>}
-                  </span>
-                  <span className={styles.rowMeta}>{[l.place, l.paid_voucher].filter(Boolean).join(" · ")}</span>
-                </span>
-                <span className={styles.rowAmt}>{inr(l.paid_paise ?? l.stipend_paise)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <StipendRows lines={lines} />
       )}
     </>
+  );
+}
+
+/** One row per family, each opening the family. */
+function StipendRows({ lines }: { lines: StipendLine[] }) {
+  return (
+    <ul className={styles.list} style={{ marginBottom: 18 }}>
+      {lines.map((l) => (
+        <li key={l.family_id} className={styles.row}>
+          <Link href={`/erp/families/${l.family_id}`} className={styles.rowLink}>
+            <span className={styles.rowMain}>
+              <span className={styles.rowTitle}>
+                {l.name}
+                {l.paid_voucher && <span className={`${styles.tag} ${styles.tagIn}`}>Paid</span>}
+              </span>
+              <span className={styles.rowMeta}>{[l.place, l.paid_voucher].filter(Boolean).join(" · ")}</span>
+            </span>
+            <span className={styles.rowAmt}>{inr(l.paid_paise ?? l.stipend_paise)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

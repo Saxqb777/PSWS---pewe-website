@@ -19,9 +19,10 @@ const notFoundText = (n: PaidNote) =>
   `${GREETING}\n\nThank you for your gift to PSWS. We could not find your payment of ${inr(n.amount_paise)} (reference ${n.reference}) in the PSWS bank account yet. Please send the payment screenshot here, or call the office.`;
 
 /** "I have paid" from the Donate page: the Accountant finds each in the bank and makes the receipt, or marks it not found. */
-export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ show?: string; marked?: string }> }) {
   await requireAccountant();
-  const done = (await searchParams).show === "done";
+  const sp = await searchParams;
+  const done = sp.show === "done";
   const notes = await paidNotes(!done);
   return (
     <>
@@ -37,6 +38,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
           Checked
         </Link>
       </nav>
+      {sp.marked && <p className={styles.formDone}>Marked not found. Now tell them, on WhatsApp or SMS, below.</p>}
       {notes.length === 0 ? (
         <Empty>{done ? "Nothing checked yet." : "Nothing to find. New ones from the Donate page appear here, and your phone is told."}</Empty>
       ) : (

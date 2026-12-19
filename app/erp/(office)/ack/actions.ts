@@ -79,7 +79,7 @@ export async function makeLetterAction(_: FormState, data: FormData): Promise<Fo
     payees,
   });
   if ("error" in r) return { error: r.error };
-  revalidatePath("/erp/ack");
+  revalidatePath("/erp", "layout");
   redirect(`/erp/letter/${r.id}?sent=1`);
 }
 
@@ -88,8 +88,8 @@ export async function approveLetterAction(id: number, _: FormState, data: FormDa
   const vote = data.get("vote") === "no" ? "no" : "yes";
   const err = await approveLetter(u, id, vote, clean(data.get("note"), 300));
   if (err) return vote === "no" && err.startsWith("Write why") ? { errors: { note: err } } : { error: err };
-  revalidatePath(`/erp/letter/${id}`);
-  revalidatePath("/erp/ack");
+  // the letter, the list and the red count on the menu all change
+  revalidatePath("/erp", "layout");
   return { done: vote === "yes" ? "Approved. Thank you." : "Sent back with your reason." };
 }
 
@@ -97,8 +97,8 @@ export async function signLetterAction(id: number, _: FormState): Promise<FormSt
   const u = await requireUser();
   const err = await signLetter(u, id);
   if (err) return { error: err };
-  revalidatePath(`/erp/letter/${id}`);
-  revalidatePath("/erp/ack");
+  // the letter, the list and the red count on the menu all change
+  revalidatePath("/erp", "layout");
   return { done: "Signed. Your signature is on the letter." };
 }
 
@@ -106,8 +106,8 @@ export async function withdrawLetterAction(id: number, _: FormState): Promise<Fo
   const u = await requireUser();
   const err = await withdrawLetter(u, id);
   if (err) return { error: err };
-  revalidatePath(`/erp/letter/${id}`);
-  revalidatePath("/erp/ack");
+  // the letter, the list and the red count on the menu all change
+  revalidatePath("/erp", "layout");
   return { done: "Taken back." };
 }
 

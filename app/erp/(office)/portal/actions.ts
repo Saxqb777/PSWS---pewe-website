@@ -31,6 +31,8 @@ export async function voteOnAsk(id: number, _: FormState, data: FormData): Promi
   if (!yes && !note) return { errors: { note: "Say why not, so the member knows. (Kyun nahi?)" } };
   const err = await voteAsk(u, id, yes, note);
   if (err) return { error: err };
+  // the red counts in the menu change too
+  revalidatePath("/erp", "layout");
   redirect(`/erp/portal/asks/${id}?voted=1`);
 }
 
@@ -46,6 +48,8 @@ export async function foundPayment(id: number, _: FormState, data: FormData): Pr
   const r = await confirmPledge(u, id, rupees, onRaw || null);
   if ("error" in r) return { error: r.error };
   // the payment leaves the list, so the message goes on the page itself
+  // the red counts in the menu change too
+  revalidatePath("/erp", "layout");
   redirect(`/erp/portal?found=${encodeURIComponent(r.receipt_no)}`);
 }
 
@@ -55,6 +59,8 @@ export async function paymentNotFound(id: number, _: FormState, data: FormData):
   if (!note) return { errors: { note: "Tell them what to check, e.g. the UPI number does not match." } };
   const err = await pledgeNotFound(u, id, note);
   if (err) return { error: err };
+  // the red counts in the menu change too
+  revalidatePath("/erp", "layout");
   redirect("/erp/portal?notfound=1");
 }
 
@@ -64,13 +70,16 @@ export async function closeTheAsk(id: number, _: FormState, data: FormData): Pro
   if (!note) return { errors: { note: "Say how the money was spent. Every member reads this." } };
   const err = await closeAsk(u, id, note);
   if (err) return { error: err };
+  // the red counts in the menu change too
+  revalidatePath("/erp", "layout");
   redirect(`/erp/portal/asks/${id}?closed=1`);
 }
 
 export async function messageIsDone(id: number) {
   const u = await officeUser();
   await messageDone(u, id);
-  revalidatePath("/erp/portal");
+  // the menu's count of open messages changes too
+  revalidatePath("/erp", "layout");
 }
 
 /** A member with only a portal. They choose their password the first time, with their mobile and Gmail. */

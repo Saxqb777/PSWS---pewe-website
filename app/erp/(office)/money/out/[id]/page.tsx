@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/erp/auth";
+import { requireUser, siteOrigin } from "@/lib/erp/auth";
 import { getMoneyOut, getRequest } from "@/lib/erp/data";
 import { HEADS, KINDS, PURPOSES, howPaid, inr, rupeesInWords, showDate, showMonth, showWhen, labelOf, handlesMoney } from "@/lib/erp/labels";
-import { toId } from "@/lib/erp/form-state";
+import { toId, waLink } from "@/lib/erp/form-state";
 import { AskBox } from "@/components/erp/cancel-box";
 import { PrintButton } from "@/components/erp/shell";
+import { SendButton } from "@/components/erp/send-button";
+import { SocietyHead } from "@/components/erp/receipt";
 import { Facts, PageHead, Pending } from "@/components/erp/ui";
 import { DoneCard } from "@/components/erp/done";
 import { openApproval } from "@/lib/erp/books";
@@ -32,12 +34,25 @@ export default async function MoneyOutPage({
   const pending = m.cancelled_at ? null : await openApproval(`money_out:${m.id}`);
   const req = m.request_id ? await getRequest(m.request_id) : null;
   const editor = handlesMoney(u);
+  // the voucher as a WhatsApp message: names masked the same way as on the page
+  const text = [
+    `PSWS payment ${m.voucher_no} · ${showDate(m.on_date)}`,
+    "",
+    `Paid ${inr(m.amount_paise)} (${rupeesInWords(m.amount_paise)} rupees) to ${m.paid_to}`,
+    `For: ${labelOf(PURPOSES, m.purpose, m.purpose_other)}${m.stipend_month ? `, ${showMonth(m.stipend_month)}` : ""}`,
+    `From: ${labelOf(HEADS, m.head, m.head_other)}`,
+    `Paid by: ${howPaid(m.method, m.method_other, m.bank_name)}${m.reference ? ` (ref. ${m.reference})` : ""}`,
+    "",
+    `${await siteOrigin()}/erp/money/out/${m.id}`,
+  ].join("\n");
 
   return (
     <>
       <PageHead title={`Payment ${m.voucher_no}`} sub={m.cancelled_at ? "Deleted" : showDate(m.on_date)} back={{ href: "/erp/money", label: "Money" }}>
         {!m.cancelled_at && (
           <>
+            {/* just saved: the green card below has the WhatsApp button */}
+            {!sp.new && <SendButton text={text} />}
             <PrintButton />
             {editor && !pending && (
               <Link href={`/erp/money/out/${m.id}/edit`} className={styles.btnQuiet}>
@@ -56,6 +71,8 @@ export default async function MoneyOutPage({
               <b>{inr(m.amount_paise)}</b> to {m.paid_to} · voucher <b>{m.voucher_no}</b>
             </>
           }
+          wa={waLink(null, text)}
+          waLabel="Send on WhatsApp"
           again={{ href: "/erp/money/out/new", label: "Ek aur payment" }}
         />
       )}
@@ -67,7 +84,19 @@ export default async function MoneyOutPage({
         </p>
       )}
 
-      <div className={styles.card}>
+      <div className={styles.card} style={{ position: "relative" }}>
+        {/* on paper it is an office voucher, under the Society's heading */}
+        <div className={styles.printOnly} style={{ marginBottom: 14 }}>
+          <SocietyHead qrId={`voucher-qr-${m.id}`} />
+          <p className={styles.receiptLine}>
+            <span>
+              Payment voucher <b>{m.voucher_no}</b>
+            </span>
+            <span>
+              Date <b>{showDate(m.on_date)}</b>
+            </span>
+          </p>
+        </div>
         <p className={`${styles.bigAmount} ${m.cancelled_at ? styles.muted : styles.out}`}>{inr(m.amount_paise)}</p>
         <p className={styles.words}>{rupeesInWords(m.amount_paise)} rupees</p>
         <Facts

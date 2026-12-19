@@ -34,7 +34,7 @@ export default async function AckPage() {
   const mine = list.filter((l) => myTurn(l, u.id));
   const nameOf = (id: number | null) => people.find((p) => p.id === id)?.name ?? "Not chosen";
   const isSigner = Object.values(rules.signers).includes(u.id);
-  const ready = rules.approvers.length > 0 && Object.values(rules.signers).some(Boolean);
+  const ready = rules.approvers.length > 0 && rules.signers.length > 0;
 
   return (
     <>
@@ -49,6 +49,13 @@ export default async function AckPage() {
           Make another letter
         </Link>
       </PageHead>
+
+      {!ready && (
+        <p className={styles.formError} style={{ marginTop: 16 }}>
+          Letters cannot be sent yet: {rules.keepers.length ? rules.keepers.map((id) => nameOf(id)).join(" and ") : "the website owner"} must first choose who approves and signs.{" "}
+          {keepsRules(u, rules) && <Link href="/erp/ack/rules">Choose them now</Link>}
+        </p>
+      )}
 
       {isSigner && !signed && (
         <p className={styles.formError} style={{ marginTop: 16 }}>
@@ -83,32 +90,24 @@ export default async function AckPage() {
       <section style={{ marginTop: 26 }}>
         <h2 className={styles.h2}>All letters</h2>
         {list.length ? (
-          <div style={{ overflowX: "auto" }}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Number</th>
-                  <th>Date</th>
-                  <th>What</th>
-                  <th>Amount</th>
-                  <th>Where it is</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((l) => (
-                  <tr key={l.id}>
-                    <td>
-                      <Link href={`/erp/letter/${l.id}`}>{l.no}</Link>
-                    </td>
-                    <td>{showDate(l.letter_date)}</td>
-                    <td>{l.subject}</td>
-                    <td>{l.total_paise ? inr(l.total_paise) : "–"}</td>
-                    <td>{STATUS[l.status]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className={styles.list}>
+            {list.map((l) => (
+              <li key={l.id} className={styles.row}>
+                {/* the whole row opens the letter */}
+                <Link href={`/erp/letter/${l.id}`} className={styles.rowLink}>
+                  <span className={styles.rowMain}>
+                    <span className={styles.rowTitle}>
+                      {l.no} · {l.subject}
+                    </span>
+                    <span className={styles.rowMeta}>
+                      {showDate(l.letter_date)} · {STATUS[l.status]}
+                    </span>
+                  </span>
+                  {l.total_paise ? <span className={styles.rowAmt}>{inr(l.total_paise)}</span> : null}
+                </Link>
+              </li>
+            ))}
+          </ul>
         ) : (
           <p className={styles.muted}>No letters yet. Make the first one above.</p>
         )}

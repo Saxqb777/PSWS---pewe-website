@@ -109,7 +109,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </tbody>
       </table>
 
-      <h2 className={styles.h2}>
+      <h2 className={styles.h2} style={{ breakAfter: "avoid" }}>
         By head
       </h2>
       <div className={styles.tableWrap}>
@@ -143,7 +143,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </table>
       </div>
 
-      <h2 className={styles.h2}>
+      <h2 className={styles.h2} style={{ breakAfter: "avoid" }}>
         What the money was paid for
       </h2>
       <div className={styles.tableWrap}>
@@ -180,7 +180,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
       {!month && (
         <>
-          <h2 className={styles.h2}>
+          <h2 className={styles.h2} style={{ breakAfter: "avoid" }}>
             Month by month
           </h2>
           <div className={styles.tableWrap}>
@@ -217,7 +217,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </>
       )}
 
-      <h2 className={styles.h2}>
+      <h2 className={styles.h2} style={{ breakAfter: "avoid" }}>
         How it came and went
       </h2>
       <div className={styles.tableWrap}>
@@ -242,7 +242,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </div>
 
       <section className={styles.noPrint}>
-        <h2 className={styles.h2}>
+        <h2 className={styles.h2} style={{ breakAfter: "avoid" }}>
           Download for Excel
         </h2>
         <ul className={styles.list}>

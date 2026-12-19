@@ -65,6 +65,8 @@ export async function saveStarting(_: FormState, data: FormData): Promise<FormSt
     reason,
   });
   if ("error" in r) return { error: r.error };
+  // the approvers' red count goes up at once
+  revalidatePath("/erp", "layout");
   redirect(`/erp/approvals/${r.id}?new=1`);
 }
 
@@ -126,5 +128,7 @@ export async function askReopen(month: string, _: FormState, data: FormData): Pr
     reason,
   });
   if ("error" in r) return { error: r.error };
+  // the approvers' red count goes up at once
+  revalidatePath("/erp", "layout");
   redirect(`/erp/approvals/${r.id}?new=1`);
 }

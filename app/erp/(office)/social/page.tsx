@@ -13,44 +13,35 @@ export const dynamic = "force-dynamic";
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 
-/** One row: what it is, the link to check, and the buttons. */
+/** One page as a card: what it is, the link to check, who sent it, then the buttons on their own line. */
 function Row({ s }: { s: Social }) {
   return (
-    <tr>
-      <td>
-        <b>{s.title}</b>
-        <br />
-        <small className={styles.muted}>
-          {PLATFORMS[s.platform].name}
-          {s.wadi ? ` · ${wadiName(s.wadi, "en")}` : ""}
-          {s.whose ? ` · ${s.whose === "mine" ? "their own page" : "someone else's page"}` : ""}
-        </small>
-      </td>
-      <td style={{ maxWidth: 200, overflowWrap: "anywhere" }}>
+    <li className={styles.card}>
+      <b>{s.title}</b>
+      <br />
+      <small className={styles.muted}>
+        {PLATFORMS[s.platform].name}
+        {s.wadi ? ` · ${wadiName(s.wadi, "en")}` : ""}
+        {s.whose ? ` · ${s.whose === "mine" ? "their own page" : "someone else's page"}` : ""}
+      </small>
+      <p style={{ margin: "8px 0 0", overflowWrap: "anywhere" }}>
         <a href={s.url} target="_blank" rel="noopener noreferrer">
           {s.url.replace(/^https:\/\/(www\.)?/, "")}
         </a>
-      </td>
-      <td>
-        {s.name ? (
-          <>
-            {s.name}
-            {s.phone && (
-              <>
-                <br />
-                <a href={`tel:+${s.phone}`}>{showIndian(s.phone)}</a>
-              </>
-            )}
-          </>
-        ) : (
-          <span className={styles.muted}>Office</span>
-        )}
-        <br />
-        <small className={styles.muted}>{when(s.created_at)}</small>
-      </td>
-      <td style={{ minWidth: 150 }}>
-        <ErpForm action={decideSocialAction}>
-          <input type="hidden" name="id" value={s.id} />
+      </p>
+      <p className={styles.muted} style={{ margin: "8px 0 0" }}>
+        Sent by {s.name ?? "the office"} · {when(s.created_at)}
+      </p>
+      {s.phone && (
+        <div className={styles.actions} style={{ marginTop: 10 }}>
+          <a href={`tel:+${s.phone}`} className={styles.btnQuiet}>
+            Ring {showIndian(s.phone)}
+          </a>
+        </div>
+      )}
+      <ErpForm action={decideSocialAction}>
+        <input type="hidden" name="id" value={s.id} />
+        <div className={styles.actions} style={{ marginTop: 10 }}>
           {s.status === "waiting" && (
             <Submit name="to" value="live">
               Put it up
@@ -59,36 +50,30 @@ function Row({ s }: { s: Social }) {
           <Submit quiet name="to" value="removed">
             {s.status === "waiting" ? "Do not put up" : "Take down"}
           </Submit>
-        </ErpForm>
-      </td>
-    </tr>
+        </div>
+      </ErpForm>
+    </li>
   );
 }
 
 function List({ title, rows, none }: { title: string; rows: Social[]; none: string }) {
   return (
     <section style={{ marginTop: 28 }}>
-      <h2 className={styles.h2}>{title}</h2>
+      {/* the count in its own element, so the language switch can still match the heading */}
+      <h2 className={styles.h2}>
+        <span>
+          {title}
+          <span className={styles.muted}> ({rows.length})</span>
+        </span>
+      </h2>
       {!rows.length ? (
         <p className={styles.muted}>{none}</p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Page</th>
-                <th>Link (open it to check)</th>
-                <th>Sent by</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((s) => (
-                <Row key={s.id} s={s} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
+          {rows.map((s) => (
+            <Row key={s.id} s={s} />
+          ))}
+        </ul>
       )}
     </section>
   );
@@ -107,7 +92,7 @@ export default async function SocialOfficePage() {
         title="Social media"
         sub="Pages that people send from the website's Social media page wait here. Open each link, check it is a real Pewe page and nothing wrong, then put it up. Mobile numbers are shown only here, never on the website."
       />
-      <List title={`Waiting to be checked (${waiting.length})`} rows={waiting} none="Nothing waiting." />
+      <List title="Waiting to be checked" rows={waiting} none="Nothing waiting." />
 
       <section style={{ marginTop: 28 }}>
         <h2 className={styles.h2}>Follow a channel, or add a post</h2>
@@ -124,8 +109,8 @@ export default async function SocialOfficePage() {
         </ErpForm>
       </section>
 
-      <List title={`Channels and posts followed (${updates.length})`} rows={updates} none="None yet." />
-      <List title={`Pewe pages on the website (${pages.length})`} rows={pages} none="None yet." />
+      <List title="Channels and posts followed" rows={updates} none="None yet." />
+      <List title="Pewe pages on the website" rows={pages} none="None yet." />
     </>
   );
 }

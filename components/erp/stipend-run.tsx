@@ -74,8 +74,9 @@ export function StipendRun({
                     <span className={styles.rowTitle}>{l.name}</span>
                     <span className={styles.rowMeta}>
                       {l.place ?? ""}{" "}
-                      <Link className={styles.link} href={`/erp/families/${l.family_id}`}>
-                        open
+                      {/* a real button: a small "open" word was too hard to hit */}
+                      <Link className={styles.btnQuiet} href={`/erp/families/${l.family_id}`} style={{ minHeight: 36, padding: "4px 12px", marginLeft: 6 }}>
+                        Open
                       </Link>
                     </span>
                   </span>

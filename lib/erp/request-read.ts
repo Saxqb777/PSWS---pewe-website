@@ -34,7 +34,7 @@ export async function readRequest(data: FormData, office = false, lang: Lang = "
   const by_name = forElse ? clean(data.get("by_name"), 80) : null;
   if (forElse && !by_name) errors.by_name = office ? "Who wrote in or came?" : t.eByName;
   const by_phone = forElse ? normalPhone(data.get("by_phone")) : null;
-  if (forElse && !by_phone) errors.by_phone = t.eByPhone;
+  if (forElse && !by_phone) errors.by_phone = office ? "The mobile of the person who wrote in or came, so the office can ring them." : t.eByPhone;
   const kind = data.get("kind");
   if (!isKey(KINDS, kind)) errors.kind = t.eKind;
   const details = cleanLong(data.get("details"), 2000);

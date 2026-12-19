@@ -8,6 +8,8 @@ import { H2, MemberCard } from "@/components/erp/portal-ui";
 import { MessageForm } from "@/components/erp/portal-forms";
 import styles from "@/components/erp/erp.module.css";
 import p from "@/components/erp/portal.module.css";
+import { pushPublicKey } from "@/lib/erp/push";
+import { NotifyHere } from "@/app/erp/(office)/account/notify-here";
 import { signOut } from "../../../actions";
 import { changePortalPassword, messageOffice } from "../actions";
 
@@ -57,6 +59,17 @@ export default async function CardPage() {
           Open the live screen
         </Link>
       </p>
+
+      <H2>Phone notifications</H2>
+      <p className={styles.p}>
+        If no button shows here, this phone cannot take them, or they are blocked in the phone&apos;s settings for this site.
+      </p>
+      <NotifyHere
+        className={p.install}
+        button={styles.btn}
+        publicKey={pushPublicKey()}
+        line="A word when a receipt is made for you, a collection opens, or a notice goes out."
+      />
 
       <H2>Change my password</H2>
       <ErpForm action={changePortalPassword} resetOnDone>

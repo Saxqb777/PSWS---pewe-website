@@ -1,14 +1,17 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/erp/auth";
-import { ENQUIRY_STATUS, heldCount, heldEnquiries, listEnquiries, requestNo, ringNumber, whereText, type Enquiry } from "@/lib/erp/enquiry";
+import { ENQUIRY_STATUS, OPEN_STATUSES, getEnquiry, heldCount, heldEnquiries, listEnquiries, requestNo, ringNumber, whereText, type Enquiry } from "@/lib/erp/enquiry";
 import { GREETING, smsLink, waLink } from "@/components/site/contact-links";
 import { LIVE_URL } from "@/lib/site";
 import { toldMessage } from "@/lib/request-text";
 import { enquiryPictures } from "@/lib/erp/files";
-import { KINDS, canDo, handlesMoney, inr, showPhone, showWhen } from "@/lib/erp/labels";
-import { WHO_SEES, seesNames } from "@/lib/erp/privacy";
+import { KINDS, canDo, handlesMoney, inr, labelOf, showDate, showPhone, showWhen } from "@/lib/erp/labels";
+import { WHO_SEES, maskRequest, seesNames } from "@/lib/erp/privacy";
+import { listRequests } from "@/lib/erp/data";
 import { AmountInput, Chips, ErpForm, Field, Submit } from "@/components/erp/form";
-import { Empty, PageHead } from "@/components/erp/ui";
+import { Empty, PageHead, Section } from "@/components/erp/ui";
+import { SendButton } from "@/components/erp/send-button";
 import styles from "@/components/erp/erp.module.css";
 import { decideRequest, rangBack, releaseRequest, requestDone, toldRequest } from "./actions";
 
@@ -25,15 +28,29 @@ const chip = (s: Enquiry["status"]) =>
   `${styles.status} ${s === "waiting" ? styles.stWait : s === "declined" ? styles.stNo : styles.stOk}`;
 
 /** Requests for help, each on its own: from the website or typed in. Ring back, decide, pay, done. */
-export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ show?: string; new?: string }> }) {
+export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ show?: string; new?: string; q?: string }> }) {
   const u = await requireUser();
   const sp = await searchParams;
+  // a link to one request (from the history): open the tab it is on, at its card
+  if (sp.q) {
+    const one = await getEnquiry(Number(sp.q) || 0);
+    if (one) {
+      const tab = one.held_at && one.status === "waiting" ? "?show=held" : OPEN_STATUSES.includes(one.status) ? "" : "?show=done";
+      redirect(`/erp/requests${tab}#q${one.id}`);
+    }
+  }
   const closed = sp.show === "done";
   const held = sp.show === "held";
   const sees = seesNames(u);
   const editor = canDo(u.role, "editor");
   const money = handlesMoney(u);
-  const [list, nHeld] = await Promise.all([held ? heldEnquiries() : listEnquiries(!closed), heldCount()]);
+  const [list, nHeld, familyAll] = await Promise.all([
+    held ? heldEnquiries() : listEnquiries(!closed),
+    heldCount(),
+    // a request added on a family's page lives with the family; show it here too, so nothing waits unseen
+    !closed && !held ? listRequests({ open: true }) : Promise.resolve([]),
+  ]);
+  const familyWaiting = familyAll.map((r) => maskRequest(r, sees));
   const pictures = sees ? Object.fromEntries(await Promise.all(list.map(async (e) => [e.id, await enquiryPictures(e.id)] as const))) : {};
 
   return (
@@ -69,6 +86,31 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
         </Link>
       </nav>
 
+      {familyWaiting.length > 0 && (
+        <>
+          <Section title="Families waiting for a decision" link={{ href: "/erp/families", label: "Families" }} />
+          <ul className={styles.list} style={{ marginBottom: 22 }}>
+            {familyWaiting.map((r) => (
+              <li key={r.id} className={styles.row}>
+                <Link href={`/erp/families/${r.family_id}`} className={styles.rowLink}>
+                  <span className={styles.rowMain}>
+                    <span className={styles.rowTitle}>{r.family_name}</span>
+                    <span className={styles.rowMeta}>
+                      {labelOf(KINDS, r.kind, r.kind_other)} · asked {showDate(r.asked_on)}
+                      {r.status === "approved" && <span className={`${styles.tag} ${styles.tagIn}`}>approved, to pay</span>}
+                    </span>
+                  </span>
+                  <span className={styles.rowAmt}>
+                    {r.approved_paise ? inr(r.approved_paise) : r.asked_paise ? inr(r.asked_paise) : ""}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Section title="Requests for help" />
+        </>
+      )}
+
       {list.length === 0 ? (
         <Empty>
           {closed
@@ -96,12 +138,10 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 )}
               </p>
               {!held && e.status === "waiting" && (
-                <p style={{ margin: "6px 0 0", fontSize: 14 }}>
-                  <a className={styles.link} href={`https://wa.me/?text=${encodeURIComponent(groupText(e))}`} target="_blank" rel="noopener noreferrer">
-                    Share to the WhatsApp group
-                  </a>
-                  <span className={styles.muted}> · what it is for and where, never the name</span>
-                </p>
+                <div className={styles.actions} style={{ marginTop: 10, alignItems: "center", flexWrap: "wrap" }}>
+                  <SendButton text={groupText(e)} label="Share to the WhatsApp group" />
+                  <span className={styles.muted} style={{ fontSize: 14 }}>what it is for and where, never the name</span>
+                </div>
               )}
               <p style={{ margin: "6px 0 0" }}>
                 {sees ? (
@@ -199,13 +239,14 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 <div style={{ margin: "8px 0 0" }}>
                   <b>Tell them</b>
                   <span className={styles.muted}> ({e.status === "declined" ? "it is a no, kindly" : "it is approved"}, in the language they wrote in):</span>{" "}
-                  <a className={styles.link} href={waLink(ringNumber(e)!, toldMessage(e.lang ?? "en", e.status !== "declined", requestNo(e.id), e.kind))} target="_blank" rel="noopener">
-                    WhatsApp
-                  </a>
-                  {" · "}
-                  <a className={styles.link} href={smsLink(ringNumber(e)!, toldMessage(e.lang ?? "en", e.status !== "declined", requestNo(e.id), e.kind))}>
-                    SMS
-                  </a>
+                  <span className={styles.actions} style={{ marginTop: 8, flexWrap: "wrap" }}>
+                    <a className={styles.btnQuiet} href={waLink(ringNumber(e)!, toldMessage(e.lang ?? "en", e.status !== "declined", requestNo(e.id), e.kind))} target="_blank" rel="noopener">
+                      WhatsApp
+                    </a>
+                    <a className={styles.btnQuiet} href={smsLink(ringNumber(e)!, toldMessage(e.lang ?? "en", e.status !== "declined", requestNo(e.id), e.kind))}>
+                      SMS
+                    </a>
+                  </span>
                   {e.told_at ? (
                     <span className={styles.muted}>
                       {" "}· told {showWhen(e.told_at)}{e.told_by_name ? ` by ${e.told_by_name}` : ""}

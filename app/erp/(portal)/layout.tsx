@@ -5,6 +5,7 @@ import { SiteQr } from "@/components/erp/site-qr";
 import { isDemo, lookingAt, requireMember } from "@/lib/erp/auth";
 import { TabBar } from "@/components/erp/portal-client";
 import p from "@/components/erp/portal.module.css";
+import fit from "./fit.module.css";
 import { stopLooking } from "../(office)/control/actions";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const demo = await isDemo();
   return (
     <>
-      <header className={p.top}>
+      <header className={`${p.top} ${fit.top}`}>
         <Link href="/erp/me" className={p.brand}>
           PSWS <span>Members</span>
         </Link>

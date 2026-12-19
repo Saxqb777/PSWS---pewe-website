@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAccountant } from "@/lib/erp/auth";
 import { markPaidNotFound } from "@/lib/erp/paid";
 import { clean } from "@/lib/erp/labels";
@@ -12,6 +13,7 @@ export async function notFoundAction(id: number, _: FormState, data: FormData): 
   const theId = toId(String(id));
   if (!theId) return { error: "Which payment?" };
   await markPaidNotFound(u, theId, clean(data.get("note"), 300));
-  revalidatePath("/erp/payments");
-  return { done: "Marked not found." };
+  // the red count on the menu goes down, and the Checked list puts "Tell them" in front of the Accountant
+  revalidatePath("/erp", "layout");
+  redirect(`/erp/payments?show=done&marked=${theId}`);
 }

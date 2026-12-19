@@ -1,0 +1,31 @@
+/* Big text (Aa) zooms the whole portal, so the top bar and the passbook must still fit a phone. */
+
+/* the top bar wraps rather than push "Office" off the right edge */
+.top {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 54px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.top > * {
+  min-width: 0;
+}
+
+/* at big text the "Members" under the brand goes, so "Office" keeps its full size */
+[data-tz="l"] .top > a:first-child > span,
+[data-tz="xl"] .top > a:first-child > span {
+  display: none;
+}
+
+/* a wide passbook scrolls inside its own box, not the whole page */
+.wide {
+  overflow-x: auto;
+}
+
+@media print {
+  .wide {
+    overflow: visible;
+  }
+}

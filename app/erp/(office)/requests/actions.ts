@@ -42,7 +42,10 @@ export async function decideRequest(id: number, _: FormState, data: FormData): P
   const u = await requireUser("editor");
   const theId = toId(String(id));
   if (!theId) return { error: "Which request?" };
-  const approve = data.get("decision") === "approve";
+  // no choice tapped: ask for one, not for the reason a "no" needs
+  const decision = data.get("decision");
+  if (decision !== "approve" && decision !== "decline") return { errors: { decision: "Tap Approve or Not approved. (Manzoor ya Na-manzoor?)" } };
+  const approve = decision === "approve";
   const approved_paise = approve ? toPaise(data.get("approved")) : null;
   if (approve && !approved_paise) return { errors: { approved: "How much is approved? Numbers only, e.g. 25000." } };
   const note = clean(data.get("note"), 300);

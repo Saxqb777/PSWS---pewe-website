@@ -13,7 +13,8 @@ import p from "@/components/erp/portal.module.css";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const u = await currentUser();
   const id = toId((await params).id);
-  const m = u && u.role === "member" && id ? await myReceipt(u.id, id) : null;
+  // the office's people are members too; myReceipt finds only their own receipts
+  const m = u && u.role !== "accountant" && id ? await myReceipt(u.id, id) : null;
   return { title: { absolute: m ? receiptFileName(m.receipt_no) : "PSWS Receipt" } };
 }
 

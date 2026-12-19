@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/erp/auth";
+import { requireUser, siteOrigin } from "@/lib/erp/auth";
 import { getLetter, hasSignature, officePeople, type Letter } from "@/lib/erp/ack";
 import { bankDetails } from "@/lib/erp/bank";
 import { inr, rupeesInWords, showWhen } from "@/lib/erp/labels";
-import { toId } from "@/lib/erp/form-state";
+import { toId, waLink } from "@/lib/erp/form-state";
 import { LIVE_URL, SOCIETY } from "@/lib/site";
 import { Seal } from "@/components/seal";
 import { EStamp } from "@/components/erp/estamp";
@@ -283,6 +283,16 @@ export default async function LetterPage({ params, searchParams }: { params: Pro
   const mySigner = l.signers.find((s) => s.user_id === u.id);
   const toSign = l.status === "approved" && !!mySigner && !signs.some((m) => m.user_id === u.id);
   const mine = l.made_by === u.id && (l.status === "waiting" || l.status === "approved");
+  // the letter's link on WhatsApp: to the approvers or signatories while it waits on them, and ready once signed
+  const link = `${await siteOrigin()}/erp/letter/${l.id}`;
+  const waText =
+    l.status === "waiting"
+      ? `Please approve PSWS letter ${l.no}: ${link}`
+      : l.status === "approved"
+        ? `Please sign PSWS letter ${l.no}: ${link}`
+        : l.status === "signed"
+          ? `PSWS letter ${l.no} is signed and stamped, ready: ${link}`
+          : null;
 
   return (
     <div className="min-wrap">
@@ -313,6 +323,11 @@ export default async function LetterPage({ params, searchParams }: { params: Pro
             <Link className="lt-tool" href={`/erp/ack/new?again=${l.id}`}>
               Make again
             </Link>
+          )}
+          {waText && (
+            <a className="lt-tool" href={waLink(null, waText)} target="_blank" rel="noopener noreferrer">
+              Send on WhatsApp
+            </a>
           )}
           <PrintSheet />
         </div>

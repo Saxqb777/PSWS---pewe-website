@@ -1551,8 +1551,15 @@ a.rowLink:hover {
   .top,
   .rail,
   .menuSheet,
+  .dock,
+  .dockDot,
+  .dim,
+  .sheet,
   .noPrint {
     display: none !important;
+  }
+  .h2 {
+    break-after: avoid;
   }
   .frame {
     display: block;

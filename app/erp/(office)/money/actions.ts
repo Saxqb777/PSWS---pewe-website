@@ -142,6 +142,8 @@ export async function saveMoneyIn(id: number | null, _: FormState, data: FormDat
       reason,
     });
     if ("error" in r) return { error: r.error };
+    // the approvers' red count goes up at once
+    revalidatePath("/erp", "layout");
     redirect(`/erp/approvals/${r.id}?new=1`);
   }
   const closed = await closedMessage(f.on_date);
@@ -197,6 +199,8 @@ export async function saveMoneyIn(id: number | null, _: FormState, data: FormDat
   const collected = f.collected_by ? { people: f.people ?? null } : null;
   if (f.ask_id) await noteGift(f.ask_id, f.amount_paise, shown, collected);
   else if (f.member_id || f.collected_by) await noteFundGift(f.head, f.amount_paise, shown, collected);
+  // a payment waiting to be found is found now: the red counts on the menu clear at once
+  revalidatePath("/erp", "layout");
   redirect(`/erp/money/in/${r.id}?new=1`);
 }
 
@@ -320,6 +324,8 @@ export async function saveMoneyOut(id: number | null, _: FormState, data: FormDa
       reason,
     });
     if ("error" in r) return { error: r.error };
+    // the approvers' red count goes up at once
+    revalidatePath("/erp", "layout");
     redirect(`/erp/approvals/${r.id}?new=1`);
   }
   const closed = await closedMessage(f.on_date);
@@ -337,6 +343,7 @@ export async function saveMoneyOut(id: number | null, _: FormState, data: FormDa
     });
   }
   const r = await addMoneyOut(u, f);
+  revalidatePath("/erp", "layout");
   redirect(`/erp/money/out/${r.id}?new=1`);
 }
 

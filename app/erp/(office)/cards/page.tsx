@@ -30,13 +30,19 @@ function Waiting({ c }: { c: Card }) {
             <br />
           </>
         )}
-        <a href={`tel:+${c.phone}`}>{showMobile(c.phone)}</a>
+        {showMobile(c.phone)}
         {c.whatsapp ? ` · WhatsApp ${showMobile(c.whatsapp)}` : ""}
         {c.email ? ` · ${c.email}` : ""}
         <br />
         {wadiName(c.wadi, "en")}
         {c.city ? ` · lives in ${c.city}` : ""} · <span className={styles.muted}>asked {when(c.created_at)}</span>
       </p>
+      {/* a big button to ring them, not a small link */}
+      <div className={styles.actions} style={{ marginTop: 8 }}>
+        <a href={`tel:+${c.phone}`} className={styles.btnQuiet}>
+          Ring {showMobile(c.phone)}
+        </a>
+      </div>
       <p style={{ margin: "8px 0" }}>
         <span className={styles.muted}>Whose family (only for checking):</span> <b>{c.note}</b>
       </p>
@@ -85,7 +91,12 @@ export default async function CardsOfficePage() {
         sub="People of Pewe ask for a PSWS business card on the website. Check they are from Pewe (the family they name), then make the card: it gets its own link, and a button sends it to them on WhatsApp. Only made cards open."
       />
       <section style={{ marginTop: 20 }}>
-        <h2 className={styles.h2}>Waiting to be checked ({waiting.length})</h2>
+        {/* the count in its own element, so the language switch can still match the heading */}
+        <h2 className={styles.h2}>
+          <span>
+            Waiting to be checked <span className={styles.muted}>({waiting.length})</span>
+          </span>
+        </h2>
         {waiting.length ? (
           <ul style={{ padding: 0 }}>
             {waiting.map((c) => (
@@ -97,7 +108,11 @@ export default async function CardsOfficePage() {
         )}
       </section>
       <section style={{ marginTop: 28 }}>
-        <h2 className={styles.h2}>Cards made ({made.length})</h2>
+        <h2 className={styles.h2}>
+          <span>
+            Cards made <span className={styles.muted}>({made.length})</span>
+          </span>
+        </h2>
         {made.length ? (
           <ul style={{ padding: 0 }}>
             {made.map((c) => {

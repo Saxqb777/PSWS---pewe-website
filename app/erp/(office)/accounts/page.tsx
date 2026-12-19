@@ -118,32 +118,26 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           </p>
 
           <Section title="Funds" />
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Fund</th>
-                  <th className={styles.num}>Started with</th>
-                  <th className={styles.num}>Received</th>
-                  <th className={styles.num}>Paid</th>
-                  <th className={styles.num}>Left</th>
-                </tr>
-              </thead>
-              <tbody>
-                {funds.map((f) => (
-                  <tr key={f.head}>
-                    <td>{HEADS[f.head].en}</td>
-                    <td className={styles.num}>{inr(f.start)}</td>
-                    <td className={`${styles.num} ${styles.in}`}>{inr(f.in_paise)}</td>
-                    <td className={`${styles.num} ${styles.out}`}>{inr(f.out_paise)}</td>
-                    <td className={`${styles.num} ${f.left < 0 ? styles.out : ""}`}>
-                      <strong>{inr(f.left)}</strong>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {/* one row a fund, so "Left" is always in sight on a phone, even with large text */}
+          <ul className={styles.list}>
+            {funds.map((f) => (
+              <li key={f.head} className={styles.row}>
+                <div className={styles.rowStatic}>
+                  <span className={styles.rowMain}>
+                    <span className={styles.rowTitle}>{HEADS[f.head].en}</span>
+                    <span className={styles.rowMeta}>
+                      Started with {inr(f.start)} · received <span className={styles.in}>{inr(f.in_paise)}</span> · paid{" "}
+                      <span className={styles.out}>{inr(f.out_paise)}</span>
+                    </span>
+                  </span>
+                  <span className={`${styles.rowAmt} ${f.left < 0 ? styles.out : ""}`}>
+                    <span className={styles.rowMeta}>Left</span>
+                    <strong>{inr(f.left)}</strong>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
           <p className={styles.note} style={{ marginTop: 6 }}>
             Zakat money is kept apart: it may only be given under the Zakat heads. A payment that would take a fund below
             nothing asks for a tick first.
@@ -188,30 +182,34 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
                 const row = months.get(m);
                 const closed = row?.status === "closed";
                 const off = row && (row.cash_counted_paise !== row.cash_book_paise || row.bank_statement_paise !== row.bank_book_paise);
+                const info = (
+                  <span className={styles.rowMain}>
+                    <span className={styles.rowTitle}>
+                      {showMonth(m)}
+                      <span className={`${styles.tag} ${closed ? styles.tagIn : styles.tagWarn}`}>
+                        {closed ? "closed" : row ? "reopened" : "open"}
+                      </span>
+                    </span>
+                    <span className={styles.rowMeta}>
+                      {closed
+                        ? `Closed by ${row!.closed_by_name ?? "Office"}, ${showWhen(row!.closed_at)} · cash ${inr(row!.cash_counted_paise)}, bank ${inr(row!.bank_statement_paise)}${off ? ` · difference noted: ${row!.note}` : ""}`
+                        : row?.reopened_at
+                          ? `Reopened ${showWhen(row.reopened_at)} with approval`
+                          : "Not closed yet"}
+                    </span>
+                  </span>
+                );
                 return (
                   <li key={m} className={styles.row}>
-                    <div className={styles.rowStatic}>
-                      <span className={styles.rowMain}>
-                        <span className={styles.rowTitle}>
-                          {showMonth(m)}
-                          <span className={`${styles.tag} ${closed ? styles.tagIn : styles.tagWarn}`}>
-                            {closed ? "closed" : row ? "reopened" : "open"}
-                          </span>
-                        </span>
-                        <span className={styles.rowMeta}>
-                          {closed
-                            ? `Closed by ${row!.closed_by_name ?? "Office"}, ${showWhen(row!.closed_at)} · cash ${inr(row!.cash_counted_paise)}, bank ${inr(row!.bank_statement_paise)}${off ? ` · difference noted: ${row!.note}` : ""}`
-                            : row?.reopened_at
-                              ? `Reopened ${showWhen(row.reopened_at)} with approval`
-                              : "Not closed yet"}
-                        </span>
-                      </span>
-                      {(closed || money) && (
-                        <Link href={`/erp/accounts/close/${m}`} className={styles.btnQuiet}>
-                          {closed ? "Open" : "Close"}
-                        </Link>
-                      )}
-                    </div>
+                    {closed || money ? (
+                      // the whole row opens the month; a closed month is only seen there, reopening is a separate step
+                      <Link href={`/erp/accounts/close/${m}`} className={styles.rowLink}>
+                        {info}
+                        <span className={styles.btnQuiet}>{closed ? "See" : "Close"}</span>
+                      </Link>
+                    ) : (
+                      <div className={styles.rowStatic}>{info}</div>
+                    )}
                   </li>
                 );
               })}

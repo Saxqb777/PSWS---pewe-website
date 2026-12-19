@@ -21,7 +21,7 @@ export default async function FamilyPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ new?: string; saved?: string; back?: string }>;
+  searchParams: Promise<{ new?: string; saved?: string; back?: string; decided?: string }>;
 }) {
   const u = await requireUser();
   const id = toId((await params).id);
@@ -62,6 +62,17 @@ export default async function FamilyPage({
       {sp.new && <p className={styles.formDone}>Family saved. Add what they asked for below, or record help already given.</p>}
       {sp.saved && <p className={styles.formDone}>Change saved.</p>}
       {sp.back && f.active && <p className={styles.formDone}>Brought back.</p>}
+      {sp.decided && (
+        <p className={styles.formDone}>
+          {sp.decided === "no"
+            ? "Saved as not approved."
+            : sp.decided === "stipend"
+              ? `Approved. ${f.name} now gets a monthly stipend of ${inr(f.stipend_paise)}.`
+              : sp.decided === "hospital"
+                ? "Approved. The Accountant pays the hospital directly, as per the bill."
+                : "Approved. Record the payment when the money is given."}
+        </p>
+      )}
 
       {!sees && (
         <p className={`${styles.banner} ${styles.note}`}>

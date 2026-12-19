@@ -71,13 +71,20 @@ export function ErpForm({
   // what was filled in, waiting out its seconds before it is sent
   const [held, setHeld] = useState<{ data: FormData; left: number } | null>(null);
   const [seen, setSeen] = useState<FormState>(null);
+  // boxes changed since the server marked them: their red note goes, so a fixed box does not still look wrong
+  const [touched, setTouched] = useState<Set<string>>(() => new Set());
   const [round, setRound] = useState(0);
   if (state !== seen) {
     setSeen(state);
+    setTouched(new Set());
     if (state?.done && resetOnDone) setRound((r) => r + 1);
   }
   return (
     <form
+      onChange={(e) => {
+        const n = (e.target as unknown as HTMLInputElement).name;
+        if (n && state?.errors?.[n] && !touched.has(n)) setTouched((t) => new Set(t).add(n));
+      }}
       className={className ?? styles.form}
       noValidate
       onSubmit={(e) => {
@@ -126,7 +133,7 @@ export function ErpForm({
         </p>
       )}
       {state?.share && <SharePanel share={state.share} />}
-      <FormCtx.Provider value={{ pending: pending || !!held, locked: lockOnDone && !!state?.done, errors: state?.errors ?? {} }}>
+      <FormCtx.Provider value={{ pending: pending || !!held, locked: lockOnDone && !!state?.done, errors: Object.fromEntries(Object.entries(state?.errors ?? {}).filter(([k]) => !touched.has(k))) }}>
         <Fragment key={round}>{children}</Fragment>
       </FormCtx.Provider>
     </form>
