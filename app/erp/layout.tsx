@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import styles from "@/components/erp/erp.module.css";
 import { VIEW_BOOT } from "@/components/erp/view-prefs";
+import { OfficeLang } from "@/components/erp/office-lang";
 // the website's own letters (Mukta for Marathi and Hindi, Teko for amounts), self-hosted
 import "../live-fonts.css";
 
@@ -26,6 +27,7 @@ export default function ErpLayout({ children }: { children: React.ReactNode }) {
     <div className={`${styles.erp} ${inter.variable}`} data-office="" suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: VIEW_BOOT }} />
       {children}
+      <OfficeLang />
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { knownYears, report } from "@/lib/erp/data";
 import { HEADS, METHODS, PURPOSES, fyMonths, fyOf, inr, showMonth, todayIST } from "@/lib/erp/labels";
 import { PrintButton } from "@/components/erp/shell";
 import { PageHead } from "@/components/erp/ui";
+import { SendButton } from "@/components/erp/send-button";
+import { LIVE_URL } from "@/lib/site";
 import styles from "@/components/erp/erp.module.css";
 
 export const metadata = { title: "Reports" };
@@ -33,11 +35,26 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const peak = Math.max(1, ...r.byMonth.map((x) => Math.max(x.in_paise, x.out_paise)));
   const period = month ? showMonth(month) : `April ${fy.slice(0, 4)} to March 20${fy.slice(5)}`;
   const q = new URLSearchParams({ fy, ...(month ? { month } : {}) });
+  // the figures as a message, for the Management group: totals and heads only, never a name
+  const sendText = [
+    `*PSWS report* · ${period}`,
+    `Received: ${inr(tin)}`,
+    `Paid: ${inr(tout)}`,
+    `Received minus paid: ${inr(tin - tout)}`,
+    `Families helped: ${r.families}`,
+    "",
+    "*By head* (received / paid)",
+    ...r.byHead.map((h) => `${HEADS[h.head].en}: ${inr(h.in_paise)} / ${inr(h.out_paise)}`),
+    "",
+    `From the office records, ${todayIST()} · pewe-psws.com`,
+    `Open in the office: ${LIVE_URL}/erp/reports?${q}`,
+  ].join("\n");
 
   return (
     <>
       <PageHead title="Reports" sub={period}>
-        <PrintButton label="Print the report" />
+        <SendButton text={sendText} />
+        <PrintButton label="Print or save as PDF" />
       </PageHead>
       <p className={`${styles.printOnly} ${styles.p}`}>Pewe Social Welfare Society · from the office records · {todayIST()}</p>
 

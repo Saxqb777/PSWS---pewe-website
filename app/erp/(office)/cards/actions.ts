@@ -20,8 +20,8 @@ export async function decideCardAction(_: FormState, data: FormData): Promise<Fo
     business_mr: clean(data.get("business_mr"), 60),
   });
   if (!card) return { error: "Already done by someone else. Refresh the page." };
-  // a made card keeps its place until the page is opened again, so the WhatsApp button to send its link stays in view
-  if (to !== "made") revalidatePath("/erp/cards");
+  // the list and the red number on the menu both change at once; a made card moves to the top of "Cards made", its send button with it
+  revalidatePath("/erp", "layout");
   if (to !== "made" || !card.code) return { done: to === "removed" ? `Taken down: ${card.name}. The link no longer opens.` : `Not made: ${card.name}.` };
   const url = `${LIVE_URL}/card/${card.code}`;
   return {

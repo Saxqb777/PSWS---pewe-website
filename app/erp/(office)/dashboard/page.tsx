@@ -11,6 +11,9 @@ import { InOutByMonth } from "@/components/erp/charts";
 import { full } from "@/lib/erp/money-figures";
 import { Meter, Ranked, Stat } from "@/components/erp/dash";
 import { PageHead, Section } from "@/components/erp/ui";
+import { PrintButton } from "@/components/erp/shell";
+import { SendButton } from "@/components/erp/send-button";
+import { LIVE_URL } from "@/lib/site";
 import styles from "@/components/erp/erp.module.css";
 import d from "@/components/erp/dash.module.css";
 
@@ -60,10 +63,28 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   ].filter((x): x is { n: number; what: string; href: string } => !!x);
   const net = year.in_paise - year.out_paise;
   const anyMoney = rep.byMonth.some((m) => m.in_paise || m.out_paise);
+  // the day's figures as a message: what is held and the year so far, no names
+  const sendText = [
+    `*PSWS at a glance* · ${today}`,
+    `In the bank: ${full(places.bank)}`,
+    `Cash in hand: ${full(places.cash)}`,
+    ...(zakat ? [`Zakat still to give: ${full(zakat.left)}`] : []),
+    "",
+    `*Year ${fy}*`,
+    `Came in: ${full(year.in_paise)} (${year.in_count} ${year.in_count === 1 ? "receipt" : "receipts"})`,
+    `Went out: ${full(year.out_paise)} (${year.out_count} ${year.out_count === 1 ? "payment" : "payments"})`,
+    `Difference: ${full(net)}`,
+    "",
+    "From the office records · pewe-psws.com",
+    `Open in the office: ${LIVE_URL}/erp/dashboard?fy=${fy}`,
+  ].join("\n");
 
   return (
     <>
-      <PageHead title="Dashboard" sub="The Society at a glance" />
+      <PageHead title="Dashboard" sub="The Society at a glance">
+        <SendButton text={sendText} />
+        <PrintButton label="Print or save as PDF" />
+      </PageHead>
 
       <Section title="Held now" />
       {early && <BeforeStartWarning b={early} link />}

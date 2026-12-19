@@ -9,6 +9,7 @@ import { waLink } from "./contact-links";
 import { CallIcon, WaIcon } from "./contact-buttons";
 import { CARD_ICON, CARD_PLACE, CARD_SITE, type CardIcon } from "./card-icons";
 import k from "./card-page.module.css";
+import { printPage } from "@/lib/print-page";
 
 /** What the picture of the card needs, already in words. */
 export interface CardDraw {
@@ -336,7 +337,7 @@ export function CardTools({
         <button type="button" onClick={picture} disabled={busy}>
           {t.image}
         </button>
-        <button type="button" onClick={() => window.print()}>
+        <button type="button" onClick={printPage}>
           {t.print}
         </button>
       </div>

@@ -38,6 +38,7 @@ export interface Card extends CardFields {
   code: string | null;
   status: "waiting" | "made" | "declined" | "removed";
   created_at: string;
+  decided_at: string | null;
   decided_by_name: string | null;
 }
 
@@ -62,11 +63,12 @@ const toCard = (r: Record<string, unknown>): Card => ({
   note: (r.note as string) ?? null,
   status: r.status as Card["status"],
   created_at: new Date(r.created_at as string).toISOString(),
+  decided_at: r.decided_at ? new Date(r.decided_at as string).toISOString() : null,
   decided_by_name: (r.decided_by_name as string) ?? null,
 });
 
 const COLS = `c.id, c.code, c.name, c.name_mr, c.title, c.title_mr, c.business, c.business_mr, c.socials, c.phone, c.whatsapp, c.email, c.wadi, c.city, c.note,
-  c.status, c.created_at, u.name AS decided_by_name`;
+  c.status, c.created_at, c.decided_at, u.name AS decided_by_name`;
 
 /** Up to five a day from one connection. */
 export async function askedTooMuch(ip: string | null): Promise<boolean> {
@@ -97,7 +99,7 @@ export async function askForCard(f: CardFields, ip: string | null): Promise<numb
 export async function cardsForOffice(): Promise<Card[]> {
   const rows = await db().query(
     `SELECT ${COLS} FROM erp_card c LEFT JOIN erp_user u ON u.id = c.decided_by
-      WHERE c.status IN ('waiting', 'made') ORDER BY (c.status = 'waiting') DESC, c.created_at DESC LIMIT 300`,
+      WHERE c.status IN ('waiting', 'made') ORDER BY (c.status = 'waiting') DESC, coalesce(c.decided_at, c.created_at) DESC LIMIT 300`,
   );
   return rows.map(toCard);
 }

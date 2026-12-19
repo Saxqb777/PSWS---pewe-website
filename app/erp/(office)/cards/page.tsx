@@ -6,6 +6,7 @@ import { showMobile } from "@/lib/board";
 import { wadiName } from "@/lib/wadis";
 import { socialOf } from "@/lib/socials";
 import { GREETING, LIVE_URL } from "@/lib/site";
+import { CopyLink } from "@/components/erp/copy-link";
 import { decideCardAction } from "./actions";
 import styles from "@/components/erp/erp.module.css";
 
@@ -98,54 +99,49 @@ export default async function CardsOfficePage() {
       <section style={{ marginTop: 28 }}>
         <h2 className={styles.h2}>Cards made ({made.length})</h2>
         {made.length ? (
-          <div style={{ overflowX: "auto" }}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Card</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {made.map((c) => {
-                  const url = `${LIVE_URL}/card/${c.code}`;
-                  return (
-                    <tr key={c.id}>
-                      <td>
-                        <b>{c.name}</b>
-                        <br />
-                        <small className={styles.muted}>
-                          {[c.title, wadiName(c.wadi, "en")].filter(Boolean).join(" · ")} · made by {c.decided_by_name ?? "the office"}
-                        </small>
-                      </td>
-                      <td>
-                        <a href={`/card/${c.code}`} target="_blank" rel="noopener noreferrer">
-                          Open the card
-                        </a>
-                        <br />
-                        <a
-                          href={`https://wa.me/${c.whatsapp ?? c.phone}?text=${encodeURIComponent(`${GREETING}\n\nYour PSWS business card:\n${url}`)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Send the link on WhatsApp
-                        </a>
-                      </td>
-                      <td style={{ minWidth: 150 }}>
-                        <ErpForm action={decideCardAction} confirm={`Take down ${c.name}'s card? Its link will stop opening.`}>
-                          <input type="hidden" name="id" value={c.id} />
-                          <Submit quiet name="to" value="removed">
-                            Take down
-                          </Submit>
-                        </ErpForm>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ul style={{ padding: 0 }}>
+            {made.map((c) => {
+              const url = `${LIVE_URL}/card/${c.code}`;
+              const fresh = c.decided_at && Date.now() - new Date(c.decided_at).getTime() < 30 * 60 * 1000;
+              return (
+                <li key={c.id} className={styles.card} style={{ listStyle: "none", marginBottom: 12 }}>
+                  {/* the whole name opens the card: on a phone that is where a finger goes */}
+                  <a href={`/card/${c.code}`} target="_blank" rel="noopener noreferrer" style={{ display: "block", color: "inherit", textDecoration: "none" }}>
+                    <b style={{ fontSize: 18 }}>{c.name}</b>
+                    {fresh && <span className={styles.tag} style={{ marginLeft: 8 }}>Just made</span>}
+                    <br />
+                    <small className={styles.muted}>
+                      {[c.title, wadiName(c.wadi, "en")].filter(Boolean).join(" · ")} · made by {c.decided_by_name ?? "the office"}
+                      {c.decided_at ? ` · ${when(c.decided_at)}` : ""}
+                    </small>
+                  </a>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+                    <a className={styles.btn} href={`/card/${c.code}`} target="_blank" rel="noopener noreferrer">
+                      Open the card
+                    </a>
+                    <a
+                      className={styles.btn}
+                      href={`https://wa.me/${(c.whatsapp ?? c.phone).replace(/\D/g, "")}?text=${encodeURIComponent(`${GREETING}\n\nYour PSWS business card:\n${url}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Send to {c.name.split(" ")[0]} on WhatsApp
+                    </a>
+                    <a className={styles.btnQuiet} href={`https://wa.me/?text=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">
+                      Send to someone else
+                    </a>
+                    <CopyLink text={url} className={styles.btnQuiet} />
+                  </div>
+                  <ErpForm action={decideCardAction} confirm={`Take down ${c.name}'s card? Its link will stop opening.`}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <Submit quiet name="to" value="removed">
+                      Take down
+                    </Submit>
+                  </ErpForm>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
           <p className={styles.muted}>None yet.</p>
         )}

@@ -4,6 +4,7 @@ const nextConfig = {
   // a driver's card picture is drawn with these fonts and the Marathi line, read from the disk
   outputFileTracingIncludes: {
     "/transport/card/\\[id\\]/image": ["./assets/van-card/**/*"],
+    "/card/\\[code\\]/image": ["./assets/pewe-card/**/*", "./public/images/psws-seal.jpg"],
   },
   // Gulf & Shipping became Live in Shipping & Clearance: old links and shared links keep working
   async redirects() {

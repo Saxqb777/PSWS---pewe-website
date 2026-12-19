@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "./icons";
 import styles from "./erp.module.css";
+import { printPage } from "@/lib/print-page";
 
 /**
  * The office's menu: grouped with icons in a rail on a computer; on a phone a
@@ -330,7 +331,7 @@ export function Dock({
 
 export function PrintButton({ label = "Print" }: { label?: string }) {
   return (
-    <button type="button" className={styles.btnQuiet} onClick={() => window.print()}>
+    <button type="button" className={styles.btnQuiet} onClick={printPage}>
       {label}
     </button>
   );

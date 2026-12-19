@@ -5,6 +5,7 @@ import { GreetingPicker } from "@/components/site/greeting";
 import { DualScreen } from "@/components/site/dual-screen";
 import { WhatsNew } from "@/components/site/whats-new";
 import { NavFeel } from "@/components/site/nav-feel";
+import { PrintIfAsked } from "@/components/print-if-asked";
 import { TEXT_SIZE_BOOT } from "@/lib/text-size";
 import { HTML_LANG, RTL } from "@/lib/lang";
 import { pageLang } from "@/lib/lang-server";
@@ -144,6 +145,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <DualScreen />
         <WhatsNew />
         <NavFeel />
+        <PrintIfAsked />
       </body>
     </html>
   );

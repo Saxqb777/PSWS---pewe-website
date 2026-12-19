@@ -50,7 +50,7 @@ export function Receipt({ m }: { m: MoneyIn }) {
   const sent = sentAs(m);
   const by = paidInBy(m);
   return (
-    <article className={styles.receipt} aria-label={`Receipt ${m.receipt_no}`}>
+    <article className={styles.receipt} translate="no" aria-label={`Receipt ${m.receipt_no}`}>
       <header className={styles.receiptHead}>
         <SiteQr small size={52} id={`receipt-qr-${m.id}`} className={d.receiptQr} />
         <Seal size={64} className={styles.receiptSeal} />

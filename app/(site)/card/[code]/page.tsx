@@ -24,6 +24,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: card ? [card.title, card.business, "Pewe Social Welfare Society"].filter(Boolean).join(" · ") : undefined,
     // a person's card is for whoever they send it to, not for search engines
     robots: { index: false, follow: false },
+    // WhatsApp shows the card itself when its link is sent, as with the drivers' cards
+    ...(card && {
+      openGraph: {
+        title: `${card.name} · PSWS card`,
+        url: `${LIVE_URL}/card/${(await params).code}`,
+        images: [{ url: `${LIVE_URL}/card/${(await params).code}/image`, width: 1700, height: 1100, alt: `${card.name}'s PSWS business card` }],
+      },
+      twitter: { card: "summary_large_image" },
+    }),
   };
 }
 

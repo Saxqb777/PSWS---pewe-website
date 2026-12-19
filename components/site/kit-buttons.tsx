@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import k from "./logistics-kit.module.css";
+import { printPage } from "@/lib/print-page";
 
 /** Copies a ready email (or any text) with one tap; says so for two seconds. */
 export function CopyText({ text, label, done, lang, dir }: { text: string; label: string; done: string; lang: string; dir?: "rtl" }) {
@@ -30,7 +31,7 @@ export function CopyText({ text, label, done, lang, dir }: { text: string; label
 /** Prints the page (the SOP on its own, without the site around it). */
 export function PrintButton({ label, lang, dir }: { label: string; lang: string; dir?: "rtl" }) {
   return (
-    <button type="button" className={k.btnGhost} onClick={() => window.print()} lang={lang} dir={dir}>
+    <button type="button" className={k.btnGhost} onClick={printPage} lang={lang} dir={dir}>
       {label}
     </button>
   );
