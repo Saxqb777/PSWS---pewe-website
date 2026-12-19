@@ -76,12 +76,12 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
 
   // "Aapka kaam": everything waiting for this person, most pressing first
   const jobs: Job[] = [
-    { href: "/erp/approvals", icon: "shield", text: "Approvals waiting for your yes", sub: "Haan ya na dijiye", n: forMe.length },
-    { href: "/erp/ack", icon: "letter", text: "Letters to approve or sign", sub: "Sign here · Yahan sign karein", n: letters },
-    money && { href: "/erp/match", icon: "search", text: "Payments to find in the bank", sub: "Mil gaya? Raseed banao", n: toFind },
+    { href: "/erp/approvals", icon: "shield", text: "Approvals waiting for your yes", sub: "Say yes or no", n: forMe.length },
+    { href: "/erp/ack", icon: "letter", text: "Letters to approve or sign", sub: "Sign here", n: letters },
+    money && { href: "/erp/match", icon: "search", text: "Payments to find in the bank", sub: "Found it? Make the receipt", n: toFind },
     money && { href: "/erp/stipends", icon: "month", text: `${monthName} stipends to pay`, sub: `${paid} of ${stipends.length} paid`, n: toPay },
-    { href: "/erp/requests", icon: "hand", text: "Requests for help, open", sub: "Arzi", n: enquiries },
-    { href: "/erp/families", icon: "family", text: "Families waiting for a decision", sub: "Faisla baaki", n: waiting.length },
+    { href: "/erp/requests", icon: "hand", text: "Requests for help, open", sub: "Open now", n: enquiries },
+    { href: "/erp/families", icon: "family", text: "Families waiting for a decision", sub: "Decision waiting", n: waiting.length },
     portal && { href: "/erp/portal", icon: "globe", text: "Members' asks and messages", sub: "Members' portal", n: portal.asks + portal.messages },
     editor && { href: "/erp/board", icon: "mega", text: "Posts waiting on the Pewe board", sub: "Board", n: board },
   ].filter((j): j is Job => !!j && j.n > 0);
@@ -103,9 +103,9 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
 
       <section className={styles.bal} aria-label="Money in hand">
         <p className={styles.balLab}>
-          <span>{opening ? "Kul paisa · Total with PSWS" : `${monthName}: received`}</span>
+          <span>{opening ? "Total with PSWS" : `${monthName}: received`}</span>
           <Link href="/erp/accounts">
-            Khate <Icon name="chev" size={18} />
+            Accounts <Icon name="chev" size={18} />
           </Link>
         </p>
         <p className={styles.balAmt}>
@@ -144,14 +144,14 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
           )}
         </div>
         <p className={styles.balFoot}>
-          {monthName}: <b className={styles.balIn}>+{inr(m.in_paise)}</b> aaya · <b className={styles.balOut}>−{inr(m.out_paise)}</b> gaya
+          {monthName}: <b className={styles.balIn}>+{inr(m.in_paise)}</b> received · <b className={styles.balOut}>−{inr(m.out_paise)}</b> paid
         </p>
       </section>
 
       {tiles.length > 0 && (
         <>
           <h2 className={styles.h2}>
-            Kya karna hai?<small className={styles.h2Small}>What do you want to do?</small>
+            What do you want to do?
           </h2>
           <nav aria-label="Add" className={styles.tiles}>
             {tiles.map((t) => (
@@ -160,8 +160,7 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
                   <Icon name={t.icon} size={22} />
                 </span>
                 <span>
-                  <b>{t.hi}</b>
-                  <small>{t.en}</small>
+                  <b>{t.en}</b>
                 </span>
                 {!!t.n && <span className={styles.badge}>{t.n}</span>}
               </Link>
@@ -171,7 +170,7 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
       )}
 
       <h2 className={styles.h2} id="kaam">
-        Aapka kaam<small className={styles.h2Small}>Waiting for you</small>
+        Waiting for you
         {jobs.length > 0 && <span className={styles.pill}>{jobs.reduce((a, j) => a + j.n, 0)}</span>}
       </h2>
       {jobs.length ? (
@@ -198,7 +197,7 @@ export default async function OfficeHome({ searchParams }: { searchParams: Promi
             <Icon name="check" size={22} />
           </span>
           <span>
-            <b>Sab ho gaya</b>
+            <b>All done</b>
             <small>Nothing is waiting for you right now.</small>
           </span>
         </p>

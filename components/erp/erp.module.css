@@ -3119,12 +3119,15 @@ a.rowLink:hover {
   --out-tint: #fdecea;
   --warn: #8a5a00;
   --warn-tint: #fbf1d9;
-  --lead: #1f5bff;
-  --lead-2: #1748cc;
-  --lead-tint: #e9efff;
-  --gold: #1f5bff;
-  --gold-hi: #c9d6ff;
-  --gold-tint: #e9efff;
+  --lead: #2e5d6a;
+  --lead-2: #234a55;
+  --lead-tint: #e3eef0;
+  --gold: #2e5d6a;
+  --gold-hi: #cfe0e4;
+  --gold-tint: #e3eef0;
+  --sky: #cfe0e4;
+  --sky-ink: #1f2f34;
+  --sky-soft: #3d5a63;
   --lift: 0 1px 0 var(--rule), 0 8px 20px -16px rgba(0, 0, 0, 0.35);
   --serif: var(--font-inter), "Inter", "Live Body", system-ui, sans-serif;
   --sans: var(--font-inter), "Inter", "Live Body", system-ui, sans-serif;
@@ -3146,12 +3149,15 @@ a.rowLink:hover {
   --out-tint: #33130f;
   --warn: #f5c451;
   --warn-tint: #2a2108;
-  --lead: #4f7fff;
-  --lead-2: #7a9dff;
-  --lead-tint: #121c38;
-  --gold: #4f7fff;
-  --gold-hi: #22305a;
-  --gold-tint: #121c38;
+  --lead: #4a8797;
+  --lead-2: #8fc0cc;
+  --lead-tint: #13252a;
+  --gold: #4a8797;
+  --gold-hi: #1f3a41;
+  --gold-tint: #13252a;
+  --sky: #1c3238;
+  --sky-ink: #eef5f6;
+  --sky-soft: #a9c6cd;
   --wa: #3fcf9b;
   --lift: 0 1px 0 var(--rule);
   color-scheme: dark;
@@ -3173,12 +3179,15 @@ a.rowLink:hover {
     --out-tint: #33130f;
     --warn: #f5c451;
     --warn-tint: #2a2108;
-    --lead: #4f7fff;
-    --lead-2: #7a9dff;
-    --lead-tint: #121c38;
-    --gold: #4f7fff;
-    --gold-hi: #22305a;
-    --gold-tint: #121c38;
+    --lead: #4a8797;
+    --lead-2: #8fc0cc;
+    --lead-tint: #13252a;
+    --gold: #4a8797;
+    --gold-hi: #1f3a41;
+    --gold-tint: #13252a;
+    --sky: #1c3238;
+    --sky-ink: #eef5f6;
+    --sky-soft: #a9c6cd;
     --wa: #3fcf9b;
     --lift: 0 1px 0 var(--rule);
     color-scheme: dark;
@@ -3234,7 +3243,7 @@ a.rowLink:hover {
 @media print {
   .erp, .erp[data-theme] {
     --paper: #ffffff; --paper-2: #f2f2f5; --card: #ffffff; --ink: #000000; --ink-2: #222222; --ink-3: #555555;
-    --rule: #dddddd; --in: #0b6b3a; --out: #b3261e; --lead: #1f5bff;
+    --rule: #dddddd; --in: #0b6b3a; --out: #b3261e; --lead: #2e5d6a;
     zoom: 1 !important;
     color-scheme: light;
   }
@@ -3245,4 +3254,43 @@ a.rowLink:hover {
 @media (max-width: 480px) {
   .erp[data-tz="l"] .brand > span,
   .erp[data-tz="xl"] .brand > span { display: none; }
+}
+
+/* a Hinglish helper line, hidden when its language is not picked */
+.erp [data-lang-hide] {
+  display: none !important;
+}
+
+/* the money card in the soft blue of the website's weather card, dark text */
+.bal {
+  color: var(--sky-ink);
+  background: var(--sky);
+  box-shadow: 0 10px 24px -18px rgba(31, 47, 52, 0.45);
+}
+.bal::after {
+  box-shadow: inset 0 0 0 1px rgba(46, 93, 106, 0.12);
+}
+.balLab,
+.balSplit div,
+.balFoot {
+  color: var(--sky-soft);
+}
+.balLab a,
+.balAmt span {
+  color: var(--lead-2);
+}
+.balSplit {
+  border-top-color: rgba(46, 93, 106, 0.18);
+}
+.balSplit div + div {
+  border-left-color: rgba(46, 93, 106, 0.18);
+}
+.balSplit b {
+  color: var(--sky-ink);
+}
+.balIn {
+  color: var(--in);
+}
+.balOut {
+  color: var(--out);
 }

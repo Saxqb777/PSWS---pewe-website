@@ -607,4 +607,15 @@ export const WORDS: Record<string, [string, string, string]> = {
   "Payment voucher": ["Bhugtaan voucher", "भुगतान वाउचर", "देयक व्हाउचर"],
   "Choose them now": ["Abhi chuno", "अभी चुनें", "आत्ता निवडा"],
   "Back to Acknowledgement": ["Paavti par wapas", "पावती पर वापस", "पोचकडे परत"],
+  // home, in English first (19 Dec)
+  "Your account and receipts": ["Apna khata, apni raseedein", "आपका खाता, आपकी रसीदें", "तुमचे खाते, तुमच्या पावत्या"],
+  "Say yes or no": ["Haan ya na dijiye", "हाँ या ना दीजिए", "होय किंवा नाही सांगा"],
+  "Sign here": ["Yahan sign karein", "यहाँ साइन करें", "इथे सही करा"],
+  "Found it? Make the receipt": ["Mil gaya? Raseed banao", "मिल गया? रसीद बनाइए", "सापडले? पावती बनवा"],
+  "Open now": ["Abhi khule", "अभी खुले", "सध्या उघडे"],
+  "Decision waiting": ["Faisla baaki", "फ़ैसला बाकी", "निर्णय बाकी"],
+  "Total with PSWS": ["Kul paisa", "PSWS के पास कुल", "PSWS कडे एकूण"],
+  "received ·": ["aaya ·", "आया ·", "आले ·"],
+  paid: ["diya", "दिया", "दिले"],
+  "All done": ["Sab ho gaya", "सब हो गया", "सर्व झाले"],
 };

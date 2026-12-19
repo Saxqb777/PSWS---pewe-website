@@ -160,7 +160,6 @@ export function Nav({ who, counts }: { who: Who; counts: Counts }) {
               <p className={styles.navHead}>
                 {g.icon && <Icon name={g.icon} size={16} />}
                 {g.title}
-                {g.hi && <span>{g.hi}</span>}
               </p>
             )}
             {items.map((l) => (
@@ -175,7 +174,6 @@ export function Nav({ who, counts }: { who: Who; counts: Counts }) {
                 </span>
                 <span className={styles.navText}>
                   {l.label}
-                  {l.hi && <small>{l.hi}</small>}
                 </span>
                 {l.badge && <Badge n={counts[l.badge]} what="waiting" />}
               </Link>
@@ -247,11 +245,11 @@ export function Dock({
       <nav className={styles.dock} aria-label="Office, quick">
         <Link href="/erp" className={path === "/erp" ? styles.dockOn : undefined} aria-current={path === "/erp" ? "page" : undefined}>
           <Icon name="home" />
-          Ghar
+          Home
         </Link>
         <Link href="/erp/money" className={money ? styles.dockOn : undefined}>
           <Icon name="rupee" />
-          Paisa
+          Money
         </Link>
         {jobs.length > 0 && (
           <button
@@ -269,7 +267,7 @@ export function Dock({
         )}
         <Link href="/erp/families" className={help ? styles.dockOn : undefined}>
           <Icon name="heart" />
-          Madad
+          Help
         </Link>
         <button
           type="button"
@@ -279,7 +277,7 @@ export function Dock({
           onClick={() => setSheet((s) => (s === "menu" ? null : "menu"))}
         >
           <Icon name="grid" />
-          Aur
+          More
           {sheet !== "menu" && all > 0 && <span className={styles.dockDot} aria-label={`${all} waiting`} />}
         </button>
       </nav>
@@ -290,8 +288,7 @@ export function Dock({
         <div id="erp-plus" className={styles.sheet} role="dialog" aria-label="What do you want to do?">
           <div className={styles.handle} />
           <p className={styles.sheetHead}>
-            Kya karna hai?
-            <small>What do you want to do?</small>
+            What do you want to do?
           </p>
           <div className={styles.sgrid}>
             {jobs.map((j) => (
@@ -299,8 +296,7 @@ export function Dock({
                 <span className={`${styles.chip} ${TONE[j.tone]}`}>
                   <Icon name={j.icon} size={24} />
                 </span>
-                {j.hi}
-                <small>{j.label}</small>
+                {j.label}
               </Link>
             ))}
           </div>
@@ -311,14 +307,14 @@ export function Dock({
         <div id="erp-menu" className={`${styles.sheet} ${styles.sheetTall}`} role="dialog" aria-label="Menu">
           <div className={styles.handle} />
           <p className={styles.sheetHead}>
-            Sab kuch
+            Everything
             <small>Signed in as {name}</small>
           </p>
           {myPortal && (
             <Link href="/erp/me" className={styles.sheetPortal}>
               <Icon name="user" size={20} />
               My portal
-              <small>Apna khata, apni raseedein</small>
+              <small>Your account and receipts</small>
             </Link>
           )}
           <Nav who={who} counts={counts} />
