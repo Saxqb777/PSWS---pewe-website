@@ -54,7 +54,7 @@ export function isOpenPath(pathname: string): boolean {
   // a driver's visiting card on Transport, and its picture; the page and the route check the listing is up
   if (/^\/transport\/card\/[0-9]{1,9}(\/image)?$/.test(pathname)) return true;
   // a PSWS business card, opened by its own link; the page checks the card was made
-  if (/^\/card\/[a-z0-9]{8}(\/vcf)?$/.test(pathname)) return true;
+  if (/^\/card\/[a-z0-9]{8}(\/vcf|\/image)?$/.test(pathname)) return true;
   // a collection link shared on WhatsApp, and a giver's own link back to it; the page checks the collection
   if (/^\/c\/[a-z0-9]{6}(\/[a-z0-9]{12})?$/.test(pathname)) return true;
   // the helper that keeps pages for no internet
