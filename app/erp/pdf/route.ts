@@ -101,9 +101,22 @@ async function launch() {
     return puppeteer.launch({ executablePath: local, headless: "shell", args: ["--no-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"] });
   }
   const { default: chromium } = await import("@sparticuz/chromium");
+  const executablePath = await chromium.executablePath();
+  // the packed browser has Latin letters only: Devanagari and Arabic go beside its own fonts
+  try {
+    const { copyFile, mkdir, readdir } = await import("node:fs/promises");
+    const { join } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const from = join(process.cwd(), "assets", "pdf-fonts");
+    const to = join(tmpdir(), "fonts");
+    await mkdir(to, { recursive: true });
+    for (const f of await readdir(from)) await copyFile(join(from, f), join(to, f));
+  } catch (e) {
+    console.error("pdf fonts:", e instanceof Error ? e.message : e);
+  }
   return puppeteer.launch({
     args: await puppeteer.defaultArgs({ args: chromium.args, headless: "shell" }),
-    executablePath: await chromium.executablePath(),
+    executablePath,
     headless: "shell",
   });
 }
@@ -152,6 +165,8 @@ export async function GET(req: NextRequest) {
     if (status === 401 || status === 403) return say(403, "Sign in first, then make the PDF again.");
     if (status === 404) return say(404, "No such page.");
     if (status >= 400 || status === 0) return say(502, "The page did not open. Try again.");
+    // a pop-up that opened by itself (what is new, the tour, join in) is never part of the paper
+    await page.addStyleTag({ content: 'dialog,[role="dialog"],[aria-modal="true"],div:has(> [aria-modal="true"]){display:none!important}' });
     await page.evaluate(async () => {
       await document.fonts?.ready;
       // one more frame: labels put into the chosen language, pictures decoded
