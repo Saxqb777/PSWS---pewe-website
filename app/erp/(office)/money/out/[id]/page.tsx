@@ -5,8 +5,7 @@ import { getMoneyOut, getRequest } from "@/lib/erp/data";
 import { HEADS, KINDS, PURPOSES, howPaid, inr, rupeesInWords, showDate, showMonth, showWhen, labelOf, handlesMoney } from "@/lib/erp/labels";
 import { toId, waLink } from "@/lib/erp/form-state";
 import { AskBox } from "@/components/erp/cancel-box";
-import { PrintButton } from "@/components/erp/shell";
-import { SendButton } from "@/components/erp/send-button";
+import { ReceiptActions } from "@/components/erp/send-receipt";
 import { SocietyHead } from "@/components/erp/receipt";
 import { Facts, PageHead, Pending } from "@/components/erp/ui";
 import { DoneCard } from "@/components/erp/done";
@@ -46,20 +45,23 @@ export default async function MoneyOutPage({
     `${await siteOrigin()}/erp/money/out/${m.id}`,
   ].join("\n");
 
+  // the voucher as a PDF takes its number for a name
+  const voucherFile = `PSWS Voucher ${m.voucher_no.replace(/\//g, "-")}`;
+
   return (
     <>
       <PageHead title={`Payment ${m.voucher_no}`} sub={m.cancelled_at ? "Deleted" : showDate(m.on_date)} back={{ href: "/erp/money", label: "Money" }}>
         {!m.cancelled_at && (
-          <>
-            {/* just saved: the green card below has the WhatsApp button */}
-            {!sp.new && <SendButton text={text} />}
-            <PrintButton />
-            {editor && !pending && (
-              <Link href={`/erp/money/out/${m.id}/edit`} className={styles.btnQuiet}>
-                Change
-              </Link>
-            )}
-          </>
+          // just saved: the green card below has the buttons that send it
+          <ReceiptActions
+            path={`/erp/money/out/${m.id}`}
+            name={voucherFile}
+            caption={`PSWS payment ${m.voucher_no}`}
+            label="Send voucher"
+            main={!sp.new}
+            textHref={sp.new ? null : waLink(null, text)}
+            change={editor && !pending ? `/erp/money/out/${m.id}/edit` : null}
+          />
         )}
       </PageHead>
 
@@ -73,6 +75,7 @@ export default async function MoneyOutPage({
           }
           wa={waLink(null, text)}
           waLabel="Send on WhatsApp"
+          pdf={{ path: `/erp/money/out/${m.id}`, name: voucherFile, caption: `PSWS payment ${m.voucher_no}`, label: "Send voucher" }}
           again={{ href: "/erp/money/out/new", label: "Ek aur payment" }}
         />
       )}

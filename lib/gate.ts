@@ -45,7 +45,7 @@ export function digestsMatch(a: string, b: string): boolean {
 export function isOpenPath(pathname: string): boolean {
   if (pathname === "/") return true;
   // the public website
-  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/business", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/transport", "/walk", "/food", "/yojana", "/yojana/poster", "/panchayat", "/docs", "/gulf", "/card", "/weather", "/air", "/privacy"].includes(pathname)) return true;
+  if (["/about", "/works", "/projects", "/give", "/accounts", "/members", "/request", "/news", "/board", "/board/send", "/board/marriages", "/business", "/numbers", "/namaz", "/bus", "/village", "/calendar", "/rates", "/cricket", "/music", "/quran", "/learn", "/history", "/social", "/zakat", "/property", "/world", "/travel", "/transport", "/walk", "/food", "/yojana", "/yojana/poster", "/panchayat", "/docs", "/gulf", "/card", "/card/edit", "/weather", "/air", "/privacy"].includes(pathname)) return true;
   // Shipping & Clearance: the hub, its rooms, a section or a country, a topic's short link, a calculator, an SOP,
   // a download (.xlsx, .docx) and the academy; each page checks its own address
   if (pathname === "/logistics" || /^\/logistics(\/[a-z0-9][a-z0-9-]{0,39}){1,3}(\.xlsx|\.docx)?$/.test(pathname)) return true;

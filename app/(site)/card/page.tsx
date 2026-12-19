@@ -87,6 +87,9 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
             <Field label={t.f.phone} hint={t.f.phoneHint} name="phone">
               <CountryPhone name="phone" ccName="cc" words={PHONE_WORDS[lang]} autoComplete="tel-national" />
             </Field>
+            <Field label={t.f.pin} hint={t.f.pinHint} name="pin">
+              <input name="pin" type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" placeholder="• • • •" dir="ltr" />
+            </Field>
             <Field label={opt(t.f.whatsapp)} name="whatsapp">
               <CountryPhone name="whatsapp" ccName="wa_cc" words={PHONE_WORDS[lang]} autoComplete="off" />
             </Field>

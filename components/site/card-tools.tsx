@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CARD } from "@/lib/i18n/card";
 import { LANG_COOKIE, type Lang } from "@/lib/lang";
 import { sealHole } from "@/lib/qr-seal";
@@ -283,25 +283,82 @@ export function CardTools({
     window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${url}`)}`, "_blank", "noopener,noreferrer");
   };
 
-  const picture = async () => {
-    setBusy(true);
+  /**
+   * The picture of the face on show, drawn ahead of the tap. A phone lets a
+   * page hand over a file only during a tap, with nothing waited for first:
+   * so the file is made when the card is shown, and the tap only sends it.
+   */
+  const made = useRef<{ face: "en" | "mr"; file: File } | null>(null);
+  /** drawn after a tap that came too early: a second button sends it */
+  const [late, setLate] = useState(false);
+  /** the phone would not take the picture: a plain link to it instead */
+  const [openLink, setOpenLink] = useState<string | null>(null);
+
+  const make = async (f: "en" | "mr"): Promise<File | null> => {
+    if (made.current?.face === f) return made.current.file;
+    const blob = await draw(f, data, qr);
+    if (!blob) return null;
+    const file = new File([blob], `PSWS-card-${data.name.replace(/[^\w]+/g, "-")}-${f}.png`, { type: "image/png" });
+    made.current = { face: f, file };
+    return file;
+  };
+
+  useEffect(() => {
+    // once the page is quiet: the seal and the letters are in by then
+    const t = window.setTimeout(() => void make(face).catch(() => null), 300);
+    return () => window.clearTimeout(t);
+    // the card's words do not change while its page is open: only the face does
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [face]);
+
+  /** Hand the picture over, in the same tap: to WhatsApp, the gallery, anywhere; on a computer, a download. */
+  const hand = (file: File) => {
+    let can = false;
     try {
-      const blob = await draw(face, data, qr);
-      if (!blob) return;
-      const file = new File([blob], `PSWS-card-${data.name.replace(/[^\w]+/g, "-")}-${face}.png`, { type: "image/png" });
-      // on a phone: straight to WhatsApp, the gallery, anywhere; on a computer: a download
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: shareText }).catch(() => undefined);
-        return;
-      }
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(file);
-      a.download = file.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    } finally {
-      setBusy(false);
+      can = !!navigator.share && !!navigator.canShare?.({ files: [file] });
+    } catch {
+      can = false;
     }
+    const link = URL.createObjectURL(file);
+    setTimeout(() => URL.revokeObjectURL(link), 120_000);
+    if (!can) {
+      const a = document.createElement("a");
+      a.href = link;
+      a.download = file.name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      return;
+    }
+    let going: Promise<void>;
+    try {
+      going = navigator.share({ files: [file] });
+    } catch (e) {
+      going = Promise.reject(e);
+    }
+    going.then(
+      () => setLate(false),
+      (e: unknown) => {
+        // closed without choosing: nothing more to do
+        if (e instanceof DOMException && e.name === "AbortError") return;
+        // the phone refused: the picture in a new tab, to keep or send from there; a link when that is stopped too
+        if (!window.open(link, "_blank")) setOpenLink(link);
+      },
+    );
+  };
+
+  const picture = () => {
+    setOpenLink(null);
+    const ready = made.current?.face === face ? made.current.file : null;
+    if (ready) return hand(ready);
+    // tapped before it was drawn: draw it, then a second button sends it
+    setBusy(true);
+    make(face)
+      .then((file) => {
+        if (file) setLate(true);
+      })
+      .catch(() => undefined)
+      .finally(() => setBusy(false));
   };
 
   return (
@@ -340,6 +397,16 @@ export function CardTools({
         <button type="button" onClick={printPage}>
           {t.print}
         </button>
+        {late && (
+          <button type="button" onClick={picture} style={{ gridColumn: "1 / -1", fontWeight: 700 }}>
+            Picture ready: tap to save or send
+          </button>
+        )}
+        {openLink && (
+          <a href={openLink} target="_blank" rel="noopener" style={{ gridColumn: "1 / -1" }}>
+            Open the picture
+          </a>
+        )}
       </div>
     </div>
   );

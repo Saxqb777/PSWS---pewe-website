@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { headers } from "next/headers";
 import { ipHash } from "@/lib/erp/enquiry";
-import { askForCard, askedTooMuch, fillMarathi, inMarathi } from "@/lib/erp/cards";
+import { askForCard, askedTooMuch, fillMarathi, inMarathi, readPin } from "@/lib/erp/cards";
 import { readHandle, socialOf, type Social, type SocialKind } from "@/lib/socials";
 import { clean } from "@/lib/erp/labels";
 import { readEmail } from "@/lib/erp/board-read";
@@ -30,6 +30,9 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
   // any country's mobile, read for the country picked beside the box (India first)
   const phone = formPhone(data, indianMobile);
   if (!phone) errors.phone = t.e.phone;
+  // four digits of their own choosing, to change the card later; kept only as a hash
+  const pin = readPin(data.get("pin"));
+  if (!pin) errors.pin = t.e.pin;
   const waRaw = String(data.get("whatsapp") ?? "").trim();
   const whatsapp = waRaw ? formPhone(data, indianMobile, "whatsapp", "wa_cc") : null;
   if (waRaw && !whatsapp) errors.whatsapp = t.e.phone;
@@ -72,6 +75,7 @@ export async function askCard(_: FormState, data: FormData): Promise<FormState> 
       note,
     },
     ip,
+    pin!,
   );
   // one card for one mobile: a second ask, or a second tap, adds nothing
   if (id === null) return { error: t.e.already };

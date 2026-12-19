@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/lang";
 import type { Guide } from "@/components/site/page-tools";
 
-/** The PSWS business card: asking for one, and the card's own page, in five languages. The card itself is in English and Marathi. */
+/** The PSWS business card: asking for one, changing it, and the card's own page, in six languages. The card itself is in English and Marathi. */
 export interface CardText {
   eyebrow: string;
   title: string;
@@ -40,11 +40,14 @@ export interface CardText {
     marathiAuto: string;
     marathiSelf: string;
     businessMr: string;
+    /** the PIN chosen with the card, to change it later */
+    pin: string;
+    pinHint: string;
   };
   send: string;
   sending: string;
   done: string;
-  e: { name: string; title: string; phone: string; email: string; wadi: string; note: string; tooMany: string; already: string; check: string; social: string };
+  e: { name: string; title: string; phone: string; email: string; wadi: string; note: string; tooMany: string; already: string; check: string; social: string; pin: string };
   page: {
     call: string;
     wa: string;
@@ -60,6 +63,32 @@ export interface CardText {
     waNote: string;
     askYours: string;
     follow: string;
+    /** under a card: its owner's way in to change it */
+    mine: string;
+  };
+  /** the owner changes their own card: the mobile number and the PIN, then the card's boxes */
+  edit: {
+    title: string;
+    titleEm: string;
+    lead: string;
+    phone: string;
+    pin: string;
+    open: string;
+    opening: string;
+    /** one line for a wrong number, a wrong PIN and a closed card alike */
+    wrong: string;
+    noPin: string;
+    tooMany: string;
+    /** why the name and the number cannot be typed over */
+    locked: string;
+    newPin: string;
+    newPinHint: string;
+    mrHint: string;
+    save: string;
+    saving: string;
+    saved: string;
+    openCard: string;
+    expired: string;
   };
   guide: Guide;
 }
@@ -102,6 +131,8 @@ export const CARD: Record<Lang, CardText> = {
       marathiAuto: "No Marathi keyboard? No problem. Write in English: the Marathi side of the card is written for you, and the committee checks it.",
       marathiSelf: "I want to type the Marathi myself",
       businessMr: "Company or shop, in Marathi",
+      pin: "Choose a 4-digit PIN",
+      pinHint: "Remember it. With this PIN you can change your card later.",
     },
     send: "Ask for my card",
     sending: "Sending…",
@@ -117,6 +148,7 @@ export const CARD: Record<Lang, CardText> = {
       already: "A card for this mobile number is already made or waiting. To change it, message the office.",
       check: "Please check the boxes marked in red.",
       social: "Check the social media handle or link.",
+      pin: "Choose a PIN of exactly 4 digits.",
     },
     page: {
       call: "Call",
@@ -132,6 +164,28 @@ export const CARD: Record<Lang, CardText> = {
       waNote: "I have your PSWS card.",
       askYours: "Ask for your own PSWS card",
       follow: "Follow",
+      mine: "Is this your card? Change it",
+    },
+    edit: {
+      title: "Change my",
+      titleEm: "card",
+      lead: "Type the mobile number on your card and your 4-digit PIN.",
+      phone: "Mobile number on your card",
+      pin: "Your 4-digit PIN",
+      open: "Continue",
+      opening: "Checking…",
+      wrong: "The number or the PIN is not right. After 5 wrong tries, the card stays closed for 1 hour.",
+      noPin: "No PIN yet? Message the office for one.",
+      tooMany: "Too many tries from this connection. Try again after some time.",
+      locked: "To change the name or the mobile number, message the office.",
+      newPin: "Change my PIN",
+      newPinHint: "New 4 digits. Leave empty to keep your PIN.",
+      mrHint: "Leave it as it is, and the Marathi is written again from the English.",
+      save: "Save my card",
+      saving: "Saving…",
+      saved: "Saved. Your card is changed.",
+      openCard: "Open my card",
+      expired: "Your time here is over. Type your number and PIN again.",
     },
     guide: {
       title: "How the card works",
@@ -180,6 +234,8 @@ export const CARD: Record<Lang, CardText> = {
       marathiAuto: "Marathi keyboard nahin hai? Koi baat nahin. English mein likhiye: card ki Marathi side hum likh denge, committee check karegi.",
       marathiSelf: "Marathi main khud likhna chahta hoon",
       businessMr: "Company ya dukaan, Marathi mein",
+      pin: "4 ank ka PIN chuniye",
+      pinHint: "Yaad rakhiye. Is PIN se aap baad mein apna card badal sakte hain.",
     },
     send: "Mera card maangiye",
     sending: "Bhej rahe hain…",
@@ -195,6 +251,7 @@ export const CARD: Record<Lang, CardText> = {
       already: "Is mobile number ka card pehle se bana hai ya ban raha hai. Badalna ho to office ko message kariye.",
       check: "Laal wale box dekhiye.",
       social: "Social media ka naam ya link check kijiye.",
+      pin: "Poore 4 ank ka PIN chuniye.",
     },
     page: {
       call: "Call",
@@ -210,6 +267,28 @@ export const CARD: Record<Lang, CardText> = {
       waNote: "Mere paas aapka PSWS card hai.",
       askYours: "Apna PSWS card maangiye",
       follow: "Follow kijiye",
+      mine: "Yeh aapka card hai? Badaliye",
+    },
+    edit: {
+      title: "Apna card",
+      titleEm: "badaliye",
+      lead: "Card wala mobile number aur apna 4 ank ka PIN likhiye.",
+      phone: "Card wala mobile number",
+      pin: "Aapka 4 ank ka PIN",
+      open: "Aage badhiye",
+      opening: "Check kar rahe hain…",
+      wrong: "Number ya PIN sahi nahin hai. 5 baar galat hone par card 1 ghante ke liye band rehta hai.",
+      noPin: "PIN nahin hai? Office ko message kariye.",
+      tooMany: "Is connection se bahut koshish ho gayi. Thodi der baad phir try kariye.",
+      locked: "Naam ya mobile number badalna ho to office ko message kariye.",
+      newPin: "Mera PIN badaliye",
+      newPinHint: "Naye 4 ank. Purana PIN rakhna ho to khaali chhodiye.",
+      mrHint: "Jaisa hai waisa chhodiye, to Marathi English se phir likhi jayegi.",
+      save: "Mera card save kariye",
+      saving: "Save ho raha hai…",
+      saved: "Save ho gaya. Aapka card badal gaya.",
+      openCard: "Mera card kholiye",
+      expired: "Samay khatam ho gaya. Number aur PIN phir se likhiye.",
     },
     guide: {
       title: "Card kaise milta hai",
@@ -258,6 +337,8 @@ export const CARD: Record<Lang, CardText> = {
       marathiAuto: "मराठी कीबोर्ड नहीं है? कोई बात नहीं। अंग्रेज़ी में लिखिए: कार्ड की मराठी तरफ़ हम लिख देंगे, कमेटी जाँचेगी।",
       marathiSelf: "मराठी मैं खुद लिखना चाहता हूँ",
       businessMr: "कंपनी या दुकान, मराठी में",
+      pin: "4 अंकों का PIN चुनिए",
+      pinHint: "याद रखिए। इस PIN से आप बाद में अपना कार्ड बदल सकते हैं।",
     },
     send: "मेरा कार्ड माँगिए",
     sending: "भेज रहे हैं…",
@@ -273,6 +354,7 @@ export const CARD: Record<Lang, CardText> = {
       already: "इस मोबाइल नंबर का कार्ड पहले से बना है या बन रहा है। बदलना हो तो ऑफ़िस को मैसेज कीजिए।",
       check: "लाल वाले बॉक्स देखिए।",
       social: "सोशल मीडिया का नाम या लिंक जाँचिए।",
+      pin: "पूरे 4 अंकों का PIN चुनिए।",
     },
     page: {
       call: "कॉल",
@@ -288,6 +370,28 @@ export const CARD: Record<Lang, CardText> = {
       waNote: "मेरे पास आपका PSWS कार्ड है।",
       askYours: "अपना PSWS कार्ड माँगिए",
       follow: "फ़ॉलो कीजिए",
+      mine: "यह आपका कार्ड है? बदलिए",
+    },
+    edit: {
+      title: "अपना कार्ड",
+      titleEm: "बदलिए",
+      lead: "कार्ड वाला मोबाइल नंबर और अपना 4 अंकों का PIN लिखिए।",
+      phone: "कार्ड वाला मोबाइल नंबर",
+      pin: "आपका 4 अंकों का PIN",
+      open: "आगे बढ़िए",
+      opening: "जाँच रहे हैं…",
+      wrong: "नंबर या PIN सही नहीं है। 5 बार ग़लत होने पर कार्ड 1 घंटे के लिए बंद रहता है।",
+      noPin: "PIN नहीं है? ऑफ़िस को मैसेज कीजिए।",
+      tooMany: "इस कनेक्शन से बहुत कोशिशें हो गईं। थोड़ी देर बाद फिर कोशिश कीजिए।",
+      locked: "नाम या मोबाइल नंबर बदलना हो तो ऑफ़िस को मैसेज कीजिए।",
+      newPin: "मेरा PIN बदलिए",
+      newPinHint: "नए 4 अंक। पुराना PIN रखना हो तो ख़ाली छोड़िए।",
+      mrHint: "जैसा है वैसा छोड़िए, तो मराठी अंग्रेज़ी से फिर लिखी जाएगी।",
+      save: "मेरा कार्ड सेव कीजिए",
+      saving: "सेव हो रहा है…",
+      saved: "सेव हो गया। आपका कार्ड बदल गया।",
+      openCard: "मेरा कार्ड खोलिए",
+      expired: "समय ख़त्म हो गया। नंबर और PIN फिर से लिखिए।",
     },
     guide: {
       title: "कार्ड कैसे मिलता है",
@@ -336,6 +440,8 @@ export const CARD: Record<Lang, CardText> = {
       marathiAuto: "मराठी कीबोर्ड नाही? हरकत नाही. इंग्रजीत लिहा: कार्डची मराठी बाजू आम्ही लिहून देऊ, समिती तपासेल.",
       marathiSelf: "मराठी मी स्वतः लिहीन",
       businessMr: "कंपनी किंवा दुकान, मराठीत",
+      pin: "4 अंकी PIN निवडा",
+      pinHint: "लक्षात ठेवा. या PIN ने तुम्ही नंतर तुमचे कार्ड बदलू शकता.",
     },
     send: "माझे कार्ड मागा",
     sending: "पाठवत आहे…",
@@ -351,6 +457,7 @@ export const CARD: Record<Lang, CardText> = {
       already: "या मोबाईल नंबरचे कार्ड आधीच बनले आहे किंवा बनत आहे. बदल हवा असल्यास ऑफिसला मेसेज करा.",
       check: "लाल खुणा केलेले बॉक्स पाहा.",
       social: "सोशल मीडियाचे नाव किंवा लिंक तपासा.",
+      pin: "बरोबर 4 अंकी PIN निवडा.",
     },
     page: {
       call: "कॉल",
@@ -366,6 +473,28 @@ export const CARD: Record<Lang, CardText> = {
       waNote: "माझ्याकडे तुमचे PSWS कार्ड आहे.",
       askYours: "तुमचे स्वतःचे PSWS कार्ड मागा",
       follow: "फॉलो करा",
+      mine: "हे तुमचे कार्ड आहे? बदला",
+    },
+    edit: {
+      title: "माझे कार्ड",
+      titleEm: "बदला",
+      lead: "कार्डवरचा मोबाइल नंबर आणि तुमचा 4 अंकी PIN लिहा.",
+      phone: "कार्डवरचा मोबाइल नंबर",
+      pin: "तुमचा 4 अंकी PIN",
+      open: "पुढे चला",
+      opening: "तपासत आहे…",
+      wrong: "नंबर किंवा PIN बरोबर नाही. 5 वेळा चुकल्यास कार्ड 1 तासासाठी बंद राहते.",
+      noPin: "PIN नाही? ऑफिसला मेसेज करा.",
+      tooMany: "या कनेक्शनवरून खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+      locked: "नाव किंवा मोबाइल नंबर बदलायचा असल्यास ऑफिसला मेसेज करा.",
+      newPin: "माझा PIN बदला",
+      newPinHint: "नवे 4 अंक. जुना PIN ठेवायचा असल्यास रिकामे सोडा.",
+      mrHint: "जसे आहे तसे सोडा, म्हणजे मराठी इंग्रजीवरून पुन्हा लिहिली जाईल.",
+      save: "माझे कार्ड सेव्ह करा",
+      saving: "सेव्ह होत आहे…",
+      saved: "सेव्ह झाले. तुमचे कार्ड बदलले.",
+      openCard: "माझे कार्ड उघडा",
+      expired: "वेळ संपली. नंबर आणि PIN पुन्हा लिहा.",
     },
     guide: {
       title: "कार्ड कसे मिळते",
@@ -414,6 +543,8 @@ export const CARD: Record<Lang, CardText> = {
       marathiAuto: "مراٹھی کی بورڈ نہیں ہے؟ کوئی بات نہیں۔ انگریزی میں لکھیں: کارڈ کی مراٹھی طرف ہم لکھ دیں گے، کمیٹی دیکھے گی۔",
       marathiSelf: "مراٹھی میں خود لکھنا چاہتا ہوں",
       businessMr: "کمپنی یا دکان، مراٹھی میں",
+      pin: "4 ہندسوں کا PIN چنیے",
+      pinHint: "یاد رکھیے۔ اس PIN سے آپ بعد میں اپنا کارڈ بدل سکتے ہیں۔",
     },
     send: "میرا کارڈ مانگیے",
     sending: "بھیج رہے ہیں…",
@@ -429,6 +560,7 @@ export const CARD: Record<Lang, CardText> = {
       already: "اس موبائل نمبر کا کارڈ پہلے سے بنا ہے یا بن رہا ہے۔ بدلنا ہو تو آفس کو میسج کیجیے۔",
       check: "لال والے خانے دیکھیے۔",
       social: "سوشل میڈیا کا نام یا لنک دیکھیں۔",
+      pin: "پورے 4 ہندسوں کا PIN چنیے۔",
     },
     page: {
       call: "کال",
@@ -444,6 +576,28 @@ export const CARD: Record<Lang, CardText> = {
       waNote: "میرے پاس آپ کا PSWS کارڈ ہے۔",
       askYours: "اپنا PSWS کارڈ مانگیے",
       follow: "فالو کریں",
+      mine: "یہ آپ کا کارڈ ہے؟ بدلیے",
+    },
+    edit: {
+      title: "اپنا کارڈ",
+      titleEm: "بدلیے",
+      lead: "کارڈ والا موبائل نمبر اور اپنا 4 ہندسوں کا PIN لکھیے۔",
+      phone: "کارڈ والا موبائل نمبر",
+      pin: "آپ کا 4 ہندسوں کا PIN",
+      open: "آگے بڑھیے",
+      opening: "جانچ رہے ہیں…",
+      wrong: "نمبر یا PIN صحیح نہیں ہے۔ 5 بار غلط ہونے پر کارڈ 1 گھنٹے کے لیے بند رہتا ہے۔",
+      noPin: "PIN نہیں ہے؟ آفس کو میسج کیجیے۔",
+      tooMany: "اس کنکشن سے بہت کوششیں ہو گئیں۔ تھوڑی دیر بعد پھر کوشش کیجیے۔",
+      locked: "نام یا موبائل نمبر بدلنا ہو تو آفس کو میسج کیجیے۔",
+      newPin: "میرا PIN بدلیے",
+      newPinHint: "نئے 4 ہندسے۔ پرانا PIN رکھنا ہو تو خالی چھوڑیے۔",
+      mrHint: "جیسا ہے ویسا چھوڑیے، تو مراٹھی انگریزی سے پھر لکھی جائے گی۔",
+      save: "میرا کارڈ محفوظ کیجیے",
+      saving: "محفوظ ہو رہا ہے…",
+      saved: "محفوظ ہو گیا۔ آپ کا کارڈ بدل گیا۔",
+      openCard: "میرا کارڈ کھولیے",
+      expired: "وقت ختم ہو گیا۔ نمبر اور PIN پھر سے لکھیے۔",
     },
     guide: {
       title: "کارڈ کیسے ملتا ہے",
@@ -492,6 +646,8 @@ export const CARD: Record<Lang, CardText> = {
       marathiAuto: "ليس لديك لوحة مفاتيح ماراثية؟ لا مشكلة. اكتب بالإنجليزية: الجانب الماراثي من البطاقة يُكتب لك، وتراجعه اللجنة.",
       marathiSelf: "أريد أن أكتب الماراثية بنفسي",
       businessMr: "الشركة أو المحل، بالماراثية",
+      pin: "اختر رمزًا من 4 أرقام",
+      pinHint: "احفظه جيدًا. بهذا الرمز تستطيع تغيير بطاقتك لاحقًا.",
     },
     send: "اطلب بطاقتي",
     sending: "جارٍ الإرسال…",
@@ -507,6 +663,7 @@ export const CARD: Record<Lang, CardText> = {
       already: "بطاقة لهذا الرقم صُنعت من قبل أو قيد الانتظار. لتغييرها، راسل المكتب.",
       check: "يرجى مراجعة الخانات المعلّمة باللون الأحمر.",
       social: "تحقق من اسم الحساب أو الرابط على وسائل التواصل.",
+      pin: "اختر رمزًا من 4 أرقام بالضبط.",
     },
     page: {
       call: "اتصل",
@@ -522,6 +679,28 @@ export const CARD: Record<Lang, CardText> = {
       waNote: "لدي بطاقتك من PSWS.",
       askYours: "اطلب بطاقة PSWS الخاصة بك",
       follow: "تابِع",
+      mine: "هل هذه بطاقتك؟ غيّرها",
+    },
+    edit: {
+      title: "تغيير",
+      titleEm: "بطاقتي",
+      lead: "اكتب رقم الجوال الذي على بطاقتك ورمزك المكوّن من 4 أرقام.",
+      phone: "رقم الجوال الذي على بطاقتك",
+      pin: "رمزك المكوّن من 4 أرقام",
+      open: "متابعة",
+      opening: "جارٍ التحقق…",
+      wrong: "الرقم أو الرمز غير صحيح. بعد 5 محاولات خاطئة تبقى البطاقة مغلقة لمدة ساعة.",
+      noPin: "ليس لديك رمز بعد؟ راسل المكتب ليعطيك واحدًا.",
+      tooMany: "محاولات كثيرة من هذا الاتصال. حاول مرة أخرى بعد قليل.",
+      locked: "لتغيير الاسم أو رقم الجوال، راسل المكتب.",
+      newPin: "تغيير رمزي",
+      newPinHint: "4 أرقام جديدة. اتركه فارغًا لتبقي رمزك.",
+      mrHint: "اتركه كما هو، وتُكتب الماراثية من جديد من الإنجليزية.",
+      save: "احفظ بطاقتي",
+      saving: "جارٍ الحفظ…",
+      saved: "تم الحفظ. تغيّرت بطاقتك.",
+      openCard: "افتح بطاقتي",
+      expired: "انتهى الوقت. اكتب رقمك ورمزك مرة أخرى.",
     },
     guide: {
       title: "كيف تعمل البطاقة",

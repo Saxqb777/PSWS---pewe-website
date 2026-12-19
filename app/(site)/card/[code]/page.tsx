@@ -91,6 +91,10 @@ export default async function OneCard({ params, searchParams }: Props) {
           {t.page.askYours} <span className="fwd" aria-hidden="true">→</span>
         </Go>
       </p>
+      {/* outside the faces: not on the printed card, nor on its picture */}
+      <p className={k.mine}>
+        <Go href="/card/edit">{t.page.mine}</Go>
+      </p>
     </section>
   );
 }

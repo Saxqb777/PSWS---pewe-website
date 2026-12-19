@@ -1244,7 +1244,7 @@
 }
 
 .rsvpBtn[aria-pressed="true"] {
-  color: #fff;
+  color: var(--on-lead, #fff);
   background: var(--lead);
   border-color: var(--lead);
 }
@@ -1329,7 +1329,7 @@
 :global(html[data-tour="/erp/me/passbook"]) .tab[href="/erp/me/passbook"],
 :global(html[data-tour="/erp/me/notices"]) .tab[href="/erp/me/notices"],
 :global(html[data-tour="/erp/me/card"]) .tab[href="/erp/me/card"] {
-  color: #fff;
+  color: var(--on-lead, #fff);
   background: var(--lead);
 }
 
@@ -1410,7 +1410,7 @@
   padding: 0 20px;
   font: inherit;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-lead, #fff);
   background: var(--lead);
   border: 0;
   border-radius: 4px;
@@ -1484,7 +1484,7 @@
   padding: 8px 14px;
   font-size: 15px;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-lead, #fff);
   text-decoration: none;
   background: var(--lead);
   border-radius: 4px;

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/erp/auth";
-import { decideCard } from "@/lib/erp/cards";
+import { decideCard, newCardPin, type CardPinState } from "@/lib/erp/cards";
 import { clean } from "@/lib/erp/labels";
 import { toId, type FormState } from "@/lib/erp/form-state";
 import { GREETING, LIVE_URL } from "@/lib/site";
@@ -32,4 +32,16 @@ export async function decideCardAction(_: FormState, data: FormData): Promise<Fo
       text: `${GREETING}\n\nYour PSWS business card is ready, in English and Marathi. Open it to share it, save it as a picture or print it:\n${url}`,
     },
   };
+}
+
+/** A fresh 4-digit PIN for a made card, so its owner can change it. Shown once, to send to them; never kept or logged. */
+export async function newCardPinAction(_: CardPinState, data: FormData): Promise<CardPinState> {
+  const u = await requireUser("editor");
+  const id = toId(String(data.get("id") ?? ""));
+  if (!id) return { error: "Which card?" };
+  const made = await newCardPin(u, id);
+  if (!made) return { error: "This card is not up any more. Refresh the page." };
+  // the button's words change from "Give a PIN" to "New PIN"
+  revalidatePath("/erp/cards");
+  return { pin: made.pin };
 }

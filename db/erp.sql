@@ -1010,6 +1010,14 @@ ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS business_mr text;
 ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS socials     jsonb;
 -- the wadi is optional on a card (a student, or someone who does not want to say)
 ALTER TABLE erp_card ALTER COLUMN wadi DROP NOT NULL;
+-- the owner changes their own card with their mobile number and a 4-digit PIN:
+-- the PIN and the 30-minute pass are kept only as hashes; five wrong PINs close the card for an hour
+ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS pin_hash         text;
+ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS pin_fails        int NOT NULL DEFAULT 0;
+ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS pin_locked_until timestamptz;
+ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS edit_token_hash  text;
+ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS edit_token_until timestamptz;
+ALTER TABLE erp_card ADD COLUMN IF NOT EXISTS edited_at        timestamptz;
 
 -- ---------------------------------------------------------------- the office's flashes on the front page
 -- A line or two at the top of the front page until its hour to end. Several

@@ -432,7 +432,7 @@ export type LetterWords = Pick<PanchayatText, "letterTitle" | "letterLang" | "ki
   more: Pick<PanchayatMore, "kind" | "f" | "tidy" | "privateLine">;
 };
 
-type Pdf = "idle" | "busy" | "saved" | "error";
+type Pdf = "idle" | "busy" | "ready" | "saved" | "error";
 
 /** the two boxes in the person's own words, the only ones ever sent */
 type Two = { subject: string; detail: string };
@@ -910,33 +910,62 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
     changed();
   }
 
-  /** The letter as an A4 PDF, made on this phone: saved to its downloads, or handed to WhatsApp or email. */
-  async function makePdf(how: "save" | "send") {
-    setPdf("busy");
+  /** Hand the made PDF to WhatsApp or email, in the same tap: a phone refuses a file handed over after a wait. */
+  function handPdf(file: File) {
+    let can = false;
     try {
-      const key = `${text}\u0000${sign ?? ""}`;
-      let file = made.current?.key === key ? made.current.file : null;
-      if (!file) {
-        const { letterPdf } = await import("@/lib/letter-pdf");
-        const blob = await letterPdf({ text, signMark: SIGN_MARK[l], sign, font: letterFont(l) });
-        file = new File([blob], pdfName(), { type: "application/pdf" });
-        made.current = { key, file };
-      }
-      if (how === "send" && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: t.letterTitle });
-          setPdf("idle");
-          return;
-        } catch (e) {
-          // closed without sending: nothing more to do; any other trouble: save it instead
-          if (e instanceof DOMException && e.name === "AbortError") return setPdf("idle");
-        }
-      }
+      can = !!navigator.share && !!navigator.canShare?.({ files: [file] });
+    } catch {
+      can = false;
+    }
+    if (!can) {
       download(file);
       setPdf("saved");
-    } catch {
-      setPdf("error");
+      return;
     }
+    let going: Promise<void>;
+    try {
+      going = navigator.share({ files: [file], title: t.letterTitle });
+    } catch (e) {
+      going = Promise.reject(e);
+    }
+    going.then(
+      () => setPdf("idle"),
+      (e: unknown) => {
+        // closed without sending: nothing more to do; any other trouble: save it instead
+        if (e instanceof DOMException && e.name === "AbortError") return setPdf("idle");
+        download(file);
+        setPdf("saved");
+      },
+    );
+  }
+
+  /**
+   * The letter as an A4 PDF, made on this phone: saved to its downloads, or
+   * handed to WhatsApp or email. Sending a PDF already made happens at once;
+   * one that has to be made first is sent by a second tap ("PDF ready").
+   */
+  function makePdf(how: "save" | "send") {
+    const key = `${text}\u0000${sign ?? ""}`;
+    const ready = made.current?.key === key ? made.current.file : null;
+    if (ready && how === "send") return handPdf(ready);
+    setPdf("busy");
+    void (async () => {
+      try {
+        let file = ready;
+        if (!file) {
+          const { letterPdf } = await import("@/lib/letter-pdf");
+          const blob = await letterPdf({ text, signMark: SIGN_MARK[l], sign, font: letterFont(l) });
+          file = new File([blob], pdfName(), { type: "application/pdf" });
+          made.current = { key, file };
+        }
+        if (how === "send") return setPdf("ready");
+        download(file);
+        setPdf("saved");
+      } catch {
+        setPdf("error");
+      }
+    })();
   }
 
   const india = where.country === "IN";
@@ -1533,8 +1562,8 @@ export function LetterMaker({ t, lang }: { t: LetterWords; lang: string }) {
           {x.savePdf}
         </button>
         {canSend && (
-          <button type="button" className={s.secondary} onClick={() => makePdf("send")} disabled={pdf === "busy"}>
-            {x.sendPdf}
+          <button type="button" className={s.secondary} style={pdf === "ready" ? { fontWeight: 700 } : undefined} onClick={() => makePdf("send")} disabled={pdf === "busy"}>
+            {pdf === "ready" ? "PDF ready: tap to send" : x.sendPdf}
           </button>
         )}
       </div>

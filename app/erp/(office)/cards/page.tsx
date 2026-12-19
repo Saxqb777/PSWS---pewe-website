@@ -8,6 +8,7 @@ import { socialOf } from "@/lib/socials";
 import { GREETING, LIVE_URL } from "@/lib/site";
 import { CopyLink } from "@/components/erp/copy-link";
 import { decideCardAction } from "./actions";
+import { CardPinButton } from "@/components/erp/card-pin";
 import styles from "@/components/erp/erp.module.css";
 
 export const metadata = { title: "Pewe cards" };
@@ -120,20 +121,32 @@ export default async function CardsOfficePage() {
               const fresh = c.decided_at && Date.now() - new Date(c.decided_at).getTime() < 30 * 60 * 1000;
               return (
                 <li key={c.id} className={styles.card} style={{ listStyle: "none", marginBottom: 12 }}>
-                  {/* the whole name opens the card: on a phone that is where a finger goes */}
-                  <a href={`/card/${c.code}`} target="_blank" rel="noopener noreferrer" style={{ display: "block", color: "inherit", textDecoration: "none" }}>
-                    <b style={{ fontSize: 18 }}>{c.name}</b>
-                    {fresh && <span className={styles.tag} style={{ marginLeft: 8 }}>Just made</span>}
-                    <br />
-                    <small className={styles.muted}>
-                      {[c.title, wadiName(c.wadi, "en")].filter(Boolean).join(" · ")} · made by {c.decided_by_name ?? "the office"}
-                      {c.decided_at ? ` · ${when(c.decided_at)}` : ""}
-                    </small>
-                  </a>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-                    <a className={styles.btn} href={`/card/${c.code}`} target="_blank" rel="noopener noreferrer">
-                      Open the card
+                  <div className={styles.itemHead}>
+                    {/* the whole name opens the card: on a phone that is where a finger goes */}
+                    <a href={`/card/${c.code}`} target="_blank" rel="noopener noreferrer" style={{ display: "block", minWidth: 0, color: "inherit", textDecoration: "none" }}>
+                      <b style={{ fontSize: 17 }}>{c.name}</b>
+                      {fresh && <span className={styles.tag} style={{ marginLeft: 8 }}>Just made</span>}
+                      <br />
+                      <small className={styles.muted}>{[c.title, wadiName(c.wadi, "en")].filter(Boolean).join(" · ")}</small>
+                      <br />
+                      <small className={styles.muted}>
+                        {c.decided_at ? `${when(c.decided_at)} · ` : ""}by {c.decided_by_name ?? "the office"}
+                      </small>
                     </a>
+                    {/* the rare, risky things sit behind the three dots */}
+                    <details className={styles.moreMenu}>
+                      <summary aria-label={`More for ${c.name}`}>⋯</summary>
+                      <div className={styles.moreList}>
+                        <ErpForm action={decideCardAction} confirm={`Take down ${c.name}'s card? Its link will stop opening.`}>
+                          <input type="hidden" name="id" value={c.id} />
+                          <button type="submit" name="to" value="removed" className={styles.btnDanger}>
+                            Take down card
+                          </button>
+                        </ErpForm>
+                      </div>
+                    </details>
+                  </div>
+                  <div className={styles.acts}>
                     <a
                       className={styles.btn}
                       href={`https://wa.me/${(c.whatsapp ?? c.phone).replace(/\D/g, "")}?text=${encodeURIComponent(`${GREETING}\n\nYour PSWS business card:\n${url}`)}`}
@@ -142,17 +155,17 @@ export default async function CardsOfficePage() {
                     >
                       Send to {c.name.split(" ")[0]} on WhatsApp
                     </a>
-                    <a className={styles.btnQuiet} href={`https://wa.me/?text=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">
-                      Send to someone else
-                    </a>
-                    <CopyLink text={url} className={styles.btnQuiet} />
+                    <div className={styles.actsRow}>
+                      <a className={styles.btnQuiet} href={`/card/${c.code}`} target="_blank" rel="noopener noreferrer">
+                        Open
+                      </a>
+                      <CopyLink text={url} className={styles.btnQuiet} label="Copy link" />
+                      <a className={styles.btnQuiet} href={`https://wa.me/?text=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">
+                        Send to other
+                      </a>
+                    </div>
+                    <CardPinButton id={c.id} name={c.name} phone={c.whatsapp ?? c.phone} hasPin={c.has_pin} />
                   </div>
-                  <ErpForm action={decideCardAction} confirm={`Take down ${c.name}'s card? Its link will stop opening.`}>
-                    <input type="hidden" name="id" value={c.id} />
-                    <Submit quiet name="to" value="removed">
-                      Take down
-                    </Submit>
-                  </ErpForm>
                 </li>
               );
             })}

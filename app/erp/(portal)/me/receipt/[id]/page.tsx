@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { currentUser, requireMember } from "@/lib/erp/auth";
 import { myReceipt } from "@/lib/erp/portal";
 import { toId, waLink } from "@/lib/erp/form-state";
-import { PrintButton } from "@/components/erp/shell";
+import { ReceiptActions } from "@/components/erp/send-receipt";
 import { Receipt, receiptFileName, receiptText } from "@/components/erp/receipt";
 import styles from "@/components/erp/erp.module.css";
 import p from "@/components/erp/portal.module.css";
@@ -32,10 +32,13 @@ export default async function MyReceipt({ params }: { params: Promise<{ id: stri
       </Link>
       <h1 className={`${p.h1} ${styles.noPrint}`}>Receipt {m.receipt_no}</h1>
       <div className={`${p.docActions} ${styles.noPrint}`}>
-        <a className={styles.btn} href={waLink(null, receiptText(m))} target="_blank" rel="noopener noreferrer">
-          Send on WhatsApp
-        </a>
-        <PrintButton label="Print or save as PDF" />
+        <ReceiptActions
+          path={`/erp/me/receipt/${m.id}`}
+          name={receiptFileName(m.receipt_no)}
+          caption={`PSWS receipt ${m.receipt_no}`}
+          textHref={waLink(null, receiptText(m))}
+          printLabel="Print or save as PDF"
+        />
       </div>
       <Receipt m={m} />
     </>

@@ -294,3 +294,78 @@
   background: var(--card);
   border: 1px solid var(--ink);
 }
+
+/* under a card, its owner's way in to change it: small and quiet, and outside what is printed */
+.mine {
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+.mine a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--ink-3);
+  text-underline-offset: 3px;
+}
+
+/* "Change my card": the number and the PIN in one narrow column, then the card's boxes */
+.editLead {
+  max-width: 60ch;
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.editDoor {
+  max-width: 520px;
+}
+
+/* the door keeps one column on every screen */
+.form.editOne {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.editQuiet {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.editNote,
+.editSaved {
+  max-width: 900px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+}
+
+.editSaved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-weight: 600;
+}
+
+.editSaved a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* the name and the number: shown, not for typing over */
+.plate .form input.editLocked:not([type="radio"]):not([type="checkbox"]):not([type="file"]):not([type="hidden"]) {
+  color: var(--ink-3);
+  background: transparent;
+  border-style: dashed;
+  opacity: 1;
+  -webkit-text-fill-color: var(--ink-3);
+}

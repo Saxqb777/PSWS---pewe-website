@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { currentUser, requireUser } from "@/lib/erp/auth";
@@ -6,7 +5,7 @@ import { getMoneyIn } from "@/lib/erp/data";
 import { handlesMoney, showDate, showPhone, showWhen } from "@/lib/erp/labels";
 import { toId, waLink } from "@/lib/erp/form-state";
 import { AskBox } from "@/components/erp/cancel-box";
-import { PrintButton } from "@/components/erp/shell";
+import { ReceiptActions } from "@/components/erp/send-receipt";
 import { Receipt, receiptFileName, receiptText } from "@/components/erp/receipt";
 import { PageHead, Pending } from "@/components/erp/ui";
 import { DoneCard } from "@/components/erp/done";
@@ -43,20 +42,15 @@ export default async function MoneyInPage({
     <>
       <PageHead title={`Receipt ${m.receipt_no}`} sub={m.cancelled_at ? "Deleted" : showDate(m.on_date)} back={{ href: "/erp/money", label: "Money" }}>
         {!m.cancelled_at && (
-          <>
-            {/* just saved: the green card below has the WhatsApp button */}
-            {!sp.new && (
-              <a className={styles.btn} href={waLink(m.from_phone, text)} target="_blank" rel="noopener noreferrer">
-                Send on WhatsApp
-              </a>
-            )}
-            <PrintButton />
-            {editor && !pending && (
-              <Link href={`/erp/money/in/${m.id}/edit`} className={styles.btnQuiet}>
-                Change
-              </Link>
-            )}
-          </>
+          // just saved: the green card below has the buttons that send it
+          <ReceiptActions
+            path={`/erp/money/in/${m.id}`}
+            name={receiptFileName(m.receipt_no)}
+            caption={`PSWS receipt ${m.receipt_no}`}
+            main={!sp.new}
+            textHref={sp.new ? null : waLink(m.from_phone, text)}
+            change={editor && !pending ? `/erp/money/in/${m.id}/edit` : null}
+          />
         )}
       </PageHead>
 
@@ -70,6 +64,7 @@ export default async function MoneyInPage({
             </>
           }
           wa={waLink(m.from_phone, text)}
+          pdf={{ path: `/erp/money/in/${m.id}`, name: receiptFileName(m.receipt_no), caption: `PSWS receipt ${m.receipt_no}` }}
           again={{ href: "/erp/money/in/new", label: "Ek aur raseed" }}
         />
       )}

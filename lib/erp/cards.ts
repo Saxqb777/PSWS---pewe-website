@@ -1,5 +1,6 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 import { db, logChange, num } from "./db";
 import { tellCommittee } from "./push";
 import type { User } from "./auth";
@@ -40,7 +41,15 @@ export interface Card extends CardFields {
   created_at: string;
   decided_at: string | null;
   decided_by_name: string | null;
+  /** the owner has a PIN to change the card with (the PIN itself is never read back) */
+  has_pin: boolean;
 }
+
+/** What the owner may change on their own card: everything but the name and the mobile number. */
+export type CardEdit = Pick<CardFields, "title" | "title_mr" | "business" | "business_mr" | "socials" | "whatsapp" | "email" | "wadi" | "city">;
+
+/** What the office's "Give a PIN" button gets back: the new PIN, shown once. */
+export type CardPinState = { error?: string; pin?: string } | null;
 
 // no 0/O or 1/I/L: a link read out over the phone still works
 const LETTERS = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -65,10 +74,43 @@ const toCard = (r: Record<string, unknown>): Card => ({
   created_at: new Date(r.created_at as string).toISOString(),
   decided_at: r.decided_at ? new Date(r.decided_at as string).toISOString() : null,
   decided_by_name: (r.decided_by_name as string) ?? null,
+  has_pin: r.has_pin === true,
 });
 
 const COLS = `c.id, c.code, c.name, c.name_mr, c.title, c.title_mr, c.business, c.business_mr, c.socials, c.phone, c.whatsapp, c.email, c.wadi, c.city, c.note,
-  c.status, c.created_at, c.decided_at, u.name AS decided_by_name`;
+  c.status, c.created_at, c.decided_at, u.name AS decided_by_name, (c.pin_hash IS NOT NULL) AS has_pin`;
+
+/* ------------------------------------------------------------ the owner's PIN */
+
+// kept the way the office keeps passwords: only a scrypt hash, never the PIN
+const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number, opts: object) => Promise<Buffer>;
+const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+
+/** The owner's pass to change their card: a random token in a cookie only the server reads. */
+export const CARD_EDIT_COOKIE = "pewe_card_edit";
+
+const PIN_TRIES = 5;
+const EDIT_MINUTES = 30;
+
+/** Exactly four digits, or null. */
+export const readPin = (raw: unknown): string | null => {
+  const s = String(raw ?? "").trim();
+  return /^[0-9]{4}$/.test(s) ? s : null;
+};
+
+async function hashPin(pin: string): Promise<string> {
+  const salt = randomBytes(16);
+  const key = await scrypt(pin, salt, 64, { N: 16384, r: 8, p: 1 });
+  return `scrypt$16384$8$1$${salt.toString("base64")}$${key.toString("base64")}`;
+}
+
+async function pinMatches(pin: string, stored: string): Promise<boolean> {
+  const [algo, n, r, p, salt, key] = stored.split("$");
+  if (algo !== "scrypt" || !salt || !key) return false;
+  const want = Buffer.from(key, "base64");
+  const got = await scrypt(pin, Buffer.from(salt, "base64"), want.length, { N: Number(n), r: Number(r), p: Number(p) });
+  return got.length === want.length && timingSafeEqual(got, want);
+}
 
 /** Up to five a day from one connection. */
 export async function askedTooMuch(ip: string | null): Promise<boolean> {
@@ -81,12 +123,13 @@ export async function askedTooMuch(ip: string | null): Promise<boolean> {
  * One card for one mobile: while a card for the number is made or waiting,
  * asking again adds nothing (null). Asked again after a "no", it goes in.
  */
-export async function askForCard(f: CardFields, ip: string | null): Promise<number | null> {
+export async function askForCard(f: CardFields, ip: string | null, pin: string): Promise<number | null> {
   const digits = f.phone.replace(/\D/g, "");
+  const pinHash = await hashPin(pin);
   const rows = await db()`
-    INSERT INTO erp_card (name, name_mr, title, title_mr, business, business_mr, socials, phone, whatsapp, email, wadi, city, note, ip_hash)
+    INSERT INTO erp_card (name, name_mr, title, title_mr, business, business_mr, socials, phone, whatsapp, email, wadi, city, note, ip_hash, pin_hash)
     SELECT ${f.name}, ${f.name_mr}, ${f.title}, ${f.title_mr}, ${f.business}, ${f.business_mr}, ${f.socials.length ? JSON.stringify(f.socials) : null}::jsonb,
-           ${f.phone}, ${f.whatsapp}, ${f.email}, ${f.wadi}, ${f.city}, ${f.note}, ${ip}
+           ${f.phone}, ${f.whatsapp}, ${f.email}, ${f.wadi}, ${f.city}, ${f.note}, ${ip}, ${pinHash}
     WHERE NOT EXISTS (
       SELECT 1 FROM erp_card WHERE regexp_replace(phone, '[^0-9]', '', 'g') = ${digits} AND status IN ('waiting', 'made')
     )
@@ -168,4 +211,93 @@ export async function cardByCode(code: string): Promise<Card | null> {
   if (!/^[a-z0-9]{8}$/.test(code)) return null;
   const rows = await db().query(`SELECT ${COLS} FROM erp_card c LEFT JOIN erp_user u ON u.id = c.decided_by WHERE c.code = $1 AND c.status = 'made'`, [code]);
   return rows[0] ? toCard(rows[0]) : null;
+}
+
+/* ------------------------------------------------------------ the owner changes their own card */
+
+/**
+ * The mobile number and the PIN, checked. Right: a pass for 30 minutes (only
+ * its hash is kept) to put in the owner's cookie. Anything else is null, and
+ * the caller says the same words whatever was wrong: no card for the number,
+ * no PIN yet, a wrong PIN, or a card closed after five wrong tries.
+ */
+export async function openCardEdit(phoneDigits: string, pin: string): Promise<{ token: string; expires: Date } | null> {
+  const found = await db()`
+    SELECT id FROM erp_card
+    WHERE regexp_replace(phone, '[^0-9]', '', 'g') = ${phoneDigits} AND status = 'made' AND pin_hash IS NOT NULL
+    ORDER BY decided_at DESC NULLS LAST LIMIT 1`;
+  // each try is counted before the PIN is looked at, so many tries sent together cannot get past five
+  const rows = found[0]
+    ? await db()`
+        UPDATE erp_card SET
+          pin_fails = CASE WHEN pin_fails + 1 >= ${PIN_TRIES} THEN 0 ELSE pin_fails + 1 END,
+          pin_locked_until = CASE WHEN pin_fails + 1 >= ${PIN_TRIES} THEN now() + interval '1 hour' ELSE NULL END
+        WHERE id = ${found[0].id} AND (pin_locked_until IS NULL OR pin_locked_until <= now())
+        RETURNING id, pin_hash`
+    : [];
+  const c = rows[0];
+  if (!c) {
+    // the same work as a real check, so the wait does not tell whether the number has a card
+    await pinMatches(pin, `scrypt$16384$8$1$${"A".repeat(24)}$${"A".repeat(88)}`).catch(() => false);
+    return null;
+  }
+  if (!(await pinMatches(pin, String(c.pin_hash)).catch(() => false))) return null;
+  const token = randomBytes(32).toString("base64url");
+  await db().query(
+    `UPDATE erp_card SET pin_fails = 0, pin_locked_until = NULL, edit_token_hash = $1, edit_token_until = now() + interval '${EDIT_MINUTES} minutes' WHERE id = $2`,
+    [sha(token), num(c.id)],
+  );
+  return { token, expires: new Date(Date.now() + EDIT_MINUTES * 60_000) };
+}
+
+/** The card a pass opens, while the pass lasts. Only a made card. */
+export async function cardForEdit(token: string | null | undefined): Promise<Card | null> {
+  if (!token || !/^[\w-]{40,60}$/.test(token)) return null;
+  const rows = await db().query(
+    `SELECT ${COLS} FROM erp_card c LEFT JOIN erp_user u ON u.id = c.decided_by
+      WHERE c.edit_token_hash = $1 AND c.edit_token_until > now() AND c.status = 'made'`,
+    [sha(token)],
+  );
+  return rows[0] ? toCard(rows[0]) : null;
+}
+
+/**
+ * The owner's changes, written straight to the card. The work or the place
+ * changed and its Marathi left as it was: that Marathi is emptied, to be
+ * written again from the new English (fillMarathi, after the form answers).
+ * Null when the pass has run out or the card is no longer up.
+ */
+export async function saveCardEdit(token: string, f: CardEdit, newPin: string | null): Promise<{ id: number; code: string | null } | null> {
+  const was = await cardForEdit(token);
+  if (!was) return null;
+  const marathi = (now: string | null, before: string | null, typed: string | null, beforeMr: string | null) => {
+    if (!now) return null;
+    if (typed && typed !== beforeMr) return typed;
+    return now === before ? beforeMr : null;
+  };
+  const titleMr = marathi(f.title, was.title, f.title_mr, was.title_mr);
+  const businessMr = marathi(f.business, was.business, f.business_mr, was.business_mr);
+  const pinHash = newPin ? await hashPin(newPin) : null;
+  const rows = await db()`
+    UPDATE erp_card SET title = ${f.title}, title_mr = ${titleMr}, business = ${f.business}, business_mr = ${businessMr},
+           socials = ${f.socials.length ? JSON.stringify(f.socials) : null}::jsonb, whatsapp = ${f.whatsapp && f.whatsapp !== was.phone ? f.whatsapp : null}, email = ${f.email},
+           wadi = ${f.wadi}, city = ${f.city}, pin_hash = coalesce(${pinHash}, pin_hash), edited_at = now()
+    WHERE id = ${was.id} AND edit_token_hash = ${sha(token)} AND edit_token_until > now() AND status = 'made'
+    RETURNING id, code`;
+  return rows[0] ? { id: num(rows[0].id), code: (rows[0].code as string) ?? null } : null;
+}
+
+/** The office gives a made card a fresh PIN, to send to its owner. The PIN is handed back once and never kept or logged. */
+export async function newCardPin(u: User, id: number): Promise<{ pin: string; name: string } | null> {
+  const pin = String(randomInt(0, 10000)).padStart(4, "0");
+  const hash = await hashPin(pin);
+  // a fresh PIN opens a closed card again, and ends any pass the old PIN gave
+  const rows = await db()`
+    UPDATE erp_card SET pin_hash = ${hash}, pin_fails = 0, pin_locked_until = NULL, edit_token_hash = NULL, edit_token_until = NULL
+    WHERE id = ${id} AND status = 'made'
+    RETURNING name`;
+  if (!rows[0]) return null;
+  const name = String(rows[0].name);
+  await logChange(u.id, "changed", "card", id, `Gave a new PIN for the business card of ${name}`);
+  return { pin, name };
 }
